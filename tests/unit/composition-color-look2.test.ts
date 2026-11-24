@@ -416,6 +416,35 @@ describe("look 2 documents", () => {
     expect(code(lutLook("legacy-srgb"))).toBe("ok");
     expect(code(lutLook("srgb"))).toBe("ok");
     expect(code(lutLook("acescct"))).toBe("comp-look-format");
+    // Operators are at strength 1: look apply --strength mixes the look, so a
+    // stored mix would be overwritten (one operator) or applied twice.
+    const mixer = (strength: number) =>
+      code({
+        ...valid,
+        model: "matrix",
+        effects: [
+          {
+            id: "look",
+            effect: "grade.rgb-mixer",
+            params: { ...MATRIX, strength },
+          },
+        ],
+      });
+    expect(mixer(1)).toBe("ok");
+    expect(mixer(0.5)).toBe("comp-look-format");
+    const lut = lutLook("legacy-srgb");
+    expect(
+      code({
+        ...lut,
+        effects: [{ ...lut.effects[0]!, params: { intensity: 1 } }],
+      }),
+    ).toBe("ok");
+    expect(
+      code({
+        ...lut,
+        effects: [{ ...lut.effects[0]!, params: { intensity: 0.5 } }],
+      }),
+    ).toBe("comp-look-format");
   });
 
   it("the legacy engine applies look 1 only", () => {

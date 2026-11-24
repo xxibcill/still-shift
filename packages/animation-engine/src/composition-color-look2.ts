@@ -79,6 +79,8 @@ import { roundTo } from "./composition-color-round.ts";
 export const COLOR_LOOK_2_VERSION = "still-shift-look-2";
 const round = (value: number, digits = 4) => roundTo(value, digits);
 
+/** The operators' own mix parameters, fixed at 1 in a look. */
+const LOOK_MIX_PARAMS = ["strength", "intensity"] as const;
 const LookEffectSchema = z
   .object({
     id: z
@@ -113,6 +115,15 @@ const LookEffectSchema = z
         )[],
         message: checked.error.issues[0]?.message ?? "invalid parameters",
       });
+    // Operators are at strength 1; the strength is applied (look apply
+    // --strength), so a stored mix would be overwritten or mixed twice.
+    for (const mix of LOOK_MIX_PARAMS)
+      if (effect.params[mix] !== undefined && effect.params[mix] !== 1)
+        ctx.addIssue({
+          code: "custom",
+          path: ["params", mix],
+          message: `A look's operators are at strength 1 (${mix} must be 1 or absent); the strength is applied with --strength`,
+        });
     if ((effect.effect === "grade.lut") !== (effect.assets?.lut !== undefined))
       ctx.addIssue({
         code: "custom",
@@ -388,7 +399,6 @@ export function colorLookLegacyParams(
   const definition = compositionEffectDefinition("color.matrix")!;
   if (
     only?.effect === "grade.rgb-mixer" &&
-    (only.params.strength ?? 1) === 1 &&
     definition.params.safeParse({ ...only.params, strength: 1 }).success
   ) {
     const params = { ...only.params } as Record<string, number>;
