@@ -66,13 +66,12 @@ export type ColorBlockMeans = {
   after: Float64Array;
   usable: Uint8Array;
 };
-type BlockMeans = ColorBlockMeans;
 export function colorBlockMeans(
   sets: readonly ColorBlockSet[],
   decode?: Float64Array,
 ): ColorBlockMeans {
   const total = sets.reduce((sum, set) => sum + set.count, 0);
-  const means: BlockMeans = {
+  const means: ColorBlockMeans = {
     before: new Float64Array(total * 3),
     after: new Float64Array(total * 3),
     usable: new Uint8Array(total),
@@ -99,9 +98,8 @@ export function colorBlockMeans(
     }
   return means;
 }
-const blockMeans = (sets: readonly ColorBlockSet[]) => colorBlockMeans(sets);
 /** 4-parameter least squares per output channel over selected blocks. */
-function fitMatrix(means: BlockMeans, selected: ArrayLike<number>) {
+function fitMatrix(means: ColorBlockMeans, selected: ArrayLike<number>) {
   const rows: number[][] = [];
   for (let channel = 0; channel < 3; channel++) {
     const a = Array.from({ length: 4 }, () => new Float64Array(4)),
@@ -175,7 +173,7 @@ export function colorMatrixParams(rows: number[][]): Record<string, number> {
  * blocks, drop the worst 5% by residual, refit twice.
  */
 export function fitColorMatrix(sets: readonly ColorBlockSet[]) {
-  return colorMatrixParams(fitColorMatrixRows(blockMeans(sets)));
+  return colorMatrixParams(fitColorMatrixRows(colorBlockMeans(sets)));
 }
 /**
  * The trimmed fit on block means (any space): rows of [r, g, b, offset] per
