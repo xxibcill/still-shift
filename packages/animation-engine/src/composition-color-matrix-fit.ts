@@ -202,15 +202,24 @@ export function fitColorMatrixRows(means: ColorBlockMeans): number[][] {
       }
       return error;
     });
-    const order = selected
-      .map((block, index) => [block, errors[index]!] as const)
-      .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-    selected = order
-      .slice(0, Math.max(64, Math.floor(order.length * 0.95)))
-      .map(([block]) => block);
+    selected = trimWorstBlocks(selected, errors);
     rows = fitMatrix(means, selected);
   }
   return rows;
+}
+/**
+ * The blocks with the smallest errors (ties by block): the worst 5% dropped,
+ * keeping at least 64.
+ */
+export function trimWorstBlocks(
+  blocks: readonly number[],
+  errors: readonly number[],
+): number[] {
+  return blocks
+    .map((block, index) => [block, errors[index]!] as const)
+    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+    .slice(0, Math.max(64, Math.floor(blocks.length * 0.95)))
+    .map(([block]) => block);
 }
 /**
  * Residuals of `color.matrix` (strength 1) through its exact integer path:

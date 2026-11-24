@@ -41,6 +41,7 @@ import {
   colorMatrixParams,
   fitColorMatrixRows,
   solveLinearSystem,
+  trimWorstBlocks,
   type ColorBlockMeans,
   type ColorBlockSet,
 } from "./composition-color-matrix-fit.ts";
@@ -262,14 +263,6 @@ function sampleBlocks(means: ColorBlockMeans, limit: number): number[] {
     (_, k) => blocks[Math.floor(k * stride)]!,
   );
 }
-/** The blocks with the smallest errors: the worst 5% dropped. */
-function trimmed(blocks: readonly number[], errors: readonly number[]) {
-  return blocks
-    .map((block, index) => [block, errors[index]!] as const)
-    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
-    .slice(0, Math.max(64, Math.floor(blocks.length * 0.95)))
-    .map(([block]) => block);
-}
 /** Pivot magnitude below which a look-2 normal system is degenerate. */
 const DEGENERATE_PIVOT = 1e-14;
 /**
@@ -443,7 +436,7 @@ function fitCdlModel(
       for (let c = 0; c < 3; c++) e += (out[c]! - means.after[b * 3 + c]!) ** 2;
       return e;
     });
-    blocks = trimmed(blocks, errors);
+    blocks = trimWorstBlocks(blocks, errors);
   }
   const channels = ["R", "G", "B"];
   const params: Record<string, number> = {};
@@ -684,7 +677,7 @@ function fitCurvesState(means: ColorBlockMeans): CurvesState {
     // Drop the worst 5% once the shape has settled.
     if (iteration === 1) {
       const predict = curvesPredict(state);
-      blocks = trimmed(
+      blocks = trimWorstBlocks(
         blocks,
         blocks.map((b) => {
           let e = 0;
