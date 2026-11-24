@@ -503,10 +503,7 @@ describe("applying look 2", () => {
         CUBE,
       );
       const grade = applyColorEffects(
-        colorLookApplyEffects(
-          look1(MATRIX),
-          strength,
-        ) as ColorCorrectionEffect[],
+        colorLookApplyEffects(look1(MATRIX), strength),
         CUBE,
       );
       expect(maxDifference(legacy, grade)).toBeLessThanOrEqual(1);
@@ -552,12 +549,7 @@ describe("applying look 2", () => {
       ],
       CUBE,
     );
-    expect(
-      maxDifference(
-        applyColorEffects(effects as ColorCorrectionEffect[], CUBE),
-        mixed,
-      ),
-    ).toBe(0);
+    expect(maxDifference(applyColorEffects(effects, CUBE), mixed)).toBe(0);
     // With an effect after the look, the closing key leaves it unmixed.
     const after: ColorCorrectionEffect = {
       id: "after",
@@ -587,13 +579,7 @@ describe("applying look 2", () => {
       CUBE,
     );
     expect(
-      maxDifference(
-        applyColorEffects(
-          [...(closed as ColorCorrectionEffect[]), after],
-          CUBE,
-        ),
-        gain,
-      ),
+      maxDifference(applyColorEffects([...closed, after], CUBE), gain),
     ).toBe(0);
     // At full strength there is no key.
     expect(
@@ -704,7 +690,7 @@ describe("exporting look 2", () => {
       [{ id: "lut", effect: "grade.lut", params: {}, assets: { lut: "x" } }],
       new Map([["x", parseCubeLut(text)]]),
     );
-    const effects = colorLookApplyEffects(look, 0.6) as ColorCorrectionEffect[];
+    const effects = colorLookApplyEffects(look, 0.6);
     expect(
       maxDifference(applyOps(lutOps, CUBE), applyColorEffects(effects, CUBE)),
     ).toBeLessThanOrEqual(2);

@@ -73,6 +73,7 @@ import {
 } from "./composition-color-look-models.ts";
 import { prepareCompositionLuts } from "./composition-luts.ts";
 import { paramsWithDefaults } from "./composition-color-engine.ts";
+import type { ColorCorrectionEffect } from "./composition-color-solve.ts";
 import { bakeGradeOps, gradeCdlText } from "./composition-grade-interchange.ts";
 import { roundTo } from "./composition-color-round.ts";
 
@@ -333,14 +334,6 @@ export const colorLookStackOps = (
   luts: ReadonlyMap<string, ColorLookLut> = new Map(),
 ): FloatGradeOp[] => colorLookOps(colorLookStack(look), tablesOf(luts));
 
-/** An effect a correction can carry: a look operator or a strength key. */
-export type ColorLookApplyEffect = {
-  id: string;
-  effect: string;
-  params: Record<string, number | number[][]>;
-  assets?: Record<string, string>;
-};
-
 /**
  * The grade-engine effects that apply a look at a 0–1 strength: the mix of
  * the look's output with its input. One `grade.rgb-mixer` (look 1) or one
@@ -354,7 +347,7 @@ export function colorLookApplyEffects(
   strength: number,
   luts: ReadonlyMap<string, ColorLookLut> = new Map(),
   options: { closed?: boolean } = {},
-): ColorLookApplyEffect[] {
+): ColorCorrectionEffect[] {
   const s = roundTo(Math.max(0, Math.min(1, strength)), 6);
   const stack = colorLookStack(look).map((effect) => {
     const lutId = effect.assets?.lut;
@@ -364,10 +357,11 @@ export function colorLookApplyEffects(
       passageError("comp-look-lut", `Look LUT ${lutId} is not loaded`, {
         path: "look.assets",
       });
-    return Object.assign(
-      { ...effect, params: { ...effect.params } },
-      { [EFFECT_LUTS]: { lut: preparedLut(entry.asset.sha256, entry.lut) } },
-    );
+    return {
+      ...effect,
+      params: { ...effect.params },
+      [EFFECT_LUTS]: { lut: preparedLut(entry.asset.sha256, entry.lut) },
+    };
   });
   if (stack.length === 1) {
     const only = stack[0]!;
@@ -378,10 +372,10 @@ export function colorLookApplyEffects(
   }
   if (s === 1) return stack;
   return [
-    { id: "look-strength", effect: "grade.key", params: { gain: s } },
+    { id: "look-strength", effect: "grade.key" as const, params: { gain: s } },
     ...stack,
     ...(options.closed
-      ? [{ id: "look-end", effect: "grade.key", params: {} }]
+      ? [{ id: "look-end", effect: "grade.key" as const, params: {} }]
       : []),
   ];
 }

@@ -12,6 +12,10 @@
  */
 import { roundTo } from "./composition-color-round.ts";
 import { REFERENCE_CCT, smoothstep } from "@still-shift/color-science";
+import type {
+  EFFECT_LUTS,
+  PreparedLut,
+} from "../../renderer-core/src/composition/render/luts.ts";
 import {
   applyGradeToRgba,
   gradeControls,
@@ -68,6 +72,11 @@ export type ColorCorrectionEffect = {
   params: Record<string, number | number[][]>;
   /** A look's `grade.lut` asset slot (CGA2 A3). */
   assets?: Record<string, string>;
+  /**
+   * A look's `grade.lut` table by slot, prepared for the exact prediction
+   * (`colorLookApplyEffects`); a symbol, so JSON never writes it.
+   */
+  [EFFECT_LUTS]?: Readonly<Record<string, PreparedLut>>;
 };
 
 const VIBRANCE_STAGE_ID = "auto-vibrance";

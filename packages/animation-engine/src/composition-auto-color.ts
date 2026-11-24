@@ -825,9 +825,9 @@ export async function autoColorClip(
   // Look 1 reads as a one-entry grade.rgb-mixer look (A1's mapping).
   else if (request.look)
     effects.push(
-      ...(colorLookApplyEffects(request.look, lookStrength, request.lookLuts, {
+      ...colorLookApplyEffects(request.look, lookStrength, request.lookLuts, {
         closed: adaptive,
-      }) as ColorCorrectionEffect[]),
+      }),
     );
   const solve = (samples: readonly ColorFrame[], scale: number) =>
     solveColorCorrection(colorSolverFrames(samples), {
