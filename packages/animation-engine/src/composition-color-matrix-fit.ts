@@ -123,26 +123,41 @@ function fitMatrix(means: BlockMeans, selected: ArrayLike<number>) {
   return rows;
 }
 function solve4(a: Float64Array[], v: Float64Array): number[] {
-  const m = a.map((row, i) => [...row, v[i]!]);
-  for (let col = 0; col < 4; col++) {
+  const solution = solveLinearSystem(a, v, 1e-12);
+  if (!solution)
+    passageError(
+      "comp-look-fit",
+      "Look fit is degenerate: the matched frames have too little color variation",
+      { path: "before" },
+    );
+  return solution;
+}
+/**
+ * Solve a small dense system by Gauss–Jordan elimination with partial
+ * pivoting; null when a pivot is below `tolerance` (degenerate).
+ */
+export function solveLinearSystem(
+  a: readonly ArrayLike<number>[],
+  v: ArrayLike<number>,
+  tolerance: number,
+): number[] | null {
+  const n = v.length;
+  const m = a.map((row, i) => [...Array.from(row), v[i]!]);
+  for (let col = 0; col < n; col++) {
     let pivot = col;
-    for (let row = col + 1; row < 4; row++)
+    for (let row = col + 1; row < n; row++)
       if (Math.abs(m[row]![col]!) > Math.abs(m[pivot]![col]!)) pivot = row;
     [m[col], m[pivot]] = [m[pivot]!, m[col]!];
     const p = m[col]![col]!;
-    if (Math.abs(p) < 1e-12)
-      passageError(
-        "comp-look-fit",
-        "Look fit is degenerate: the matched frames have too little color variation",
-        { path: "before" },
-      );
-    for (let row = 0; row < 4; row++) {
+    if (Math.abs(p) < tolerance) return null;
+    for (let row = 0; row < n; row++) {
       if (row === col) continue;
       const factor = m[row]![col]! / p;
-      for (let k = col; k < 5; k++) m[row]![k]! -= factor * m[col]![k]!;
+      if (!factor) continue;
+      for (let k = col; k <= n; k++) m[row]![k]! -= factor * m[col]![k]!;
     }
   }
-  return m.map((row, i) => row[4]! / row[i]!);
+  return m.map((row, i) => row[n]! / row[i]!);
 }
 export function colorMatrixParams(rows: number[][]): Record<string, number> {
   const params: Record<string, number> = {};

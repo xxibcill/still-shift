@@ -40,6 +40,7 @@ import {
   colorBlockMeans,
   colorMatrixParams,
   fitColorMatrixRows,
+  solveLinearSystem,
   type ColorBlockMeans,
   type ColorBlockSet,
 } from "./composition-color-matrix-fit.ts";
@@ -269,26 +270,8 @@ function trimmed(blocks: readonly number[], errors: readonly number[]) {
     .slice(0, Math.max(64, Math.floor(blocks.length * 0.95)))
     .map(([block]) => block);
 }
-/** Solve a small dense symmetric system (Gaussian elimination, pivoting). */
-function solveDense(a: number[][], v: number[]): number[] | null {
-  const n = v.length;
-  const m = a.map((row, i) => [...row, v[i]!]);
-  for (let col = 0; col < n; col++) {
-    let pivot = col;
-    for (let row = col + 1; row < n; row++)
-      if (Math.abs(m[row]![col]!) > Math.abs(m[pivot]![col]!)) pivot = row;
-    [m[col], m[pivot]] = [m[pivot]!, m[col]!];
-    const p = m[col]![col]!;
-    if (Math.abs(p) < 1e-14) return null;
-    for (let row = 0; row < n; row++) {
-      if (row === col) continue;
-      const factor = m[row]![col]! / p;
-      if (!factor) continue;
-      for (let k = col; k <= n; k++) m[row]![k]! -= factor * m[col]![k]!;
-    }
-  }
-  return m.map((row, i) => row[n]! / row[i]!);
-}
+/** Pivot magnitude below which a look-2 normal system is degenerate. */
+const DEGENERATE_PIVOT = 1e-14;
 /**
  * Levenberg–Marquardt on a residual vector with a forward-difference
  * Jacobian, parameters clamped to their bounds after each step.
@@ -340,7 +323,7 @@ function levenbergMarquardt(
       const damped = jtj.map((row, a) =>
         row.map((v, b) => (a === b ? v * (1 + lambda) + 1e-12 : v)),
       );
-      const step = solveDense(damped, jtr);
+      const step = solveLinearSystem(damped, jtr, DEGENERATE_PIVOT);
       if (!step) {
         lambda *= 10;
         continue;
@@ -573,7 +556,7 @@ function fitCurve(
       for (let q = 0; q < 3; q++)
         a[k - 1 + p]![k - 1 + q]! += scale * d[p]! * d[q]!;
   }
-  let ys = solveDense(a, v) ?? xs.map((x) => x);
+  let ys = solveLinearSystem(a, v, DEGENERATE_PIVOT) ?? xs.map((x) => x);
   ys = monotone(ys, mass).map((value) => Math.min(1, Math.max(0, value)));
   // Gauss–Newton refinement on the PCHIP curve (forward differences).
   const sample = Math.max(1, Math.floor(u.length / 20_000));
@@ -620,7 +603,7 @@ function fitCurve(
       }
     }
     for (let k = 0; k < n; k++) jtj[k]![k]! += 1e-9 + 1e-3 * jtj[k]![k]!;
-    const step = solveDense(jtj, jtr);
+    const step = solveLinearSystem(jtj, jtr, DEGENERATE_PIVOT);
     if (!step) break;
     ys = monotone(
       ys.map((value, k) => value + step[k]!),
@@ -694,7 +677,7 @@ function fitCurvesState(means: ColorBlockMeans): CurvesState {
         }
       }
       for (let i = 0; i < 4; i++) a[i]![i]! += 1e-9 + 1e-4 * a[i]![i]!;
-      const step = solveDense(a, v);
+      const step = solveLinearSystem(a, v, DEGENERATE_PIVOT);
       if (step)
         state.rows[c] = state.rows[c]!.map((value, i) => value + step[i]!);
     }
