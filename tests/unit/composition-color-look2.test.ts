@@ -22,6 +22,7 @@ import {
   colorLookModelOps,
   colorLookOps,
   colorLookOpsResidual,
+  colorLookResidualCache,
   colorLookResidual,
   colorLookStack,
   colorLookStackOps,
@@ -316,6 +317,24 @@ describe("look 2 models", () => {
     const integer = colorLookResidual(params, sets);
     expect(Math.abs(float.rms - integer.rms)).toBeLessThan(0.1);
     expect(Math.abs(float.blockRms - integer.blockRms)).toBeLessThan(0.1);
+  });
+
+  it("a residual cache shared across calls (past its generation wrap) changes nothing", () => {
+    const sets = blockPairs(matrix, { shots: 1, blocks: 200 });
+    const looks = [matrix, cdl, curved].map((transform) =>
+      colorLookModelOps(
+        fitColorLookModel(blockPairs(transform), "matrix", "encoded-srgb"),
+      ),
+    );
+    const fresh = looks.map((ops) => colorLookOpsResidual(ops, sets));
+    const cache = colorLookResidualCache();
+    // 300 calls: the 8-bit generation wraps once, and each call's ops differ
+    // from the last, so a stale entry would show.
+    for (let call = 0; call < 300; call++)
+      expect(
+        colorLookOpsResidual(looks[call % 3]!, sets, cache),
+        `call ${call}`,
+      ).toEqual(fresh[call % 3]);
   });
 });
 

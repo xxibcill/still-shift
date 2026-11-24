@@ -150,15 +150,38 @@ export function colorLookOps(
 }
 
 /**
+ * Each 24-bit color's quantized output under the current call's ops, valid
+ * where `stamps` holds the call's `generation`. One per fit, reused by every
+ * residual call: new tables are zeroed (not filled), and a call only
+ * advances the generation.
+ */
+export type ColorLookResidualCache = {
+  outputs: Int32Array;
+  stamps: Uint8Array;
+  generation: number;
+};
+export const colorLookResidualCache = (): ColorLookResidualCache => ({
+  outputs: new Int32Array(1 << 24),
+  stamps: new Uint8Array(1 << 24),
+  generation: 0,
+});
+
+/**
  * Residuals of a run of float ops through the renderer's math (straight
  * bytes / 255, float64, one quantization): per pixel and per 4×4 block mean.
  */
 export function colorLookOpsResidual(
   ops: readonly FloatGradeOp[],
   sets: readonly ColorBlockSet[],
+  cache: ColorLookResidualCache = colorLookResidualCache(),
 ): ColorLookResidual {
-  // Only the colors the sets hold: a full 2²⁴ table per call cost 64 MB.
-  const cache = new Map<number, number>();
+  // A new generation invalidates every entry without touching the table.
+  if (cache.generation === 255) {
+    cache.stamps.fill(0);
+    cache.generation = 0;
+  }
+  const generation = ++cache.generation;
+  const { outputs, stamps } = cache;
   const histogram = new Float64Array(256);
   const blockErrors: number[] = [];
   let squares = 0,
@@ -166,16 +189,15 @@ export function colorLookOpsResidual(
     pixels = 0;
   const outputOf = (r: number, g: number, b: number) => {
     const key = (r << 16) | (g << 8) | b;
-    let out = cache.get(key);
-    if (out === undefined) {
-      let v: Rgb = [r / 255, g / 255, b / 255];
-      for (const op of ops) v = op.apply(v);
-      out =
-        (quantizeGrade(v[0]) << 16) |
-        (quantizeGrade(v[1]) << 8) |
-        quantizeGrade(v[2]);
-      cache.set(key, out);
-    }
+    if (stamps[key] === generation) return outputs[key]!;
+    let v: Rgb = [r / 255, g / 255, b / 255];
+    for (const op of ops) v = op.apply(v);
+    const out =
+      (quantizeGrade(v[0]) << 16) |
+      (quantizeGrade(v[1]) << 8) |
+      quantizeGrade(v[2]);
+    outputs[key] = out;
+    stamps[key] = generation;
     return out;
   };
   for (const set of sets)

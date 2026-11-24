@@ -63,6 +63,7 @@ import {
   colorLookModelOps,
   colorLookOps,
   colorLookOpsResidual,
+  colorLookResidualCache,
   fitColorLookLut,
   fitColorLookModel,
   type ColorLookEffect,
@@ -443,6 +444,7 @@ export async function fitColorLook2(
   const otherSets = shots.map((shot) =>
     sets.filter((set) => set.shot !== shot),
   );
+  const cache = colorLookResidualCache();
   const measure = (
     fitOn: (subset: readonly ColorBlockSet[]) => ColorLookModelFit,
   ): Measured => {
@@ -450,13 +452,16 @@ export async function fitColorLook2(
     const ops = colorLookModelOps(fit);
     return {
       fit,
-      residual: colorLookOpsResidual(ops, sets),
-      shotResidual: shotSets.map((own) => colorLookOpsResidual(ops, own)),
+      residual: colorLookOpsResidual(ops, sets, cache),
+      shotResidual: shotSets.map((own) =>
+        colorLookOpsResidual(ops, own, cache),
+      ),
       heldOut: shots.map((shot) =>
         otherSets[shot]!.length
           ? colorLookOpsResidual(
               colorLookModelOps(fitOn(otherSets[shot]!)),
               shotSets[shot]!,
+              cache,
             )
           : null,
       ),
