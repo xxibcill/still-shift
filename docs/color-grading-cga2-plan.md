@@ -503,7 +503,11 @@ Still open:
    win the held-out residual. Needed at A3. A3 follows the recommendation
    (`--model lut` only); on the owner's pair the LUT wins held out (1.56
    against 1.84) but 94% of its nodes are filled from model 3, so the
-   decision stays the owner's.
+   decision stays the owner's. Choosing it automatically needs its own rule:
+   A3's penalty counts 3 parameters per node (107,811 at 33³, about 216 codes
+   against about 2 for the other models), so under that rule a LUT never wins.
+   Options are a penalty on the nodes the samples move (2,300 of 35,937 here)
+   or a required held-out margin over model 3.
 6. **CGA visual review.** Pending owner feedback on the local A6 sheets,
    including the A4 highlight knee.
 

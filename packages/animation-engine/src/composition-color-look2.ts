@@ -436,7 +436,7 @@ export type ColorLook2Fit = {
   cube?: string;
 };
 
-const SELECTION_RULE = `score = mean leave-one-shot-out per-pixel RMS (of 255; in-sample with one shot) + ${COLOR_LOOK_PENALTY_PER_PARAMETER} per free parameter; lowest score among the requested models in either space; lut is fitted only on request (owner decision 5 open; recommendation: opt-in)`;
+const SELECTION_RULE = `score = mean leave-one-shot-out per-pixel RMS (of 255; in-sample with one shot) + ${COLOR_LOOK_PENALTY_PER_PARAMETER} per free parameter; lowest score among the requested models in either space; lut is fitted only on request (owner decision 5 open; recommendation: opt-in), and its penalty counts 3 parameters per table node, so this rule never selects one over models 1–3`;
 
 type Measured = {
   fit: ColorLookModelFit;
