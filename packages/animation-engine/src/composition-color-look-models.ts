@@ -18,6 +18,7 @@
  */
 import {
   bakeCubeLut,
+  lumaCoefficients,
   pchip,
   sampleLut,
   type CubeLut,
@@ -376,7 +377,8 @@ const CDL_BOUNDS: [number, number][] = [
   ...Array.from({ length: 3 }, () => [0.1, 8] as [number, number]),
   [0, 4],
 ];
-const LUMA = [0.2126, 0.7152, 0.0722];
+/** The CDL saturation's luma weights (ASC CDL: Rec. 709). */
+const LUMA = lumaCoefficients("bt709");
 /** `grade.cdl` (unclamped) on one value: θ = slope×3, offset×3, power×3, saturation. */
 function cdlValue(
   theta: readonly number[],
