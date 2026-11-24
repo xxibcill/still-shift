@@ -499,6 +499,11 @@ Still open:
    A0 shipped without it: the equivalence gate requires both metrics (block
    RMS ≤ 1 and per-pixel p99 ≤ 3), the stricter reading, so A1–A2 do not
    wait on it. Needed by A3, whose look-2 acceptance bound depends on it.
+   A3 did not wait either. It took the stricter reading, per pixel (its
+   check: held-out per-pixel RMS ≤ 2), and reports block RMS beside it. The
+   selected look is within 2 on both (1.836 per pixel, 1.24 block), so the
+   answer cannot change A3's result. The decision stays open for the owner
+   and sets the bound for A4–A6.
 5. **LUT looks.** Opt-in only (recommended), or chosen automatically when they
    win the held-out residual. Needed at A3. A3 follows the recommendation
    (`--model lut` only); on the owner's pair the LUT wins held out (1.56
