@@ -556,7 +556,7 @@ describe("applying look 2", () => {
       effect: "grade.primary",
       params: { gainMaster: 1.2 },
     };
-    const closed = colorLookApplyEffects(look, 0.6, new Map(), {
+    const closed = colorLookApplyEffects(look, 0.6, {
       closed: true,
     });
     expect(closed.at(-1)).toEqual({
@@ -600,10 +600,10 @@ describe("exporting look 2", () => {
     luts: ReadonlyMap<string, ColorLookLut>,
     size?: number,
   ) => {
-    const { text, report } = exportColorLook(look, luts, {
-      format: "cube",
-      ...(size ? { size } : {}),
-    });
+    const { text, report } = exportColorLook(
+      { look, luts },
+      { format: "cube", ...(size ? { size } : {}) },
+    );
     expect(report.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
     const lutOps = colorLookOps(
       [{ id: "lut", effect: "grade.lut", params: {}, assets: { lut: "x" } }],
@@ -611,7 +611,7 @@ describe("exporting look 2", () => {
     );
     return maxDifference(
       applyOps(lutOps, CUBE),
-      applyOps(colorLookStackOps(look, luts), CUBE),
+      applyOps(colorLookStackOps({ look, luts }), CUBE),
     );
   };
 
@@ -631,12 +631,12 @@ describe("exporting look 2", () => {
     const linearLook = look2(linear.effects as ColorLook2["effects"], "cdl", {
       space: "linear-gamma-2.2",
     });
-    const exported = exportColorLook(linearLook, new Map(), { format: "cube" });
+    const exported = exportColorLook(linearLook, { format: "cube" });
     expect(exported.report.roundTrip!.colors).toBe(52 ** 3 + 256);
     if (exported.report.roundTrip!.maxCodes > 2)
       expect(exported.report.notes[0]).toMatch(/near black, in linear light/);
     else expect(exported.report.notes).toEqual([]);
-    const encoded = exportColorLook(curvesLook(), new Map(), {
+    const encoded = exportColorLook(curvesLook(), {
       format: "cube",
     });
     expect(encoded.report.roundTrip!.maxCodes).toBeLessThanOrEqual(2);
@@ -682,7 +682,7 @@ describe("exporting look 2", () => {
 
   it("a .cube at a partial strength is that mix of the look", () => {
     const look = curvesLook();
-    const { text } = exportColorLook(look, new Map(), {
+    const { text } = exportColorLook(look, {
       format: "cube",
       strength: 0.6,
     });
@@ -700,7 +700,7 @@ describe("exporting look 2", () => {
     const sets = blockPairs(cdl);
     const fit = fitColorLookModel(sets, "cdl", "encoded-srgb");
     const look = look2(fit.effects as ColorLook2["effects"], "cdl");
-    const { text, report } = exportColorLook(look, new Map(), { format: "cc" });
+    const { text, report } = exportColorLook(look, { format: "cc" });
     const parsed = parseCdlXml(text);
     expect(parsed.corrections).toHaveLength(1);
     const params = fit.effects[0]!.params as Record<string, number>;
@@ -713,7 +713,7 @@ describe("exporting look 2", () => {
     expect(report.notes).toHaveLength(1);
     for (const other of [curvesLook(), look1(MATRIX)])
       try {
-        exportColorLook(other, new Map(), { format: "cc" });
+        exportColorLook(other, { format: "cc" });
         expect.unreachable();
       } catch (error) {
         expect(passageDiagnostics(error)[0]!.code).toBe("comp-look-export");

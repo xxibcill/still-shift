@@ -33,7 +33,7 @@ import {
   colorSolverFrames,
   fitColorLook,
   fitColorLook2,
-  loadColorLookLuts,
+  loadColorLook,
   measureColorFrames,
   openColorClip,
   parseAnyColorLook,
@@ -1314,13 +1314,12 @@ describe("CGA2 A3 look 2", () => {
     const lookPath = join(folder, "graded.look.json");
     await writeFile(join(folder, "graded.cube"), cube!);
     await writeFile(lookPath, JSON.stringify(look));
-    const luts = await loadColorLookLuts(look, lookPath);
-    expect(luts.get("look-lut")!.path).toBe(join(folder, "graded.cube"));
+    const loaded = await loadColorLook(look, lookPath);
+    expect(loaded.luts.get("look-lut")!.path).toBe(join(folder, "graded.cube"));
     const path = join(root, "l2-lut-apply", "clip.composition.json");
     const report = await autoColorClip({
       input: before[0]!,
-      look,
-      lookLuts: luts,
+      look: loaded,
       engine: "grade",
       lookStrength: 1,
       writeComposition: path,
@@ -1348,7 +1347,7 @@ describe("CGA2 A3 look 2", () => {
     expect(validateComposition(composition).ok).toBe(true);
     // A changed table no longer matches its pin.
     await writeFile(join(folder, "graded.cube"), cube!.replace(/\n$/, "\n\n"));
-    await expect(loadColorLookLuts(look, lookPath)).rejects.toMatchObject({
+    await expect(loadColorLook(look, lookPath)).rejects.toMatchObject({
       diagnostics: [expect.objectContaining({ code: "comp-lut-checksum" })],
     });
   }, 300_000);

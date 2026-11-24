@@ -106,7 +106,7 @@ function compare(
   for (const [mode, adaptive] of modes) {
     // The grade engine applies the look as `look apply` and `auto-color` do.
     const gradePrefix = look
-      ? colorLookApplyEffects(look, AUTO_COLOR_LOOK_STRENGTH, undefined, {
+      ? colorLookApplyEffects(look, AUTO_COLOR_LOOK_STRENGTH, {
           closed: adaptive,
         })
       : [];

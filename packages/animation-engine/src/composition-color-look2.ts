@@ -305,13 +305,24 @@ export type ColorLookLut = {
   lut: CubeLut;
 };
 
-/** Read and verify a look-2 file's LUT assets (paths relative to the look). */
-export async function loadColorLookLuts(
+/** A look with its LUT assets read and verified (`loadColorLook`). */
+export type LoadedColorLook = {
+  look: AnyColorLook;
+  luts: ReadonlyMap<string, ColorLookLut>;
+};
+/** A loaded look, or a bare look (one with no LUT asset needs no loading). */
+export type ColorLookInput = AnyColorLook | LoadedColorLook;
+/** The look and its LUTs (none for a bare look). */
+export const loadedColorLook = (input: ColorLookInput): LoadedColorLook =>
+  "schemaVersion" in input ? { look: input, luts: new Map() } : input;
+
+/** Read and verify a look's LUT assets (paths relative to the look file). */
+export async function loadColorLook(
   look: AnyColorLook,
   lookPath: string,
-): Promise<Map<string, ColorLookLut>> {
+): Promise<LoadedColorLook> {
   const out = new Map<string, ColorLookLut>();
-  if (!isColorLook2(look) || !look.assets.length) return out;
+  if (!isColorLook2(look) || !look.assets.length) return { look, luts: out };
   const prepared = await prepareCompositionLuts(
     { assets: look.assets },
     dirname(resolve(lookPath)),
@@ -322,17 +333,17 @@ export async function loadColorLookLuts(
       path: prepared.assetPaths[asset.id]!,
       lut: prepared.luts.get(asset.id)!,
     });
-  return out;
+  return { look, luts: out };
 }
 
 const tablesOf = (luts: ReadonlyMap<string, ColorLookLut>) =>
   new Map([...luts].map(([id, entry]) => [id, entry.lut]));
 
-/** The look's ops at strength 1 (LUTs from `luts`). */
-export const colorLookStackOps = (
-  look: AnyColorLook,
-  luts: ReadonlyMap<string, ColorLookLut> = new Map(),
-): FloatGradeOp[] => colorLookOps(colorLookStack(look), tablesOf(luts));
+/** The look's ops at strength 1. */
+export function colorLookStackOps(input: ColorLookInput): FloatGradeOp[] {
+  const { look, luts } = loadedColorLook(input);
+  return colorLookOps(colorLookStack(look), tablesOf(luts));
+}
 
 /**
  * The grade-engine effects that apply a look at a 0–1 strength: the mix of
@@ -343,11 +354,11 @@ export const colorLookStackOps = (
  * carries its prepared table for the exact prediction.
  */
 export function colorLookApplyEffects(
-  look: AnyColorLook,
+  input: ColorLookInput,
   strength: number,
-  luts: ReadonlyMap<string, ColorLookLut> = new Map(),
   options: { closed?: boolean } = {},
 ): ColorCorrectionEffect[] {
+  const { look, luts } = loadedColorLook(input);
   const s = roundTo(Math.max(0, Math.min(1, strength)), 6);
   const stack = colorLookStack(look).map((effect) => {
     const lutId = effect.assets?.lut;
@@ -681,8 +692,7 @@ export type ColorLookExportReport = {
  * through CG5's CDL export (a look that is one encoded `grade.cdl`).
  */
 export function exportColorLook(
-  look: AnyColorLook,
-  luts: ReadonlyMap<string, ColorLookLut>,
+  input: ColorLookInput,
   options:
     | {
         format: "cube";
@@ -692,6 +702,7 @@ export function exportColorLook(
       }
     | { format: CdlFileKind },
 ): { text: string; report: ColorLookExportReport } {
+  const { look } = loadedColorLook(input);
   const stack = colorLookStack(look);
   const description = isColorLook2(look)
     ? {
@@ -715,7 +726,7 @@ export function exportColorLook(
         { path: "size" },
       );
     const strength = options.strength ?? 1;
-    const ops = colorLookStackOps(look, luts);
+    const ops = colorLookStackOps(input);
     // A partial strength is the mix of the look's output with its input.
     const mixed =
       strength === 1
