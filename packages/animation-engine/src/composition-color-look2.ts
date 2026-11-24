@@ -211,12 +211,17 @@ export const ColorLook2Schema = z
             .strict(),
         ),
         unmatchedShots: z.array(z.tuple([z.number().int(), z.number().int()])),
-        /** `lut` model: table nodes no sample touched, kept at model 3. */
+        /**
+         * `lut` model: table nodes no sample touched, kept at model 3, and
+         * the space model 3 was fitted in (the LUT is fitted once, on model
+         * 3's better space: its table maps encoded values either way).
+         */
         lut: z
           .object({
             size: z.number().int(),
             nodes: z.number().int(),
             filledFromModel3: z.number().int(),
+            baseSpace: z.enum(COLOR_LOOK_SPACES),
           })
           .strict()
           .optional(),
@@ -603,6 +608,7 @@ export async function fitColorLook2(
               size: COLOR_LOOK_LUT_SIZE,
               nodes: chosen.fit.lutFill.nodes,
               filledFromModel3: chosen.fit.lutFill.filled,
+              baseSpace: chosen.fit.lutFill.baseSpace,
             },
           }
         : {}),

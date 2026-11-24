@@ -23,6 +23,7 @@ import {
   autoColorDiffPaths,
   AutoColorReportSchema,
   CGA2_EQUIVALENCE_BOUND,
+  COLOR_LOOK_SPACES,
   colorGradeDiffImages,
   diffColorGrade,
   measureColorScopeFrames,
@@ -1302,6 +1303,12 @@ describe("CGA2 A3 look 2", () => {
     expect(look.fit.lut!.nodes).toBe(33 ** 3);
     // A pair this small leaves most of the table to model 3.
     expect(look.fit.lut!.filledFromModel3).toBeGreaterThan(33 ** 3 / 2);
+    // Fitted once, on model 3's better space; the table maps encoded values.
+    expect(look.space).toBe("encoded-srgb");
+    expect(COLOR_LOOK_SPACES).toContain(look.fit.lut!.baseSpace);
+    expect(
+      look.fit.candidates.filter((candidate) => candidate.model === "lut"),
+    ).toHaveLength(1);
     expect(look.effects).toEqual([
       {
         id: "look-lut",

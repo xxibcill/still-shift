@@ -277,7 +277,13 @@ _As built (2026-11-23):_
   `grade.cdl` power before the model and its inverse after, so it renders and
   exports exactly (the sRGB curve itself has no exact `grade.*` form).
   Linear-light fits are least squares in linear values and are worse on the
-  owner's pair for every model; both are recorded in `fit.candidates`.
+  owner's pair for every model; both are recorded in `fit.candidates`. The
+  LUT is the one exception: it is fitted once, as a correction of model 3 in
+  model 3's better space (recorded as `fit.lut.baseSpace`). Its table bakes
+  model 3's space wrapper and is corrected on encoded block means, so it maps
+  encoded sRGB to encoded sRGB either way and is one `encoded-srgb`
+  candidate. On the owner's pair an exploratory LUT on the linear-light base
+  was worse held out (1.81 against 1.56; local exploration, not committed).
 - **Owner's pair** (12 Flow clips, the owner's graded edit; 11 shots, 44
   pairs, 22.8 M pixels; local only), held-out mean per-pixel RMS (block):
   matrix 2.285 (1.81) encoded / 3.34 linear, CDL 2.13 (1.64) / 2.98,

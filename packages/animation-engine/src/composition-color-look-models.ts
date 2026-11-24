@@ -96,7 +96,12 @@ export type ColorLookModelFit = {
   /** The fitted table of a `lut` model. */
   lut?: CubeLut;
   /** `lut` only: table nodes with no sample nearby, kept at model 3. */
-  lutFill?: { nodes: number; filled: number };
+  lutFill?: {
+    nodes: number;
+    filled: number;
+    /** The space model 3 was fitted in (the table itself maps encoded). */
+    baseSpace: ColorLookSpace;
+  };
 };
 
 // --- spaces ---------------------------------------------------------------------
@@ -961,7 +966,7 @@ export function fitColorLookLut(
       },
     ],
     lut: fitted,
-    lutFill: { nodes: total, filled },
+    lutFill: { nodes: total, filled, baseSpace: base.space },
   };
 }
 

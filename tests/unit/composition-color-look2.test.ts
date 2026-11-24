@@ -295,6 +295,8 @@ describe("look 2 models", () => {
     expect(fit.lutFill!.nodes).toBe(nodes);
     expect(fit.lutFill!.filled).toBeGreaterThan(nodes / 2);
     expect(fit.lutFill!.filled).toBeLessThan(nodes);
+    expect(fit.space).toBe("encoded-srgb");
+    expect(fit.lutFill!.baseSpace).toBe("encoded-srgb");
     // The white node is far from every sample: model 3 exactly.
     const ops = colorLookModelOps(base);
     let white: Rgb = [1, 1, 1];
