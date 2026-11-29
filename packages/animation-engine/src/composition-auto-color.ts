@@ -100,6 +100,8 @@ export type AutoColorRequest = ColorFrameOptions & {
    * the float `grade.*` run (solver 2). Default: `legacy` until A6.
    */
   engine?: ColorEngine | undefined;
+  /** Opt-in highlight roll-off for adaptive corrections with the grade engine. */
+  protectHighlights?: boolean | undefined;
   /**
    * Legacy only: write report 2 with the scopes block (grade reports always
    * have it). Default false, so legacy reports stay report 1 byte for byte.
@@ -581,6 +583,12 @@ export async function autoColorClip(
   );
   const adaptive = request.adaptive ?? !request.look;
   const engine = request.engine ?? DEFAULT_COLOR_ENGINE;
+  if (request.protectHighlights && (engine !== "grade" || !adaptive))
+    passageError(
+      "comp-auto-color-highlight-protection",
+      "--protect-highlights true requires --engine grade and adaptive correction",
+      { path: "protect-highlights" },
+    );
   if (engine === "grade" && request.scopes === false)
     passageError(
       "comp-auto-color-scopes",
@@ -672,6 +680,7 @@ export async function autoColorClip(
       strength,
       engine,
       prefix: effects,
+      protectHighlights: request.protectHighlights,
       // A look measured from a graded edit supplies the solver's targets.
       ...(request.look?.targets ? { targets: request.look.targets } : {}),
     });

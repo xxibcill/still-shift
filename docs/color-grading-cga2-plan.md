@@ -1,9 +1,10 @@
 # CGA2: automatic color on the grade engine
 
 Date: 2026-11-23, against `main` a47fa6d0 (CG0–CG6 merged). Status
-(2026-11-24): **A0–A3 merged on `main`**: A0–A1 as PR #80 (1d52bc5e), A2 as
+(2026-11-29): **A0–A3 merged on `main`**: A0–A1 as PR #80 (1d52bc5e), A2 as
 PR #82 (b99b5d22), A3 as PR #83 (f25220fa). `--engine grade` is opt-in; the
-default stays `legacy` until A6. A4–A6 are not started. Approved (owner: "start
+default stays `legacy` until A6. A4 started on `codex/cga2-a4` with highlight
+protection (2026-11-29). A5–A6 have yet to start. Approved (owner: "start
 implement", 2026-11-23); the owner decided the default engine, the equivalence
 gate and skin protection; three decisions remain. The plan itself (commit
 `7b4aefd5`) changed no package source and rendered nothing; the as-built notes
@@ -333,6 +334,18 @@ _As built (2026-11-23):_
 The owner clips' median luma moves ≤ 0.02, skin-line deviation does not grow,
 and clipped pixels stay ≤ the CGA budget. Each change can be switched off with a
 flag, and its effect is recorded per clip.
+
+_As built, highlight protection (2026-11-29):_ `comp auto-color --engine grade
+--protect-highlights true` tries a `grade.tonal` high soft clip at 0.9 when
+the proposed adaptive grade exceeds the existing 0.3% added-clipping budget.
+A neutral key closes any preceding qualifier so the roll-off covers all hues.
+The solver retains the roll-off when the prediction fits the budget and uses
+the existing scale-back otherwise. This option defaults off for comparison
+against the A0–A3 baseline. On the synthetic fixture, `colorBoost` stays at
+0.6903 (0.2912 after scale-back), with zero added clipping and a median-luma
+difference of 0.000244 between the two corrections. The owner footage and the
+remaining A4 changes are pending. See the
+[CGA2 results](./color-grading-cga2-results.json).
 
 ### A5: Per-shot and temporal correction (optional, 2–3 days)
 

@@ -504,6 +504,7 @@ export async function runColorCommand(
       "contrast",
       "saturation",
       "white-balance",
+      "protect-highlights",
       "write-composition",
       "report",
       "frames",
@@ -533,6 +534,7 @@ export async function runColorCommand(
         ...(lookLuts ? { lookLuts } : {}),
         // With a look, adaptive corrections run only when asked for.
         adaptive: flag(values, "adaptive") ?? (look ? explicitToggle : true),
+        protectHighlights: flag(values, "protect-highlights"),
         toggles: Object.fromEntries(
           Object.entries(toggles).filter(([, value]) => value !== undefined),
         ),

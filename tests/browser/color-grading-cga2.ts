@@ -9,6 +9,7 @@
  * bound).
  * CGA2 A3: the same for look 2 — a matrix-curves look at 60% (a strength key
  * over a mixer and curves) and a LUT look (a pinned `lut` asset).
+ * CGA2 A4: highlight roll-off after a skin-keyed vibrance correction.
  *
  *   pnpm test:browser:color-grading-cga2
  */
@@ -33,6 +34,7 @@ import {
   CGA_SYNTHETIC,
   cgaDegrade,
   cgaDegradeAll,
+  cgaHighlightProtectionFrame,
   cgaLookDocument,
   cgaReferenceFrames,
   writeCgaClip,
@@ -78,6 +80,7 @@ const cacheDirectory = join(work, "media-cache");
 try {
   for (const [name, fixture] of Object.entries(FIXTURES))
     await fixtureParity(name, fixture);
+  await highlightParity();
   await lookParity();
   console.log("CGA2 render parity: ok");
 } finally {
@@ -109,6 +112,28 @@ async function fixtureParity(name: string, fixture: Fixture) {
       report.effects.some((effect) => "master" in effect.params),
       "the S-curve is rendered",
     );
+  await renderParity(name, input, composition, report);
+}
+
+async function highlightParity() {
+  const name = "highlight-roll-off";
+  const frame = cgaHighlightProtectionFrame();
+  const input = join(work, `${name}.mkv`);
+  await writeCgaClip(
+    input,
+    Array<Uint8Array>(CGA_SYNTHETIC.frameCount).fill(frame),
+  );
+  const composition = join(work, `${name}.composition.json`);
+  const report = await autoColorClip({
+    input,
+    writeComposition: composition,
+    engine: "grade",
+    cacheDirectory,
+    protectHighlights: true,
+    toggles: { exposure: false, contrast: false, whiteBalance: false },
+  });
+  assert.equal(report.effects.at(-1)?.effect, "grade.tonal");
+  assert.equal(report.change.clippedFraction, 0);
   await renderParity(name, input, composition, report);
 }
 

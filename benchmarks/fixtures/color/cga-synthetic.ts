@@ -22,6 +22,17 @@ export const CGA_SYNTHETIC = {
   fps: 24,
 } as const;
 
+/** A warm highlight near clipping over quiet midtones that need vibrance. */
+export function cgaHighlightProtectionFrame(): Uint8Array {
+  const { width, height } = CGA_SYNTHETIC;
+  const frame = new Uint8Array(width * height * 4);
+  const highlight = [252, 240, 225, 255],
+    midtone = [113, 116, 120, 255];
+  for (let pixel = 0; pixel < width * height; pixel++)
+    frame.set(pixel % width < 8 ? highlight : midtone, pixel * 4);
+  return frame;
+}
+
 /** Encoded-sRGB colors (0–1) of the patch grid, six columns per row. */
 const NEUTRALS = [0.01, 0.06, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97];
 const hsv = (h: number, s: number, v: number) => {

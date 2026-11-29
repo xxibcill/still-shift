@@ -61,7 +61,11 @@ still hold before relying on them.
   and `auto-color --engine grade --diff`, `look fit --engine grade` (matrix+curves, 1.84 held out),
   `look apply` and `look export --cube` on owner clips (local only). CGA2 grades in the legacy working
   space only (CG7 is merged; color-managed compositions are refused, not predicted).
-  **Next:** A4. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
+  **A4 started (2026-11-29):** `codex/cga2-a4` adds opt-in highlight roll-off for
+  adaptive grade. On the synthetic fixture it keeps full `colorBoost` (0.6903
+  versus 0.2912 with scale-back) within the existing clipping budget. Remaining
+  A4 work includes white balance, contrast, zone exposure, regional sampling,
+  banding and owner-clip verification. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
   opt-in recommendation), CGA visual review (A6 sheets).
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
@@ -164,6 +168,18 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-11-29 — Start CGA2 A4 with highlight protection
+
+- **Agent / branch:** Codex on `codex/cga2-a4` (from GitHub `main` `2ec6f6a0`).
+- **Done:** `comp auto-color --engine grade --protect-highlights true` tries
+  a `grade.tonal` knee before scaling down adaptive corrections. The saved
+  composition and report carry the roll-off and its measured clipping.
+- **Results:** the synthetic fixture restores `colorBoost` from 0.2912 to
+  0.6903 with zero added clipping. Details and local verification in
+  [CGA2 results](./color-grading-cga2-results.json).
+- **Open / next:** Bradford white balance and remaining A4 checks on owner
+  footage, then A6 review. [A4 plan](./color-grading-cga2-plan.md#a4-engine-only-solver-improvements).
 
 ### 2026-11-24 — Color grading status reconciled with `main`
 

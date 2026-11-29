@@ -86,6 +86,8 @@ export type ColorSolveOptions = ColorSolveSettings & {
   targets?: ColorSolveTargets | undefined;
   /** Effects to emit: CGA's 8-bit `color.*` or `grade.*` (CGA2); default `DEFAULT_COLOR_ENGINE`. */
   engine?: ColorEngine | undefined;
+  /** Try a highlight roll-off before scaling back a grade-engine correction. */
+  protectHighlights?: boolean | undefined;
 };
 type SolverTargets = {
   midtoneRange: readonly [number, number];
@@ -177,6 +179,8 @@ export const COLOR_SOLVER_LIMITS = {
   vibranceMax: 80,
   /** Extra clipped share a correction may add before it is scaled back. */
   clippedBudget: 0.003,
+  /** Only channel values above this knee are changed by highlight protection. */
+  highlightKnee: 0.9,
 } as const;
 
 const round = (value: number, digits = 4) => roundTo(value, digits);
@@ -510,6 +514,28 @@ export function colorSolverFrames(
   };
 }
 
+/** Close any existing key so the highlight roll-off covers all hues. */
+function withHighlightRollOff(
+  effects: readonly ColorCorrectionEffect[],
+  prefix: readonly ColorCorrectionEffect[],
+): ColorCorrectionEffect[] {
+  const hasKey = (effect: ColorCorrectionEffect) =>
+    effect.effect === "grade.key";
+  const protectedEffects = [...effects];
+  if (effects.some(hasKey) || prefix.some(hasKey))
+    protectedEffects.push({
+      id: "auto-highlight-key-end",
+      effect: "grade.key",
+      params: {},
+    });
+  protectedEffects.push({
+    id: "auto-highlight-roll-off",
+    effect: "grade.tonal",
+    params: { softClipHigh: COLOR_SOLVER_LIMITS.highlightKnee },
+  });
+  return protectedEffects;
+}
+
 /**
  * Solve one static correction from frames (straight RGBA8 of one width),
  * optionally after a fixed `prefix` (e.g. a look) that is applied first.
@@ -542,22 +568,22 @@ export function solveColorCorrection(
   const targets = solverTargets(options.targets);
   const prefix = options.prefix ?? [];
   const engine = options.engine ?? DEFAULT_COLOR_ENGINE;
+  const protectHighlights = engine === "grade" && options.protectHighlights;
   const forEngine = (effects: readonly ColorCorrectionEffect[]) =>
     engineEffects(engine, effects);
-  const measure = (effects: readonly ColorCorrectionEffect[]) =>
+  const measureEffects = (effects: readonly ColorCorrectionEffect[]) =>
     measureColorFrames(
       {
         frames: frames.map((frame) => ({
           ordinal: frame.ordinal,
-          rgba: applyColorEffects(
-            [...prefix, ...forEngine(effects)],
-            frame.rgba,
-          ),
+          rgba: applyColorEffects([...prefix, ...effects], frame.rgba),
         })),
         width: width,
       },
       { step: 1 },
     );
+  const measure = (effects: readonly ColorCorrectionEffect[]) =>
+    measureEffects(forEngine(effects));
   const source = measure([]);
   let scale = 1;
   const decisions: ColorSolveDecision[] = [];
@@ -580,11 +606,33 @@ export function solveColorCorrection(
       toggles.saturation,
       targets,
     );
-    const solved = [...balance, ...tone, ...vivid];
-    const predicted = measure(solved);
-    const effects = forEngine(solved);
-    const added = predicted.clippedFraction - source.clippedFraction;
-    const over = added > COLOR_SOLVER_LIMITS.clippedBudget && effects.length;
+    let effects = forEngine([...balance, ...tone, ...vivid]);
+    let predicted = measureEffects(effects);
+    let added = predicted.clippedFraction - source.clippedFraction;
+    const budget = COLOR_SOLVER_LIMITS.clippedBudget;
+    if (protectHighlights && added > budget && effects.length) {
+      const protectedEffects = withHighlightRollOff(effects, prefix);
+      const protectedResult = measureEffects(protectedEffects);
+      const protectedAdded =
+        protectedResult.clippedFraction - source.clippedFraction;
+      if (protectedAdded <= budget) {
+        const knee = COLOR_SOLVER_LIMITS.highlightKnee;
+        decisions.push({
+          correction: "clipping",
+          applied: true,
+          reason: `highlight roll-off at ${knee} kept corrections at ×${round(scale, 3)} within the ${budget * 100}% added clipping budget`,
+          values: {
+            softClipHigh: knee,
+            addedClippedBefore: round(added, 6),
+            addedClipped: round(protectedAdded, 6),
+          },
+        });
+        effects = protectedEffects;
+        predicted = protectedResult;
+        added = protectedAdded;
+      }
+    }
+    const over = added > budget && effects.length;
     if (over && attempt < 4) {
       decisions.push({
         correction: "clipping",

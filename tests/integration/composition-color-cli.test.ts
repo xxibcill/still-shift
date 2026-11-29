@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { runCli } from "../../tools/still-shift-cli/src/cli.ts";
 import {
   cgaDegrade,
+  cgaHighlightProtectionFrame,
   cgaReferenceFrames,
   writeCgaClip,
 } from "../../benchmarks/fixtures/color/cga-synthetic.ts";
@@ -264,6 +265,66 @@ describe("CGA2 A2 CLI: --scopes and --diff", () => {
     expect(failure(result.stderr).diagnostics[0]).toMatchObject({
       code: "comp-program-option",
       path: "scopes",
+    });
+  });
+});
+
+describe("CGA2 A4 CLI: highlight protection", () => {
+  it("writes the measured highlight roll-off into the editable grade", async () => {
+    const input = join(root, "a4-highlights.mkv");
+    const composition = join(root, "a4-highlights.composition.json");
+    const frame = cgaHighlightProtectionFrame();
+    await writeCgaClip(input, [frame, frame, frame]);
+    const result = await run([
+      "auto-color",
+      "--input",
+      input,
+      "--write-composition",
+      composition,
+      "--engine",
+      "grade",
+      "--protect-highlights",
+      "true",
+      "--exposure",
+      "false",
+      "--contrast",
+      "false",
+      "--white-balance",
+      "false",
+    ]);
+    expect(result.code, result.stderr).toBe(0);
+    const rollOff = { effect: "grade.tonal", params: { softClipHigh: 0.9 } };
+    expect(JSON.parse(result.stdout).effects.at(-1)).toMatchObject(rollOff);
+    const saved = JSON.parse(await readFile(composition, "utf8"));
+    expect(saved.layers[0].effects.at(-1)).toMatchObject(rollOff);
+    const report = JSON.parse(
+      await readFile(
+        join(root, "a4-highlights.composition.auto-color.json"),
+        "utf8",
+      ),
+    );
+    expect(report.change.clippedFraction).toBe(0);
+    expect(report.decisions.at(-1)).toMatchObject({
+      correction: "clipping",
+      applied: true,
+      values: { addedClipped: 0 },
+    });
+  });
+
+  it("rejects highlight protection with the legacy engine before opening media", async () => {
+    const result = await run([
+      "auto-color",
+      "--input",
+      join(root, "missing.mkv"),
+      "--write-composition",
+      join(root, "legacy-highlights.json"),
+      "--protect-highlights",
+      "true",
+    ]);
+    expect(result.code).not.toBe(0);
+    expect(failure(result.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-auto-color-highlight-protection",
+      path: "protect-highlights",
     });
   });
 });

@@ -763,5 +763,43 @@
       "rendering the owner clips with look 2 (the selected look's render equals its prediction on the synthetic fixtures, Canvas and WebGL2)",
       "visual review of any look-2 result"
     ]
+  },
+  "a4": {
+    "date": "2026-11-29",
+    "base": "2ec6f6a0",
+    "status": "In progress. This slice implements highlight protection.",
+    "highlightProtection": {
+      "option": "comp auto-color --engine grade --protect-highlights true",
+      "fixture": "cgaHighlightProtectionFrame: a warm highlight stripe covers 8 of 96 columns over low-saturation midtones; vibrance is the only adaptive correction enabled",
+      "addedClippingBudget": 0.003,
+      "fullCorrectionAddedClippingWithoutRollOff": 0.083333,
+      "scaleBack": {
+        "colorBoost": 0.2912,
+        "addedClipped": 0,
+        "medianLuma": 0.452991
+      },
+      "rollOff": {
+        "knee": 0.9,
+        "colorBoost": 0.6903,
+        "addedClipped": 0,
+        "medianLuma": 0.452747
+      }
+    },
+    "failedAttempts": [
+      "A sandboxed Vitest run could not create the worktree's node_modules/.vite-temp; reran with write access.",
+      "The first test highlight started at red code 251 and did not cross the clipping threshold after vibrance. Raising it to 252 and increasing chroma reproduced scale-back.",
+      "The first browser run passed the four existing fixtures, then the new fixture supplied three frames where the harness requested twelve (comp-media-provenance). The fixture now uses the existing frame count."
+    ],
+    "verification": {
+      "toolchain": "pnpm toolchain:check passed with the pinned versions",
+      "unitAndCli": "composition-color-engine 22/22 and composition-color-cli 10/10, including CLI option validation and effect/report persistence",
+      "integration": "composition-color 39/39, including legacy reports and CGA2 equivalence fixtures",
+      "checkFast": "pnpm check:fast passed (486 files, 5,086 unit tests)",
+      "browser": "pnpm test:browser:color-grading-cga2 passed on rerun: seven fixtures, zero RGB channels off on both Canvas and WebGL2"
+    },
+    "notRun": [
+      "Owner-clip A4 acceptance and visual review",
+      "The full runtime and release tiers"
+    ]
   }
 }
