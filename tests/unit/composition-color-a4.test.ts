@@ -135,4 +135,40 @@ describe("CGA2 A4 solver", () => {
     expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
     expect(Math.max(...steps)).toBeLessThanOrEqual(2);
   });
+
+  it("reports how the highlight roll-off lowers source white", () => {
+    const rgba = Uint8Array.from(
+      Array.from({ length: 100 }, (_, i) =>
+        i < 10
+          ? [255, 255, 255, 255]
+          : i < 30
+            ? [252, 240, 225, 255]
+            : [113, 116, 120, 255],
+      ).flat(),
+    );
+    const solved = solveColorCorrection(chart(rgba), {
+      engine: "grade",
+      exposure: false,
+      contrast: false,
+      whiteBalance: false,
+      protectHighlights: true,
+    });
+    expect(solved.effects.at(-1)?.id).toBe("auto-highlight-roll-off");
+    const decision = solved.decisions.find(
+      ({ correction, values }) =>
+        correction === "clipping" && values?.softClipHigh !== undefined,
+    )!;
+    expect(decision.values).toMatchObject({
+      whitePeak: 0.9632,
+      sourceClipped: 0.1,
+    });
+    // Source clipping the roll-off removed shows as a negative addition.
+    expect(decision.values!.addedClipped).toBeLessThan(0);
+    expect(decision.values!.highlightLuma).toBeLessThan(
+      decision.values!.highlightLumaBefore!,
+    );
+    expect(decision.reason).toContain("white 1 → 0.9632");
+    const white = applyColorEffects(solved.effects, rgba)[0]!;
+    expect(Math.abs(white - 0.9632 * 255)).toBeLessThanOrEqual(1);
+  });
 });

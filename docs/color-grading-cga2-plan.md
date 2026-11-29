@@ -343,7 +343,12 @@ The solver retains the roll-off when the prediction fits the budget and uses
 the existing scale-back otherwise. This option defaults off for comparison
 against the A0–A3 baseline. On the synthetic fixture, `colorBoost` stays at
 0.6903 (0.2912 after scale-back), with zero added clipping and a median-luma
-difference of 0.000244 between the two corrections.
+difference of 0.000244 between the two corrections. The roll-off also lowers
+highlights the correction did not raise: source white lands at 0.9632. After
+the PR #87 review, the decision records that white level, the source clipped
+share and the 99.5% luma before and after the roll-off. A negative
+`addedClipped` means the roll-off removed source clipping. Whether to keep a
+fixed 0.9 knee is part of the A6 visual review.
 
 The remaining A4 options are independently opt-in. Bradford uses the trusted
 automatic gain estimate or a known neutral rectangle measured after any look

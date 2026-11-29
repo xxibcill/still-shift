@@ -172,6 +172,15 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-11-29 — Address the PR #87 review
+
+- **Agent / branch:** Claude Code on `codex/cga2-a4` (from `3d2da084`).
+- **Done:** F1: the highlight roll-off decision records `whitePeak` (source
+  white 1 → 0.9632), the source clipped share and the 99.5% luma before and
+  after, so a negative `addedClipped` reads as removed source clipping.
+- **Open / next:** the fixed 0.9 knee dims source whites. The owner decides
+  whether to keep it at A6. [PR #87 review](https://github.com/xxibcill/still-shift/pull/87#pullrequestreview-6102674994).
+
 ### 2026-11-29 — Open the CGA2 A4 pull request
 
 - **Agent / branch:** Codex on `codex/cga2-a4`.

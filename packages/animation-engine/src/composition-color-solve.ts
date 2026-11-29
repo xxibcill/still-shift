@@ -778,14 +778,25 @@ export function solveColorCorrection(
         protectedResult.clippedFraction - source.clippedFraction;
       if (protectedAdded <= budget) {
         const knee = COLOR_SOLVER_LIMITS.highlightKnee;
+        // The roll-off also lowers highlights the correction did not raise,
+        // so the decision states where source white lands and how far the
+        // brightest luma moves. A negative `addedClipped` is source clipping
+        // the roll-off removed, not clipping it avoided.
+        const whitePeak = round(knee + (1 - knee) * (1 - Math.exp(-1)));
+        const highlightBefore = predicted.luma.p995,
+          highlightAfter = protectedResult.luma.p995;
         decisions.push({
           correction: "clipping",
           applied: true,
-          reason: `highlight roll-off at ${knee} kept corrections at ×${round(scale, 3)} within the ${budget * 100}% added clipping budget`,
+          reason: `highlight roll-off at ${knee} kept corrections at ×${round(scale, 3)} within the ${budget * 100}% added clipping budget; it also lowers source highlights (white 1 → ${whitePeak}, 99.5% luma ${highlightBefore} → ${highlightAfter})`,
           values: {
             softClipHigh: knee,
+            whitePeak,
+            sourceClipped: round(source.clippedFraction, 6),
             addedClippedBefore: round(added, 6),
             addedClipped: round(protectedAdded, 6),
+            highlightLumaBefore: highlightBefore,
+            highlightLuma: highlightAfter,
           },
         });
         effects = protectedEffects;

@@ -467,8 +467,12 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   `--engine grade`) tries a `grade.tonal` highlight roll-off before reducing
   the strength of adaptive corrections. It applies only when the predicted
   grade exceeds the 0.3% added-clipping budget, and keeps the roll-off when
-  the new prediction fits the budget. The knee is 0.9 on each channel, and the
-  report records the knee and clipped fractions. When using a look, enable
+  the new prediction fits the budget. The knee is 0.9 on each channel, so the
+  roll-off also lowers highlights the correction did not raise: source white
+  (1.0) lands at 0.9632 (about 246 of 255). The report records the knee, that
+  white level (`whitePeak`), the source clipped share, the added clipped share
+  before and after (negative when the roll-off removed source clipping), and
+  the 99.5% luma before and after. When using a look, enable
   adaptive correction with `--adaptive true` or a correction switch.
 - **`--white-balance-model adaptation`** uses `grade.white-balance` for
   Bradford adaptation to D65. Automatic estimation uses the same conservative
