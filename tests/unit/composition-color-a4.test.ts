@@ -136,6 +136,43 @@ describe("CGA2 A4 solver", () => {
     expect(Math.max(...steps)).toBeLessThanOrEqual(2);
   });
 
+  it("refuses options it would otherwise ignore", () => {
+    const source = chart(Uint8Array.from([120, 110, 100, 255]));
+    const neutralSample = {
+      region: { x: 0, y: 0, width: 1, height: 1 },
+      pixels: 1,
+      linearMean: [0.2, 0.18, 0.15] as [number, number, number],
+    };
+    for (const [options, message] of [
+      [{ engine: "legacy", protectHighlights: true }, /protectHighlights/],
+      [{ engine: "legacy", lumaContrast: true }, /lumaContrast/],
+      [{ engine: "legacy", zoneExposure: true }, /zoneExposure/],
+      [{ engine: "legacy", whiteBalanceModel: "adaptation" }, /adaptation/],
+      [{ engine: "legacy", neutralSample }, /neutralSample/],
+      [
+        { engine: "grade", whiteBalanceModel: "gains", neutralSample },
+        /requires whiteBalanceModel "adaptation"/,
+      ],
+      [
+        { engine: "grade", whiteBalance: false, neutralSample },
+        /requires enabled white balance/,
+      ],
+    ] as const)
+      expect(() =>
+        solveColorCorrection(source, options as ColorSolveOptions),
+      ).toThrow(message);
+    // Switched-off options and the default model stay accepted on legacy.
+    expect(() =>
+      solveColorCorrection(source, {
+        engine: "legacy",
+        protectHighlights: false,
+        lumaContrast: false,
+        zoneExposure: false,
+        whiteBalanceModel: "gains",
+      }),
+    ).not.toThrow();
+  });
+
   it("reports how the highlight roll-off lowers source white", () => {
     const rgba = Uint8Array.from(
       Array.from({ length: 100 }, (_, i) =>

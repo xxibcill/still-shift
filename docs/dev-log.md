@@ -178,6 +178,9 @@ still hold before relying on them.
 - **Done:** F1: the highlight roll-off decision records `whitePeak` (source
   white 1 → 0.9632), the source clipped share and the 99.5% luma before and
   after, so a negative `addedClipped` reads as removed source clipping.
+  F2: `solveColorCorrection` throws for grade-only options under the legacy
+  engine, and for `neutralSample` with `whiteBalanceModel: "gains"` or with
+  white balance off, instead of silently dropping them.
 - **Open / next:** the fixed 0.9 knee dims source whites. The owner decides
   whether to keep it at A6. [PR #87 review](https://github.com/xxibcill/still-shift/pull/87#pullrequestreview-6102674994).
 

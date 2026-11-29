@@ -719,6 +719,29 @@ export function solveColorCorrection(
   const targets = solverTargets(options.targets);
   const prefix = options.prefix ?? [];
   const engine = options.engine ?? DEFAULT_COLOR_ENGINE;
+  // Refuse grade-only options the solver would otherwise drop silently, so a
+  // direct caller never gets a different correction than it asked for.
+  if (engine !== "grade")
+    for (const [enabled, name] of [
+      [options.protectHighlights, "protectHighlights"],
+      [
+        options.whiteBalanceModel === "adaptation",
+        'whiteBalanceModel "adaptation"',
+      ],
+      [options.neutralSample, "neutralSample"],
+      [options.lumaContrast, "lumaContrast"],
+      [options.zoneExposure, "zoneExposure"],
+    ] as const)
+      if (enabled)
+        throw Error(`comp-auto-color: ${name} requires the grade engine`);
+  if (options.neutralSample && options.whiteBalanceModel === "gains")
+    throw Error(
+      'comp-auto-color: neutralSample requires whiteBalanceModel "adaptation"',
+    );
+  if (options.neutralSample && !toggles.whiteBalance)
+    throw Error(
+      "comp-auto-color: neutralSample requires enabled white balance",
+    );
   const protectHighlights = engine === "grade" && options.protectHighlights;
   const adaptation =
     engine === "grade" &&
