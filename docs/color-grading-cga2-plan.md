@@ -1,9 +1,10 @@
 # CGA2: automatic color on the grade engine
 
 Date: 2026-11-23, against `main` a47fa6d0 (CG0–CG6 merged). Status
-(2026-11-24): **A0–A3 merged on `main`**: A0–A1 as PR #80 (1d52bc5e), A2 as
+(2026-11-29): **A0–A3 merged on `main`**: A0–A1 as PR #80 (1d52bc5e), A2 as
 PR #82 (b99b5d22), A3 as PR #83 (f25220fa). `--engine grade` is opt-in; the
-default stays `legacy` until A6. A4–A6 are not started. Approved (owner: "start
+default stays `legacy` until A6. A4 is implemented on `codex/cga2-a4`
+(2026-11-29). A5–A6 have yet to start. Approved (owner: "start
 implement", 2026-11-23); the owner decided the default engine, the equivalence
 gate and skin protection; three decisions remain. The plan itself (commit
 `7b4aefd5`) changed no package source and rendered nothing; the as-built notes
@@ -333,6 +334,45 @@ _As built (2026-11-23):_
 The owner clips' median luma moves ≤ 0.02, skin-line deviation does not grow,
 and clipped pixels stay ≤ the CGA budget. Each change can be switched off with a
 flag, and its effect is recorded per clip.
+
+_As built, highlight protection (2026-11-29):_ `comp auto-color --engine grade
+--protect-highlights true` tries a `grade.tonal` high soft clip at 0.9 when
+the proposed adaptive grade exceeds the existing 0.3% added-clipping budget.
+A neutral key closes any preceding qualifier so the roll-off covers all hues.
+The solver retains the roll-off when the prediction fits the budget and uses
+the existing scale-back otherwise. This option defaults off for comparison
+against the A0–A3 baseline. On the synthetic fixture, `colorBoost` stays at
+0.6903 (0.2912 after scale-back), with zero added clipping and a median-luma
+difference of 0.000244 between the two corrections. The roll-off also lowers
+highlights the correction did not raise: source white lands at 0.9632. After
+the PR #87 review, the decision records that white level, the source clipped
+share and the 99.5% luma before and after the roll-off. A negative
+`addedClipped` means the roll-off removed source clipping. Whether to keep a
+fixed 0.9 knee is part of the A6 visual review.
+
+The remaining A4 options are independently opt-in. Bradford uses the trusted
+automatic gain estimate or a known neutral rectangle measured after any look
+through the same pixel sampler as the CG3 scopes. The tungsten fixture corrects
+to within one red-to-blue code. Luma-only contrast keeps channel differences
+through the S-curve within one code on the fixture. Zone exposure leaves input
+luma at or above 0.85 untouched during the exposure stage and skips high-key
+clips. The gradual roll-off kept 420 neutral ramps monotone with no jump above
+two codes. A trial with forced level slope 1.45 produced nine three-code jumps
+on the zoned stress fixture, so the 1.3× cap stays.
+
+For the owner-clip check the verified combined profile enabled highlight
+protection, Bradford, luma-only contrast, and zoned exposure. The explicit
+neutral sampler has its own tungsten fixture and needs a designated patch.
+Luma and clipping compare with the adaptive stage's input (the raw clip or the
+look-only render). Skin hue is recorded relative to both the vectorscope line
+and the matched shots of the owner's graded edit. The latter is the restoration
+target on reference fixtures, since a deliberate grade can place skin off the
+generic line. The automatic profile met the luma, clipping, and skin checks
+on all 12 raw clips. In the supplementary look-plus-auto test, luma and
+clipping met their bounds relative to the look alone, while the vectorscope
+deviation grew on two clips and the error to the matched edit grew on one.
+Clip-level data and exceptions are in the
+[CGA2 results](./color-grading-cga2-results.json). Owner visual review is A6.
 
 ### A5: Per-shot and temporal correction (optional, 2–3 days)
 

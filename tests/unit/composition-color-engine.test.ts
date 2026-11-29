@@ -13,11 +13,16 @@ import {
   gradeEngineEffects,
   gradeRunOps,
   skinProtectionKey,
+  solveColorCorrection,
   solverEquivalence,
   type ColorCorrectionEffect,
 } from "@still-shift/animation-engine";
 import { effectCurveIssue } from "@still-shift/scene-contract";
-import { CGA_LOOK_MATRIX } from "../../benchmarks/fixtures/color/cga-synthetic.ts";
+import {
+  CGA_LOOK_MATRIX,
+  CGA_SYNTHETIC,
+  cgaHighlightProtectionFrame,
+} from "../../benchmarks/fixtures/color/cga-synthetic.ts";
 import { decodeCompositionRgbaPng } from "../../packages/animation-engine/src/composition-media-color.ts";
 import { whiteBalanceGains } from "../../packages/renderer-core/src/composition/render/grade-effects.ts";
 import { floatGradeBytes } from "../../packages/renderer-core/src/composition/render/float-grade.ts";
@@ -37,6 +42,56 @@ const both = (effect: ColorCorrectionEffect) => {
   const grade = applyColorEffects(engineEffects("grade", [effect]), CUBE);
   return colorDifference([legacy], [grade], WIDTH);
 };
+
+describe("CGA2 highlight protection", () => {
+  it("rolls off bright channels after the skin key and keeps the full vibrance correction", () => {
+    const rgba = cgaHighlightProtectionFrame();
+    const input = {
+      width: CGA_SYNTHETIC.width,
+      frames: [{ ordinal: 0, rgba }],
+    };
+    const options = {
+      engine: "grade",
+      exposure: false,
+      contrast: false,
+      whiteBalance: false,
+    } as const;
+    const unprotected = solveColorCorrection(input, options);
+    const protectedResult = solveColorCorrection(input, {
+      ...options,
+      protectHighlights: true,
+    });
+    expect(protectedResult.effects.map(({ effect }) => effect)).toEqual([
+      "grade.key",
+      "grade.primary",
+      "grade.key",
+      "grade.tonal",
+    ]);
+    const midtone = rgba.slice(-4);
+    const noHighlights = { width: 1, frames: [{ ordinal: 0, rgba: midtone }] };
+    const fullCorrection = solveColorCorrection(noHighlights, options);
+    const fullBoost = fullCorrection.effects[1]!.params.colorBoost;
+    expect(protectedResult.effects[1]!.params.colorBoost).toBe(fullBoost);
+    expect(unprotected.effects[1]!.params.colorBoost).toBeLessThan(
+      fullBoost as number,
+    );
+    expect(protectedResult.predicted.clippedFraction).toBe(0);
+    const output = applyColorEffects(protectedResult.effects, rgba);
+    expect(output[0]).toBeLessThan(rgba[0]!);
+    expect(output.slice(-4)).toEqual(
+      applyColorEffects(protectedResult.effects.slice(0, 2), midtone),
+    );
+    expect(
+      solveColorCorrection(input, { ...options, protectHighlights: false }),
+    ).toEqual(unprotected);
+    expect(
+      solveColorCorrection(noHighlights, {
+        ...options,
+        protectHighlights: true,
+      }),
+    ).toEqual(fullCorrection);
+  });
+});
 
 describe("CGA2 grade-engine mappings", () => {
   it("white balance gains: per-channel curves within one code of color.white-balance", () => {

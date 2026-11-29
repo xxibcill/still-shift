@@ -286,6 +286,49 @@ export function temperatureTintWhite(
   ]);
 }
 
+/** Fit a white to the supported Planckian temperature/tint range in CIE 1960 uv. */
+export function temperatureTintForWhite(white: readonly [number, number]) {
+  const target = xyToUv(white);
+  const minMired = 1e6 / 25000,
+    maxMired = 1e6 / 1667;
+  const uvAt = (mired: number, tint: number) =>
+    xyToUv(temperatureTintWhite(1e6 / mired, tint));
+  let mired = 1e6 / REFERENCE_CCT;
+  let tint = 0;
+  for (let iteration = 0; iteration < 32; iteration++) {
+    const [u, v] = uvAt(mired, tint);
+    const du = target[0] - u,
+      dv = target[1] - v;
+    if (Math.hypot(du, dv) < 1e-10) break;
+    const step = mired + 0.01 <= maxMired ? 0.01 : -0.01;
+    const [um, vm] = uvAt(mired + step, tint);
+    const [ut, vt] = uvAt(mired, tint + 1);
+    const a = (um - u) / step,
+      b = ut - u;
+    const c = (vm - v) / step,
+      d = vt - v;
+    const determinant = a * d - b * c;
+    if (!Number.isFinite(determinant) || determinant === 0) break;
+    const nextMired = Math.max(
+      minMired,
+      Math.min(maxMired, mired + (d * du - b * dv) / determinant),
+    );
+    const nextTint = Math.max(
+      -100,
+      Math.min(100, tint + (a * dv - c * du) / determinant),
+    );
+    if (nextMired === mired && nextTint === tint) break;
+    mired = nextMired;
+    tint = nextTint;
+  }
+  const [u, v] = uvAt(mired, tint);
+  return {
+    temperature: 1e6 / mired,
+    tint,
+    residualUv: Math.hypot(target[0] - u, target[1] - v),
+  };
+}
+
 /**
  * Linear BT.709 RGB matrix adapting the stated illuminant (temperature, tint)
  * to D65, BT.709's white, with Bradford, so a grey lit by that illuminant

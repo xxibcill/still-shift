@@ -61,7 +61,14 @@ still hold before relying on them.
   and `auto-color --engine grade --diff`, `look fit --engine grade` (matrix+curves, 1.84 held out),
   `look apply` and `look export --cube` on owner clips (local only). CGA2 grades in the legacy working
   space only (CG7 is merged; color-managed compositions are refused, not predicted).
-  **Next:** A4. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
+  **A4 in review (2026-11-29):** [PR #87](https://github.com/xxibcill/still-shift/pull/87)
+  adds opt-in highlight roll-off,
+  Bradford white balance (automatic or a specified neutral region), luma-only
+  contrast, and zoned exposure. The 1.3× stretch cap stays. The combined automatic
+  profile passed the luma, clipping, and skin checks on 12 verified Flow clips.
+  The supplementary look-plus-auto run increased skin-line deviation on two
+  clips relative to the look alone, and reference error on one. Visual review remains
+  in A6. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
   opt-in recommendation), CGA visual review (A6 sheets).
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
@@ -164,6 +171,54 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-11-29 — Address the PR #87 review
+
+- **Agent / branch:** Claude Code on `codex/cga2-a4` (from `3d2da084`).
+- **Done:** F1: the highlight roll-off decision records `whitePeak` (source
+  white 1 → 0.9632), the source clipped share and the 99.5% luma before and
+  after, so a negative `addedClipped` reads as removed source clipping.
+  F2: `solveColorCorrection` throws for grade-only options under the legacy
+  engine, and for `neutralSample` with `whiteBalanceModel: "gains"` or with
+  white balance off, instead of silently dropping them.
+  F3: `--neutral-region` is checked against the probed size right after
+  `openColorClip`, before frames are decoded or the `--diff` folder is made.
+- **Open / next:** the fixed 0.9 knee dims source whites. The owner decides
+  whether to keep it at A6. [PR #87 review](https://github.com/xxibcill/still-shift/pull/87#pullrequestreview-6102674994).
+
+### 2026-11-29 — Open the CGA2 A4 pull request
+
+- **Agent / branch:** Codex on `codex/cga2-a4`.
+- **Done:** Opened [PR #87](https://github.com/xxibcill/still-shift/pull/87)
+  against `main` at `2ec6f6a0` with implementation commits `755b0ea9` and
+  `b848a7ed`. The PR includes the recorded local verification and skin-tone
+  exceptions. [A4 results](./color-grading-cga2-results.json).
+- **Open / next:** PR review, then A6 for the default switch and owner review.
+
+### 2026-11-29 — Complete CGA2 A4 solver improvements
+
+- **Agent / branch:** Codex on `codex/cga2-a4` (from `755b0ea9`).
+- **Done:** Opt-in Bradford adaptation and full-resolution neutral-region
+  sampling, luma-only contrast, zoned exposure, and the ramp remeasurement.
+- **Results:** 12/12 raw Flow clips met the automatic-profile checks. The
+  largest absolute median-luma move was 0.010745 and the largest added
+  clipped share was 0.001678. The widened exposure transition passed all
+  420 neutral ramps. The look-plus-auto skin exceptions and verification
+  are recorded in [CGA2 results](./color-grading-cga2-results.json).
+- **Open / next:** A5 remains optional. A6 switches the default and records
+  the owner's visual review. [Plan](./color-grading-cga2-plan.md).
+
+### 2026-11-29 — Start CGA2 A4 with highlight protection
+
+- **Agent / branch:** Codex on `codex/cga2-a4` (from GitHub `main` `2ec6f6a0`).
+- **Done:** `comp auto-color --engine grade --protect-highlights true` tries
+  a `grade.tonal` knee before scaling down adaptive corrections. The saved
+  composition and report carry the roll-off and its measured clipping.
+- **Results:** the synthetic fixture restores `colorBoost` from 0.2912 to
+  0.6903 with zero added clipping. Details and local verification in
+  [CGA2 results](./color-grading-cga2-results.json).
+- **Open / next:** Bradford white balance and remaining A4 checks on owner
+  footage, then A6 review. [A4 plan](./color-grading-cga2-plan.md#a4-engine-only-solver-improvements).
 
 ### 2026-11-24 — Color grading status reconciled with `main`
 

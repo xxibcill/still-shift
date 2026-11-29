@@ -463,6 +463,31 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   within 1 of 255 (4×4 block-mean RMS) and 3 (99th percentile per pixel) of
   `--engine legacy` on the CGA fixtures. Its report is report 2 (below).
   `--engine legacy` (the default for now) is CGA unchanged.
+- **`--protect-highlights true`** (CGA2 A4, `comp auto-color` with
+  `--engine grade`) tries a `grade.tonal` highlight roll-off before reducing
+  the strength of adaptive corrections. It applies only when the predicted
+  grade exceeds the 0.3% added-clipping budget, and keeps the roll-off when
+  the new prediction fits the budget. The knee is 0.9 on each channel, so the
+  roll-off also lowers highlights the correction did not raise: source white
+  (1.0) lands at 0.9632 (about 246 of 255). The report records the knee, that
+  white level (`whitePeak`), the source clipped share, the added clipped share
+  before and after (negative when the roll-off removed source clipping), and
+  the 99.5% luma before and after. When using a look, enable
+  adaptive correction with `--adaptive true` or a correction switch.
+- **`--white-balance-model adaptation`** uses `grade.white-balance` for
+  Bradford adaptation to D65. Automatic estimation uses the same conservative
+  cast estimate as `gains`, the default. **`--neutral-region x,y,w,h`** selects
+  a known neutral patch in source pixels and defaults to Bradford. The solver
+  samples the full-resolution rectangle across its sampled frames, after any
+  look, skipping clipped and extreme-luma pixels. It records coordinates,
+  sample count, temperature, and tint. Omit the region to restore automatic
+  estimation or choose `--white-balance-model gains` for the original model.
+- **`--luma-contrast true`** applies the adaptive S-curve to luma, keeping
+  chroma differences through that curve. **`--zone-exposure true`** replaces
+  global white-point and gamma moves with midtone exposure. The exposure
+  stage leaves luma at or above 0.85 untouched and skips high-key clips.
+  Both options default to `false`. These options and Bradford require
+  `--engine grade` and adaptive correction.
 - **`--scopes`** and **`--diff <folder>`** (CGA2, both commands) measure the
   correction on scopes. Report 2 (`still-shift-auto-color-report-2`) adds
   `engine`, `solver` (when the solver ran; not for `look apply`) and a

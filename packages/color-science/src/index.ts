@@ -75,6 +75,7 @@ export {
   rgbMixer,
   srgbDecodeMirrored,
   srgbEncodeMirrored,
+  temperatureTintForWhite,
   temperatureTintWhite,
   whiteBalanceMatrix,
 } from "./grade.ts";

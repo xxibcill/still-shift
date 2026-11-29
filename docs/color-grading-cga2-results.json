@@ -763,5 +763,101 @@
       "rendering the owner clips with look 2 (the selected look's render equals its prediction on the synthetic fixtures, Canvas and WebGL2)",
       "visual review of any look-2 result"
     ]
+  },
+  "a4": {
+    "date": "2026-11-29",
+    "base": "2ec6f6a0",
+    "status": "Implemented on codex/cga2-a4. The combined automatic profile meets the software checks on the 12 original Flow clips. A6 owns visual acceptance.",
+    "highlightProtection": {
+      "option": "comp auto-color --engine grade --protect-highlights true",
+      "fixture": "cgaHighlightProtectionFrame: a warm highlight stripe covers 8 of 96 columns over low-saturation midtones; vibrance is the only adaptive correction enabled",
+      "addedClippingBudget": 0.003,
+      "fullCorrectionAddedClippingWithoutRollOff": 0.083333,
+      "scaleBack": {
+        "colorBoost": 0.2912,
+        "addedClipped": 0,
+        "medianLuma": 0.452991
+      },
+      "rollOff": {
+        "knee": 0.9,
+        "colorBoost": 0.6903,
+        "addedClipped": 0,
+        "medianLuma": 0.452747
+      }
+    },
+    "failedAttempts": [
+      "A sandboxed Vitest run could not create the worktree's node_modules/.vite-temp; reran with write access.",
+      "The first test highlight started at red code 251 and did not cross the clipping threshold after vibrance. Raising it to 252 and increasing chroma reproduced scale-back.",
+      "The first browser run passed the four existing fixtures, then the new fixture supplied three frames where the harness requested twelve (comp-media-provenance). The fixture now uses the existing frame count."
+    ],
+    "verification": {
+      "toolchain": "pnpm toolchain:check passed with the pinned versions",
+      "unitAndCli": "composition-color-engine 22/22 and composition-color-cli 10/10, including CLI option validation and effect/report persistence",
+      "integration": "composition-color 39/39, including legacy reports and CGA2 equivalence fixtures",
+      "checkFast": "pnpm check:fast passed (486 files, 5,086 unit tests)",
+      "browser": "pnpm test:browser:color-grading-cga2 passed on rerun: seven fixtures, zero RGB channels off on both Canvas and WebGL2"
+    },
+    "firstSliceNotRun": [
+      "Owner-clip A4 acceptance and visual review",
+      "The full runtime and release tiers"
+    ],
+    "completion": {
+      "bradford": {
+        "options": [
+          "--white-balance-model gains|adaptation",
+          "--neutral-region x,y,w,h"
+        ],
+        "syntheticNeutral": {
+          "estimatedKelvin": 3193.31,
+          "inputRgb": [146, 107, 67],
+          "adaptedRgb": [115, 115, 115]
+        },
+        "sourceRegion": "The CLI also neutralizes a one-pixel stripe at x=1, which the whole-clip sampling grid skips. The report records three valid pixels from three frames."
+      },
+      "lumaContrast": "The same guarded S-curve with lumaMix 1 keeps red-blue separation within one byte on the synthetic color ramp.",
+      "zoneExposure": "The previously global exposure changes the bright 230-code patch. The zoned grade lifts the dark 64-code patch and keeps the bright patch at 230. The exposure profile leaves encoded luma at or above 0.85 alone.",
+      "banding": {
+        "gradientCount": 420,
+        "maxCodeStep": 2,
+        "reverseSteps": 0,
+        "keptStretchLimit": 1.3,
+        "stress": "On the combined narrow 60–142-code stretch fixture, overriding the level slope to 1.45 or 1.6 produced nine or 18 three-code jumps respectively."
+      },
+      "ownerClips": {
+        "method": "12/12 original SHA-256 matches plus the graded edit. Four sampled frames per clip, using the saved match pairs on 11 shots and evenly spaced frames on the unmatched clip. Measurements use every second row and column, with thresholds of 0.02 absolute luma change and 0.003 added clipped share. The explicit neutral patch is validated with synthetic footage. Per-clip values and individual option decisions are retained locally in dist/cga2-a4/owner-final.json.",
+        "allOptionsRaw": {
+          "maxAbsoluteLumaChange": 0.010745,
+          "maxAddedClipped": 0.001678,
+          "lineDeviationNonIncreasing": "12/12",
+          "closerToGradedReference": "11/11 matched",
+          "referenceSkinErrorReductionDegrees": [1.128, 7.031],
+          "highlightRollOffClips": [8, 9, 10]
+        },
+        "individualToggles": "Luma-only contrast alone improves the vectorscope and the matched reference on clip 2. When tested alone, highlight protection, Bradford, and zoned exposure leave the baseline's increased deviation on that clip. The combined profile resolves it. None of the owner clips need the zoned exposure move because they are high-key.",
+        "lookPlusAuto": {
+          "baseline": "Same A4 options after the verified owner look at 60%, compared with the look alone.",
+          "maxAbsoluteLumaChange": 0.014653,
+          "maxAddedClipped": 0.002403,
+          "lineDeviationIncreasedOnClips": [1, 2],
+          "referenceErrorIncreasedOnClips": [2],
+          "clip2AdditionalSkinErrorDegrees": 1.496,
+          "clip2PriorAdaptiveAdditionalSkinErrorDegrees": 2.215
+        }
+      },
+      "failedAttempts": [
+        "The three operator fixtures failed with their previous A3 behavior before the new options were wired.",
+        "The first tungsten fixture paired the neutral patch with a very bright cool swatch, so the clipping budget reduced adaptation. The revised fixture retains a cool swatch inside the headroom bound.",
+        "The first zone profile had seven one-code reversals and one three-code jump on the stress ramp. The broader transition removed them.",
+        "The initial owner run was blocked by the sandbox denial of process inspection for the media cache lock. The authorized local rerun measured all 12 sources.",
+        "The sandboxed check:fast passed 5,087 of 5,090 tests. One browser-abort test and two cache-cleanup tests were blocked by process inspection. Local logs are in dist/cga2-a4/."
+      ],
+      "verification": {
+        "toolchain": "Pinned toolchain passed.",
+        "integration": "50/50 color and CLI tests, including region bounds and report round trip.",
+        "browser": "Eight fixtures matched CPU prediction byte-for-byte on Canvas and WebGL2.",
+        "checkFast": "Authorized full rerun passed all 5,090 tests in 487 files. The three tests blocked on the first run also passed independently with pinned Python."
+      },
+      "notRun": ["Owner visual review (A6)", "Full runtime and release tiers"]
+    }
   }
 }

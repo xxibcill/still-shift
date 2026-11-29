@@ -11,6 +11,7 @@
  * sees what the engine renders.
  */
 import { roundTo } from "./composition-color-round.ts";
+import { REFERENCE_CCT, smoothstep } from "@still-shift/color-science";
 import {
   applyGradeToRgba,
   gradeControls,
@@ -26,8 +27,13 @@ import {
   applyGradeRun,
   paramsWithDefaults,
   engineEffects,
+  gradeIlluminant,
+  gradeIlluminantForGains,
+  piecewiseCurve,
   type ColorEngine,
+  type WhiteBalanceModel,
 } from "./composition-color-engine.ts";
+import type { NeutralRegionSample } from "./composition-color-neutral.ts";
 import { colorEffectPixel } from "../../renderer-core/src/composition/render/color-effects.ts";
 import {
   measureColorFrames,
@@ -86,6 +92,12 @@ export type ColorSolveOptions = ColorSolveSettings & {
   targets?: ColorSolveTargets | undefined;
   /** Effects to emit: CGA's 8-bit `color.*` or `grade.*` (CGA2); default `DEFAULT_COLOR_ENGINE`. */
   engine?: ColorEngine | undefined;
+  /** Try a highlight roll-off before scaling back a grade-engine correction. */
+  protectHighlights?: boolean | undefined;
+  whiteBalanceModel?: WhiteBalanceModel | undefined;
+  neutralSample?: NeutralRegionSample | undefined;
+  lumaContrast?: boolean | undefined;
+  zoneExposure?: boolean | undefined;
 };
 type SolverTargets = {
   midtoneRange: readonly [number, number];
@@ -177,11 +189,95 @@ export const COLOR_SOLVER_LIMITS = {
   vibranceMax: 80,
   /** Extra clipped share a correction may add before it is scaled back. */
   clippedBudget: 0.003,
+  /** Only channel values above this knee are changed by highlight protection. */
+  highlightKnee: 0.9,
 } as const;
 
 const round = (value: number, digits = 4) => roundTo(value, digits);
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
+type SolveStage = [ColorCorrectionEffect[], ColorSolveDecision];
+
+function solveAdaptation(
+  stats: ColorStatistics,
+  strength: number,
+  enabled: boolean,
+  sample: NeutralRegionSample | undefined,
+): SolveStage {
+  if (!enabled) return solveWhiteBalance(stats, strength, false);
+  if (sample && !sample.pixels)
+    return [
+      [],
+      {
+        correction: "whiteBalance",
+        applied: false,
+        reason: "the selected neutral region has no unclipped midtone pixels",
+        values: { ...sample.region, pixels: 0 },
+      },
+    ];
+  const [gains, decision] = solveWhiteBalance(stats, strength, true);
+  if (!sample && !gains.length) return [gains, decision];
+  const illuminant = sample
+    ? gradeIlluminant(sample.linearMean)
+    : gradeIlluminantForGains(
+        Number(gains[0]!.params.temperature),
+        Number(gains[0]!.params.tint),
+      );
+  const { residualUv } = illuminant;
+  const sampled: Record<string, number> = sample
+    ? { ...sample.region, pixels: sample.pixels }
+    : {};
+  if (!Number.isFinite(residualUv) || residualUv > 0.001)
+    return [
+      [],
+      {
+        correction: "whiteBalance",
+        applied: false,
+        reason:
+          "the estimated illuminant falls outside the supported Bradford temperature/tint range",
+        values: {
+          ...sampled,
+          ...(Number.isFinite(residualUv)
+            ? { residualUv: round(residualUv, 6) }
+            : {}),
+        },
+      },
+    ];
+  // The gain estimate already carries the requested strength. A sampled
+  // white moves from D65 toward the measured illuminant in mired and tint.
+  const share = sample ? strength : 1;
+  const temperature = round(
+    1 / ((1 - share) / REFERENCE_CCT + share / illuminant.temperature),
+    2,
+  );
+  const tint = round(illuminant.tint * share, 3);
+  const applied = temperature !== REFERENCE_CCT || tint !== 0;
+  return [
+    applied
+      ? [
+          {
+            id: "auto-white-balance",
+            effect: "grade.white-balance",
+            params: { temperature, tint },
+          },
+        ]
+      : [],
+    {
+      correction: "whiteBalance",
+      applied,
+      reason: sample
+        ? "Bradford adaptation from the sampled neutral region"
+        : `Bradford adaptation: ${decision.reason}`,
+      values: {
+        ...sampled,
+        temperature,
+        tint,
+        residualUv: round(residualUv, 6),
+        share: sample ? share : decision.values!.share!,
+      },
+    },
+  ];
+}
 
 function solveWhiteBalance(
   stats: ColorStatistics,
@@ -255,11 +351,28 @@ function solveWhiteBalance(
   ];
 }
 
+/** A smooth 8-bit exposure profile whose weight is zero above luma 0.85. */
+function solveMidtoneZone(median: number, goal: number) {
+  const shadowEnd = 0.12,
+    highlightStart = 0.63,
+    falloff = 0.22;
+  const weight =
+    smoothstep(shadowEnd - falloff, shadowEnd + falloff, median) -
+    smoothstep(highlightStart - falloff, highlightStart + falloff, median);
+  const midExposure =
+    weight > 0 ? round(clamp(Math.log2(goal / median) / weight, -0.4, 0.4)) : 0;
+  return {
+    params: { shadowEnd, highlightStart, falloff, midExposure },
+    midpoint: median * 2 ** (weight * midExposure),
+  };
+}
+
 function solveTone(
   stats: ColorStatistics,
   strength: { exposure: number; contrast: number },
   toggles: ColorSolveToggles,
   targets: SolverTargets,
+  modes: Pick<ColorSolveOptions, "zoneExposure" | "lumaContrast">,
 ): [ColorCorrectionEffect[], ColorSolveDecision[]] {
   const L = COLOR_SOLVER_LIMITS;
   const luma = stats.luma,
@@ -281,13 +394,13 @@ function solveTone(
       applied: false,
       reason: `high-key clip (median luma ${luma.p50} ≥ ${L.highKey}); key preserved`,
     });
-  else if (luma.p995 >= L.whiteTrigger)
+  else if (!modes.zoneExposure && luma.p995 >= L.whiteTrigger)
     decisions.push({
       correction: "exposure",
       applied: false,
       reason: `highlights reach ${luma.p995} (≥ ${L.whiteTrigger}); white point kept`,
     });
-  else {
+  else if (!modes.zoneExposure) {
     white = Math.max(
       luma.p995 / L.whiteTarget,
       1 / L.maxStretch,
@@ -336,6 +449,7 @@ function solveTone(
   black *= strength.contrast;
   white = 1 - (1 - white) * strength.exposure;
   let target = clamp((median - black) / (white - black), 0.02, 0.98);
+  let zone: ColorCorrectionEffect | undefined;
   if (exposure) {
     // Place the midtones: gamma moves the median after levels into range.
     const [low, high] = targets.midtoneRange;
@@ -346,16 +460,46 @@ function solveTone(
           ? Math.max(high, target - L.medianDropMax)
           : target;
     const placed = target + (goal - target) * strength.exposure;
-    const solved = round(Math.log(target) / Math.log(placed));
-    if (Math.abs(solved - 1) >= 0.01) {
-      gamma = solved;
-      decisions.push({
-        correction: "exposure",
-        applied: true,
-        reason: `median ${round(target, 3)} after levels is ${target < low ? "below" : "above"} the ${targets.source === "supplied" ? "supplied" : "default"} midtone range ${round(low, 3)}–${round(high, 3)}; gamma moves it to ${round(placed, 3)}`,
-        values: { gamma, median: round(target, 4), placed: round(placed, 4) },
-      });
-      target = placed;
+    if (modes.zoneExposure) {
+      const { params, midpoint } = solveMidtoneZone(target, placed);
+      const { midExposure } = params;
+      if (Math.abs(midExposure) >= 0.01) {
+        zone = {
+          id: "auto-zone-exposure",
+          effect: "grade.tonal",
+          params,
+        };
+        decisions.push({
+          correction: "exposure",
+          applied: true,
+          reason: "midtone exposure with the brightest zone held",
+          values: {
+            midExposure,
+            median: round(target),
+            placed: round(midpoint),
+          },
+        });
+        target = midpoint;
+      } else {
+        decisions.push({
+          correction: "exposure",
+          applied: false,
+          reason:
+            "midtone exposure is within the dead band or outside the exposure zone",
+        });
+      }
+    } else {
+      const solved = round(Math.log(target) / Math.log(placed));
+      if (Math.abs(solved - 1) >= 0.01) {
+        gamma = solved;
+        decisions.push({
+          correction: "exposure",
+          applied: true,
+          reason: `median ${round(target, 3)} after levels is ${target < low ? "below" : "above"} the ${targets.source === "supplied" ? "supplied" : "default"} midtone range ${round(low, 3)}–${round(high, 3)}; gamma moves it to ${round(placed, 3)}`,
+          values: { gamma, median: round(target, 4), placed: round(placed, 4) },
+        });
+        target = placed;
+      }
     }
   }
   const effects: ColorCorrectionEffect[] = [];
@@ -369,6 +513,7 @@ function solveTone(
         ...(gamma !== 1 ? { gamma } : {}),
       },
     });
+  if (zone) effects.push(zone);
   const spread = (luma.p95 - luma.p05) / (white - black);
   const sCurve =
     toggles.contrast && spread < L.spreadTarget
@@ -379,24 +524,34 @@ function solveTone(
     const m = clamp(target, 0.15, 0.85);
     const lowX = m / 2,
       highX = m + (1 - m) / 2;
-    effects.push({
-      id: "auto-contrast-curve",
-      effect: "color.curves",
-      params: {
-        curve: [
-          [0, 0],
-          [round(lowX), round(lowX * (1 - sCurve))],
-          [round(m), round(m)],
-          [round(highX), round(highX + (1 - highX) * sCurve)],
-          [1, 1],
-        ],
-      },
-    });
+    const points = [
+      [0, 0],
+      [round(lowX), round(lowX * (1 - sCurve))],
+      [round(m), round(m)],
+      [round(highX), round(highX + (1 - highX) * sCurve)],
+      [1, 1],
+    ];
+    effects.push(
+      modes.lumaContrast
+        ? {
+            id: "auto-contrast-curve",
+            effect: "grade.curves",
+            params: { master: piecewiseCurve(points), lumaMix: 1 },
+          }
+        : {
+            id: "auto-contrast-curve",
+            effect: "color.curves",
+            params: { curve: points },
+          },
+    );
     decisions.push({
       correction: "contrast",
       applied: true,
       reason: `5–95% spread ${round(spread, 3)} below ${L.spreadTarget}; S-curve pivots on the median`,
-      values: { sCurve: round(sCurve) },
+      values: {
+        sCurve: round(sCurve),
+        ...(modes.lumaContrast ? { lumaMix: 1 } : {}),
+      },
     });
   }
   return [effects, decisions];
@@ -510,6 +665,28 @@ export function colorSolverFrames(
   };
 }
 
+/** Close any existing key so the highlight roll-off covers all hues. */
+function withHighlightRollOff(
+  effects: readonly ColorCorrectionEffect[],
+  prefix: readonly ColorCorrectionEffect[],
+): ColorCorrectionEffect[] {
+  const hasKey = (effect: ColorCorrectionEffect) =>
+    effect.effect === "grade.key";
+  const protectedEffects = [...effects];
+  if (effects.some(hasKey) || prefix.some(hasKey))
+    protectedEffects.push({
+      id: "auto-highlight-key-end",
+      effect: "grade.key",
+      params: {},
+    });
+  protectedEffects.push({
+    id: "auto-highlight-roll-off",
+    effect: "grade.tonal",
+    params: { softClipHigh: COLOR_SOLVER_LIMITS.highlightKnee },
+  });
+  return protectedEffects;
+}
+
 /**
  * Solve one static correction from frames (straight RGBA8 of one width),
  * optionally after a fixed `prefix` (e.g. a look) that is applied first.
@@ -542,37 +719,70 @@ export function solveColorCorrection(
   const targets = solverTargets(options.targets);
   const prefix = options.prefix ?? [];
   const engine = options.engine ?? DEFAULT_COLOR_ENGINE;
+  // Refuse grade-only options the solver would otherwise drop silently, so a
+  // direct caller never gets a different correction than it asked for.
+  if (engine !== "grade")
+    for (const [enabled, name] of [
+      [options.protectHighlights, "protectHighlights"],
+      [
+        options.whiteBalanceModel === "adaptation",
+        'whiteBalanceModel "adaptation"',
+      ],
+      [options.neutralSample, "neutralSample"],
+      [options.lumaContrast, "lumaContrast"],
+      [options.zoneExposure, "zoneExposure"],
+    ] as const)
+      if (enabled)
+        throw Error(`comp-auto-color: ${name} requires the grade engine`);
+  if (options.neutralSample && options.whiteBalanceModel === "gains")
+    throw Error(
+      'comp-auto-color: neutralSample requires whiteBalanceModel "adaptation"',
+    );
+  if (options.neutralSample && !toggles.whiteBalance)
+    throw Error(
+      "comp-auto-color: neutralSample requires enabled white balance",
+    );
+  const protectHighlights = engine === "grade" && options.protectHighlights;
+  const adaptation =
+    engine === "grade" &&
+    (options.whiteBalanceModel ??
+      (options.neutralSample ? "adaptation" : "gains")) === "adaptation";
+  const toneModes = engine === "grade" ? options : {};
   const forEngine = (effects: readonly ColorCorrectionEffect[]) =>
     engineEffects(engine, effects);
-  const measure = (effects: readonly ColorCorrectionEffect[]) =>
+  const measureEffects = (effects: readonly ColorCorrectionEffect[]) =>
     measureColorFrames(
       {
         frames: frames.map((frame) => ({
           ordinal: frame.ordinal,
-          rgba: applyColorEffects(
-            [...prefix, ...forEngine(effects)],
-            frame.rgba,
-          ),
+          rgba: applyColorEffects([...prefix, ...effects], frame.rgba),
         })),
         width: width,
       },
       { step: 1 },
     );
+  const measure = (effects: readonly ColorCorrectionEffect[]) =>
+    measureEffects(forEngine(effects));
   const source = measure([]);
   let scale = 1;
   const decisions: ColorSolveDecision[] = [];
   for (let attempt = 0; ; attempt++) {
     const s = strength * scale;
-    const [balance, balanceDecision] = solveWhiteBalance(
-      source,
-      s * scales.whiteBalance,
-      toggles.whiteBalance,
-    );
+    const balanceStrength = s * scales.whiteBalance;
+    const [balance, balanceDecision] = adaptation
+      ? solveAdaptation(
+          source,
+          balanceStrength,
+          toggles.whiteBalance,
+          options.neutralSample,
+        )
+      : solveWhiteBalance(source, balanceStrength, toggles.whiteBalance);
     const [tone, toneDecisions] = solveTone(
       measure(balance),
       { exposure: s * scales.exposure, contrast: s * scales.contrast },
       toggles,
       targets,
+      toneModes,
     );
     const [vivid, vividDecision] = solveSaturation(
       measure([...balance, ...tone]),
@@ -580,11 +790,44 @@ export function solveColorCorrection(
       toggles.saturation,
       targets,
     );
-    const solved = [...balance, ...tone, ...vivid];
-    const predicted = measure(solved);
-    const effects = forEngine(solved);
-    const added = predicted.clippedFraction - source.clippedFraction;
-    const over = added > COLOR_SOLVER_LIMITS.clippedBudget && effects.length;
+    let effects = forEngine([...balance, ...tone, ...vivid]);
+    let predicted = measureEffects(effects);
+    let added = predicted.clippedFraction - source.clippedFraction;
+    const budget = COLOR_SOLVER_LIMITS.clippedBudget;
+    if (protectHighlights && added > budget && effects.length) {
+      const protectedEffects = withHighlightRollOff(effects, prefix);
+      const protectedResult = measureEffects(protectedEffects);
+      const protectedAdded =
+        protectedResult.clippedFraction - source.clippedFraction;
+      if (protectedAdded <= budget) {
+        const knee = COLOR_SOLVER_LIMITS.highlightKnee;
+        // The roll-off also lowers highlights the correction did not raise,
+        // so the decision states where source white lands and how far the
+        // brightest luma moves. A negative `addedClipped` is source clipping
+        // the roll-off removed, not clipping it avoided.
+        const whitePeak = round(knee + (1 - knee) * (1 - Math.exp(-1)));
+        const highlightBefore = predicted.luma.p995,
+          highlightAfter = protectedResult.luma.p995;
+        decisions.push({
+          correction: "clipping",
+          applied: true,
+          reason: `highlight roll-off at ${knee} kept corrections at ×${round(scale, 3)} within the ${budget * 100}% added clipping budget; it also lowers source highlights (white 1 → ${whitePeak}, 99.5% luma ${highlightBefore} → ${highlightAfter})`,
+          values: {
+            softClipHigh: knee,
+            whitePeak,
+            sourceClipped: round(source.clippedFraction, 6),
+            addedClippedBefore: round(added, 6),
+            addedClipped: round(protectedAdded, 6),
+            highlightLumaBefore: highlightBefore,
+            highlightLuma: highlightAfter,
+          },
+        });
+        effects = protectedEffects;
+        predicted = protectedResult;
+        added = protectedAdded;
+      }
+    }
+    const over = added > budget && effects.length;
     if (over && attempt < 4) {
       decisions.push({
         correction: "clipping",
