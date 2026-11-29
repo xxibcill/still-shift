@@ -61,7 +61,8 @@ still hold before relying on them.
   and `auto-color --engine grade --diff`, `look fit --engine grade` (matrix+curves, 1.84 held out),
   `look apply` and `look export --cube` on owner clips (local only). CGA2 grades in the legacy working
   space only (CG7 is merged; color-managed compositions are refused, not predicted).
-  **A4 implemented (2026-11-29):** `codex/cga2-a4` adds opt-in highlight roll-off,
+  **A4 in review (2026-11-29):** [PR #87](https://github.com/xxibcill/still-shift/pull/87)
+  adds opt-in highlight roll-off,
   Bradford white balance (automatic or a specified neutral region), luma-only
   contrast, and zoned exposure. The 1.3× stretch cap stays. The combined automatic
   profile passed the luma, clipping, and skin checks on 12 verified Flow clips.
@@ -170,6 +171,15 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-11-29 — Open the CGA2 A4 pull request
+
+- **Agent / branch:** Codex on `codex/cga2-a4`.
+- **Done:** Opened [PR #87](https://github.com/xxibcill/still-shift/pull/87)
+  against `main` at `2ec6f6a0` with implementation commits `755b0ea9` and
+  `b848a7ed`. The PR includes the recorded local verification and skin-tone
+  exceptions. [A4 results](./color-grading-cga2-results.json).
+- **Open / next:** PR review, then A6 for the default switch and owner review.
 
 ### 2026-11-29 — Complete CGA2 A4 solver improvements
 
