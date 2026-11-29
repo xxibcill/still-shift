@@ -16,6 +16,7 @@ import type {
   CompositionLayer,
 } from "@still-shift/scene-contract";
 import type { CompositionBackend } from "@still-shift/renderer-core";
+import type { Region } from "@still-shift/color-science";
 import { runProcess } from "@still-shift/execution-runtime/subprocess";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import { compositionMediaChecksum } from "./composition-media-probe.ts";
@@ -56,7 +57,9 @@ import {
   COLOR_ENGINES,
   DEFAULT_COLOR_ENGINE,
   type ColorEngine,
+  type WhiteBalanceModel,
 } from "./composition-color-engine.ts";
+import { sampleNeutralRegion } from "./composition-color-neutral.ts";
 import {
   applyColorEffects,
   colorSolverFrames,
@@ -102,6 +105,11 @@ export type AutoColorRequest = ColorFrameOptions & {
   engine?: ColorEngine | undefined;
   /** Opt-in highlight roll-off for adaptive corrections with the grade engine. */
   protectHighlights?: boolean | undefined;
+  whiteBalanceModel?: WhiteBalanceModel | undefined;
+  /** Source-pixel rectangle containing a known neutral. Defaults to Bradford when supplied. */
+  neutralRegion?: Region | undefined;
+  lumaContrast?: boolean | undefined;
+  zoneExposure?: boolean | undefined;
   /**
    * Legacy only: write report 2 with the scopes block (grade reports always
    * have it). Default false, so legacy reports stay report 1 byte for byte.
@@ -583,11 +591,37 @@ export async function autoColorClip(
   );
   const adaptive = request.adaptive ?? !request.look;
   const engine = request.engine ?? DEFAULT_COLOR_ENGINE;
-  if (request.protectHighlights && (engine !== "grade" || !adaptive))
-    passageError(
+  for (const [enabled, path, code] of [
+    [
+      request.protectHighlights,
+      "protect-highlights",
       "comp-auto-color-highlight-protection",
-      "--protect-highlights true requires --engine grade and adaptive correction",
-      { path: "protect-highlights" },
+    ],
+    [request.neutralRegion, "neutral-region", "comp-auto-color-neutral-region"],
+    [
+      request.whiteBalanceModel === "adaptation",
+      "white-balance-model",
+      "comp-auto-color-grade-option",
+    ],
+    [request.lumaContrast, "luma-contrast", "comp-auto-color-grade-option"],
+    [request.zoneExposure, "zone-exposure", "comp-auto-color-grade-option"],
+  ] as const)
+    if (enabled && (engine !== "grade" || !adaptive))
+      passageError(
+        code,
+        `--${path} requires --engine grade and adaptive correction`,
+        { path },
+      );
+  if (
+    request.neutralRegion &&
+    (request.whiteBalanceModel === "gains" ||
+      request.toggles?.whiteBalance === false ||
+      request.toggles?.whiteBalance === 0)
+  )
+    passageError(
+      "comp-auto-color-neutral-region",
+      "--neutral-region requires enabled Bradford white balance",
+      { path: "neutral-region" },
     );
   if (engine === "grade" && request.scopes === false)
     passageError(
@@ -675,12 +709,19 @@ export async function autoColorClip(
   let decisions: ColorSolveDecision[] = [];
   if (adaptive) {
     const small = colorSolverFrames(frames);
+    const neutralSample = request.neutralRegion
+      ? sampleNeutralRegion(frames, request.neutralRegion, effects)
+      : undefined;
     const solution = solveColorCorrection(small, {
       ...request.toggles,
       strength,
       engine,
       prefix: effects,
       protectHighlights: request.protectHighlights,
+      whiteBalanceModel: request.whiteBalanceModel,
+      neutralSample,
+      lumaContrast: request.lumaContrast,
+      zoneExposure: request.zoneExposure,
       // A look measured from a graded edit supplies the solver's targets.
       ...(request.look?.targets ? { targets: request.look.targets } : {}),
     });

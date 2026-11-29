@@ -29,7 +29,13 @@
  * - `color.matrix` (a look) → `grade.rgb-mixer` (the same parameters and
  *   design formula in float).
  */
-import { mixKeyed, type Rgb } from "@still-shift/color-science";
+import {
+  applyMatrix,
+  mixKeyed,
+  rgbToXyzMatrix,
+  temperatureTintForWhite,
+  type Rgb,
+} from "@still-shift/color-science";
 import {
   compositionEffectDefinition,
   isFloatGradeEffect,
@@ -59,6 +65,21 @@ export const COLOR_ENGINES = ["grade", "legacy"] as const;
 export type ColorEngine = (typeof COLOR_ENGINES)[number];
 /** The default for new runs until CGA2's A6 switch (owner decision 1). */
 export const DEFAULT_COLOR_ENGINE: ColorEngine = "legacy";
+export const WHITE_BALANCE_MODELS = ["gains", "adaptation"] as const;
+export type WhiteBalanceModel = (typeof WHITE_BALANCE_MODELS)[number];
+
+const bt709ToXyz = rgbToXyzMatrix("bt709");
+export function gradeIlluminant(linearRgb: Rgb) {
+  const [x, y, z] = applyMatrix(bt709ToXyz, linearRgb);
+  const sum = x + y + z;
+  return temperatureTintForWhite([x / sum, y / sum]);
+}
+
+/** Fit the illuminant whose neutral the bounded CGA gains would correct. */
+export function gradeIlluminantForGains(temperature: number, tint: number) {
+  const [r, g, b] = whiteBalanceGains(temperature, tint);
+  return gradeIlluminant([1 / r, 1 / g, 1 / b]);
+}
 
 const round = (value: number, digits = 6) => roundTo(value, digits);
 type EffectLuts = Readonly<Record<string, PreparedLut>>;

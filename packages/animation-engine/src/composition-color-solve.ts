@@ -11,6 +11,7 @@
  * sees what the engine renders.
  */
 import { roundTo } from "./composition-color-round.ts";
+import { REFERENCE_CCT, smoothstep } from "@still-shift/color-science";
 import {
   applyGradeToRgba,
   gradeControls,
@@ -26,8 +27,13 @@ import {
   applyGradeRun,
   paramsWithDefaults,
   engineEffects,
+  gradeIlluminant,
+  gradeIlluminantForGains,
+  piecewiseCurve,
   type ColorEngine,
+  type WhiteBalanceModel,
 } from "./composition-color-engine.ts";
+import type { NeutralRegionSample } from "./composition-color-neutral.ts";
 import { colorEffectPixel } from "../../renderer-core/src/composition/render/color-effects.ts";
 import {
   measureColorFrames,
@@ -88,6 +94,10 @@ export type ColorSolveOptions = ColorSolveSettings & {
   engine?: ColorEngine | undefined;
   /** Try a highlight roll-off before scaling back a grade-engine correction. */
   protectHighlights?: boolean | undefined;
+  whiteBalanceModel?: WhiteBalanceModel | undefined;
+  neutralSample?: NeutralRegionSample | undefined;
+  lumaContrast?: boolean | undefined;
+  zoneExposure?: boolean | undefined;
 };
 type SolverTargets = {
   midtoneRange: readonly [number, number];
@@ -186,6 +196,88 @@ export const COLOR_SOLVER_LIMITS = {
 const round = (value: number, digits = 4) => roundTo(value, digits);
 const clamp = (value: number, min: number, max: number) =>
   Math.max(min, Math.min(max, value));
+type SolveStage = [ColorCorrectionEffect[], ColorSolveDecision];
+
+function solveAdaptation(
+  stats: ColorStatistics,
+  strength: number,
+  enabled: boolean,
+  sample: NeutralRegionSample | undefined,
+): SolveStage {
+  if (!enabled) return solveWhiteBalance(stats, strength, false);
+  if (sample && !sample.pixels)
+    return [
+      [],
+      {
+        correction: "whiteBalance",
+        applied: false,
+        reason: "the selected neutral region has no unclipped midtone pixels",
+        values: { ...sample.region, pixels: 0 },
+      },
+    ];
+  const [gains, decision] = solveWhiteBalance(stats, strength, true);
+  if (!sample && !gains.length) return [gains, decision];
+  const illuminant = sample
+    ? gradeIlluminant(sample.linearMean)
+    : gradeIlluminantForGains(
+        Number(gains[0]!.params.temperature),
+        Number(gains[0]!.params.tint),
+      );
+  const { residualUv } = illuminant;
+  const sampled: Record<string, number> = sample
+    ? { ...sample.region, pixels: sample.pixels }
+    : {};
+  if (!Number.isFinite(residualUv) || residualUv > 0.001)
+    return [
+      [],
+      {
+        correction: "whiteBalance",
+        applied: false,
+        reason:
+          "the estimated illuminant falls outside the supported Bradford temperature/tint range",
+        values: {
+          ...sampled,
+          ...(Number.isFinite(residualUv)
+            ? { residualUv: round(residualUv, 6) }
+            : {}),
+        },
+      },
+    ];
+  // The gain estimate already carries the requested strength. A sampled
+  // white moves from D65 toward the measured illuminant in mired and tint.
+  const share = sample ? strength : 1;
+  const temperature = round(
+    1 / ((1 - share) / REFERENCE_CCT + share / illuminant.temperature),
+    2,
+  );
+  const tint = round(illuminant.tint * share, 3);
+  const applied = temperature !== REFERENCE_CCT || tint !== 0;
+  return [
+    applied
+      ? [
+          {
+            id: "auto-white-balance",
+            effect: "grade.white-balance",
+            params: { temperature, tint },
+          },
+        ]
+      : [],
+    {
+      correction: "whiteBalance",
+      applied,
+      reason: sample
+        ? "Bradford adaptation from the sampled neutral region"
+        : `Bradford adaptation: ${decision.reason}`,
+      values: {
+        ...sampled,
+        temperature,
+        tint,
+        residualUv: round(residualUv, 6),
+        share: sample ? share : decision.values!.share!,
+      },
+    },
+  ];
+}
 
 function solveWhiteBalance(
   stats: ColorStatistics,
@@ -259,11 +351,28 @@ function solveWhiteBalance(
   ];
 }
 
+/** A smooth 8-bit exposure profile whose weight is zero above luma 0.85. */
+function solveMidtoneZone(median: number, goal: number) {
+  const shadowEnd = 0.12,
+    highlightStart = 0.63,
+    falloff = 0.22;
+  const weight =
+    smoothstep(shadowEnd - falloff, shadowEnd + falloff, median) -
+    smoothstep(highlightStart - falloff, highlightStart + falloff, median);
+  const midExposure =
+    weight > 0 ? round(clamp(Math.log2(goal / median) / weight, -0.4, 0.4)) : 0;
+  return {
+    params: { shadowEnd, highlightStart, falloff, midExposure },
+    midpoint: median * 2 ** (weight * midExposure),
+  };
+}
+
 function solveTone(
   stats: ColorStatistics,
   strength: { exposure: number; contrast: number },
   toggles: ColorSolveToggles,
   targets: SolverTargets,
+  modes: Pick<ColorSolveOptions, "zoneExposure" | "lumaContrast">,
 ): [ColorCorrectionEffect[], ColorSolveDecision[]] {
   const L = COLOR_SOLVER_LIMITS;
   const luma = stats.luma,
@@ -285,13 +394,13 @@ function solveTone(
       applied: false,
       reason: `high-key clip (median luma ${luma.p50} ≥ ${L.highKey}); key preserved`,
     });
-  else if (luma.p995 >= L.whiteTrigger)
+  else if (!modes.zoneExposure && luma.p995 >= L.whiteTrigger)
     decisions.push({
       correction: "exposure",
       applied: false,
       reason: `highlights reach ${luma.p995} (≥ ${L.whiteTrigger}); white point kept`,
     });
-  else {
+  else if (!modes.zoneExposure) {
     white = Math.max(
       luma.p995 / L.whiteTarget,
       1 / L.maxStretch,
@@ -340,6 +449,7 @@ function solveTone(
   black *= strength.contrast;
   white = 1 - (1 - white) * strength.exposure;
   let target = clamp((median - black) / (white - black), 0.02, 0.98);
+  let zone: ColorCorrectionEffect | undefined;
   if (exposure) {
     // Place the midtones: gamma moves the median after levels into range.
     const [low, high] = targets.midtoneRange;
@@ -350,16 +460,46 @@ function solveTone(
           ? Math.max(high, target - L.medianDropMax)
           : target;
     const placed = target + (goal - target) * strength.exposure;
-    const solved = round(Math.log(target) / Math.log(placed));
-    if (Math.abs(solved - 1) >= 0.01) {
-      gamma = solved;
-      decisions.push({
-        correction: "exposure",
-        applied: true,
-        reason: `median ${round(target, 3)} after levels is ${target < low ? "below" : "above"} the ${targets.source === "supplied" ? "supplied" : "default"} midtone range ${round(low, 3)}–${round(high, 3)}; gamma moves it to ${round(placed, 3)}`,
-        values: { gamma, median: round(target, 4), placed: round(placed, 4) },
-      });
-      target = placed;
+    if (modes.zoneExposure) {
+      const { params, midpoint } = solveMidtoneZone(target, placed);
+      const { midExposure } = params;
+      if (Math.abs(midExposure) >= 0.01) {
+        zone = {
+          id: "auto-zone-exposure",
+          effect: "grade.tonal",
+          params,
+        };
+        decisions.push({
+          correction: "exposure",
+          applied: true,
+          reason: "midtone exposure with the brightest zone held",
+          values: {
+            midExposure,
+            median: round(target),
+            placed: round(midpoint),
+          },
+        });
+        target = midpoint;
+      } else {
+        decisions.push({
+          correction: "exposure",
+          applied: false,
+          reason:
+            "midtone exposure is within the dead band or outside the exposure zone",
+        });
+      }
+    } else {
+      const solved = round(Math.log(target) / Math.log(placed));
+      if (Math.abs(solved - 1) >= 0.01) {
+        gamma = solved;
+        decisions.push({
+          correction: "exposure",
+          applied: true,
+          reason: `median ${round(target, 3)} after levels is ${target < low ? "below" : "above"} the ${targets.source === "supplied" ? "supplied" : "default"} midtone range ${round(low, 3)}–${round(high, 3)}; gamma moves it to ${round(placed, 3)}`,
+          values: { gamma, median: round(target, 4), placed: round(placed, 4) },
+        });
+        target = placed;
+      }
     }
   }
   const effects: ColorCorrectionEffect[] = [];
@@ -373,6 +513,7 @@ function solveTone(
         ...(gamma !== 1 ? { gamma } : {}),
       },
     });
+  if (zone) effects.push(zone);
   const spread = (luma.p95 - luma.p05) / (white - black);
   const sCurve =
     toggles.contrast && spread < L.spreadTarget
@@ -383,24 +524,34 @@ function solveTone(
     const m = clamp(target, 0.15, 0.85);
     const lowX = m / 2,
       highX = m + (1 - m) / 2;
-    effects.push({
-      id: "auto-contrast-curve",
-      effect: "color.curves",
-      params: {
-        curve: [
-          [0, 0],
-          [round(lowX), round(lowX * (1 - sCurve))],
-          [round(m), round(m)],
-          [round(highX), round(highX + (1 - highX) * sCurve)],
-          [1, 1],
-        ],
-      },
-    });
+    const points = [
+      [0, 0],
+      [round(lowX), round(lowX * (1 - sCurve))],
+      [round(m), round(m)],
+      [round(highX), round(highX + (1 - highX) * sCurve)],
+      [1, 1],
+    ];
+    effects.push(
+      modes.lumaContrast
+        ? {
+            id: "auto-contrast-curve",
+            effect: "grade.curves",
+            params: { master: piecewiseCurve(points), lumaMix: 1 },
+          }
+        : {
+            id: "auto-contrast-curve",
+            effect: "color.curves",
+            params: { curve: points },
+          },
+    );
     decisions.push({
       correction: "contrast",
       applied: true,
       reason: `5–95% spread ${round(spread, 3)} below ${L.spreadTarget}; S-curve pivots on the median`,
-      values: { sCurve: round(sCurve) },
+      values: {
+        sCurve: round(sCurve),
+        ...(modes.lumaContrast ? { lumaMix: 1 } : {}),
+      },
     });
   }
   return [effects, decisions];
@@ -569,6 +720,11 @@ export function solveColorCorrection(
   const prefix = options.prefix ?? [];
   const engine = options.engine ?? DEFAULT_COLOR_ENGINE;
   const protectHighlights = engine === "grade" && options.protectHighlights;
+  const adaptation =
+    engine === "grade" &&
+    (options.whiteBalanceModel ??
+      (options.neutralSample ? "adaptation" : "gains")) === "adaptation";
+  const toneModes = engine === "grade" ? options : {};
   const forEngine = (effects: readonly ColorCorrectionEffect[]) =>
     engineEffects(engine, effects);
   const measureEffects = (effects: readonly ColorCorrectionEffect[]) =>
@@ -589,16 +745,21 @@ export function solveColorCorrection(
   const decisions: ColorSolveDecision[] = [];
   for (let attempt = 0; ; attempt++) {
     const s = strength * scale;
-    const [balance, balanceDecision] = solveWhiteBalance(
-      source,
-      s * scales.whiteBalance,
-      toggles.whiteBalance,
-    );
+    const balanceStrength = s * scales.whiteBalance;
+    const [balance, balanceDecision] = adaptation
+      ? solveAdaptation(
+          source,
+          balanceStrength,
+          toggles.whiteBalance,
+          options.neutralSample,
+        )
+      : solveWhiteBalance(source, balanceStrength, toggles.whiteBalance);
     const [tone, toneDecisions] = solveTone(
       measure(balance),
       { exposure: s * scales.exposure, contrast: s * scales.contrast },
       toggles,
       targets,
+      toneModes,
     );
     const [vivid, vividDecision] = solveSaturation(
       measure([...balance, ...tone]),

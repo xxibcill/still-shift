@@ -33,6 +33,17 @@ export function cgaHighlightProtectionFrame(): Uint8Array {
   return frame;
 }
 
+/** A one-pixel 3200 K neutral stripe at x=1, outside the solver's sampling grid. */
+export function cgaTungstenFrame(): Uint8Array {
+  const { width, height } = CGA_SYNTHETIC;
+  const frame = new Uint8Array(width * height * 4);
+  const neutral = [146, 107, 67, 255],
+    background = [30, 80, 85, 255];
+  for (let i = 0; i < width * height; i++)
+    frame.set(i % width === 1 ? neutral : background, i * 4);
+  return frame;
+}
+
 /** Encoded-sRGB colors (0–1) of the patch grid, six columns per row. */
 const NEUTRALS = [0.01, 0.06, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 0.97];
 const hsv = (h: number, s: number, v: number) => {

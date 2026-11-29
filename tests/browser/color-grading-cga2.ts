@@ -37,6 +37,7 @@ import {
   cgaHighlightProtectionFrame,
   cgaLookDocument,
   cgaReferenceFrames,
+  cgaTungstenFrame,
   writeCgaClip,
   type CgaDegradation,
 } from "../../benchmarks/fixtures/color/cga-synthetic.ts";
@@ -81,6 +82,7 @@ try {
   for (const [name, fixture] of Object.entries(FIXTURES))
     await fixtureParity(name, fixture);
   await highlightParity();
+  await adaptiveGradeParity();
   await lookParity();
   console.log("CGA2 render parity: ok");
 } finally {
@@ -134,6 +136,32 @@ async function highlightParity() {
   });
   assert.equal(report.effects.at(-1)?.effect, "grade.tonal");
   assert.equal(report.change.clippedFraction, 0);
+  await renderParity(name, input, composition, report);
+}
+
+async function adaptiveGradeParity() {
+  const name = "bradford-luma-zones";
+  const input = join(work, `${name}.mkv`);
+  await writeCgaClip(
+    input,
+    Array<Uint8Array>(CGA_SYNTHETIC.frameCount).fill(cgaTungstenFrame()),
+  );
+  const composition = join(work, `${name}.composition.json`);
+  const report = await autoColorClip({
+    input,
+    writeComposition: composition,
+    engine: "grade",
+    cacheDirectory,
+    neutralRegion: { x: 1, y: 0, width: 1, height: 160 },
+    zoneExposure: true,
+    lumaContrast: true,
+    toggles: { saturation: false },
+  });
+  assert.ok(
+    report.effects.some(({ effect }) => effect === "grade.white-balance"),
+  );
+  assert.ok(report.effects.some(({ id }) => id === "auto-zone-exposure"));
+  assert.ok(report.effects.some(({ params }) => params.lumaMix === 1));
   await renderParity(name, input, composition, report);
 }
 

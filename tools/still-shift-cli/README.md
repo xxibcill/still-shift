@@ -470,6 +470,20 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   the new prediction fits the budget. The knee is 0.9 on each channel, and the
   report records the knee and clipped fractions. When using a look, enable
   adaptive correction with `--adaptive true` or a correction switch.
+- **`--white-balance-model adaptation`** uses `grade.white-balance` for
+  Bradford adaptation to D65. Automatic estimation uses the same conservative
+  cast estimate as `gains`, the default. **`--neutral-region x,y,w,h`** selects
+  a known neutral patch in source pixels and defaults to Bradford. The solver
+  samples the full-resolution rectangle across its sampled frames, after any
+  look, skipping clipped and extreme-luma pixels. It records coordinates,
+  sample count, temperature, and tint. Omit the region to restore automatic
+  estimation or choose `--white-balance-model gains` for the original model.
+- **`--luma-contrast true`** applies the adaptive S-curve to luma, keeping
+  chroma differences through that curve. **`--zone-exposure true`** replaces
+  global white-point and gamma moves with midtone exposure. The exposure
+  stage leaves luma at or above 0.85 untouched and skips high-key clips.
+  Both options default to `false`. These options and Bradford require
+  `--engine grade` and adaptive correction.
 - **`--scopes`** and **`--diff <folder>`** (CGA2, both commands) measure the
   correction on scopes. Report 2 (`still-shift-auto-color-report-2`) adds
   `engine`, `solver` (when the solver ran; not for `look apply`) and a

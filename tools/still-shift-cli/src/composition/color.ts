@@ -18,6 +18,7 @@ import {
   autoColorDiffPaths,
   cdlFileKind,
   COLOR_LOOK_MODELS,
+  WHITE_BALANCE_MODELS,
   colorSampleOrdinals,
   exportColorLook,
   fitColorLook,
@@ -32,6 +33,7 @@ import {
   type ColorEngine,
   type ColorLookLut,
   type ColorLookModel,
+  type WhiteBalanceModel,
 } from "@still-shift/animation-engine";
 import { passageDiagnostics } from "@still-shift/renderer-core";
 import { parseNamedArguments, requireArgument } from "../named-options.ts";
@@ -137,6 +139,50 @@ const reportOptions = (values: Map<string, string>) => {
     ...(diff === undefined ? {} : { diff }),
   };
 };
+function neutralRegion(values: Map<string, string>) {
+  const text = values.get("neutral-region");
+  if (text === undefined) return undefined;
+  const parts = text.split(",");
+  if (
+    parts.length !== 4 ||
+    parts.some(
+      (part) =>
+        !/^\d+$/.test(part.trim()) || !Number.isSafeInteger(Number(part)),
+    )
+  )
+    programError(
+      "comp-program-option",
+      "--neutral-region must be x,y,w,h in source pixels",
+      "neutral-region",
+    );
+  const [x, y, width, height] = parts.map(Number) as [
+    number,
+    number,
+    number,
+    number,
+  ];
+  if (width === 0 || height === 0)
+    programError(
+      "comp-program-option",
+      "--neutral-region width and height must be positive",
+      "neutral-region",
+    );
+  return { x, y, width, height };
+}
+function whiteBalanceModel(
+  values: Map<string, string>,
+): WhiteBalanceModel | undefined {
+  const model = values.get("white-balance-model") as
+    | WhiteBalanceModel
+    | undefined;
+  if (model !== undefined && !WHITE_BALANCE_MODELS.includes(model))
+    programError(
+      "comp-program-option",
+      `--white-balance-model must be ${WHITE_BALANCE_MODELS.join(" or ")}`,
+      "white-balance-model",
+    );
+  return model;
+}
 /** A look-1 or look-2 file and its verified LUT assets. */
 async function loadLook(path: string | undefined): Promise<{
   look?: AnyColorLook;
@@ -504,6 +550,10 @@ export async function runColorCommand(
       "contrast",
       "saturation",
       "white-balance",
+      "white-balance-model",
+      "neutral-region",
+      "luma-contrast",
+      "zone-exposure",
       "protect-highlights",
       "write-composition",
       "report",
@@ -535,6 +585,10 @@ export async function runColorCommand(
         // With a look, adaptive corrections run only when asked for.
         adaptive: flag(values, "adaptive") ?? (look ? explicitToggle : true),
         protectHighlights: flag(values, "protect-highlights"),
+        whiteBalanceModel: whiteBalanceModel(values),
+        neutralRegion: neutralRegion(values),
+        lumaContrast: flag(values, "luma-contrast"),
+        zoneExposure: flag(values, "zone-exposure"),
         toggles: Object.fromEntries(
           Object.entries(toggles).filter(([, value]) => value !== undefined),
         ),

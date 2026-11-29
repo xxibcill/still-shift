@@ -19,6 +19,7 @@ import {
   cgaDegrade,
   cgaHighlightProtectionFrame,
   cgaReferenceFrames,
+  cgaTungstenFrame,
   writeCgaClip,
 } from "../../benchmarks/fixtures/color/cga-synthetic.ts";
 
@@ -326,6 +327,57 @@ describe("CGA2 A4 CLI: highlight protection", () => {
       code: "comp-auto-color-highlight-protection",
       path: "protect-highlights",
     });
+  });
+});
+
+describe("CGA2 A4 CLI: Bradford neutral region", () => {
+  it("samples a one-pixel rectangle before solver subsampling and records the white", async () => {
+    const input = join(root, "a4-tungsten.mkv");
+    const frame = cgaTungstenFrame();
+    await writeCgaClip(input, [frame, frame, frame]);
+    const out = join(root, "a4-tungsten.json");
+    const args = [
+      "auto-color",
+      "--input",
+      input,
+      "--write-composition",
+      out,
+      "--engine",
+      "grade",
+    ];
+    const invalid = await run([...args, "--neutral-region", "96,0,1,1"]);
+    expect(failure(invalid.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-auto-color-neutral-region",
+      path: "neutral-region",
+    });
+    const result = await run([
+      ...args,
+      "--neutral-region",
+      "1,0,1,1",
+      "--exposure",
+      "false",
+      "--contrast",
+      "false",
+      "--saturation",
+      "false",
+    ]);
+    expect(result.code, result.stderr).toBe(0);
+    const report = JSON.parse(
+      await readFile(join(root, "a4-tungsten.auto-color.json"), "utf8"),
+    );
+    expect(report.effects[0]).toMatchObject({ effect: "grade.white-balance" });
+    const balance = report.decisions.find(
+      (entry: { correction: string }) => entry.correction === "whiteBalance",
+    );
+    expect(balance.values).toMatchObject({
+      x: 1,
+      y: 0,
+      width: 1,
+      height: 1,
+      pixels: 3,
+    });
+    expect(balance.values.temperature).toBeGreaterThan(3100);
+    expect(balance.values.temperature).toBeLessThan(3300);
   });
 });
 

@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyColorEffects,
+  solveColorCorrection,
+  type ColorSolveOptions,
+} from "@still-shift/animation-engine";
+import {
+  applyLinearMatrixEncoded,
+  invertMatrix,
+  whiteBalanceMatrix,
+} from "@still-shift/color-science";
+import { sampleNeutralRegion } from "../../packages/animation-engine/src/composition-color-neutral.ts";
+
+const only = (correction: "exposure" | "contrast" | "whiteBalance") => ({
+  engine: "grade" as const,
+  exposure: correction === "exposure",
+  contrast: correction === "contrast",
+  whiteBalance: correction === "whiteBalance",
+  saturation: false,
+});
+const chart = (rgba: Uint8Array) => ({
+  width: rgba.length / 4,
+  frames: [{ ordinal: 0, rgba }],
+});
+const chroma = (rgba: Uint8Array) => rgba[0]! - rgba[2]!;
+const warm = (grey: number) => [
+  ...applyLinearMatrixEncoded(
+    [grey, grey, grey],
+    invertMatrix(whiteBalanceMatrix(3200, -16)!),
+  ).map((channel) => Math.round(channel * 255)),
+  255,
+];
+
+describe("CGA2 A4 solver", () => {
+  it("adapts a sampled 3200 K patch that the automatic gains miss", () => {
+    const rgba = Uint8Array.from([
+      30,
+      80,
+      85,
+      255,
+      ...warm(0.45),
+      ...warm(0.6),
+    ]);
+    const source = chart(rgba);
+    const gains = solveColorCorrection(source, only("whiteBalance"));
+    const region = { x: 1, y: 0, width: 2, height: 1 };
+    const neutral = sampleNeutralRegion(
+      [{ ...source.frames[0]!, width: 3, height: 1 }],
+      region,
+      [],
+    );
+    const adaptation = solveColorCorrection(source, {
+      ...only("whiteBalance"),
+      whiteBalanceModel: "adaptation",
+      neutralSample: neutral,
+    });
+    expect(adaptation.effects[0]?.effect).toBe("grade.white-balance");
+    expect(adaptation.effects[0]?.params.temperature).toBeGreaterThan(3100);
+    expect(adaptation.effects[0]?.params.temperature).toBeLessThan(3300);
+    expect(
+      chroma(applyColorEffects(gains.effects, rgba).slice(4)),
+    ).toBeGreaterThan(20);
+    expect(
+      Math.abs(chroma(applyColorEffects(adaptation.effects, rgba).slice(4))),
+    ).toBeLessThanOrEqual(1);
+  });
+
+  it("uses a luma-only S-curve with the same tone points", () => {
+    const rgba = Uint8Array.from(
+      Array.from({ length: 15 }, (_, i) => [
+        80 + i * 5,
+        65 + i * 5,
+        40 + i * 5,
+        255,
+      ]).flat(),
+    );
+    const source = chart(rgba);
+    const curve = (settings: ColorSolveOptions) =>
+      solveColorCorrection(source, {
+        ...only("contrast"),
+        ...settings,
+      }).effects.find(({ id }) => id === "auto-contrast-curve")!;
+    const before = curve({});
+    const luma = curve({ lumaContrast: true });
+    expect(luma.params.master).toEqual(before.params.master);
+    expect(luma.params.lumaMix).toBe(1);
+    const corrected = applyColorEffects([luma], rgba);
+    expect(corrected).not.toEqual(rgba);
+    for (let i = 0; i < rgba.length; i += 4)
+      expect(
+        Math.abs(chroma(corrected.slice(i)) - chroma(rgba.slice(i))),
+      ).toBeLessThanOrEqual(1);
+  });
+
+  it("raises dark midtones without moving bright highlights", () => {
+    const rgba = Uint8Array.from(
+      Array.from({ length: 100 }, (_, i) =>
+        i < 90 ? [64, 64, 64, 255] : [230, 230, 230, 255],
+      ).flat(),
+    );
+    const source = chart(rgba);
+    const baseline = solveColorCorrection(source, only("exposure"));
+    const zoned = solveColorCorrection(source, {
+      ...only("exposure"),
+      zoneExposure: true,
+    });
+    expect(zoned.effects.map(({ effect }) => effect)).toEqual(["grade.tonal"]);
+    const fixed = applyColorEffects(zoned.effects, rgba);
+    expect(fixed[0]).toBeGreaterThan(64);
+    expect(fixed.slice(-4)).toEqual(rgba.slice(-4));
+    expect(applyColorEffects(baseline.effects, rgba).at(-4)).not.toBe(230);
+  });
+
+  it("keeps the narrow-range tone stack monotone with at most two codes per ramp step", () => {
+    const ramp = (start: number, length: number) =>
+      Uint8Array.from(
+        Array.from({ length }, (_, i) => [
+          start + i,
+          start + i,
+          start + i,
+          255,
+        ]).flat(),
+      );
+    const solved = solveColorCorrection(chart(ramp(60, 83)), {
+      ...only("exposure"),
+      contrast: true,
+      lumaContrast: true,
+      zoneExposure: true,
+    });
+    const rgba = applyColorEffects(solved.effects, ramp(0, 256));
+    const steps = Array.from(
+      { length: 255 },
+      (_, i) => rgba[(i + 1) * 4]! - rgba[i * 4]!,
+    );
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...steps)).toBeLessThanOrEqual(2);
+  });
+});
