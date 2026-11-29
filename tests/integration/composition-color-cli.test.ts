@@ -345,11 +345,21 @@ describe("CGA2 A4 CLI: Bradford neutral region", () => {
       "--engine",
       "grade",
     ];
-    const invalid = await run([...args, "--neutral-region", "96,0,1,1"]);
+    const diff = join(root, "a4-tungsten-diff");
+    const invalid = await run([
+      ...args,
+      "--neutral-region",
+      "96,0,1,1",
+      "--diff",
+      diff,
+    ]);
     expect(failure(invalid.stderr).diagnostics[0]).toMatchObject({
       code: "comp-auto-color-neutral-region",
       path: "neutral-region",
+      message: expect.stringContaining("inside the 96x"),
     });
+    // The region fails from the probe, before the --diff folder is made.
+    expect(await readdir(root)).not.toContain("a4-tungsten-diff");
     const result = await run([
       ...args,
       "--neutral-region",

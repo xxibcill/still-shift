@@ -181,6 +181,8 @@ still hold before relying on them.
   F2: `solveColorCorrection` throws for grade-only options under the legacy
   engine, and for `neutralSample` with `whiteBalanceModel: "gains"` or with
   white balance off, instead of silently dropping them.
+  F3: `--neutral-region` is checked against the probed size right after
+  `openColorClip`, before frames are decoded or the `--diff` folder is made.
 - **Open / next:** the fixed 0.9 knee dims source whites. The owner decides
   whether to keep it at A6. [PR #87 review](https://github.com/xxibcill/still-shift/pull/87#pullrequestreview-6102674994).
 

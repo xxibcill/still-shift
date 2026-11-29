@@ -59,7 +59,10 @@ import {
   type ColorEngine,
   type WhiteBalanceModel,
 } from "./composition-color-engine.ts";
-import { sampleNeutralRegion } from "./composition-color-neutral.ts";
+import {
+  assertNeutralRegion,
+  sampleNeutralRegion,
+} from "./composition-color-neutral.ts";
 import {
   applyColorEffects,
   colorSolverFrames,
@@ -666,9 +669,18 @@ export async function autoColorClip(
         `${resolve(path)} already exists; choose a new path`,
         { path: option },
       );
+  const clip = await openColorClip(request.input, request);
+  // The probe gives the source size, so a neutral region outside it fails
+  // before any frame is decoded or any folder made.
+  if (request.neutralRegion)
+    assertNeutralRegion(
+      request.neutralRegion,
+      clip.probe.width,
+      clip.probe.height,
+    );
   // The `--diff` folder is made now, so a path that cannot be a folder (an
-  // existing file, or one under a file) fails before any work, never after
-  // the output is published.
+  // existing file, or one under a file) fails before any frame is decoded,
+  // never after the output is published.
   if (diffPaths) {
     const folder = dirname(diffPaths.still);
     await mkdir(folder, { recursive: true }).catch(() =>
@@ -679,7 +691,6 @@ export async function autoColorClip(
       ),
     );
   }
-  const clip = await openColorClip(request.input, request);
   const ordinals = colorSampleOrdinals(
     clip.probe.frameCount,
     request.sampleFrames ?? 12,

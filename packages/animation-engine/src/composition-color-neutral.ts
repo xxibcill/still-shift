@@ -21,6 +21,32 @@ export type NeutralRegionSample = {
   linearMean: Rgb;
 };
 
+/**
+ * Refuse a neutral rectangle that is not whole pixels inside a `width`×`height`
+ * frame, so a bad region fails from the probe, before any frame is decoded.
+ */
+export function assertNeutralRegion(
+  region: Region,
+  width: number,
+  height: number,
+): void {
+  const { x, y, width: w, height: h } = region;
+  if (
+    ![x, y, w, h].every(Number.isInteger) ||
+    w < 1 ||
+    h < 1 ||
+    x < 0 ||
+    y < 0 ||
+    x + w > width ||
+    y + h > height
+  )
+    passageError(
+      "comp-auto-color-neutral-region",
+      `Region ${x},${y},${w},${h} must be whole pixels inside the ${width}x${height} frame`,
+      { path: "neutral-region" },
+    );
+}
+
 /** Sample the selected rectangle before subsampling, in the same grade as the solver input. */
 export function sampleNeutralRegion(
   frames: readonly ColorFrame[],
