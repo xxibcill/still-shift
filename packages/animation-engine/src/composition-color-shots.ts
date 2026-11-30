@@ -31,6 +31,8 @@ export async function colorLumaProxies(
       "0:v:0",
       "-vf",
       `${compositionMediaColorFilter(clip.probe.color)},scale=${width}:${height}:flags=area,format=rgb24`,
+      "-fps_mode",
+      "passthrough",
       "-f",
       "rawvideo",
       "pipe:1",
@@ -43,13 +45,21 @@ export async function colorLumaProxies(
     frames: Float64Array[] = [];
   for (let at = 0; at + size * 3 <= bytes.length; at += size * 3) {
     const vector = new Float64Array(size);
-    let mean = 0;
+    let mean = 0,
+      min = Infinity,
+      max = -Infinity;
     for (let i = 0; i < size; i++) {
       vector[i] =
         0.2126 * bytes[at + i * 3]! +
         0.7152 * bytes[at + i * 3 + 1]! +
         0.0722 * bytes[at + i * 3 + 2]!;
       mean += vector[i]!;
+      min = Math.min(min, vector[i]!);
+      max = Math.max(max, vector[i]!);
+    }
+    if (min === max) {
+      frames.push(vector.fill(0));
+      continue;
     }
     mean /= size;
     let norm = 0;
@@ -70,18 +80,26 @@ export const colorProxyCorrelation = (a: Float64Array, b: Float64Array) => {
   return sum;
 };
 
-/** Hard cuts: consecutive proxy correlation below the threshold. */
+export type ColorShot = [start: number, endExclusive: number];
+
+/** Hard cuts: consecutive proxy correlation below the threshold. Two flat
+ * proxies have no spatial contrast to establish a cut.
+ */
 export function detectColorShots(
   proxies: readonly Float64Array[],
   threshold = 0.9,
   minimumLength = 3,
-): [number, number][] {
-  const shots: [number, number][] = [];
+): ColorShot[] {
+  const shots: ColorShot[] = [];
   let start = 0;
   for (let i = 1; i < proxies.length; i++)
     if (
+      i - start >= minimumLength &&
       colorProxyCorrelation(proxies[i]!, proxies[i - 1]!) < threshold &&
-      i - start >= minimumLength
+      !(
+        proxies[i]!.every((v) => v === 0) &&
+        proxies[i - 1]!.every((v) => v === 0)
+      )
     ) {
       shots.push([start, i]);
       start = i;

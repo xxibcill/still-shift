@@ -384,6 +384,34 @@ Clip-level data and exceptions are in the
 **Checks:** a two-shot fixture with different casts is corrected per shot,
 with no parameter change inside a shot. A single-shot clip is unchanged from A4.
 
+**A5 implementation (2026-12-01).** `comp auto-color --engine grade
+--per-shot true` reuses the full-rate CGA luma proxies (adjacent correlation
+below 0.9, at least three frames since the previous cut). Flat proxy pairs
+have no spatial evidence of a cut. Each detected range gets the A4 solve
+over its own samples, including the first and last frame and one interior
+sample when available. A single detected range uses the ordinary A4
+sampling and composition path. Compatible effect parameters share held
+keys. Curve point counts use separate tracks with exact identity values
+where inactive to preserve each shot's spline.
+
+The safeguards compare the final grade with the source after any fixed
+look. At a cut they allow up to 0.03 additional encoded median-luma jump and
+4/255 additional neutral chroma jump. Within each shot they allow up to
+3/255 additional peak-to-peak neutral chroma drift over the sampled frames.
+Chroma uses the larger of the encoded R−G and B−G differences. The guard
+measures the same before-selected pixels in both images, using a declared
+region when supplied or the automatic near-neutral midtone mask with at
+least 5% coverage. Where the mask has insufficient evidence, the applicable
+chroma check is skipped. On failure the solver retries every shot at 50%,
+then 25% of requested adaptive strength, then uses the fixed look alone
+(or the source). A4's clipping and tone rules still apply per attempt.
+
+The detector targets hard spatial cuts. A dissolve, a change between flat
+images, a color-only cut, or very short shots may be missed. Motion can look
+like a cut. Sampling can miss transient neutral changes. One problematic
+shot may reduce adaptive strength throughout the clip. See the
+[A5 software results](./color-grading-cga2-results.json).
+
 ### A6: Switch, docs and owner review (1 day)
 
 - Make solver 2 the default (owner decision, 2026-11-23). Update the CLI

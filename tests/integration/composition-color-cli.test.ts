@@ -14,12 +14,15 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CompositionSchema } from "@still-shift/scene-contract";
+import { AutoColorReportSchema } from "@still-shift/animation-engine";
 import { runCli } from "../../tools/still-shift-cli/src/cli.ts";
 import {
   cgaDegrade,
   cgaHighlightProtectionFrame,
   cgaReferenceFrames,
   cgaTungstenFrame,
+  cgaTwoShotFrames,
   writeCgaClip,
 } from "../../benchmarks/fixtures/color/cga-synthetic.ts";
 
@@ -665,4 +668,86 @@ describe("CGA2 A3 CLI: look 2", () => {
     expect(await readFile(raced, "utf8")).toBe("taken\n");
     expect((await readdir(folder)).includes("raced.cube")).toBe(false);
   }, 180_000);
+});
+
+describe("CGA2 A5 per-shot correction", () => {
+  it("requires the adaptive grade engine and a boolean opt-in", async () => {
+    const input = join(root, "per-shot-options.mkv");
+    await writeCgaClip(input, reference.slice(0, 3));
+    for (const [args, code] of [
+      [["--per-shot", "true"], "comp-auto-color-per-shot"],
+      [
+        ["--per-shot", "true", "--engine", "grade", "--adaptive", "false"],
+        "comp-auto-color-per-shot",
+      ],
+      [["--per-shot", "sometimes"], "comp-program-option"],
+    ] as const) {
+      const result = await run([
+        "auto-color",
+        "--input",
+        input,
+        "--write-composition",
+        join(root, "unused.json"),
+        ...args,
+      ]);
+      expect(result.code).not.toBe(0);
+      expect(failure(result.stderr).diagnostics[0]).toMatchObject({
+        code,
+        path: "per-shot",
+      });
+    }
+  });
+
+  it("renders and records held grade parameters at the original cut", async () => {
+    const input = join(root, "per-shot.mkv");
+    await writeCgaClip(input, cgaTwoShotFrames());
+    const destination = join(root, "per-shot.composition.json");
+    const output = join(root, "per-shot.mp4");
+    const result = await run([
+      "auto-color",
+      "--input",
+      input,
+      "--engine",
+      "grade",
+      "--per-shot",
+      "true",
+      "--frames",
+      "2",
+      "--write-composition",
+      destination,
+      "--output",
+      output,
+    ]);
+    expect(result.code, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({ shots: 2 });
+    const report = AutoColorReportSchema.parse(
+      JSON.parse(
+        await readFile(join(root, "per-shot.auto-color.json"), "utf8"),
+      ),
+    );
+    expect(report.schemaVersion).toBe("still-shift-auto-color-report-2");
+    if (report.schemaVersion !== "still-shift-auto-color-report-2")
+      throw Error("Expected report 2");
+    expect(report.output?.frameCount).toBe(12);
+    // MP4 subsampling loses chroma on the synthetic patch edges. The
+    // lossless browser fixture checks exact parity on both sides of the cut.
+    expect(report.output?.predictedRms).toBeLessThan(5);
+    expect(report.sampledOrdinals).toEqual([0, 2, 4, 5, 8, 11]);
+    expect(
+      report.temporal?.shots.map(({ start, endExclusive }) => [
+        start,
+        endExclusive,
+      ]),
+    ).toEqual([
+      [0, 5],
+      [5, 12],
+    ]);
+    const { layers } = CompositionSchema.parse(
+      JSON.parse(await readFile(destination, "utf8")),
+    );
+    expect(layers[0]!.effects).toEqual(report.temporal?.tracks);
+    const keys = JSON.stringify(layers[0]!.effects);
+    expect(keys).toContain('"frame":5');
+    expect(keys).toContain('"interpolation":"hold"');
+  }, 30_000);
 });

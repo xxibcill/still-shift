@@ -488,6 +488,15 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   stage leaves luma at or above 0.85 untouched and skips high-key clips.
   Both options default to `false`. These options and Bradford require
   `--engine grade` and adaptive correction.
+- **`--per-shot true`** (CGA2 A5) detects hard cuts and holds one editable
+  adaptive grade across each shot. Keys change on the first frame of the next
+  shot. Use it with `--engine grade` and, if applying a look, `--adaptive true`
+  or a correction switch. `--frames` is shared across shots, with up to three
+  required samples per shot to include both sides of each cut and an interior
+  sample. A clip with one detected shot uses the ordinary adaptive grade.
+  The report's `temporal` block lists frame ranges (end exclusive), each
+  shot's effects and decisions, the authored tracks, and any strength
+  reductions for neutral drift or cut mismatch.
 - **`--scopes`** and **`--diff <folder>`** (CGA2, both commands) measure the
   correction on scopes. Report 2 (`still-shift-auto-color-report-2`) adds
   `engine`, `solver` (when the solver ran; not for `look apply`) and a

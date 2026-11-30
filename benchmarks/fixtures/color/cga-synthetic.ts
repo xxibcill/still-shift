@@ -114,6 +114,22 @@ export function cgaReferenceFrames(variant: 0 | 1 = 0): Uint8Array[] {
   });
 }
 
+/** Distinct spatial layouts and opposing casts, with a cut at source ordinal 5. */
+export function cgaTwoShotFrames(): Uint8Array[] {
+  return [
+    ...cgaDegrade(cgaReferenceFrames().slice(0, 5), {
+      kind: "white-balance",
+      temperature: 20,
+      tint: 5,
+    }),
+    ...cgaDegrade(cgaReferenceFrames(1).slice(0, 7), {
+      kind: "white-balance",
+      temperature: -20,
+      tint: -5,
+    }),
+  ];
+}
+
 export type CgaDegradation =
   | { kind: "exposure"; stops: number }
   | { kind: "contrast"; black: number; white: number }

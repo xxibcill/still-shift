@@ -859,5 +859,56 @@
       },
       "notRun": ["Owner visual review (A6)", "Full runtime and release tiers"]
     }
+  },
+  "a5": {
+    "date": "2026-12-01",
+    "branch": "codex/cga2-a5",
+    "base": "f30e352f (A4 merge, PR #87)",
+    "option": "comp auto-color --engine grade --per-shot true",
+    "status": "Implemented and software-verified on the A5 branch. A6 owns human visual review.",
+    "safeguards": {
+      "baseline": "Source after any fixed look, compared with final shot predictions at the same sampled ordinals and neutral pixel coordinates.",
+      "extraCutMedianLuma": 0.03,
+      "extraCutNeutralChromaCodes": 4,
+      "extraWithinShotNeutralChromaCodes": 3,
+      "strengthScales": [1, 0.5, 0.25, 0],
+      "units": "Encoded sRGB. Neutral chroma uses the larger absolute R−G or B−G distance between mean pairs.",
+      "neutralEvidence": "Use the declared region when available. The automatic mask requires at least 5% near-neutral midtone pixels. Skip comparisons with insufficient evidence."
+    },
+    "fixtures": {
+      "twoShot": {
+        "ranges": [
+          [0, 5],
+          [5, 12]
+        ],
+        "casts": "Opposing warm and cool casts over different synthetic patch layouts. Each detected shot got a different white balance.",
+        "heldKeys": "All animated parameters key at 0 and 5 only, with hold interpolation. A separate curve test checks different point counts, an absent stage, and reverse frame requests.",
+        "losslessRender": "All 12 frames, including the last frame of shot one and first of shot two, matched their own static grade prediction at zero RGB codes off on Canvas and WebGL2.",
+        "mp4Cli": "12 encoded output frames. Requested two samples, retained ordinals 0, 2, 4, 5, 8, and 11 to cover both sides of the cut and each shot interior. Prediction-to-MP4 RMS was 3.9976 codes."
+      },
+      "singleShot": "The A4 Bradford/luma/zones fixture produced identical effects, decisions, prediction statistics, saved composition bytes and all 12 lossless RGBA frames for each backend when per-shot mode was enabled."
+    },
+    "verification": {
+      "toolchain": "Worktree toolchain check passed with Node 22.23.1, pnpm 10.29.3, Python 3.12.11, uv 0.7.12, FFmpeg/FFprobe 8.0.1 and Playwright 1.62.1/Chromium 1234.",
+      "integration": "52/52 color and CLI integrations passed on the rerun, including the per-shot MP4 and editable composition.",
+      "browser": "CGA2: 10 fixtures, zero codes off on both backends. CG2: 88 parity rows, Canvas max 0 and WebGL2 max 1, plus 48 exported video frames per backend. Composition grade effects: 10 opaque cases, 32,895 translucent pairs and 81 layer-kind cases passed.",
+      "checkFast": "The full check:fast rerun passed, including schema, boundary, formatting, lint, build and declarations, and 5,098 unit tests across 488 files. The six A5 unit tests passed.",
+      "logs": "Local logs in /private/tmp/still-shift-cga2-a5-verification."
+    },
+    "failedAttempts": [
+      "The first sandboxed toolchain checks were blocked by uv cache/worktree permissions and then by Chromium launch. The sandboxed CLI suite was blocked by the cache lock helper's ps call. Local runs with the pinned environment and process permissions reached the actual checks.",
+      "The first cut-neutral unit-test input still exceeded the 4-code limit at quarter strength and correctly backed off to zero. The amended input tests rejection at full and half strength and acceptance at quarter strength.",
+      "The first check:fast reached TypeScript build and stopped because the new unit fixture inferred the solver version as string. The fixture now declares its ColorSolution return type.",
+      "The first worktree integration run passed 51 of 52 tests. Its new MP4 assertion inherited a fixture-specific 3-code limit and observed 3.9976 on the sharp color patches. The MP4 smoke ceiling is five codes. Lossless parity remains at the zero-code Canvas gate and the one-code WebGL2 gate."
+    ],
+    "limitations": [
+      "The existing luma detector can miss dissolves, flat-to-flat or color-only edits, and short shots. Motion can trigger false cuts.",
+      "The temporal guards measure sampled frames, and the automatic neutral estimate depends on usable source pixels. An outlier can reduce adaptive strength throughout the clip.",
+      "Cut-dense or high-resolution sources can exceed the existing media or composition budgets."
+    ],
+    "notRun": [
+      "Owner visual review (A6)",
+      "Full runtime, render-matrix and release tiers"
+    ]
   }
 }

@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import { sampleEffects } from "../../packages/renderer-core/src/composition/evaluate/effects.ts";
+import { detectColorShots } from "../../packages/animation-engine/src/composition-color-shots.ts";
+import { measureColorFrames } from "../../packages/animation-engine/src/composition-color-measure.ts";
+import {
+  solveTemporalColor,
+  temporalColorTracks,
+} from "../../packages/animation-engine/src/composition-color-temporal.ts";
+import {
+  applyColorEffects,
+  COLOR_SOLVER_2_VERSION,
+  type ColorCorrectionEffect,
+  type ColorSolution,
+} from "../../packages/animation-engine/src/composition-color-solve.ts";
+
+const gray = (ordinal: number, value: number) => ({
+  ordinal,
+  width: 1,
+  height: 1,
+  rgba: Uint8Array.of(value, value, value, 255),
+});
+const solution = (effects: ColorCorrectionEffect[]): ColorSolution => ({
+  effects,
+  strength: 1,
+  version: COLOR_SOLVER_2_VERSION,
+  decisions: [],
+  predicted: measureColorFrames({ frames: [gray(0, 80)], width: 1 }),
+});
+const cdl = (params: Record<string, number>): ColorCorrectionEffect => ({
+  id: "auto-levels",
+  effect: "grade.cdl",
+  params,
+});
+
+describe("per-shot color safeguards", () => {
+  it("does not invent hard cuts between identical flat luma proxies", () => {
+    expect(
+      detectColorShots(Array.from({ length: 12 }, () => new Float64Array(8))),
+    ).toEqual([[0, 12]]);
+  });
+
+  it("reduces strength when one correction adds a luma jump at a cut", () => {
+    const color = solveTemporalColor(
+      [[gray(0, 80), gray(1, 80)], [gray(2, 80)]],
+      [],
+      {
+        solve: (frames, scale) => {
+          const offset = 0.04 * scale;
+          return solution(
+            frames[0]!.ordinal === 0
+              ? [cdl({ offsetR: offset, offsetG: offset, offsetB: offset })]
+              : [],
+          );
+        },
+      },
+    );
+    expect(color.strengthScale).toBe(0.5);
+    expect(color.rejected).toMatchObject([
+      {
+        strengthScale: 1,
+        issues: [{ kind: "cutLuma", frame: 2, before: 0, limit: 0.03 }],
+      },
+    ]);
+  });
+
+  it("compares cut chroma even if the correction moves the source pixels out of the neutral mask", () => {
+    const color = solveTemporalColor([[gray(0, 64)], [gray(1, 64)]], [], {
+      solve: (frames, scale) =>
+        solution(
+          frames[0]!.ordinal === 0 ? [cdl({ offsetR: 0.064 * scale })] : [],
+        ),
+    });
+    expect(color.strengthScale).toBe(0.25);
+    expect(
+      color.rejected.map(({ issues }) => issues.map(({ kind }) => kind)),
+    ).toEqual([["cutNeutral"], ["cutNeutral"]]);
+  });
+
+  it("limits within-shot neutral drift for a declared region", () => {
+    const color = solveTemporalColor(
+      [
+        [gray(0, 80), gray(1, 72)],
+        [gray(2, 72), gray(3, 72)],
+      ],
+      [],
+      {
+        region: { x: 0, y: 0, width: 1, height: 1 },
+        solve: (_frames, scale) => solution([cdl({ slopeR: 1 + 0.5 * scale })]),
+      },
+    );
+    expect(color.strengthScale).toBe(0.5);
+    expect(color.rejected).toMatchObject([
+      { issues: [{ kind: "neutralDrift", frame: 0, before: 0 }] },
+    ]);
+  });
+
+  it("falls back to the fixed look if no tested adaptive strength fits", () => {
+    const color = solveTemporalColor([[gray(0, 80)], [gray(1, 80)]], [], {
+      solve: (frames, scale) => {
+        const offset = 0.2 * scale;
+        return solution(
+          scale && frames[0]!.ordinal === 0
+            ? [cdl({ offsetR: offset, offsetG: offset, offsetB: offset })]
+            : [],
+        );
+      },
+    });
+    expect(color.strengthScale).toBe(0);
+    expect(color.rejected.map(({ strengthScale }) => strengthScale)).toEqual([
+      1, 0.5, 0.25,
+    ]);
+    expect(color.solutions.every(({ effects }) => !effects.length)).toBe(true);
+  });
+});
+
+it("keeps each curve topology exact and clears an absent curve at the cut", () => {
+  const curve = (red: number[][]): ColorCorrectionEffect => ({
+    id: "auto-white-balance",
+    effect: "grade.curves",
+    params: { red },
+  });
+  const corrections = [
+    [
+      curve([
+        [0, 0],
+        [0.5, 0.4],
+        [1, 1],
+      ]),
+    ],
+    [],
+    [
+      curve([
+        [0, 0],
+        [0.25, 0.4],
+        [0.5, 0.65],
+        [1, 1],
+      ]),
+    ],
+  ];
+  const effects = temporalColorTracks(
+    [
+      [0, 3],
+      [3, 6],
+      [6, 9],
+    ],
+    corrections.map(solution),
+  );
+  const video = { id: "clip", type: "video", asset: "clip", effects } as const;
+  const sample = gray(0, 85).rgba;
+  for (const frame of [0, 2, 3, 5, 6, 8, 5, 2]) {
+    const evaluated = sampleEffects(
+      video,
+      frame,
+      24,
+    ) as ColorCorrectionEffect[];
+    expect(applyColorEffects(evaluated, sample)).toEqual(
+      applyColorEffects(corrections[Math.floor(frame / 3)]!, sample),
+    );
+  }
+});

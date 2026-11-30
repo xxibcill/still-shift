@@ -459,6 +459,11 @@ composition. See the [CLI reference](../tools/still-shift-cli/README.md#automati
 for options and folders. Review the result yourself: the report's numbers are not
 visual acceptance.
 
+For a file that cuts between shots with different color casts, add
+`--engine grade --per-shot true`. A saved composition holds the correction
+within each detected shot and switches at the cut frame. With a fitted look,
+include `--adaptive true` to run per-shot correction after the look.
+
 ### Mesh warp and puppet animation
 
 Choose `distort.mesh-warp` for a bounded animated grid, or `distort.puppet` for

@@ -10,10 +10,12 @@ import { tmpdir } from "node:os";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type {
-  Composition,
-  CompositionAsset,
-  CompositionLayer,
+import {
+  CompositionSchema,
+  EffectInstanceSchema,
+  type Composition,
+  type CompositionAsset,
+  type CompositionLayer,
 } from "@still-shift/scene-contract";
 import type { CompositionBackend } from "@still-shift/renderer-core";
 import type { Region } from "@still-shift/color-science";
@@ -73,6 +75,18 @@ import {
   type ColorSolveSettings,
 } from "./composition-color-solve.ts";
 
+import {
+  colorLumaProxies,
+  detectColorShots,
+} from "./composition-color-shots.ts";
+import {
+  groupColorShotFrames,
+  solveTemporalColor,
+  temporalColorTracks,
+  temporalSampleOrdinals,
+  type TemporalColorRejection,
+} from "./composition-color-temporal.ts";
+
 /** CGA's report, unchanged: `--engine legacy` without `--scopes`. */
 export const AUTO_COLOR_REPORT_VERSION = "still-shift-auto-color-report-1";
 /**
@@ -113,6 +127,8 @@ export type AutoColorRequest = ColorFrameOptions & {
   neutralRegion?: Region | undefined;
   lumaContrast?: boolean | undefined;
   zoneExposure?: boolean | undefined;
+  /** Apply one held adaptive grade per detected hard-cut range. */
+  perShot?: boolean | undefined;
   /**
    * Legacy only: write report 2 with the scopes block (grade reports always
    * have it). Default false, so legacy reports stay report 1 byte for byte.
@@ -170,6 +186,84 @@ const AutoColorScopesSchema = z
   .strict();
 export type AutoColorScopes = z.infer<typeof AutoColorScopesSchema>;
 
+const StaticColorEffectSchema = z
+  .object({
+    id: z.string(),
+    effect: z.string(),
+    params: z.record(z.string(), z.unknown()),
+    assets: z.record(z.string(), z.string()).optional(),
+  })
+  .strict();
+
+const ColorDecisionSchema = z
+  .object({
+    correction: z.enum([
+      "exposure",
+      "contrast",
+      "saturation",
+      "whiteBalance",
+      "clipping",
+    ]),
+    applied: z.boolean(),
+    reason: z.string(),
+    values: z.record(z.string(), z.number()).optional(),
+  })
+  .strict();
+
+const frameOrdinal = z.number().int().nonnegative();
+const strengthScale = z.number().min(0).max(1);
+const TemporalColorReportSchema = z
+  .object({
+    strengthScale,
+    rejected: z.array(
+      z
+        .object({
+          strengthScale,
+          issues: z
+            .array(
+              z
+                .object({
+                  kind: z.enum(["cutLuma", "cutNeutral", "neutralDrift"]),
+                  frame: frameOrdinal,
+                  before: z.number().nonnegative(),
+                  after: z.number().nonnegative(),
+                  limit: z.number().nonnegative(),
+                })
+                .strict(),
+            )
+            .min(1),
+        })
+        .strict(),
+    ),
+    tracks: z.array(EffectInstanceSchema),
+    shots: z
+      .array(
+        z
+          .object({
+            start: frameOrdinal,
+            endExclusive: frameOrdinal,
+            effects: z.array(StaticColorEffectSchema),
+            decisions: z.array(ColorDecisionSchema),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
+
+type TemporalColorReport = Omit<
+  z.infer<typeof TemporalColorReportSchema>,
+  "shots" | "rejected"
+> & {
+  rejected: TemporalColorRejection[];
+  shots: {
+    start: number;
+    endExclusive: number;
+    effects: ColorCorrectionEffect[];
+    decisions: ColorSolveDecision[];
+  }[];
+};
+
 const reportFields = {
   statisticsVersion: z.literal(COLOR_STATISTICS_VERSION),
   input: z
@@ -189,33 +283,8 @@ const reportFields = {
     .optional(),
   adaptive: z.boolean(),
   strength: z.number().min(0).max(1),
-  effects: z.array(
-    z
-      .object({
-        id: z.string(),
-        effect: z.string(),
-        params: z.record(z.string(), z.unknown()),
-        /** A look's grade.lut asset slot (CGA2 A3). */
-        assets: z.record(z.string(), z.string()).optional(),
-      })
-      .strict(),
-  ),
-  decisions: z.array(
-    z
-      .object({
-        correction: z.enum([
-          "exposure",
-          "contrast",
-          "saturation",
-          "whiteBalance",
-          "clipping",
-        ]),
-        applied: z.boolean(),
-        reason: z.string(),
-        values: z.record(z.string(), z.number()).optional(),
-      })
-      .strict(),
-  ),
+  effects: z.array(StaticColorEffectSchema),
+  decisions: z.array(ColorDecisionSchema),
   sampledOrdinals: z.array(z.number().int().nonnegative()).min(1),
   before: ColorStatisticsSchema,
   /** Exact Canvas prediction on the sampled frames. */
@@ -264,6 +333,7 @@ export const AutoColorReportSchema = z.discriminatedUnion("schemaVersion", [
       /** The solver, when one ran (`look apply` runs none). */
       solver: z.string().optional(),
       scopes: AutoColorScopesSchema,
+      temporal: TemporalColorReportSchema.optional(),
     })
     .strict(),
 ]);
@@ -279,6 +349,7 @@ type AutoColorReportFields = {
   look?: { sha256s: string[]; strength: number } | undefined;
   adaptive: boolean;
   strength: number;
+  /** Static stack. In a multi-shot report, the adaptive effects are in temporal.shots. */
   effects: ColorCorrectionEffect[];
   decisions: ColorSolveDecision[];
   sampledOrdinals: number[];
@@ -313,6 +384,7 @@ export type AutoColorReport =
       engine?: undefined;
       solver?: undefined;
       scopes?: undefined;
+      temporal?: undefined;
     } & AutoColorReportFields)
   /** Report 2 (CGA2 A2): adds the engine, the solver and the scopes block. */
   | ({
@@ -320,6 +392,7 @@ export type AutoColorReport =
       engine: ColorEngine;
       solver?: string | undefined;
       scopes: AutoColorScopes;
+      temporal?: TemporalColorReport | undefined;
     } & AutoColorReportFields);
 
 /** `--diff` file names for one clip: `<stem>.still.png`, `<stem>.sheet.png`. */
@@ -444,6 +517,7 @@ export function autoColorComposition(
   compositionDirectory: string | undefined,
   /** LUT assets the effects bind, with absolute paths. */
   luts: readonly CompositionAsset[] = [],
+  tracks: readonly NonNullable<CompositionLayer["effects"]>[number][] = [],
 ): Composition {
   const fps = clip.probe.frameRate;
   if (fps.denominator !== 1 || fps.numerator > 60)
@@ -477,12 +551,15 @@ export function autoColorComposition(
     size: [clip.probe.width, clip.probe.height],
     fit: "stretch",
     transform: { anchor: [0, 0], position: [0, 0] },
-    effects: effects.map((effect) => ({
-      id: effect.id,
-      effect: effect.effect,
-      params: effect.params,
-      ...(effect.assets ? { assets: effect.assets } : {}),
-    })),
+    effects: [
+      ...effects.map((effect) => ({
+        id: effect.id,
+        effect: effect.effect,
+        params: effect.params,
+        ...(effect.assets ? { assets: effect.assets } : {}),
+      })),
+      ...tracks,
+    ],
   };
   const layers: CompositionLayer[] = [video];
   if (audio) {
@@ -583,6 +660,27 @@ export async function compareClipAudio(
   };
 }
 
+async function findColorShots(clip: ColorClip, signal?: AbortSignal) {
+  const proxies = await colorLumaProxies(clip, signal);
+  if (proxies.length !== clip.probe.frameCount)
+    passageError(
+      "comp-auto-color-per-shot",
+      `Expected ${clip.probe.frameCount} source frames for cut detection, decoded ${proxies.length}`,
+      { path: "per-shot" },
+    );
+  return detectColorShots(proxies);
+}
+
+function predictColorFrames(
+  frames: readonly ColorFrame[],
+  effects: readonly ColorCorrectionEffect[],
+): ColorFrame[] {
+  return frames.map((frame) => ({
+    ...frame,
+    rgba: applyColorEffects(effects, frame.rgba),
+  }));
+}
+
 export async function autoColorClip(
   request: AutoColorRequest,
 ): Promise<AutoColorReport> {
@@ -608,6 +706,7 @@ export async function autoColorClip(
     ],
     [request.lumaContrast, "luma-contrast", "comp-auto-color-grade-option"],
     [request.zoneExposure, "zone-exposure", "comp-auto-color-grade-option"],
+    [request.perShot, "per-shot", "comp-auto-color-per-shot"],
   ] as const)
     if (enabled && (engine !== "grade" || !adaptive))
       passageError(
@@ -691,10 +790,15 @@ export async function autoColorClip(
       ),
     );
   }
-  const ordinals = colorSampleOrdinals(
-    clip.probe.frameCount,
-    request.sampleFrames ?? 12,
-  );
+  if (request.perShot) progress(`detecting shots in ${clip.name}`);
+  const shots = request.perShot
+    ? await findColorShots(clip, request.signal)
+    : undefined;
+  const temporal = shots !== undefined && shots.length > 1;
+  const sampleCount = request.sampleFrames ?? 12;
+  const ordinals = temporal
+    ? temporalSampleOrdinals(shots, sampleCount)
+    : colorSampleOrdinals(clip.probe.frameCount, sampleCount);
   progress(`measuring ${clip.name} (${ordinals.length} frames)`);
   const frames = await readColorFrames(clip, ordinals, request);
   const before = measureColorFrames({
@@ -717,34 +821,73 @@ export async function autoColorClip(
         closed: adaptive,
       }) as ColorCorrectionEffect[]),
     );
-  let decisions: ColorSolveDecision[] = [];
-  if (adaptive) {
-    const small = colorSolverFrames(frames);
-    const neutralSample = request.neutralRegion
-      ? sampleNeutralRegion(frames, request.neutralRegion, effects)
-      : undefined;
-    const solution = solveColorCorrection(small, {
+  const solve = (samples: readonly ColorFrame[], scale: number) =>
+    solveColorCorrection(colorSolverFrames(samples), {
       ...request.toggles,
-      strength,
+      strength: strength * scale,
       engine,
       prefix: effects,
       protectHighlights: request.protectHighlights,
       whiteBalanceModel: request.whiteBalanceModel,
-      neutralSample,
+      neutralSample: request.neutralRegion
+        ? sampleNeutralRegion(samples, request.neutralRegion, effects)
+        : undefined,
       lumaContrast: request.lumaContrast,
       zoneExposure: request.zoneExposure,
       // A look measured from a graded edit supplies the solver's targets.
       ...(request.look?.targets ? { targets: request.look.targets } : {}),
     });
-    effects.push(...solution.effects);
-    decisions = solution.decisions;
+  let decisions: ColorSolveDecision[] = [];
+  let temporalReport: TemporalColorReport | undefined;
+  let predictedFrames: ColorFrame[];
+  if (temporal) {
+    const samples = groupColorShotFrames(shots, frames);
+    const { solutions, strengthScale, rejected } = solveTemporalColor(
+      samples,
+      effects,
+      {
+        region: request.neutralRegion,
+        signal: request.signal,
+        solve,
+      },
+    );
+    const tracks = temporalColorTracks(shots, solutions);
+    temporalReport = {
+      strengthScale,
+      rejected,
+      tracks,
+      shots: shots.map(([start, endExclusive], i) => ({
+        start,
+        endExclusive,
+        effects: solutions[i]!.effects,
+        decisions: solutions[i]!.decisions,
+      })),
+    };
+    predictedFrames = samples.flatMap((group, i) =>
+      predictColorFrames(group, [...effects, ...solutions[i]!.effects]),
+    );
+  } else {
+    if (adaptive) {
+      const solution = solve(frames, 1);
+      effects.push(...solution.effects);
+      decisions = solution.decisions;
+      if (shots)
+        temporalReport = {
+          strengthScale: 1,
+          rejected: [],
+          tracks: [],
+          shots: [
+            {
+              start: 0,
+              endExclusive: clip.probe.frameCount,
+              effects: solution.effects,
+              decisions,
+            },
+          ],
+        };
+    }
+    predictedFrames = predictColorFrames(frames, effects);
   }
-  const predictedFrames: ColorFrame[] = frames.map((frame) => ({
-    ordinal: frame.ordinal,
-    width: frame.width,
-    height: frame.height,
-    rgba: applyColorEffects(effects, frame.rgba),
-  }));
   const predicted = measureColorFrames({
     frames: predictedFrames,
     width: clip.probe.width,
@@ -753,6 +896,24 @@ export async function autoColorClip(
   const compositionPath = request.writeComposition
     ? resolve(request.writeComposition)
     : undefined;
+  const compositionFor = (directory?: string) =>
+    autoColorComposition(
+      clip,
+      audio,
+      effects,
+      directory,
+      lookLuts,
+      temporalReport?.tracks,
+    );
+  if (temporal) {
+    const validated = CompositionSchema.safeParse(compositionFor());
+    if (!validated.success)
+      passageError(
+        "comp-auto-color-per-shot",
+        `The per-shot composition could not be authored: ${validated.error.issues[0]?.message}`,
+        { path: "per-shot" },
+      );
+  }
   // Key order is the report's byte order: report 2 adds `engine` and
   // `solver` after `look` and `scopes` after `change`, so a legacy report 1
   // stays byte-identical.
@@ -824,6 +985,7 @@ export async function autoColorClip(
         predicted: scopesPredicted,
         change: scopesChange(scopesBefore, scopesPredicted),
       },
+      ...(temporalReport ? { temporal: temporalReport } : {}),
     };
   } else
     report = { schemaVersion: AUTO_COLOR_REPORT_VERSION, ...head, ...body };
@@ -854,12 +1016,7 @@ export async function autoColorClip(
       const work = await mkdtemp(join(tmpdir(), "still-shift-auto-color-"));
       try {
         const path = join(work, "composition.json");
-        await writeFile(
-          path,
-          JSON.stringify(
-            autoColorComposition(clip, audio, effects, undefined, lookLuts),
-          ),
-        );
+        await writeFile(path, JSON.stringify(compositionFor()));
         progress(`rendering ${basename(output)}`);
         await renderComposition({
           compositionPath: path,
@@ -964,13 +1121,7 @@ export async function autoColorClip(
   try {
     if (compositionPath) {
       await mkdir(dirname(compositionPath), { recursive: true });
-      const composition = autoColorComposition(
-        clip,
-        audio,
-        effects,
-        dirname(compositionPath),
-        lookLuts,
-      );
+      const composition = compositionFor(dirname(compositionPath));
       await writeFile(
         compositionPath,
         JSON.stringify(composition, null, 2) + "\n",
