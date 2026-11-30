@@ -70,7 +70,8 @@ still hold before relying on them.
   clips relative to the look alone, and reference error on one. Visual review remains
   in A6. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
   opt-in recommendation), CGA visual review (A6 sheets).
-  **A5 implemented (2026-12-01)** on `codex/cga2-a5` from `f30e352f`.
+  **A5 in review (2026-12-01)** as [PR #88](https://github.com/xxibcill/still-shift/pull/88)
+  on `codex/cga2-a5` from `f30e352f`.
   `comp auto-color --engine grade --per-shot true` writes held per-shot grades
   with safeguards for cut mismatch and neutral drift. Both render backends
   matched the two-shot prediction exactly. Single-shot A5 matched
@@ -177,6 +178,14 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Open the CGA2 A5 pull request
+
+- **Agent / branch:** Codex on `codex/cga2-a5`.
+- **Done:** Opened [PR #88](https://github.com/xxibcill/still-shift/pull/88)
+  against `main` at `f30e352f` with the verified A5 implementation `e198df28`.
+- **Records:** [CGA2 results](./color-grading-cga2-results.json).
+- **Open / next:** PR review.
 
 ### 2026-12-01 — Implement CGA2 A5 per-shot correction
 
