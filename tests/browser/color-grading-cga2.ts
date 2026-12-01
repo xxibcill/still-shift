@@ -100,7 +100,6 @@ async function fixtureParity(name: string, fixture: Fixture) {
   const report = await autoColorClip({
     input,
     writeComposition: composition,
-    engine: "grade",
     cacheDirectory,
     ...(fixture.look ? { look: parseColorLook(cgaLookDocument()) } : {}),
     ...(fixture.adaptive !== undefined ? { adaptive: fixture.adaptive } : {}),
@@ -154,13 +153,14 @@ async function adaptiveGradeParity() {
     input,
     engine: "grade" as const,
     cacheDirectory,
-    neutralRegion: { x: 1, y: 0, width: 1, height: 160 },
+    whiteBalanceModel: "adaptation" as const,
     zoneExposure: true,
     lumaContrast: true,
     toggles: { saturation: false },
   };
   const report = await autoColorClip({
     ...options,
+    neutralRegion: { x: 1, y: 0, width: 1, height: 160 },
     writeComposition: composition,
   });
   assert.ok(
@@ -169,6 +169,15 @@ async function adaptiveGradeParity() {
   assert.ok(report.effects.some(({ id }) => id === "auto-zone-exposure"));
   assert.ok(report.effects.some(({ params }) => params.lumaMix === 1));
   await renderParity(name, input, composition, report);
+
+  // The single-shot comparison must use automatic white balance in both
+  // runs because per-shot mode cannot share one explicit neutral region.
+  const baseline = join(work, "single-shot-static.composition.json");
+  const baselineReport = await autoColorClip({
+    ...options,
+    writeComposition: baseline,
+  });
+  await renderParity("single-shot-static", input, baseline, baselineReport);
   const single = join(work, "single-shot.composition.json");
   const singleReport = await autoColorClip({
     ...options,
@@ -176,11 +185,17 @@ async function adaptiveGradeParity() {
     perShot: true,
   });
   assert.equal(singleReport.temporal?.shots.length, 1);
-  assert.deepEqual(singleReport.effects, report.effects);
-  assert.deepEqual(singleReport.decisions, report.decisions);
-  assert.deepEqual(singleReport.predicted, report.predicted);
-  assert.deepEqual(await readFile(single), await readFile(composition));
-  await renderParity("single-shot", input, single, singleReport, name);
+  assert.deepEqual(singleReport.effects, baselineReport.effects);
+  assert.deepEqual(singleReport.decisions, baselineReport.decisions);
+  assert.deepEqual(singleReport.predicted, baselineReport.predicted);
+  assert.deepEqual(await readFile(single), await readFile(baseline));
+  await renderParity(
+    "single-shot",
+    input,
+    single,
+    singleReport,
+    "single-shot-static",
+  );
 }
 
 async function perShotParity() {
