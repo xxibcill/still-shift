@@ -861,6 +861,15 @@ export function takeSourceStage(effects: RenderEffect[]): RenderEffect[] {
 export const SOURCE_STAGE_STRIP_PIXELS = 65536;
 
 /**
+ * What `sourceStagePixels` runs: a CG7 scene stage, or (CG8 direct path) a
+ * legacy composition's stage in `legacy-srgb` (encoded sRGB, no input or
+ * output conversion, 8-bit frames widened ×257).
+ */
+export type SourceStage = Omit<SceneStage, "working"> & {
+  working: WorkingSpace;
+};
+
+/**
  * The source stage on one decoded frame, float64 on both backends: 16-bit
  * encoded samples → input transform → working space → the stage's grade
  * segments → display → straight RGBA8 (opaque). Byte-identical on Canvas and
@@ -875,7 +884,7 @@ export function sourceStagePixels(
   samples: Uint16Array,
   width: number,
   height: number,
-  stage: Omit<SceneStage, "working"> & { working: WorkingSpace },
+  stage: SourceStage,
   out: Uint8ClampedArray | Uint16Array,
   stripPixels = SOURCE_STAGE_STRIP_PIXELS,
 ): void {

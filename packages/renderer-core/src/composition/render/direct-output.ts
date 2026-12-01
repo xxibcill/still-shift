@@ -16,9 +16,13 @@ import type {
   Composition,
   CompositionMediaColor,
 } from "@still-shift/scene-contract";
-import type { SourceEncoding, WorkingSpace } from "@still-shift/color-science";
+import type { SourceEncoding } from "@still-shift/color-science";
 import { evaluateComp } from "../evaluate/evaluate.ts";
-import { sourceEncodingOf, takeSourceStage } from "./float-grade.ts";
+import {
+  sourceEncodingOf,
+  takeSourceStage,
+  type SourceStage,
+} from "./float-grade.ts";
 import {
   buildRenderGraph,
   type DrawOp,
@@ -26,21 +30,13 @@ import {
   type RenderEffect,
   type RenderGraphOptions,
   type RenderOp,
-  type SceneStage,
 } from "./graph.ts";
 
-/**
- * What the direct path computes for one frame: one decoded source frame
- * through `stage`. A legacy composition's stage works in `legacy-srgb`
- * (encoded sRGB, no input or output conversion) and reads 8-bit frames.
- */
-export type DirectStage = Omit<SceneStage, "working"> & {
-  working: WorkingSpace;
-};
+/** What the direct path computes for one frame: one decoded source frame through `stage`. */
 export type DirectFrame = {
   readonly asset: string;
   readonly sourceFrame: number;
-  readonly stage: DirectStage;
+  readonly stage: SourceStage;
 };
 export type DirectOutputEligibility =
   | { readonly eligible: true; readonly frames: readonly DirectFrame[] }
@@ -115,7 +111,7 @@ function frameStage(
   if (remaining.length)
     return `layer "${draw.layer}" has effect "${remaining[0]!.effect}", which is not a pointwise grade`;
   const scene = media.scene;
-  const stage: DirectStage = scene
+  const stage: SourceStage = scene
     ? { ...scene, effects: [...scene.effects, ...taken] }
     : legacyStage(asset.color, taken);
   if (scene && taken.length)
@@ -126,7 +122,7 @@ function frameStage(
 function legacyStage(
   color: CompositionMediaColor,
   effects: RenderEffect[],
-): DirectStage {
+): SourceStage {
   const encoding: SourceEncoding = sourceEncodingOf(color);
   return { working: "legacy-srgb", encoding, effects };
 }
