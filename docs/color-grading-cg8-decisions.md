@@ -138,6 +138,10 @@ silently.
 roughly 3 pow + 2 trig + 2 table lookups per new sample. Measured on the 4K
 fixture and recorded; a lookup table is a later optimisation only if it meets
 the same bound.
+Measured 2026-12-02 (`scripts/color/cg8-stage-timing.ts`, Apple M5 Pro,
+Node v22.23.1): one 4K frame takes 6324 ms through ACES 2.0
+against 2143 ms for the CG7 clip exit (2.95×); 16-bit output
+6407 ms, with RGC 7062 ms.
 
 ## 4. Direct high-bit path
 

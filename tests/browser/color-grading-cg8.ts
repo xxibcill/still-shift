@@ -4,12 +4,15 @@
  *
  * - An S-Log3 10-bit ramp in an ACEScct composition with the ACES 2.0 output
  *   transform, exported as png8 (the 8-bit composite) and png16 / hevc10 /
- *   prores422hq through the direct path, on Canvas and WebGL2.
+ *   prores422hq / prores4444 through the direct path, on Canvas and WebGL2.
  * - png16 stays within half an 8-bit code plus half a 16-bit code of png8 and
  *   keeps more distinct levels; the 10-bit video exports keep more luma
  *   levels than the same export forced through the 8-bit path
  *   (`--transport png_pipe`); tags match; decoded pixels match png16.
+ * - prores4444 (direct): tags match, decoded pixels match png16, alpha opaque.
  * - A legacy single clip without effects: png16 is png8 × 257 exactly.
+ * - A legacy clip whose source carries alpha is refused by the direct path:
+ *   png16 is the 8-bit composite (png8 × 257) and warns.
  * - Warnings: none on the direct path, `comp-output-precision` otherwise.
  *
  * Results go to research/color-grading-cg8/browser-results.json.
@@ -18,7 +21,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { promisify } from "node:util";
 import type { CompositionAsset } from "@still-shift/scene-contract";
 import {
@@ -86,7 +89,10 @@ async function clipComposition(
 ) {
   const dir = join(work, name);
   await mkdir(dir, { recursive: true });
-  await copyFile(join(cg0, `ramps/${file}`), join(dir, "ramp.mkv"));
+  await copyFile(
+    isAbsolute(file) ? file : join(cg0, `ramps/${file}`),
+    join(dir, "ramp.mkv"),
+  );
   const probed = await probeCompositionVideo(join(dir, "ramp.mkv"), {
     colorManaged: managed,
   });
@@ -154,7 +160,7 @@ try {
   const render = async (
     comp: { dir: string; path: string },
     label: string,
-    format: "png8" | "png16" | "hevc10" | "prores422hq",
+    format: "png8" | "png16" | "hevc10" | "prores422hq" | "prores4444",
     backend: "canvas2d" | "webgl2",
     transport?: "png_pipe" | "raw_rgba",
   ) => {
@@ -176,6 +182,7 @@ try {
     return {
       file: outputPath.replace("%06d", "000000"),
       warnings: result.warnings.map((w) => w.code),
+      messages: result.warnings.map((w) => w.message),
       direct: result.metrics.directOutput === true,
     };
   };
@@ -277,6 +284,48 @@ try {
         `${backend} ${format} mean error (${directError.mean} vs ${forcedError.mean})`,
       );
     }
+
+    // prores4444 carries alpha: the direct path writes it opaque, and the
+    // decoded colour matches png16 as prores422hq does.
+    const p4444 = await render(managed, "prores4444", "prores4444", backend);
+    assert.equal(p4444.direct, true, `${backend} prores4444 direct`);
+    assert.deepEqual(p4444.warnings, [], `${backend} prores4444 no warning`);
+    const tags4444 = await probe(p4444.file);
+    assert.deepEqual(
+      tags4444,
+      {
+        pix_fmt: "yuva444p12le",
+        color_space: "bt709",
+        color_transfer: "bt709",
+        color_primaries: "bt709",
+      },
+      `${backend} prores4444 tags`,
+    );
+    const rgba4444 = u16(await decode(p4444.file, "rgba64le"));
+    let worst4444 = 0;
+    for (let i = 0; i < rgba4444.length; i++)
+      if (i % 4 !== 3)
+        worst4444 = Math.max(
+          worst4444,
+          (Math.abs(rgba4444[i]! - b[i]!) / 65535) * 1023,
+        );
+    // Alpha is read from the encoded 12-bit plane: a decode to rgba64le
+    // widens 4095 by a shift (65520), which is not a transparency.
+    const planes = u16(await decode(p4444.file, "yuva444p12le"));
+    const pixels = managed.width * managed.height;
+    const alphaPlane = planes.subarray(3 * pixels, 4 * pixels);
+    const alphaCodes = [Math.min(...alphaPlane), Math.max(...alphaPlane)];
+    results[`managed-${backend}-prores4444`] = {
+      tags: tags4444,
+      worstVsPng16In10BitCodes: worst4444,
+      encodedAlphaMinMax12Bit: alphaCodes,
+    };
+    assert.ok(worst4444 <= 1, `${backend} prores4444 decoded vs png16`);
+    assert.deepEqual(
+      alphaCodes,
+      [4095, 4095],
+      `${backend} prores4444 alpha is opaque`,
+    );
   }
 
   // Legacy single clip, no effects: the direct path adds no levels, and
@@ -293,6 +342,45 @@ try {
       if (i % 4 !== 3 && b[i] !== a[i]! * 257) mismatches++;
     results[`legacy-${backend}`] = { mismatchesVsPng8x257: mismatches };
     assert.equal(mismatches, 0, `${backend} legacy png16 = png8 × 257`);
+  }
+
+  // Legacy clip whose source carries alpha (half-transparent grey, generated
+  // here): the direct path would drop the alpha and export the grey opaque,
+  // so png16 takes the 8-bit path (the clip over the black background,
+  // exactly png8 × 257) and warns with the reason.
+  const alphaSource = join(work, "alpha-source.mkv");
+  await run("ffmpeg", [
+    "-v",
+    "error",
+    "-f",
+    "lavfi",
+    "-i",
+    "color=c=0x808080@0.5:s=64x16:r=24:d=0.125,format=yuva444p10le," +
+      "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+    "-c:v",
+    "ffv1",
+    "-pix_fmt",
+    "yuva444p10le",
+    alphaSource,
+  ]);
+  const alpha = await clipComposition("alpha", alphaSource, false, []);
+  for (const backend of ["canvas2d", "webgl2"] as const) {
+    const png8 = await render(alpha, "png8", "png8", backend);
+    const png16 = await render(alpha, "png16", "png16", backend);
+    assert.equal(png16.direct, false, `${backend} alpha source is not direct`);
+    assert.deepEqual(png16.warnings, ["comp-output-precision"]);
+    assert.match(png16.messages[0]!, /source "ramp" carries alpha \(frame 0\)/);
+    const a = await decode(png8.file, "rgba");
+    const b = u16(await decode(png16.file, "rgba64le"));
+    let mismatches = 0;
+    for (let i = 0; i < a.length; i++) if (b[i] !== a[i]! * 257) mismatches++;
+    results[`legacy-alpha-${backend}`] = {
+      direct: png16.direct,
+      warning: png16.messages[0],
+      png8Alpha: a[3],
+      mismatchesVsPng8x257: mismatches,
+    };
+    assert.equal(mismatches, 0, `${backend} alpha png16 = png8 × 257`);
   }
 
   await mkdir(join(root, "research/color-grading-cg8"), { recursive: true });

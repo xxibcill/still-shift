@@ -52,6 +52,16 @@
       }
     }
   },
+  "managed-canvas2d-prores4444": {
+    "tags": {
+      "pix_fmt": "yuva444p12le",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "worstVsPng16In10BitCodes": 0.6087891966124972,
+    "encodedAlphaMinMax12Bit": [4095, 4095]
+  },
   "managed-webgl2-png": {
     "worstVsPng8": 0.0019378957808804387,
     "bound": 0.0019684138246738384,
@@ -105,10 +115,32 @@
       }
     }
   },
+  "managed-webgl2-prores4444": {
+    "tags": {
+      "pix_fmt": "yuva444p12le",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "worstVsPng16In10BitCodes": 0.6087891966124972,
+    "encodedAlphaMinMax12Bit": [4095, 4095]
+  },
   "legacy-canvas2d": {
     "mismatchesVsPng8x257": 0
   },
   "legacy-webgl2": {
+    "mismatchesVsPng8x257": 0
+  },
+  "legacy-alpha-canvas2d": {
+    "direct": false,
+    "warning": "png16 is a 16-bit profile but this export carries 8-bit precision; the direct high-bit path does not apply: source \"ramp\" carries alpha (frame 0)",
+    "png8Alpha": 255,
+    "mismatchesVsPng8x257": 0
+  },
+  "legacy-alpha-webgl2": {
+    "direct": false,
+    "warning": "png16 is a 16-bit profile but this export carries 8-bit precision; the direct high-bit path does not apply: source \"ramp\" carries alpha (frame 0)",
+    "png8Alpha": 255,
     "mismatchesVsPng8x257": 0
   }
 }
