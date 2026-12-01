@@ -75,7 +75,7 @@ still hold before relying on them.
   composition fields and the direct high-bit path (eligible single clips
   export real 16-bit pixels) are committed and tested; other high-bit
   exports warn `comp-output-precision`; preview `--view` is in.
-  Remaining: `check:runtime`, PR. [Decisions](./color-grading-cg8-decisions.md),
+  `check:fast` and the runtime tier pass. Remaining: the PR. [Decisions](./color-grading-cg8-decisions.md),
   [results](./color-grading-cg8-results.json).
 
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
@@ -263,8 +263,13 @@ aces-2.0-sdr-100nit-rec709 | none` overrides the output transform on
   scene-referred video in the preview only (`none` shows working values).
   `comp render` rejects it; the export path never sets it. Live preview of
   the S-Log3 ramp: `clip` reaches 255 at 75%, ACES 2.0 218, `none` 162.
-- **Open / next:** `check:runtime`, then the PR. Visual acceptance on real
-  log footage needs authorized footage (plan decision 7).
+- **check:runtime (2026-12-02, Node 22.23.1, `a8a98079`):** runtime 376,
+  depth 14, browser smoke pass. Integration first failed 39/436 on the
+  fresh worktree's environment (no local soundtrack runtime; cold `.venv`
+  depth timeouts); with the main checkout's runtime linked into the ignored
+  path, a full rerun passed 436/436. Run group by group, not one pass.
+- **Open / next:** the PR. Visual acceptance on real log footage needs
+  authorized footage (plan decision 7).
   [Results](./color-grading-cg8-results.json).
 
 ### 2026-12-01 — Review and fix PR #91
