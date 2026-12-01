@@ -70,12 +70,16 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
-- **CG8 in progress (2026-12-01):** on `codex/color-grading-cg8` from
-  `main` `dfbb69d1`, not pushed. ACES 2.0 output transform, RGC 1.3, the
-  composition fields and the direct high-bit path (eligible single clips
-  export real 16-bit pixels) are committed and tested; other high-bit
-  exports warn `comp-output-precision`; preview `--view` is in.
-  `check:fast` and the runtime tier pass. Remaining: the PR. [Decisions](./color-grading-cg8-decisions.md),
+- **CG8 in review (2026-12-02):** [PR #92](https://github.com/xxibcill/still-shift/pull/92)
+  from `codex/color-grading-cg8` (from `main` `dfbb69d1`), pushed. The 16
+  review findings are fixed, one commit each. Owner decisions pending:
+  - the missed high-bit levels check (the ramp has only 124 codes): revise
+    the criterion or add a finer ramp;
+  - whether `release:check` should add an installed high-bit export;
+  - visual acceptance of ACES 2.0 on authorized log footage.
+
+  ACES 2.0 costs about 3× the CG7 exit per 4K frame on the CPU (6.3 s vs
+  2.1 s); not optimised. [Decisions](./color-grading-cg8-decisions.md),
   [results](./color-grading-cg8-results.json).
 
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
@@ -222,6 +226,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-02 — Review and fix PR #92 (CG8)
+
+- **Agent / branch:** Claude Code on `codex/color-grading-cg8`.
+  [Review](https://github.com/xxibcill/still-shift/pull/92#pullrequestreview-6136836864):
+  16 inline findings (S1–S9 standards, P1–P7 spec), fixed one commit each.
+- **Fixed:** legacy clips whose source carries alpha were exported opaque
+  on the direct path with no warning; now refused, falling back to 8-bit with
+  `comp-output-precision` (P1). Also: numpy pinned, one `directOutput` name
+  and guard, managed memory for the legacy capture, later-frame tests.
+- **Results:** `check:fast` 491 files / 5,142 tests; 13 browser groups pass
+  on the final source, including composition baselines, CG0–CG7, CGA2 and
+  the new prores4444 and alpha-source checks; runtime 376/376.
+- **Failed runs:** the new prores4444 alpha check first failed (a 12-bit
+  alpha decodes to 65520, not 65535); integration first failed 1/436 on a
+  preview watcher timeout that passes alone. Both recorded in the results.
+- **Recorded, not fixed:** the high-bit levels check is missed as written
+  (97 of 124 source levels in png16); ACES 2.0 is 2.95× slower than clip.
 
 ### 2026-12-01 — CG8: ACES 2.0 output transform and the direct high-bit path
 

@@ -218,6 +218,12 @@
   ],
   "failedRunsAndReruns": [
     {
+      "run": "pnpm test:integration (review of PR #92, first)",
+      "result": "1 of 436 fail",
+      "cause": "tests/integration/composition-preview.test.ts 'recovers TypeScript resolution candidates for initially missing ./missing.js': the watcher recovery poll timed out (snapshot undefined). The review changed only the preview view option's type there.",
+      "action": "The file alone passed twice (17/17); the full group rerun passed 436/436."
+    },
+    {
       "run": "pnpm test:browser:color-grading-cg8 (review of PR #92, first)",
       "result": "fail",
       "cause": "The new prores4444 check asserted every decoded rgba64le alpha sample is 65535; a 12-bit alpha of 4095 decodes to 65520 (a shift), so all 16,384 samples differed. Colour and tags had passed.",
@@ -319,13 +325,24 @@
         "test:browser:smoke": "pass"
       },
       "note": "Run group by group (same commands as check:runtime) so one failure did not hide later groups; not one uninterrupted check:runtime pass."
+    },
+    "checkRuntimeAfterReview": {
+      "date": "2026-12-02",
+      "node": "22.23.1",
+      "sourceCommit": "458aae06",
+      "groups": {
+        "test:runtime": "pass, 63 files / 376 tests",
+        "test:integration": "first run fail (1 of 436: composition-preview 'recovers TypeScript resolution candidates', watcher poll timeout); that file alone passed twice (17/17); full rerun pass, 67 files / 436 tests"
+      },
+      "note": "After the review fixes; the browser groups are in browserGroupsAfterReview. Not one uninterrupted check:runtime pass."
     }
   },
   "notRun": [
     "Decoded-pixel tag checks on png8, h264 and vp9alpha: unchanged 8-bit paths, covered by composition-output."
   ],
   "next": [
-    "Open the PR (main <- codex/color-grading-cg8).",
+    "Owner: decide the missed high-bit levels check (revise the criterion or add a finer ramp; see misses).",
+    "Owner: decide whether release:check adds an installed high-bit export (checks.releaseScope).",
     "Owner visual review of ACES 2.0 on real log footage (needs authorized footage, plan decision 7)."
   ]
 }
