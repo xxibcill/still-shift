@@ -164,6 +164,55 @@ describe("direct output eligibility", () => {
       expect(result.reason).toMatch(reason);
     });
 
+  // The per-frame graph walk, not a static check, must find these: every
+  // frame before the change is eligible on its own.
+  const late: [string, Doc, RegExp, number][] = [
+    [
+      "a fade that starts on a later frame",
+      {
+        position: [80, 40],
+        opacity: {
+          keys: [
+            { frame: 0, value: 1 },
+            { frame: 39, value: 1 },
+            { frame: 40, value: 0.5 },
+          ],
+        },
+      },
+      /not fully opaque/,
+      40,
+    ],
+    [
+      "a move that starts on a later frame",
+      {
+        position: {
+          keys: [
+            { frame: 0, value: [80, 40] },
+            { frame: 24, value: [80, 40] },
+            { frame: 25, value: [81, 40] },
+          ],
+        },
+      },
+      /moved, scaled or rotated/,
+      25,
+    ],
+  ];
+  for (const [name, transform, reason, frame] of late)
+    it(`refuses ${name} and names that frame`, () => {
+      const result = directOutputEligibility(
+        clip((d) => {
+          d.layers = d.layers.filter(
+            (l: { type: string }) => l.type === "video",
+          );
+          d.layers[0].transform = transform;
+        }),
+      );
+      expect(result.eligible).toBe(false);
+      if (result.eligible) return;
+      expect(result.reason).toMatch(reason);
+      expect(result.frame).toBe(frame);
+    });
+
   it("refuses a legacy source that carries alpha, but not a scene source", () => {
     const legacy = clip();
     const id = legacy.assets.find((a) => a.type === "video")!.id;
