@@ -23,6 +23,7 @@ import {
   passageDiagnostics,
   type CompositionBackend,
   VIEW_TRANSFORMS,
+  isViewTransform,
 } from "@still-shift/renderer-core";
 import {
   CommerceSceneSchema,
@@ -266,7 +267,7 @@ export async function runCompositionCommand(
         "view",
       ]);
       const view = values.get("view");
-      if (view !== undefined && !VIEW_TRANSFORMS.includes(view as never))
+      if (view !== undefined && !isViewTransform(view))
         programError(
           "comp-program-option",
           `--view must be ${VIEW_TRANSFORMS.join(", ")}`,

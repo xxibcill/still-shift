@@ -452,6 +452,8 @@ export const VIEW_TRANSFORMS = [
   "none",
 ] as const;
 export type ViewTransform = (typeof VIEW_TRANSFORMS)[number];
+export const isViewTransform = (value: unknown): value is ViewTransform =>
+  VIEW_TRANSFORMS.includes(value as ViewTransform);
 
 export type RenderGraphOptions = EvaluationOptions & {
   /** CG8: preview-only output override (see `ViewTransform`). */

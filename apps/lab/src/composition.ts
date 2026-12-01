@@ -13,8 +13,7 @@ import {
   type NativeAppearanceCodeIdentity,
 } from "../../../packages/scene-contract/src/index.ts";
 import {
-  VIEW_TRANSFORMS,
-  type ViewTransform,
+  isViewTransform,
   createCompositionPreview,
   renderCompositionFrameAsync,
   loadCompositionResources,
@@ -56,9 +55,7 @@ const programMode = new URLSearchParams(location.search).has("program");
  * request never carries it, so exported pixels are unaffected.
  */
 const viewParam = new URLSearchParams(location.search).get("view");
-const viewTransform = VIEW_TRANSFORMS.includes(viewParam as ViewTransform)
-  ? (viewParam as ViewTransform)
-  : undefined;
+const viewTransform = isViewTransform(viewParam) ? viewParam : undefined;
 type ProgramResponse = {
   snapshot?: ProgramSnapshot & { lease?: string };
   diagnostics: { code: string; path: string; message: string }[];
