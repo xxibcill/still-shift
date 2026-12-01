@@ -215,6 +215,16 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-01 — Review and fix PR #91
+
+- Reviewed `ccbf896e`. Links, the 13 `3852ba5b` permalinks, JSON validity,
+  Prettier and the G0 manifest's `CorpusManifestSchema` parse all pass.
+  [Review](https://github.com/xxibcill/still-shift/pull/91#pullrequestreview-6130885064).
+- Posted three inline findings and fixed each in its own commit: trimmed
+  owner-machine storage details from three 2026-10-17 entries, corrected the
+  `corpus:check` comparison note, and named phase 0 by its PR in Current state.
+- Prettier passes on the dev log. `check:fast` was not rerun (docs-only change).
+
 ### 2026-12-01 — Bring the primary checkout's unique work onto main
 
 - **Agent / branch:** Claude Code on `codex/primary-checkout-rescue` (from
