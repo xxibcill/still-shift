@@ -463,6 +463,8 @@ For a file that cuts between shots with different color casts, add
 `--engine grade --per-shot true`. A saved composition holds the correction
 within each detected shot and switches at the cut frame. With a fitted look,
 include `--adaptive true` to run per-shot correction after the look.
+Per-shot correction cannot take `--neutral-region`, because the rectangle
+would cover different content in each shot.
 
 ### Mesh warp and puppet animation
 

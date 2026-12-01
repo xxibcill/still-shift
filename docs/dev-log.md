@@ -78,7 +78,8 @@ still hold before relying on them.
   A4's composition and pixels exactly. The review fixes preserve legacy
   look alignment, report skipped corrections at zero strength, and share
   the solver's effect order. Fast checks, the full runtime tier, and CGA2
-  browser parity passed on `15a9d40c`. A6 remains the default switch and owner
+  browser parity passed on `15a9d40c`. The second review's fixes reject
+  `--neutral-region` with `--per-shot`. A6 remains the default switch and owner
   visual review.
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
@@ -181,6 +182,14 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Address the second PR #88 review
+
+- **Agent / branch:** Claude Code on `codex/cga2-a5` (from `0bb3e793`).
+- **Scope:** three [inline findings](https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6125634663), one commit each.
+- **Done:** `--per-shot` rejects `--neutral-region`; one rectangle cannot mark
+  a neutral in every shot, and the cut guard accepted neutralizing a colored
+  patch.
 
 ### 2026-12-01 — Address the PR #88 review
 

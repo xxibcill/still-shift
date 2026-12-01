@@ -696,6 +696,26 @@ describe("CGA2 A5 per-shot correction", () => {
         path: "per-shot",
       });
     }
+    // One rectangle cannot mark a neutral in every shot.
+    const region = await run([
+      "auto-color",
+      "--input",
+      input,
+      "--write-composition",
+      join(root, "unused.json"),
+      "--engine",
+      "grade",
+      "--per-shot",
+      "true",
+      "--neutral-region",
+      "0,0,1,1",
+    ]);
+    expect(region.code).not.toBe(0);
+    expect(failure(region.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-auto-color-neutral-region",
+      path: "neutral-region",
+      message: expect.stringContaining("--per-shot"),
+    });
   });
 
   it("renders and records held grade parameters at the original cut", async () => {

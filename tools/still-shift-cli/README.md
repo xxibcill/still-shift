@@ -494,6 +494,8 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   or a correction switch. `--frames` is shared across shots, with up to three
   required samples per shot to include both sides of each cut and an interior
   sample. A clip with one detected shot uses the ordinary adaptive grade.
+  `--per-shot` rejects `--neutral-region`, since one rectangle cannot mark a
+  neutral in every shot.
   The report's `temporal` block lists frame ranges (end exclusive), each
   shot's effects and decisions, the authored tracks, and any strength
   reductions for neutral drift or cut mismatch.

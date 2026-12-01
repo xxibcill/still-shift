@@ -725,6 +725,14 @@ export async function autoColorClip(
       "--neutral-region requires enabled Bradford white balance",
       { path: "neutral-region" },
     );
+  // One rectangle marks a neutral in one scene; a later shot can put any
+  // color there, and the cut guard would accept neutralizing it.
+  if (request.neutralRegion && request.perShot)
+    passageError(
+      "comp-auto-color-neutral-region",
+      "--neutral-region cannot be combined with --per-shot: one rectangle cannot mark a neutral in every shot",
+      { path: "neutral-region" },
+    );
   if (engine === "grade" && request.scopes === false)
     passageError(
       "comp-auto-color-scopes",
@@ -845,11 +853,9 @@ export async function autoColorClip(
     const { solutions, strengthScale, rejected } = solveTemporalColor(
       samples,
       effects,
-      {
-        region: request.neutralRegion,
-        signal: request.signal,
-        solve,
-      },
+      // Per-shot runs reject --neutral-region, so the guard uses its
+      // automatic near-neutral mask.
+      { signal: request.signal, solve },
     );
     const tracks = temporalColorTracks(shots, solutions);
     temporalReport = {
