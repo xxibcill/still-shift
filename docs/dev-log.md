@@ -61,8 +61,8 @@ still hold before relying on them.
   and `auto-color --engine grade --diff`, `look fit --engine grade` (matrix+curves, 1.84 held out),
   `look apply` and `look export --cube` on owner clips (local only). CGA2 grades in the legacy working
   space only (CG7 is merged; color-managed compositions are refused, not predicted).
-  **A4 in review (2026-11-29):** [PR #87](https://github.com/xxibcill/still-shift/pull/87)
-  adds opt-in highlight roll-off,
+  **A4 merged (2026-11-29)** as [PR #87](https://github.com/xxibcill/still-shift/pull/87)
+  (f30e352f). It adds opt-in highlight roll-off,
   Bradford white balance (automatic or a specified neutral region), luma-only
   contrast, and zoned exposure. The 1.3× stretch cap stays. The combined automatic
   profile passed the luma, clipping, and skin checks on 12 verified Flow clips.
@@ -70,6 +70,17 @@ still hold before relying on them.
   clips relative to the look alone, and reference error on one. Visual review remains
   in A6. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
   opt-in recommendation), CGA visual review (A6 sheets).
+  **A5 in review (2026-12-01)** as [PR #88](https://github.com/xxibcill/still-shift/pull/88)
+  on `codex/cga2-a5` from `f30e352f`.
+  `comp auto-color --engine grade --per-shot true` writes held per-shot grades
+  with safeguards for cut mismatch and neutral drift. Both render backends
+  matched the two-shot prediction exactly. Single-shot A5 matched
+  A4's composition and pixels exactly. The review fixes preserve legacy
+  look alignment, report skipped corrections at zero strength, and share
+  the solver's effect order. Fast checks, the full runtime tier, and CGA2
+  browser parity passed on `15a9d40c`. The second review's fixes reject
+  `--neutral-region` with `--per-shot` and cap per-shot samples. A6 remains the default switch and owner
+  visual review.
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
   - **ET6b:** the opt-in `editorial-title` lint profile (`--profile editorial-title` or a saved `readingPolicy.profile`). D-read reading motion (≤ 1 letter-height/s, ≤ 2 of travel, one direction). Treated-edge contrast credits outlines, halos, shadows and hollow outlines; text layers stacked above are left out. Size split: small text keeps 4.5:1, display text (≥ 24 px at 360 px) is measured at the median edge. All 16 ET7a candidates pass with no waivers; proof T1–T3 holds now count as reading time; default lint byte-identical to `main`.
@@ -171,6 +182,55 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Address the second PR #88 review
+
+- **Agent / branch:** Claude Code on `codex/cga2-a5` (from `0bb3e793`).
+- **Scope:** three [inline findings](https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6125634663), one commit each.
+- **Done:** `--per-shot` rejects `--neutral-region`; one rectangle cannot mark
+  a neutral in every shot, and the cut guard accepted neutralizing a colored
+  patch. Per-shot sampling stops before decoding past the larger of
+  `--frames` and 96 samples; many false cuts previously decoded nearly every
+  frame at full resolution. Held tracks group operators by effect type as well
+  as curve point counts, so two types on one stage never share a track.
+- **Results:** on Node 22.23.1, `check:fast` passed 5,102 unit tests in 488
+  files and the two color integration files passed 53 tests. The new
+  track-type test failed on the unfixed code. Browser parity and the full
+  runtime tier were not rerun; fixture compositions are unchanged.
+
+### 2026-12-01 — Address the PR #88 review
+
+- Posted four [inline findings](https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6123709336).
+- `bd933c1d` restored legacy look alignment and detector options, `ad3ddd49`
+  corrected fallback decisions, and `15a9d40c` shared adaptive stage order.
+- Fast checks passed 5,099 unit tests. Full runtime passed 376 runtime, 433
+  integration, and 14 Python tests plus browser smoke. All 10 CGA2 fixtures
+  matched the predictions exactly on both backends.
+- The initial failing regressions and the interrupted fast run are recorded
+  with the passing reruns. [CGA2 results](./color-grading-cga2-results.json).
+
+### 2026-12-01 — Open the CGA2 A5 pull request
+
+- **Agent / branch:** Codex on `codex/cga2-a5`.
+- **Done:** Opened [PR #88](https://github.com/xxibcill/still-shift/pull/88)
+  against `main` at `f30e352f` with the verified A5 implementation `e198df28`.
+- **Records:** [CGA2 results](./color-grading-cga2-results.json).
+- **Open / next:** PR review.
+
+### 2026-12-01 — Implement CGA2 A5 per-shot correction
+
+- **Agent / branch:** Codex on `codex/cga2-a5` (from `f30e352f`).
+- **Done:** Reused CGA's hard-cut detector and the A4 solver. Added held
+  grade tracks, source-relative cut and neutral-drift limits, and report
+  diagnostics for strength reductions.
+- **Results:** The cut at ordinal 5 switches between two cast corrections.
+  Canvas and WebGL2 matched the prediction on all 12 frames and matched
+  A4 exactly on the single-shot control. The `check:fast` rerun passed
+  5,098 tests, and all 52 color integrations and three browser groups passed.
+- **Open / next:** A6 owns the default switch and visual review. The
+  detector targets hard spatial cuts and the guards measure sampled frames.
+- **Records:** [A5 plan](./color-grading-cga2-plan.md#a5-per-shot-and-temporal-correction-optional-23-days)
+  and [CGA2 results](./color-grading-cga2-results.json).
 
 ### 2026-11-29 — Address the PR #87 review
 

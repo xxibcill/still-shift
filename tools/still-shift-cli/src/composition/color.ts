@@ -266,7 +266,13 @@ async function runClips(
       json({
         status: output ? "rendered" : "composed",
         input: report.input.name,
-        effects: report.effects,
+        effects: [...report.effects, ...(report.temporal?.tracks ?? [])],
+        ...(report.temporal
+          ? {
+              shots: report.temporal.shots.length,
+              strengthScale: report.temporal.strengthScale,
+            }
+          : {}),
         change: report.change,
         ...(report.scopes ? { scopesChange: report.scopes.change } : {}),
         ...diffOf(inputs[0]!),
@@ -311,7 +317,15 @@ async function runClips(
       items.push({
         input: report.input.name,
         status: "ok",
-        effects: report.effects.map((effect) => effect.effect),
+        effects: [...report.effects, ...(report.temporal?.tracks ?? [])].map(
+          (effect) => effect.effect,
+        ),
+        ...(report.temporal
+          ? {
+              shots: report.temporal.shots.length,
+              strengthScale: report.temporal.strengthScale,
+            }
+          : {}),
         change: report.change,
         ...(report.scopes ? { scopesChange: report.scopes.change } : {}),
         ...diffOf(path),
@@ -554,6 +568,7 @@ export async function runColorCommand(
       "neutral-region",
       "luma-contrast",
       "zone-exposure",
+      "per-shot",
       "protect-highlights",
       "write-composition",
       "report",
@@ -589,6 +604,7 @@ export async function runColorCommand(
         neutralRegion: neutralRegion(values),
         lumaContrast: flag(values, "luma-contrast"),
         zoneExposure: flag(values, "zone-exposure"),
+        perShot: flag(values, "per-shot"),
         toggles: Object.fromEntries(
           Object.entries(toggles).filter(([, value]) => value !== undefined),
         ),

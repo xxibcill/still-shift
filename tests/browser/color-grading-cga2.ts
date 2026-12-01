@@ -10,6 +10,7 @@
  * CGA2 A3: the same for look 2 — a matrix-curves look at 60% (a strength key
  * over a mixer and curves) and a LUT look (a pinned `lut` asset).
  * CGA2 A4: highlight roll-off after a skin-keyed vibrance correction.
+ * CGA2 A5: held shot grades at an exact cut and single-shot A4 parity.
  *
  *   pnpm test:browser:color-grading-cga2
  */
@@ -38,6 +39,7 @@ import {
   cgaLookDocument,
   cgaReferenceFrames,
   cgaTungstenFrame,
+  cgaTwoShotFrames,
   writeCgaClip,
   type CgaDegradation,
 } from "../../benchmarks/fixtures/color/cga-synthetic.ts";
@@ -83,6 +85,7 @@ try {
     await fixtureParity(name, fixture);
   await highlightParity();
   await adaptiveGradeParity();
+  await perShotParity();
   await lookParity();
   console.log("CGA2 render parity: ok");
 } finally {
@@ -147,15 +150,18 @@ async function adaptiveGradeParity() {
     Array<Uint8Array>(CGA_SYNTHETIC.frameCount).fill(cgaTungstenFrame()),
   );
   const composition = join(work, `${name}.composition.json`);
-  const report = await autoColorClip({
+  const options = {
     input,
-    writeComposition: composition,
-    engine: "grade",
+    engine: "grade" as const,
     cacheDirectory,
     neutralRegion: { x: 1, y: 0, width: 1, height: 160 },
     zoneExposure: true,
     lumaContrast: true,
     toggles: { saturation: false },
+  };
+  const report = await autoColorClip({
+    ...options,
+    writeComposition: composition,
   });
   assert.ok(
     report.effects.some(({ effect }) => effect === "grade.white-balance"),
@@ -163,6 +169,73 @@ async function adaptiveGradeParity() {
   assert.ok(report.effects.some(({ id }) => id === "auto-zone-exposure"));
   assert.ok(report.effects.some(({ params }) => params.lumaMix === 1));
   await renderParity(name, input, composition, report);
+  const single = join(work, "single-shot.composition.json");
+  const singleReport = await autoColorClip({
+    ...options,
+    writeComposition: single,
+    perShot: true,
+  });
+  assert.equal(singleReport.temporal?.shots.length, 1);
+  assert.deepEqual(singleReport.effects, report.effects);
+  assert.deepEqual(singleReport.decisions, report.decisions);
+  assert.deepEqual(singleReport.predicted, report.predicted);
+  assert.deepEqual(await readFile(single), await readFile(composition));
+  await renderParity("single-shot", input, single, singleReport, name);
+}
+
+async function perShotParity() {
+  const input = join(work, "two-shots.mkv");
+  await writeCgaClip(input, cgaTwoShotFrames());
+  const composition = join(work, "two-shots.composition.json");
+  const report = await autoColorClip({
+    input,
+    writeComposition: composition,
+    engine: "grade",
+    perShot: true,
+    cacheDirectory,
+    look: parseColorLook(cgaLookDocument()),
+    adaptive: true,
+    protectHighlights: true,
+    zoneExposure: true,
+    lumaContrast: true,
+  });
+  const temporal = report.temporal;
+  assert.ok(temporal);
+  assert.deepEqual(
+    temporal.shots.map(({ start, endExclusive }) => [start, endExclusive]),
+    [
+      [0, 5],
+      [5, 12],
+    ],
+  );
+  const whiteBalance = temporal.shots.map(({ effects }) =>
+    effects.find(({ id }) => id === "auto-white-balance"),
+  );
+  assert.ok(whiteBalance.every(Boolean));
+  assert.notDeepEqual(whiteBalance[0]!.params, whiteBalance[1]!.params);
+  const keyed = temporal.tracks
+    .flatMap(({ params }) => Object.values(params ?? {}))
+    .filter(
+      (value) =>
+        value &&
+        typeof value === "object" &&
+        "keys" in value &&
+        !Array.isArray(value),
+    );
+  assert.ok(keyed.length);
+  for (const value of keyed) {
+    const { keys } = value as {
+      keys: { frame: number; interpolation: string }[];
+    };
+    assert.deepEqual(
+      keys.map(({ frame, interpolation }) => [frame, interpolation]),
+      [
+        [0, "hold"],
+        [5, "hold"],
+      ],
+    );
+  }
+  await renderParity("two-shots", input, composition, report);
 }
 
 /** A3: look 2 fitted on a toned edit, as a keyed matrix-curves run and a LUT. */
@@ -220,8 +293,11 @@ async function renderParity(
   input: string,
   composition: string,
   report: AutoColorReport,
+  equalTo?: string,
 ) {
-  const ids = report.effects.map((effect) => effect.effect);
+  const ids = [...report.effects, ...(report.temporal?.tracks ?? [])].map(
+    (effect) => effect.effect,
+  );
 
   const clip = await openColorClip(input, { cacheDirectory });
   const source = await readColorFrames(
@@ -229,9 +305,18 @@ async function renderParity(
     Array.from({ length: CGA_SYNTHETIC.frameCount }, (_, i) => i),
     { cacheDirectory },
   );
-  const expected = source.map((frame) =>
-    applyColorEffects(report.effects, frame.rgba),
-  );
+  const expected = source.map((frame) => {
+    const shot = report.temporal?.tracks.length
+      ? report.temporal.shots.find(
+          ({ start, endExclusive }) =>
+            start <= frame.ordinal && frame.ordinal < endExclusive,
+        )
+      : undefined;
+    return applyColorEffects(
+      [...report.effects, ...(shot?.effects ?? [])],
+      frame.rgba,
+    );
+  });
 
   const results: Record<string, { max: number; channelsOff: number }> = {};
   for (const backend of ["canvas2d", "webgl2"] as const) {
@@ -265,6 +350,16 @@ async function renderParity(
       const { rgba } = decodeCompositionRgbaPng(
         await readFile(join(out, file)),
       );
+      if (equalTo) {
+        const reference = decodeCompositionRgbaPng(
+          await readFile(join(work, `${equalTo}-${backend}`, file)),
+        );
+        assert.deepEqual(
+          rgba,
+          reference.rgba,
+          `${backend} A4 pixels at frame ${i}`,
+        );
+      }
       const want = expected[i]!;
       for (let p = 0; p < want.length; p += 4)
         for (let c = 0; c < 3; c++) {

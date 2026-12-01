@@ -7,6 +7,8 @@ import { compositionMediaColorFilter } from "./composition-media-color.ts";
 import type { ColorClip } from "./composition-color-frames.ts";
 
 const PROXY_WIDTH = 36;
+type ColorShotMode = "look-fit" | "per-shot";
+
 /**
  * Small luma proxies of every frame, converted with the media path's color
  * filter, as zero-mean unit vectors for gain/offset-invariant correlation.
@@ -14,6 +16,7 @@ const PROXY_WIDTH = 36;
 export async function colorLumaProxies(
   clip: ColorClip,
   signal?: AbortSignal,
+  mode: ColorShotMode = "look-fit",
 ): Promise<Float64Array[]> {
   const width = PROXY_WIDTH,
     height = Math.max(
@@ -31,6 +34,7 @@ export async function colorLumaProxies(
       "0:v:0",
       "-vf",
       `${compositionMediaColorFilter(clip.probe.color)},scale=${width}:${height}:flags=area,format=rgb24`,
+      ...(mode === "per-shot" ? ["-fps_mode", "passthrough"] : []),
       "-f",
       "rawvideo",
       "pipe:1",
@@ -51,6 +55,12 @@ export async function colorLumaProxies(
         0.0722 * bytes[at + i * 3 + 2]!;
       mean += vector[i]!;
     }
+    // Per-shot detection treats a flat image as having no spatial evidence.
+    // Look fitting retains the established proxy normalization.
+    if (mode === "per-shot" && vector.every((value) => value === vector[0])) {
+      frames.push(vector.fill(0));
+      continue;
+    }
     mean /= size;
     let norm = 0;
     for (let i = 0; i < size; i++) {
@@ -70,18 +80,40 @@ export const colorProxyCorrelation = (a: Float64Array, b: Float64Array) => {
   return sum;
 };
 
+export type ColorShot = [start: number, endExclusive: number];
+
 /** Hard cuts: consecutive proxy correlation below the threshold. */
 export function detectColorShots(
   proxies: readonly Float64Array[],
+  threshold?: number,
+  minimumLength?: number,
+): ColorShot[] {
+  return detectShotRanges(proxies, "look-fit", threshold, minimumLength);
+}
+
+export function detectAdaptiveColorShots(
+  proxies: readonly Float64Array[],
+): ColorShot[] {
+  return detectShotRanges(proxies, "per-shot");
+}
+
+function detectShotRanges(
+  proxies: readonly Float64Array[],
+  mode: ColorShotMode,
   threshold = 0.9,
   minimumLength = 3,
-): [number, number][] {
-  const shots: [number, number][] = [];
+): ColorShot[] {
+  const shots: ColorShot[] = [];
   let start = 0;
   for (let i = 1; i < proxies.length; i++)
     if (
+      i - start >= minimumLength &&
       colorProxyCorrelation(proxies[i]!, proxies[i - 1]!) < threshold &&
-      i - start >= minimumLength
+      !(
+        mode === "per-shot" &&
+        proxies[i]!.every((v) => v === 0) &&
+        proxies[i - 1]!.every((v) => v === 0)
+      )
     ) {
       shots.push([start, i]);
       start = i;

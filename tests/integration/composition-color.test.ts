@@ -390,6 +390,38 @@ describe("CGA adaptive solver", () => {
 });
 
 describe("CGA look from an example", () => {
+  it("fits textured source frames whose downsampled luma proxies are flat", async () => {
+    const size = 288;
+    const colors = [
+      [160, 96, 96, 255],
+      [96, 160, 96, 255],
+      [96, 96, 160, 255],
+      [96, 96, 96, 255],
+    ];
+    const frame = new Uint8Array(size * size * 4);
+    // The 36×36 proxy averages each 8×8 tile to the same color. Its four
+    // differently colored 4×4 blocks still give the fit independent samples.
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        const tile = Math.floor(x / 8) + Math.floor(y / 8);
+        const quadrant = (Math.floor(x / 4) % 2) + 2 * (Math.floor(y / 4) % 2);
+        frame.set(
+          colors[(tile + quadrant) % colors.length]!,
+          (y * size + x) * 4,
+        );
+      }
+    const input = join(root, "flat-luma-proxy.mkv");
+    await writeCgaClip(input, Array<Uint8Array>(12).fill(frame), {
+      size: [size, size],
+    });
+    const look = await fitColorLook([input], input, {
+      cacheDirectory: cache(),
+      afterInterpretation: "media-path",
+    });
+    expect(look.fit.shots).toHaveLength(1);
+    expect(look.fit.residual.rms).toBe(0);
+  });
+
   const look = {
     rr: 1.18,
     rg: -0.1,
