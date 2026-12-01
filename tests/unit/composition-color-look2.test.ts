@@ -321,6 +321,8 @@ describe("look 2 models", () => {
     expect(Math.abs(float.blockRms - integer.blockRms)).toBeLessThan(0.1);
   });
 
+  // `fresh` is the cacheless path (a Map of the colors present); the shared
+  // cache must give the same residuals.
   it("a residual cache shared across calls (past its generation wrap) changes nothing", () => {
     const sets = blockPairs(matrix, { shots: 1, blocks: 200 });
     const looks = [matrix, cdl, curved].map((transform) =>

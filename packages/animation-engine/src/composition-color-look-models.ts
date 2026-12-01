@@ -174,37 +174,54 @@ export const colorLookResidualCache = (): ColorLookResidualCache => ({
 /**
  * Residuals of a run of float ops through the renderer's math (straight
  * bytes / 255, float64, one quantization): per pixel and per 4×4 block mean.
+ * Pass one `cache` to a run of calls (a fit's 80 MB of tables, allocated
+ * once); without one, a call keeps only the colors the sets hold.
  */
 export function colorLookOpsResidual(
   ops: readonly FloatGradeOp[],
   sets: readonly ColorBlockSet[],
-  cache: ColorLookResidualCache = colorLookResidualCache(),
+  cache?: ColorLookResidualCache,
 ): ColorLookResidual {
-  // A new generation invalidates every entry without touching the table.
-  if (cache.generation === 255) {
-    cache.stamps.fill(0);
-    cache.generation = 0;
-  }
-  const generation = ++cache.generation;
-  const { outputs, stamps } = cache;
   const histogram = new Float64Array(256);
   const blockErrors: number[] = [];
   let squares = 0,
     blockSquares = 0,
     pixels = 0;
-  const outputOf = (r: number, g: number, b: number) => {
-    const key = (r << 16) | (g << 8) | b;
-    if (stamps[key] === generation) return outputs[key]!;
+  const compute = (r: number, g: number, b: number) => {
     let v: Rgb = [r / 255, g / 255, b / 255];
     for (const op of ops) v = op.apply(v);
-    const out =
+    return (
       (quantizeGrade(v[0]) << 16) |
       (quantizeGrade(v[1]) << 8) |
-      quantizeGrade(v[2]);
-    outputs[key] = out;
-    stamps[key] = generation;
-    return out;
+      quantizeGrade(v[2])
+    );
   };
+  let outputOf: (r: number, g: number, b: number) => number;
+  if (cache) {
+    // A new generation invalidates every entry without touching the table.
+    if (cache.generation === 255) {
+      cache.stamps.fill(0);
+      cache.generation = 0;
+    }
+    const generation = ++cache.generation;
+    const { outputs, stamps } = cache;
+    outputOf = (r, g, b) => {
+      const key = (r << 16) | (g << 8) | b;
+      if (stamps[key] === generation) return outputs[key]!;
+      const out = compute(r, g, b);
+      outputs[key] = out;
+      stamps[key] = generation;
+      return out;
+    };
+  } else {
+    const seen = new Map<number, number>();
+    outputOf = (r, g, b) => {
+      const key = (r << 16) | (g << 8) | b;
+      let out = seen.get(key);
+      if (out === undefined) seen.set(key, (out = compute(r, g, b)));
+      return out;
+    };
+  }
   for (const set of sets)
     for (let b = 0; b < set.count; b++) {
       const predicted = [0, 0, 0],

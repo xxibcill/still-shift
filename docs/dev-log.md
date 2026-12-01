@@ -254,6 +254,9 @@ still hold before relying on them.
   - `fit.lut.baseSpace` is optional. As a required field it refused every
     LUT look fitted before it, including the owner pair's local A3 LUT look,
     which reads again.
+  - `colorLookOpsResidual` without a cache keeps a `Map` of the colors
+    present again, instead of allocating 80 MB of tables per call. Fits
+    still share one cache.
 - **Results:**
   - `check:fast` passed 5,149 tests in 491 files.
   - Browser groups CGA2, CG2, CG4–CG8 and composition grade effects passed.
