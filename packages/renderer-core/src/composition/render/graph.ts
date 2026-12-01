@@ -12,6 +12,7 @@ import type {
   SampledImagePlane,
 } from "../evaluate/depth-image.ts";
 import {
+  COMPOSITION_OUTPUT_TRANSFORMS,
   compositionEffectDefinition,
   compositionGamutCompression,
   compositionMediaFrameId,
@@ -447,8 +448,7 @@ export type RenderGraph = {
  * passes it, so it cannot alter exported pixels.
  */
 export const VIEW_TRANSFORMS = [
-  "clip",
-  "aces-2.0-sdr-100nit-rec709",
+  ...COMPOSITION_OUTPUT_TRANSFORMS,
   "none",
 ] as const;
 export type ViewTransform = (typeof VIEW_TRANSFORMS)[number];
