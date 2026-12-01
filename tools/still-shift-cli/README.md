@@ -493,7 +493,10 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   shot. Use it with `--engine grade` and, if applying a look, `--adaptive true`
   or a correction switch. `--frames` is shared across shots, with up to three
   required samples per shot to include both sides of each cut and an interior
-  sample. A clip with one detected shot uses the ordinary adaptive grade.
+  sample, so `--frames` is a floor per shot rather than a total. A run that
+  needs more than the larger of `--frames` and 96 full-resolution samples
+  stops before decoding; pass a larger `--frames` to allow it. A clip with one
+  detected shot uses the ordinary adaptive grade.
   `--per-shot` rejects `--neutral-region`, since one rectangle cannot mark a
   neutral in every shot.
   The report's `temporal` block lists frame ranges (end exclusive), each

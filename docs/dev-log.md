@@ -79,7 +79,7 @@ still hold before relying on them.
   look alignment, report skipped corrections at zero strength, and share
   the solver's effect order. Fast checks, the full runtime tier, and CGA2
   browser parity passed on `15a9d40c`. The second review's fixes reject
-  `--neutral-region` with `--per-shot`. A6 remains the default switch and owner
+  `--neutral-region` with `--per-shot` and cap per-shot samples. A6 remains the default switch and owner
   visual review.
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
@@ -189,7 +189,9 @@ still hold before relying on them.
 - **Scope:** three [inline findings](https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6125634663), one commit each.
 - **Done:** `--per-shot` rejects `--neutral-region`; one rectangle cannot mark
   a neutral in every shot, and the cut guard accepted neutralizing a colored
-  patch.
+  patch. Per-shot sampling stops before decoding past the larger of
+  `--frames` and 96 samples; many false cuts previously decoded nearly every
+  frame at full resolution.
 
 ### 2026-12-01 — Address the PR #88 review
 

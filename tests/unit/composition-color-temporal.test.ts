@@ -7,7 +7,9 @@ import {
 import { measureColorFrames } from "../../packages/animation-engine/src/composition-color-measure.ts";
 import {
   solveTemporalColor,
+  TEMPORAL_COLOR_SAMPLE_CEILING,
   temporalColorTracks,
+  temporalSampleOrdinals,
 } from "../../packages/animation-engine/src/composition-color-temporal.ts";
 import {
   applyColorEffects,
@@ -191,4 +193,29 @@ it("keeps each curve topology exact and clears an absent curve at the cut", () =
       applyColorEffects(corrections[Math.floor(frame / 3)]!, sample),
     );
   }
+});
+
+describe("per-shot sampling", () => {
+  const shots = (count: number, length: number) =>
+    Array.from(
+      { length: count },
+      (_, i) => [i * length, (i + 1) * length] as [number, number],
+    );
+
+  it("keeps both sides of each cut and an interior sample", () => {
+    expect(temporalSampleOrdinals(shots(2, 10), 6)).toEqual([
+      0, 5, 9, 10, 15, 19,
+    ]);
+  });
+
+  it("fails before decoding when many cuts exceed the sample ceiling", () => {
+    const many = shots(40, 10);
+    const needed = 40 * 3;
+    expect(needed).toBeGreaterThan(TEMPORAL_COLOR_SAMPLE_CEILING);
+    expect(() => temporalSampleOrdinals(many, 12)).toThrow(
+      `Pass --frames ${needed}`,
+    );
+    // A larger --frames is the explicit opt-in.
+    expect(temporalSampleOrdinals(many, needed)).toHaveLength(needed);
+  });
 });

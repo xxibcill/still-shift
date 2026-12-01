@@ -47,7 +47,18 @@ export type TemporalColorRejection = {
   issues: TemporalColorIssue[];
 };
 
-/** Divide the clip budget across shots, retaining endpoints and one interior sample. */
+/**
+ * Full-resolution samples a per-shot run may decode unless `--frames` asks
+ * for more: about 0.8 GB of RGBA at 1080p, before the predicted copies.
+ */
+export const TEMPORAL_COLOR_SAMPLE_CEILING = 96;
+
+/**
+ * Divide the clip budget across shots, retaining endpoints and one interior
+ * sample. Each shot needs up to three samples, so many (or falsely detected)
+ * cuts can exceed `count`; past the larger of `count` and the ceiling this
+ * fails before any frame is decoded.
+ */
 export function temporalSampleOrdinals(
   shots: readonly ColorShot[],
   count: number,
@@ -55,7 +66,7 @@ export function temporalSampleOrdinals(
   const frameCount = shots.at(-1)![1];
   if (count >= frameCount) return colorSampleOrdinals(frameCount, count);
   const perShot = Math.max(3, Math.floor(count / shots.length));
-  return shots.flatMap(([start, end]) => {
+  const ordinals = shots.flatMap(([start, end]) => {
     const length = end - start;
     if (length <= perShot)
       return colorSampleOrdinals(length, length).map((i) => start + i);
@@ -65,6 +76,14 @@ export function temporalSampleOrdinals(
       end - 1,
     ];
   });
+  const allowed = Math.max(count, TEMPORAL_COLOR_SAMPLE_CEILING);
+  if (ordinals.length > allowed)
+    passageError(
+      "comp-auto-color-per-shot",
+      `${shots.length} detected shots need ${ordinals.length} sampled frames, over the per-shot limit of ${allowed} (the larger of --frames and ${TEMPORAL_COLOR_SAMPLE_CEILING}). Pass --frames ${ordinals.length} to allow them, or grade shorter clips.`,
+      { path: "per-shot" },
+    );
+  return ordinals;
 }
 
 export function groupColorShotFrames(

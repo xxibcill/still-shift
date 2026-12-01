@@ -389,7 +389,9 @@ with no parameter change inside a shot. A single-shot clip is unchanged from A4.
 below 0.9, at least three frames since the previous cut). Flat proxy pairs
 have no spatial evidence of a cut. Each detected range gets the A4 solve
 over its own samples, including the first and last frame and one interior
-sample when available. A single detected range uses the ordinary A4
+sample when available. Because every shot needs up to three samples, a run
+that needs more than the larger of `--frames` and 96 full-resolution samples
+fails before decoding; a larger `--frames` allows it. A single detected range uses the ordinary A4
 sampling and composition path. Compatible effect parameters share held
 keys. Curve point counts use separate tracks with exact identity values
 where inactive to preserve each shot's spline.
