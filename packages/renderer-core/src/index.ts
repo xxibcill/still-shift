@@ -220,6 +220,7 @@ export {
   createRenderCanvas,
   readRenderImageData,
   readRenderResponsePixels,
+  releaseRenderCanvas,
   releaseRenderPixels,
   releaseRenderStorage,
   renderMemory,

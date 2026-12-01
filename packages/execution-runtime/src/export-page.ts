@@ -12,6 +12,7 @@ import {
   allocateRenderPixels,
   createRenderCanvas,
   readRenderImageData,
+  releaseRenderCanvas,
   releaseRenderPixels,
   type ManagedMemory,
   createCompositionPreview,
@@ -380,50 +381,58 @@ function directCapture(
       `Direct high-bit output was requested but the page finds it ineligible: ${direct.reason}`,
     );
   const { width, height } = comp;
-  let scratch: CanvasRenderingContext2D | undefined;
+  // A legacy frame's 8-bit decode widened ×257. The canvas, its readback
+  // and the samples are all charged to managed memory (about 66 MB of samples
+  // at 4K) and released once the frame is computed.
   const legacySamples = (source: CanvasImageSource) => {
-    if (!scratch) {
-      const canvas = document.createElement("canvas");
+    const canvas = createRenderCanvas();
+    try {
       canvas.width = width;
       canvas.height = height;
-      scratch = canvas.getContext("2d", { willReadFrequently: true })!;
-    }
-    scratch.clearRect(0, 0, width, height);
-    scratch.drawImage(source, 0, 0);
-    const rgba = readRenderImageData(scratch, 0, 0, width, height).data;
-    try {
-      const samples = new Uint16Array(rgba.length);
-      for (let i = 0; i < rgba.length; i++) samples[i] = rgba[i]! * 257;
-      return samples;
+      const context = canvas.getContext("2d", { willReadFrequently: true })!;
+      context.drawImage(source, 0, 0);
+      const rgba = readRenderImageData(context, 0, 0, width, height).data;
+      try {
+        const samples = allocateRenderPixels(
+          rgba.length * 2,
+          () => new Uint16Array(rgba.length),
+        );
+        for (let i = 0; i < rgba.length; i++) samples[i] = rgba[i]! * 257;
+        return samples;
+      } finally {
+        releaseRenderPixels(rgba);
+      }
     } finally {
-      releaseRenderPixels(rgba);
+      releaseRenderCanvas(canvas);
     }
   };
   return async (frame: number): Promise<ArrayBuffer> => {
     const target = direct.frames[frame];
     if (!target) throw Error(`Direct high-bit frame ${frame} is missing`);
     const id = compositionMediaFrameId(target.asset, target.sourceFrame);
-    const scene16 = resources.sceneFrames?.get(id);
-    const samples =
-      target.stage.working === "legacy-srgb"
-        ? (() => {
-            const image = resources.images.get(id);
-            if (!image)
-              throw Error(`Direct high-bit frame ${id} is not resident`);
-            return legacySamples(image);
-          })()
-        : scene16?.samples;
+    const legacy = target.stage.working === "legacy-srgb";
+    const image = legacy ? resources.images.get(id) : undefined;
+    if (legacy && !image)
+      throw Error(`Direct high-bit frame ${id} is not resident`);
+    const samples = image
+      ? legacySamples(image)
+      : resources.sceneFrames?.get(id)?.samples;
     if (!samples) throw Error(`Direct high-bit frame ${id} is not resident`);
-    const size = width * height * 8;
-    const bytes = allocateRenderPixels(size, () => new Uint8Array(size));
-    sourceStagePixels(
-      samples,
-      width,
-      height,
-      target.stage,
-      new Uint16Array(bytes.buffer, bytes.byteOffset, width * height * 4),
-    );
-    return bytes.buffer as ArrayBuffer;
+    try {
+      const size = width * height * 8;
+      const bytes = allocateRenderPixels(size, () => new Uint8Array(size));
+      sourceStagePixels(
+        samples,
+        width,
+        height,
+        target.stage,
+        new Uint16Array(bytes.buffer, bytes.byteOffset, width * height * 4),
+      );
+      return bytes.buffer as ArrayBuffer;
+    } finally {
+      // Only the legacy samples are this capture's; scene frames stay resident.
+      if (image) releaseRenderPixels(samples);
+    }
   };
 }
 
