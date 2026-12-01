@@ -1,6 +1,9 @@
 export { COMPOSITION_RENDERER_VERSION } from "./version.ts";
 export { renderCompositionExposure } from "./exposure.ts";
 export {
+  VIEW_TRANSFORMS,
+  type ViewTransform,
+  isViewTransform,
   buildRenderGraph,
   type AdjustOp,
   type NativeDepthOp,

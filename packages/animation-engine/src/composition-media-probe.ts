@@ -37,6 +37,15 @@ type VideoStream = {
   }[];
 };
 
+/**
+ * CG8: whether an FFmpeg pixel format carries alpha (yuva*, gbrap*, rgba*,
+ * ya*, ayuv*, …). Palette formats count, since a palette may hold alpha. A
+ * legacy composition decodes such a source with its alpha, which the direct
+ * high-bit path cannot carry.
+ */
+export const compositionPixelFormatHasAlpha = (pixelFormat: string) =>
+  /^(yuva|gbrap|ya\d|rgba|bgra|argb|abgr|ayuv|vuya|pal8)/.test(pixelFormat);
+
 export type CompositionVideoProbe = {
   sourceHash: string;
   sourceBytes: number;

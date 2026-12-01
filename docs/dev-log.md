@@ -70,6 +70,19 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
+- **CG8 in review (2026-12-02):** [PR #92](https://github.com/xxibcill/still-shift/pull/92)
+  from `codex/color-grading-cg8` (from `main` `dfbb69d1`), pushed. The 16
+  review findings and four second-review nits are fixed, one commit each.
+  Owner decisions pending:
+  - the missed high-bit levels check (the ramp has only 124 codes): revise
+    the criterion or add a finer ramp;
+  - whether `release:check` should add an installed high-bit export;
+  - visual acceptance of ACES 2.0 on authorized log footage.
+
+  ACES 2.0 costs about 3× the CG7 exit per 4K frame on the CPU (6.3 s vs
+  2.1 s); not optimised. [Decisions](./color-grading-cg8-decisions.md),
+  [results](./color-grading-cg8-results.json).
+
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
   A0–A1 merged to `main` as [PR #80](https://github.com/xxibcill/still-shift/pull/80) (1d52bc5e) and A2 as
   [PR #82](https://github.com/xxibcill/still-shift/pull/82) (b99b5d22): `comp auto-color` and `comp look apply` take
@@ -214,6 +227,63 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-02 — Second review of PR #92 (CG8): four nits fixed
+
+- **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from
+  `84b0a6f9`). [Review](https://github.com/xxibcill/still-shift/pull/92#pullrequestreview-6137855484):
+  four inline nits, no blocking issues; one commit each.
+- **Done:** `0df7f8d2` direct frames are prepared, not composited at 8 bits
+  and discarded (export statistics now show no compositor submissions for
+  them); `e6c9f46a` eligibility no longer turns graph-build errors into a
+  precision warning; `5ffb2e83` tests for blend mode, mask, track matte,
+  wrong-size source and a non-pointwise effect after a managed stage;
+  `ce70a7bd` decisions § 4 records why a Node/page mismatch fails the export.
+- **Results (Node 22.23.1):** `check:fast` 491 files / 5,148 tests;
+  `test:browser:color-grading-cg8` passes after fix 1 and on the final
+  source, with every recorded number unchanged. Runtime and integration
+  tiers not rerun.
+- **Not covered:** the "grades after its source stage" guard cannot be
+  reached through the 2D graph; it stays as a defensive check, untested.
+
+### 2026-12-02 — Review and fix PR #92 (CG8)
+
+- **Agent / branch:** Claude Code on `codex/color-grading-cg8`.
+  [Review](https://github.com/xxibcill/still-shift/pull/92#pullrequestreview-6136836864):
+  16 inline findings (S1–S9 standards, P1–P7 spec), fixed one commit each.
+- **Fixed:** legacy clips whose source carries alpha were exported opaque
+  on the direct path with no warning; now refused, falling back to 8-bit with
+  `comp-output-precision` (P1). Also: numpy pinned, one `directOutput` name
+  and guard, managed memory for the legacy capture, later-frame tests.
+- **Results:** `check:fast` 491 files / 5,142 tests; 13 browser groups pass
+  on the final source, including composition baselines, CG0–CG7, CGA2 and
+  the new prores4444 and alpha-source checks; runtime 376/376.
+- **Failed runs:** the new prores4444 alpha check first failed (a 12-bit
+  alpha decodes to 65520, not 65535); integration first failed 1/436 on a
+  preview watcher timeout that passes alone. Both recorded in the results.
+- **Recorded, not fixed:** the high-bit levels check is missed as written
+  (97 of 124 source levels in png16); ACES 2.0 is 2.95× slower than clip.
+
+### 2026-12-01 — CG8: ACES 2.0 output transform and the direct high-bit path
+
+- **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from `main`
+  `dfbb69d1`). Owner decisions: "Direct path" (real high-bit pixels only for
+  single-clip grading compositions; float compositor deferred) and ACES 2.0.
+- **Done:** ACES 2.0 SDR Rec.709 + RGC 1.3 ported from OpenColorIO v2.4.2
+  (`98c89ec1`); `colorManagement.outputTransform` / `gamutCompression` on
+  scene-referred video (`bdaf5f6b`); per-frame eligibility and
+  `comp-output-precision` (`4c21aa6b`); direct 16-bit export (`e232d962`);
+  preview `--view` (`a8a98079`).
+- **Results:** port within 1.37e-5 of OpenColorIO (346 samples); prores422hq
+  82 luma levels vs 69 on the 8-bit path; legacy png16 = png8 × 257. Absent
+  fields leave CG7 stages and cache keys unchanged. Full numbers in the
+  [results](./color-grading-cg8-results.json).
+- **Do not repeat:** asserting 16-bit output re-rounded to 8 bits equals the
+  8-bit render (double rounding moves boundary values by one code).
+- **Failed runs:** `check:fast` under Node 24 (stale appearance closure);
+  integration 39/436 on a fresh worktree without the soundtrack runtime. Both
+  rerun to pass; details in the results.
+- **Open:** visual acceptance on real log footage needs authorized footage.
 
 ### 2026-12-01 — Review and fix PR #91
 

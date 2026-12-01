@@ -29,7 +29,9 @@ import {
   type ExportMetrics,
   type ExportRequest,
   COMPOSITION_OUTPUT_VERSION,
+  compositionOutputProfile,
 } from "@still-shift/execution-runtime/export";
+import { directOutputEligibility } from "../../renderer-core/src/composition/render/direct-output.ts";
 import {
   readCompositionSource,
   type CompositionSource,
@@ -117,6 +119,46 @@ export type CompositionRenderResult = {
   checksums: { source: string; scene: string; output: string };
   metrics: ExportMetrics;
 };
+
+/**
+ * CG8: how a high-bit delivery profile gets its pixels. An eligible
+ * composition (one full-frame clip with pointwise grades) over raw transport
+ * takes the direct path: 16-bit frames from the float64 source stage. Any
+ * other high-bit export carries the 8-bit composite and warns
+ * `comp-output-precision` with the reason
+ * (docs/color-grading-cg8-decisions.md § 4).
+ */
+export function outputPrecision(
+  composition: Composition,
+  format: ExportRequest["format"],
+  transport: ExportRequest["transport"],
+  /** Video assets whose source carries alpha (`mediaAlphaSources`). */
+  alphaSources: readonly string[] = [],
+): { directOutput: boolean; warning?: CompositionDiagnostic } {
+  if (format === undefined) return { directOutput: false };
+  const profile = compositionOutputProfile(format);
+  if (profile.bitDepth <= 8) return { directOutput: false };
+  const eligibility = directOutputEligibility(
+    composition,
+    {},
+    new Set(alphaSources),
+  );
+  const reason = !eligibility.eligible
+    ? `${eligibility.reason}${eligibility.frame === undefined ? "" : ` (frame ${eligibility.frame})`}`
+    : transport !== undefined && transport !== "raw_rgba"
+      ? `--transport ${transport} carries 8-bit frames; use raw_rgba or omit it`
+      : undefined;
+  if (reason === undefined) return { directOutput: true };
+  return {
+    directOutput: false,
+    warning: {
+      code: "comp-output-precision",
+      severity: "warning",
+      message: `${format} is a ${profile.bitDepth}-bit profile but this export carries 8-bit precision; the direct high-bit path does not apply: ${reason}`,
+      path: "format",
+    },
+  };
+}
 
 /**
  * CG6: paths of enabled `grade.key` effects whose authored `view` (gray key,
@@ -263,6 +305,12 @@ export async function renderComposition(request: {
         `A grade.key matte view is for preview and comp grade key, not export: set view to 0 at ${views.join(", ")}`,
       );
     const { width, height } = loaded.scene.canvas;
+    const precision = outputPrecision(
+      loaded.composition,
+      request.format,
+      request.transport,
+      loaded.mediaAlphaSources,
+    );
     const nativeObservation = await createNativeObservationRequestVersions(
       loaded,
       request.nativeMechanism,
@@ -322,6 +370,7 @@ export async function renderComposition(request: {
               outputProfile: {
                 version: COMPOSITION_OUTPUT_VERSION,
                 format: request.format,
+                ...(precision.directOutput ? { directOutput: true } : {}),
               },
             }
           : {}),
@@ -351,7 +400,10 @@ export async function renderComposition(request: {
         : {}),
       outputPath,
       sceneManifestContents: manifestBytes,
-      transport: request.transport ?? "png_pipe",
+      transport: precision.directOutput
+        ? "raw_rgba"
+        : (request.transport ?? "png_pipe"),
+      ...(precision.directOutput ? { directOutput: true as const } : {}),
       ...(request.workers === undefined ? {} : { workers: request.workers }),
       ...(request.cacheStatic === undefined
         ? {}
@@ -410,7 +462,9 @@ export async function renderComposition(request: {
           durationMs: loaded.scene.timeline.durationMs,
           outputPath,
           sceneManifestPath,
-          warnings: loaded.warnings,
+          warnings: precision.warning
+            ? [...loaded.warnings, precision.warning]
+            : loaded.warnings,
           systemFontLayers: loaded.systemFontLayers,
           ...(reportsFontCoverage(loaded)
             ? { fontCoverage: loaded.fontCoverage }

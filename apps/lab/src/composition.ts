@@ -13,6 +13,7 @@ import {
   type NativeAppearanceCodeIdentity,
 } from "../../../packages/scene-contract/src/index.ts";
 import {
+  isViewTransform,
   createCompositionPreview,
   renderCompositionFrameAsync,
   loadCompositionResources,
@@ -48,6 +49,13 @@ const cliCommand =
     ? __STILL_SHIFT_COMMAND__
     : "pnpm --silent still-shift";
 const programMode = new URLSearchParams(location.search).has("program");
+/**
+ * CG8: `?view=` (from `comp preview --view`) shows scene-referred sources
+ * through another output transform, or none. Preview only: the export
+ * request never carries it, so exported pixels are unaffected.
+ */
+const viewParam = new URLSearchParams(location.search).get("view");
+const viewTransform = isViewTransform(viewParam) ? viewParam : undefined;
 type ProgramResponse = {
   snapshot?: ProgramSnapshot & { lease?: string };
   diagnostics: { code: string; path: string; message: string }[];
@@ -522,7 +530,7 @@ async function load(
       nextCanvas,
       result.composition,
       resources,
-      { backend },
+      { backend, ...(viewTransform ? { viewTransform } : {}) },
     );
     const snapshot: CompositionSnapshot = {
       scene: result.composition,

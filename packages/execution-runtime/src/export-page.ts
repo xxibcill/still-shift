@@ -1,4 +1,7 @@
 import { allocateRenderMetadata } from "../../renderer-core/src/managed-metadata.ts";
+import { directOutputEligibility } from "../../renderer-core/src/composition/render/direct-output.ts";
+import { sourceStagePixels } from "../../renderer-core/src/composition/render/float-grade.ts";
+import { compositionMediaFrameId } from "@still-shift/scene-contract";
 import {
   NATIVE3D_OBSERVATION_LIMITS,
   type NativeObservedSampleV3,
@@ -6,7 +9,11 @@ import {
 import { uploadNativeObservationPacketVersions } from "./native-observation-upload.ts";
 import { assertCompositionEffectVersions } from "@still-shift/renderer-core";
 import {
+  allocateRenderPixels,
   createRenderCanvas,
+  readRenderImageData,
+  releaseRenderCanvas,
+  releaseRenderPixels,
   type ManagedMemory,
   createCompositionPreview,
   createCompositionPreviewAsync,
@@ -76,6 +83,12 @@ export type BrowserFrameWork = {
 export type BrowserCompositionOutput = {
   preserveAlpha: boolean;
   canonicalCapture: boolean;
+  /**
+   * CG8: capture each frame from the float64 source stage at 16 bits
+   * (rgba64le, raw transport) instead of the 8-bit canvas. Node decided the
+   * composition is eligible; the page re-decides and refuses a mismatch.
+   */
+  directOutput?: true;
   work?: BrowserFrameWork;
   nativeObservation?: {
     exportId: string;
@@ -288,23 +301,30 @@ const exportComposition = async (
   >["rootStatistics"];
   const result = await renderFrames(
     scene.timeline.frameCount,
-    source2 ||
-      resources.media ||
-      resources.native3D ||
-      output?.work?.surfaceCache
+    // CG8 direct path: the capture computes the frame from its decoded
+    // source, so the frame is only prepared (its source made resident), not
+    // composited at 8 bits and discarded.
+    output?.directOutput
       ? async (frame) => {
           await preview.prepareFrame(frame);
-          return source3
-            ? (await renderCompositionFrameAsync(preview, frame))
-                .nativeObservationsV3
-            : source2
-              ? (await renderCompositionFrameAsync(preview, frame))
-                  .nativeObservationsV2
-              : preview.renderFrame(frame).nativeObservations;
         }
-      : (frame) => {
-          return preview.renderFrame(frame).nativeObservations;
-        },
+      : source2 ||
+          resources.media ||
+          resources.native3D ||
+          output?.work?.surfaceCache
+        ? async (frame) => {
+            await preview.prepareFrame(frame);
+            return source3
+              ? (await renderCompositionFrameAsync(preview, frame))
+                  .nativeObservationsV3
+              : source2
+                ? (await renderCompositionFrameAsync(preview, frame))
+                    .nativeObservationsV2
+                : preview.renderFrame(frame).nativeObservations;
+          }
+        : (frame) => {
+            return preview.renderFrame(frame).nativeObservations;
+          },
     () => {
       cacheStatistics = preview.surfaceCacheStatistics?.();
       sourceStatistics = preview.sourceCacheStatistics?.();
@@ -316,9 +336,11 @@ const exportComposition = async (
     gl,
     transport,
     `${renderer} ${preview.rendererVersion}`,
-    output?.canonicalCapture && transport === "raw_rgba"
-      ? () => Promise.resolve(preview.readPixels().buffer as ArrayBuffer)
-      : undefined,
+    output?.directOutput
+      ? directCapture(scene, resources, transport)
+      : output?.canonicalCapture && transport === "raw_rgba"
+        ? () => Promise.resolve(preview.readPixels().buffer as ArrayBuffer)
+        : undefined,
     output?.work,
     output?.nativeObservation,
   );
@@ -341,6 +363,100 @@ const exportComposition = async (
   return result;
 };
 
+/**
+ * CG8 direct high-bit capture: the frame's decoded source (resident once
+ * `prepareFrame` has run; the frame is not composited) through the float64 source stage, rounded once
+ * to 16 bits, as little-endian RGBA64. Eligibility is re-decided here from
+ * the same graph code, with the page's prepared LUTs.
+ */
+function directCapture(
+  scene: CompositionScene,
+  resources: Awaited<ReturnType<typeof loadCompositionResources>>,
+  transport: FrameTransport,
+) {
+  if (transport !== "raw_rgba")
+    throw Error("Direct high-bit capture requires raw_rgba transport");
+  if (new Uint8Array(new Uint16Array([1]).buffer)[0] !== 1)
+    throw Error("Direct high-bit capture requires a little-endian host");
+  const comp = scene.composition;
+  // A mismatch with Node's decision fails the export on purpose; never fall
+  // back to the 8-bit capture here. The manifest and metrics already record
+  // `directOutput: true`, so a silent fallback would make them false
+  // (docs/color-grading-cg8-decisions.md § 4).
+  const direct = directOutputEligibility(
+    comp,
+    resources.luts ? { luts: resources.luts } : {},
+  );
+  if (!direct.eligible)
+    throw Error(
+      `Direct high-bit output was requested but the page finds it ineligible: ${direct.reason}`,
+    );
+  const { width, height } = comp;
+  // A legacy frame's 8-bit decode widened ×257. The canvas, its readback
+  // and the samples are all charged to managed memory (about 66 MB of samples
+  // at 4K) and released once the frame is computed.
+  const legacySamples = (source: CanvasImageSource) => {
+    const canvas = createRenderCanvas();
+    try {
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { willReadFrequently: true })!;
+      context.drawImage(source, 0, 0);
+      const rgba = readRenderImageData(context, 0, 0, width, height).data;
+      try {
+        const samples = allocateRenderPixels(
+          rgba.length * 2,
+          () => new Uint16Array(rgba.length),
+        );
+        for (let i = 0; i < rgba.length; i++) {
+          // Node refuses sources that carry alpha; a transparent pixel here
+          // would be exported opaque, so fail rather than drop it.
+          if ((i & 3) === 3 && rgba[i] !== 255) {
+            releaseRenderPixels(samples);
+            throw Error(
+              "Direct high-bit capture found a transparent source pixel; the direct path cannot carry alpha",
+            );
+          }
+          samples[i] = rgba[i]! * 257;
+        }
+        return samples;
+      } finally {
+        releaseRenderPixels(rgba);
+      }
+    } finally {
+      releaseRenderCanvas(canvas);
+    }
+  };
+  return async (frame: number): Promise<ArrayBuffer> => {
+    const target = direct.frames[frame];
+    if (!target) throw Error(`Direct high-bit frame ${frame} is missing`);
+    const id = compositionMediaFrameId(target.asset, target.sourceFrame);
+    const legacy = target.stage.working === "legacy-srgb";
+    const image = legacy ? resources.images.get(id) : undefined;
+    if (legacy && !image)
+      throw Error(`Direct high-bit frame ${id} is not resident`);
+    const samples = image
+      ? legacySamples(image)
+      : resources.sceneFrames?.get(id)?.samples;
+    if (!samples) throw Error(`Direct high-bit frame ${id} is not resident`);
+    try {
+      const size = width * height * 8;
+      const bytes = allocateRenderPixels(size, () => new Uint8Array(size));
+      sourceStagePixels(
+        samples,
+        width,
+        height,
+        target.stage,
+        new Uint16Array(bytes.buffer, bytes.byteOffset, width * height * 4),
+      );
+      return bytes.buffer as ArrayBuffer;
+    } finally {
+      // Only the legacy samples are this capture's; scene frames stay resident.
+      if (image) releaseRenderPixels(samples);
+    }
+  };
+}
+
 const renderFrames = async (
   frameCount: number,
   renderFrame: (
@@ -354,7 +470,7 @@ const renderFrames = async (
   gl: WebGL2RenderingContext | null,
   transport: FrameTransport,
   gpuRenderer: string,
-  capture?: () => Promise<ArrayBuffer | Blob>,
+  capture?: (frame: number) => Promise<ArrayBuffer | Blob>,
   work?: BrowserFrameWork,
   nativeObservation?: BrowserCompositionOutput["nativeObservation"],
 ): Promise<BrowserExportResult> => {
@@ -437,7 +553,7 @@ const renderFrames = async (
           );
         }
         const frameBytes = await (capture
-          ? capture()
+          ? capture(frameIndex)
           : captureFrame(canvas, gl, transport));
         timings.push(performance.now() - frameStart);
         const uploadStart = performance.now();

@@ -26,6 +26,7 @@ import type {
   CompositionPreparedNative3DVersions,
   NativeAppearanceCodeIdentity,
 } from "@still-shift/scene-contract";
+import type { ViewTransform } from "@still-shift/renderer-core";
 import { CompositionProgramError, programError } from "./errors.ts";
 import { loadProgram } from "./program.ts";
 import { exportCompositionDraft } from "./draft-export.ts";
@@ -95,7 +96,12 @@ async function availablePort() {
 
 export async function createProgramPreview(
   inputPath: string,
-  options: { watch?: boolean; port?: number } = {},
+  options: {
+    watch?: boolean;
+    port?: number;
+    /** CG8: preview-only view transform, carried in the page URL. */
+    view?: ViewTransform;
+  } = {},
 ) {
   const sourceInput = resolve(inputPath),
     input = await realpath(sourceInput).catch(() => sourceInput);
@@ -811,7 +817,7 @@ export async function createProgramPreview(
   }
   return {
     server,
-    url: `${server.resolvedUrls!.local[0]}composition.html?program=1`,
+    url: `${server.resolvedUrls!.local[0]}composition.html?program=1${options.view ? `&view=${encodeURIComponent(options.view)}` : ""}`,
     rebuild,
     snapshot: () => current?.snapshot,
     async close() {

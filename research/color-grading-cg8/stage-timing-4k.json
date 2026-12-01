@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "cg8-stage-timing-1",
+  "date": "2026-12-02",
+  "fixture": "ffmpeg lavfi testsrc2=size=3840x2160:rate=24, 1 frame, yuv422p10le, FFV1, bt709 matrix / tv range; declared sony-slog3-sgamut3 (the CG7 memory group's 4K fixture)",
+  "frame": {
+    "width": 3840,
+    "height": 2160,
+    "pixels": 8294400,
+    "uniqueSamples": 208828
+  },
+  "stage": "ACEScct, one grade.primary (gainMaster 1.3, saturation 1.1)",
+  "host": {
+    "node": "v22.23.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M5 Pro"
+  },
+  "runs": 3,
+  "timings": {
+    "cg7-clip-8bit": {
+      "medianMs": 2143,
+      "runsMs": [2125, 2143, 2164]
+    },
+    "aces2-8bit": {
+      "medianMs": 6324,
+      "runsMs": [6307, 6362, 6324]
+    },
+    "aces2-16bit-direct": {
+      "medianMs": 6407,
+      "runsMs": [6407, 6404, 6421]
+    },
+    "aces2-rgc-8bit": {
+      "medianMs": 7062,
+      "runsMs": [7092, 7062, 7012]
+    }
+  },
+  "aces2OverClip": 2.95
+}

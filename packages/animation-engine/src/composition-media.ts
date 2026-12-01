@@ -8,6 +8,7 @@ import {
 import { compositionMediaFrameDependencies } from "../../renderer-core/src/composition/render/graphs.ts";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import { prepareCompositionVisualMedia } from "./composition-media-cache.ts";
+import { compositionPixelFormatHasAlpha } from "./composition-media-probe.ts";
 import { COMPOSITION_MEDIA_DECODER_VERSION } from "./composition-media-color.ts";
 import {
   compositionMediaCacheDirectory,
@@ -22,6 +23,8 @@ export type CompositionMediaPreparation = {
   preparedMedia: CompositionPreparedMedia;
   assetPaths: Record<string, string>;
   sourceAssetPaths: Record<string, { path: string; manifestPath?: string }>;
+  /** CG8: video assets whose probed pixel format carries alpha. */
+  alphaSources: string[];
 };
 /** Capture the source originals needed by the complete immutable document. */
 export async function prepareCompositionMedia(
@@ -99,7 +102,8 @@ export async function prepareCompositionMedia(
     frames: [],
   };
   const paths: Record<string, string> = {},
-    sourceAssetPaths: CompositionMediaPreparation["sourceAssetPaths"] = {};
+    sourceAssetPaths: CompositionMediaPreparation["sourceAssetPaths"] = {},
+    alphaSources: string[] = [];
   for (const asset of assets) {
     const result = await prepareCompositionVisualMedia({
       asset,
@@ -119,6 +123,13 @@ export async function prepareCompositionMedia(
         ? { manifestPath: resolve(sourceDirectory, asset.manifestPath) }
         : {}),
     };
+    const pixelFormat = result.sourceProvenance.pixelFormat;
+    if (
+      asset.type === "video" &&
+      typeof pixelFormat === "string" &&
+      compositionPixelFormatHasAlpha(pixelFormat)
+    )
+      alphaSources.push(asset.id);
     Object.assign(paths, result.assetPaths);
     prepared.ffmpegIdentities.push(result.ffmpegIdentity);
     for (const frame of result.frames)
@@ -142,5 +153,10 @@ export async function prepareCompositionMedia(
       "Generated media capture violates the shared manifest contract",
       { path: "preparedMedia" },
     );
-  return { preparedMedia: parsed.data, assetPaths: paths, sourceAssetPaths };
+  return {
+    preparedMedia: parsed.data,
+    assetPaths: paths,
+    sourceAssetPaths,
+    alphaSources,
+  };
 }

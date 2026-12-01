@@ -12,15 +12,25 @@ import type {
   SampledImagePlane,
 } from "../evaluate/depth-image.ts";
 import {
+  COMPOSITION_OUTPUT_TRANSFORMS,
   compositionEffectDefinition,
+  compositionGamutCompression,
   compositionMediaFrameId,
+  compositionOutputTransform,
   compositionWorkingSpace,
   isFloatGradeEffect,
+  type CompositionGamutCompression,
+  type CompositionMediaColor,
+  type CompositionOutputTransform,
   type CompositionWorkingSpace,
 } from "@still-shift/scene-contract";
 import type { SampledCompositionMedia } from "../evaluate/media.ts";
 import type { SourceEncoding } from "@still-shift/color-science";
-import { sourceEncodingOf, takeSourceStage } from "./float-grade.ts";
+import {
+  isSceneReferred,
+  sourceEncodingOf,
+  takeSourceStage,
+} from "./float-grade.ts";
 import {
   primitiveBlurEffect,
   effectBounds,
@@ -196,11 +206,46 @@ function sourceStaged(
     },
   };
 }
+/**
+ * CG7/CG8: a video source's stage in a color-managed composition. The output
+ * transform and gamut compression apply to scene-referred sources only
+ * (docs/color-grading-cg8-decisions.md § 2).
+ */
+function sceneStageFor(
+  comp: Composition,
+  color: CompositionMediaColor,
+  view?: ViewTransform,
+): SceneStage {
+  const encoding = sourceEncodingOf(color);
+  const stage: SceneStage = {
+    working: compositionWorkingSpace(comp) as Exclude<
+      CompositionWorkingSpace,
+      "legacy-srgb"
+    >,
+    encoding,
+    effects: [],
+  };
+  if (!isSceneReferred(encoding)) return stage;
+  const output = view ?? compositionOutputTransform(comp);
+  const compression = compositionGamutCompression(comp);
+  if (output !== "clip") stage.output = output;
+  if (compression !== "none") stage.gamutCompression = compression;
+  return stage;
+}
 /** CG7: what the source stage runs on a video layer's decoded frames. */
 export type SceneStage = {
   working: Exclude<CompositionWorkingSpace, "legacy-srgb">;
   encoding: SourceEncoding;
   effects: RenderEffect[];
+  /**
+   * CG8: the composition's output transform, present only when it is not
+   * `clip` and the source is scene-referred (so CG7 stages, and their cache
+   * keys, are unchanged). `none` exists only under a preview view
+   * transform: working values shown as they are, clipped to 0–1.
+   */
+  output?: Exclude<CompositionOutputTransform, "clip"> | "none";
+  /** CG8: gamut compression after the input transform (scene-referred only). */
+  gamutCompression?: Exclude<CompositionGamutCompression, "none">;
 };
 export type DepthImageContent = {
   shaderVersion: string;
@@ -396,7 +441,23 @@ export type RenderGraph = {
   /** Association discovery omits local rasters and can never be executed. */
   nativePassDiscovery?: true;
 };
+/**
+ * CG8: a preview-only view of scene-referred sources. It replaces the
+ * composition's output transform in the graph it is given to; `none` shows
+ * working-space values unconverted (for checking log footage). Export never
+ * passes it, so it cannot alter exported pixels.
+ */
+export const VIEW_TRANSFORMS = [
+  ...COMPOSITION_OUTPUT_TRANSFORMS,
+  "none",
+] as const;
+export type ViewTransform = (typeof VIEW_TRANSFORMS)[number];
+export const isViewTransform = (value: unknown): value is ViewTransform =>
+  VIEW_TRANSFORMS.includes(value as ViewTransform);
+
 export type RenderGraphOptions = EvaluationOptions & {
+  /** CG8: preview-only output override (see `ViewTransform`). */
+  viewTransform?: ViewTransform;
   /** Preparation must discover offscreen glyph samples before final bounds exist. */
   cull?: boolean;
   /** Actual prepared glyph bounds, including every positively drawn copy/correction. */
@@ -1366,14 +1427,11 @@ class GraphBuilder {
             ...(asset.type === "video" &&
             compositionWorkingSpace(this.comp) !== "legacy-srgb"
               ? {
-                  scene: {
-                    working: compositionWorkingSpace(this.comp) as Exclude<
-                      CompositionWorkingSpace,
-                      "legacy-srgb"
-                    >,
-                    encoding: sourceEncodingOf(asset.color),
-                    effects: [],
-                  },
+                  scene: sceneStageFor(
+                    this.comp,
+                    asset.color,
+                    this.options.viewTransform,
+                  ),
                 }
               : {}),
           },

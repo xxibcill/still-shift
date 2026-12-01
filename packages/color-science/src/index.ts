@@ -194,3 +194,18 @@ export type {
   SpaceEncoding,
   WorkingSpace,
 } from "./working-space.ts";
+export {
+  ACES_RGC_13,
+  aces2Output,
+  GAMUT_COMPRESSIONS,
+  OUTPUT_TRANSFORMS,
+  referenceGamutCompression,
+  workingGamutCompression,
+  workingToOutput,
+} from "./output-transforms.ts";
+export type {
+  Aces2Output,
+  Aces2OutputParameters,
+  GamutCompressionId,
+  OutputTransformId,
+} from "./output-transforms.ts";

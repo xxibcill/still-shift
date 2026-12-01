@@ -22,6 +22,8 @@ import {
   type CompositionLintProfile,
   passageDiagnostics,
   type CompositionBackend,
+  VIEW_TRANSFORMS,
+  isViewTransform,
 } from "@still-shift/renderer-core";
 import {
   CommerceSceneSchema,
@@ -262,7 +264,15 @@ export async function runCompositionCommand(
         "input",
         "watch",
         "port",
+        "view",
       ]);
+      const view = values.get("view");
+      if (view !== undefined && !isViewTransform(view))
+        programError(
+          "comp-program-option",
+          `--view must be ${VIEW_TRANSFORMS.join(", ")}`,
+          "view",
+        );
       const portText = values.get("port"),
         port = portText === undefined ? 0 : Number(portText);
       if (!Number.isInteger(port) || port < 0 || port > 65535)
@@ -273,13 +283,18 @@ export async function runCompositionCommand(
         );
       const session = await createProgramPreview(
         requireArgument(values, "input"),
-        { watch: booleanOption(values, "watch"), port },
+        {
+          watch: booleanOption(values, "watch"),
+          port,
+          ...(view ? { view } : {}),
+        },
       );
       io.stdout(
         json({
           status: "preview",
           url: session.url,
           watch: booleanOption(values, "watch"),
+          ...(view ? { view } : {}),
         }),
       );
       await new Promise<void>((done) => {

@@ -217,18 +217,40 @@ export function validateCompositionOutput(
 }
 
 /**
+ * CG8: the direct high-bit path's one precondition. Its frames are rgba64le
+ * from the 16-bit source stage, so they need a profile above 8 bits and raw
+ * transport (PNG transport carries 8-bit frames). Checked where the request
+ * enters the worker and again where frames reach the encoder.
+ */
+export function assertDirectOutput(
+  profile: Pick<CompositionOutputProfile, "bitDepth"> | undefined,
+  transport: FrameTransport,
+): void {
+  if (!profile || profile.bitDepth <= 8 || transport !== "raw_rgba")
+    throw Error(
+      "Direct high-bit output requires a high-bit composition profile and raw_rgba transport",
+    );
+}
+
+/**
  * Prepare straight RGBA8 for the encoder: sRGB samples pass unchanged (D-colour,
  * "Match players"); 16-bit profiles expand each byte exactly (x 257).
+ * CG8 `directOutput`: the capture is already rgba64le from the 16-bit source
+ * stage and passes unchanged (high-bit profiles only).
  */
 export function createCompositionOutputConversion(
   profile: CompositionOutputProfile,
+  directOutput = false,
 ) {
   const highPrecision = profile.bitDepth > 8;
+  // The conversion always receives raw RGBA (PNG transport is decoded first).
+  if (directOutput) assertDirectOutput(profile, "raw_rgba");
   return {
     pixelFormat: highPrecision ? ("rgba64le" as const) : ("rgba" as const),
     convert(pixels: Uint8Array): Uint8Array {
       if (pixels.length % 4)
         throw Error("Composition capture must contain complete RGBA pixels");
+      if (directOutput) return pixels.slice();
       if (!highPrecision) return pixels.slice();
       const output = new Uint8Array(pixels.length * 2);
       for (let offset = 0; offset < pixels.length; offset++) {

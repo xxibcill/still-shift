@@ -1,0 +1,146 @@
+{
+  "managed-canvas2d-png": {
+    "worstVsPng8": 0.0019378957808804387,
+    "bound": 0.0019684138246738384,
+    "greenLevels": {
+      "png8": 69,
+      "png16": 97
+    }
+  },
+  "managed-canvas2d-hevc10": {
+    "tags": {
+      "pix_fmt": "yuv420p10le",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "lumaLevels": {
+      "direct": 329,
+      "eightBitPath": 328
+    },
+    "vsPng16In10BitCodes": {
+      "direct": {
+        "worst": 6.337651636530098,
+        "mean": 1.1293149354822887
+      },
+      "eightBitPath": {
+        "worst": 6.9776607919432365,
+        "mean": 1.271664532787096
+      }
+    }
+  },
+  "managed-canvas2d-prores422hq": {
+    "tags": {
+      "pix_fmt": "yuv422p10le",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "lumaLevels": {
+      "direct": 82,
+      "eightBitPath": 69
+    },
+    "vsPng16In10BitCodes": {
+      "direct": {
+        "worst": 0.6087891966124972,
+        "mean": 0.2829308766308655
+      },
+      "eightBitPath": {
+        "worst": 2.528816662851911,
+        "mean": 0.7500107289996962
+      }
+    }
+  },
+  "managed-canvas2d-prores4444": {
+    "tags": {
+      "pix_fmt": "yuva444p12le",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "worstVsPng16In10BitCodes": 0.6087891966124972,
+    "encodedAlphaMinMax12Bit": [4095, 4095]
+  },
+  "managed-webgl2-png": {
+    "worstVsPng8": 0.0019378957808804387,
+    "bound": 0.0019684138246738384,
+    "greenLevels": {
+      "png8": 69,
+      "png16": 97
+    }
+  },
+  "managed-webgl2-hevc10": {
+    "tags": {
+      "pix_fmt": "yuv420p10le",
+      "color_range": "tv",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "lumaLevels": {
+      "direct": 329,
+      "eightBitPath": 328
+    },
+    "vsPng16In10BitCodes": {
+      "direct": {
+        "worst": 6.337651636530098,
+        "mean": 1.1293149354822887
+      },
+      "eightBitPath": {
+        "worst": 6.9776607919432365,
+        "mean": 1.271664532787096
+      }
+    }
+  },
+  "managed-webgl2-prores422hq": {
+    "tags": {
+      "pix_fmt": "yuv422p10le",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "lumaLevels": {
+      "direct": 82,
+      "eightBitPath": 69
+    },
+    "vsPng16In10BitCodes": {
+      "direct": {
+        "worst": 0.6087891966124972,
+        "mean": 0.2829308766308655
+      },
+      "eightBitPath": {
+        "worst": 2.528816662851911,
+        "mean": 0.7500107289996962
+      }
+    }
+  },
+  "managed-webgl2-prores4444": {
+    "tags": {
+      "pix_fmt": "yuva444p12le",
+      "color_space": "bt709",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709"
+    },
+    "worstVsPng16In10BitCodes": 0.6087891966124972,
+    "encodedAlphaMinMax12Bit": [4095, 4095]
+  },
+  "legacy-canvas2d": {
+    "mismatchesVsPng8x257": 0
+  },
+  "legacy-webgl2": {
+    "mismatchesVsPng8x257": 0
+  },
+  "legacy-alpha-canvas2d": {
+    "direct": false,
+    "warning": "png16 is a 16-bit profile but this export carries 8-bit precision; the direct high-bit path does not apply: source \"ramp\" carries alpha (frame 0)",
+    "png8Alpha": 255,
+    "mismatchesVsPng8x257": 0
+  },
+  "legacy-alpha-webgl2": {
+    "direct": false,
+    "warning": "png16 is a 16-bit profile but this export carries 8-bit precision; the direct high-bit path does not apply: source \"ramp\" carries alpha (frame 0)",
+    "png8Alpha": 255,
+    "mismatchesVsPng8x257": 0
+  }
+}

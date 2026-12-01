@@ -52,6 +52,7 @@ import { assertNever, type FrameTransport } from "./transport.ts";
 import { publishArtifacts } from "./artifact-publication.ts";
 import { runProcess } from "./subprocess.ts";
 import {
+  assertDirectOutput,
   compositionOutputProfile,
   compositionOutputArguments,
   compositionOutputCodecArguments,
@@ -106,6 +107,7 @@ export type { CompositionOutputFormat } from "./composition-output.ts";
 export {
   COMPOSITION_OUTPUT_FORMATS,
   COMPOSITION_OUTPUT_VERSION,
+  compositionOutputProfile,
 } from "./composition-output.ts";
 import {
   launchRenderBrowser,
@@ -155,6 +157,13 @@ export type ExportRequest = {
   transport?: FrameTransport;
   /** Opt into a BT.709 composition delivery profile; omission retains legacy MP4. */
   format?: CompositionOutputFormat;
+  /**
+   * CG8: the page captures each frame from the float64 source stage at 16
+   * bits (rgba64le) instead of the 8-bit canvas. Requires a high-bit profile,
+   * raw_rgba transport and a composition the direct path accepts
+   * (docs/color-grading-cg8-decisions.md § 4).
+   */
+  directOutput?: true;
   /** Opt into independent pinned browsers with bounded absolute-order streaming. */
   workers?: 1 | 2 | 3 | 4;
   /** Retain existing independent surfaces globally; defaults true with explicit workers. */
@@ -168,6 +177,8 @@ export type ExportRequest = {
 };
 
 export type ExportMetrics = {
+  /** CG8: frames came from the direct high-bit path (16-bit source stage). */
+  directOutput?: true;
   nativeObservations?: NativeObservationClosureVersions;
   version:
     | typeof EXPORT_WORKER_VERSION
@@ -920,6 +931,9 @@ export const exportScene = async (
       transport,
     );
   }
+  const directOutput = request.directOutput === true;
+  if (directOutput) assertDirectOutput(profile, transport);
+  const pixelBytes = directOutput ? 8 : 4;
   const capturedSourceChecksum =
     profile || workOptions || request.nativeObservation
       ? await fileChecksum(request.sourcePath, request.signal)
@@ -1105,15 +1119,16 @@ export const exportScene = async (
     ? compositionOutputInput(
         profile,
         transport,
-        scene.canvas.width * scene.canvas.height * 4,
+        scene.canvas.width * scene.canvas.height * pixelBytes,
         scene.timeline.frameCount,
         encoder.stdin!,
         request.signal,
+        directOutput,
       )
     : undefined;
   const expectedBytes =
     transport === "raw_rgba"
-      ? scene.canvas.width * scene.canvas.height * 4
+      ? scene.canvas.width * scene.canvas.height * pixelBytes
       : null;
   let server: ViteDevServer | undefined;
   let browser: Browser | undefined;
@@ -1223,7 +1238,7 @@ export const exportScene = async (
       join(tmpdir(), "still-shift-export-vite-"),
     );
     const maxFrameBytes = profile
-      ? scene.canvas.width * scene.canvas.height * 4 +
+      ? scene.canvas.width * scene.canvas.height * pixelBytes +
         scene.canvas.height +
         1048576
       : 50_000_000;
@@ -1419,6 +1434,7 @@ export const exportScene = async (
                 output: {
                   preserveAlpha: profile?.alpha ?? false,
                   canonicalCapture: profile !== undefined || !!nativeSink,
+                  ...(directOutput ? { directOutput: true as const } : {}),
                   ...(nativeSink
                     ? {
                         nativeObservation: {
@@ -1528,6 +1544,7 @@ export const exportScene = async (
               output: {
                 preserveAlpha: profile?.alpha ?? false,
                 canonicalCapture: true,
+                ...(directOutput ? { directOutput: true as const } : {}),
                 ...(nativeSink
                   ? {
                       nativeObservation: {
@@ -1704,6 +1721,7 @@ export const exportScene = async (
     const sceneChecksum = contentChecksum(serializedScene);
     await writeFile(temporaryScenePath, serializedScene, { flag: "wx" });
     const metrics: ExportMetrics = {
+      ...(directOutput ? { directOutput: true as const } : {}),
       ...(nativeObservations ? { nativeObservations } : {}),
       version: workOptions
         ? COMPOSITION_PARALLEL_EXPORT_WORKER_VERSION

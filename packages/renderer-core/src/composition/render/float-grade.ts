@@ -41,6 +41,8 @@ import {
   sourceTransform,
   spaceConversion,
   workingEncoding,
+  workingGamutCompression,
+  workingToOutput,
   type SourceEncoding,
   COLOR_SPACE_TRANSFORM_SPACES,
   type Rgb,
@@ -543,6 +545,9 @@ export const floatGradeOp = (
 /** Straight float → straight byte, half up, clamped (the one quantization). */
 export const quantizeGrade = (v: number) =>
   v >= 1 ? 255 : v > 0 ? Math.floor(v * 255 + 0.5) : 0;
+/** CG8: the direct path's one 16-bit rounding (NaN → 0, as the 8-bit one). */
+export const quantizeGrade16 = (v: number) =>
+  v >= 1 ? 65535 : v > 0 ? Math.floor(v * 65535 + 0.5) : 0;
 
 /** The run on one straight color (0–1 floats in, bytes out). */
 export function floatGradeBytes(ops: readonly FloatGradeOp[], v: Rgb): Rgb {
@@ -815,6 +820,16 @@ export function sourceEncodingOf(color: CompositionMediaColor): SourceEncoding {
 }
 
 /**
+ * CG8: a source whose values are scene-referred (a declared camera encoding,
+ * PQ or HLG) leaves the working space through the composition's output
+ * transform; display-referred sources keep the colorimetric exit.
+ */
+export const isSceneReferred = (encoding: SourceEncoding) =>
+  encoding.kind === "camera" ||
+  encoding.transfer === "pq" ||
+  encoding.transfer === "hlg";
+
+/**
  * Take the run the source stage can run off the front of a stack (`effects`,
  * edited in place): enabled `grade.*` effects without an effect window, up to
  * the first `grade.key` that is not pointwise: one that reads neighbours or
@@ -846,6 +861,15 @@ export function takeSourceStage(effects: RenderEffect[]): RenderEffect[] {
 export const SOURCE_STAGE_STRIP_PIXELS = 65536;
 
 /**
+ * What `sourceStagePixels` runs: a CG7 scene stage, or (CG8 direct path) a
+ * legacy composition's stage in `legacy-srgb` (encoded sRGB, no input or
+ * output conversion, 8-bit frames widened ×257).
+ */
+export type SourceStage = Omit<SceneStage, "working"> & {
+  working: WorkingSpace;
+};
+
+/**
  * The source stage on one decoded frame, float64 on both backends: 16-bit
  * encoded samples → input transform → working space → the stage's grade
  * segments → display → straight RGBA8 (opaque). Byte-identical on Canvas and
@@ -860,12 +884,36 @@ export function sourceStagePixels(
   samples: Uint16Array,
   width: number,
   height: number,
-  stage: SceneStage,
-  out: Uint8ClampedArray,
+  stage: SourceStage,
+  out: Uint8ClampedArray | Uint16Array,
   stripPixels = SOURCE_STAGE_STRIP_PIXELS,
 ): void {
-  const input = sourceTransform(stage.encoding, stage.working);
-  const display = conversionOp(workingEncoding(stage.working), "srgb");
+  // CG8 direct path: a Uint16Array receives 16-bit samples (one rounding,
+  // opaque 65535); a legacy-srgb stage reads 8-bit frames widened ×257 as
+  // encoded sRGB and runs no input or display conversion.
+  const wide = out instanceof Uint16Array;
+  const quantize = wide ? quantizeGrade16 : quantizeGrade;
+  const opaque = wide ? 65535 : 255;
+  const legacy = stage.working === "legacy-srgb";
+  const sample = legacy
+    ? (code: number) => code / 65535
+    : compositionSceneSample;
+  const input = legacy
+    ? { toWorking: (v: Rgb): Rgb => v }
+    : sourceTransform(stage.encoding, stage.working);
+  // CG8: scene-referred sources may leave through an output transform and
+  // enter through gamut compression; absent, the CG7 path is unchanged.
+  const display: { apply(v: Rgb): Rgb } | null =
+    stage.output === "none"
+      ? null // CG8 preview view: working values as they are
+      : stage.output
+        ? { apply: workingToOutput(stage.working, stage.output) }
+        : legacy
+          ? null
+          : conversionOp(workingEncoding(stage.working), "srgb");
+  const compress = stage.gamutCompression
+    ? workingGamutCompression(stage.working, stage.gamutCompression)
+    : null;
   const segments = floatGradeSegments(
     stage.effects as unknown as RunMember[],
     false,
@@ -901,11 +949,8 @@ export function sourceStagePixels(
         b = samples[at4 + 2]!;
       const key = r * 4294967296 + g * 65536 + b;
       if (key !== lastKey) {
-        last = input.toWorking([
-          compositionSceneSample(r),
-          compositionSceneSample(g),
-          compositionSceneSample(b),
-        ]);
+        last = input.toWorking([sample(r), sample(g), sample(b)]);
+        if (compress) last = compress(last);
         lastKey = key;
       }
       value[i * 3] = last[0];
@@ -935,10 +980,10 @@ export function sourceStagePixels(
     for (let i = 0; i < count; i++) {
       const v = view || !display ? at(i) : display.apply(at(i));
       const o = (first + i) * 4;
-      out[o] = quantizeGrade(v[0]);
-      out[o + 1] = quantizeGrade(v[1]);
-      out[o + 2] = quantizeGrade(v[2]);
-      out[o + 3] = 255;
+      out[o] = quantize(v[0]);
+      out[o + 1] = quantize(v[1]);
+      out[o + 2] = quantize(v[2]);
+      out[o + 3] = opaque;
     }
   }
 }

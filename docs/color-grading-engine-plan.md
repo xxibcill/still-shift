@@ -256,7 +256,7 @@ These are recommendations to confirm at CG1, each with a fallback.
 | CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78) |
 | CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79) |
 | CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81) |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Proposed        |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | In progress     |
 | CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed        |
 | CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed        |
 | CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed        |
@@ -857,6 +857,27 @@ composition; no camera priority. Decisions, compositing rule and budgets:
   validation.
 - A viewing transform for preview that never alters exported pixels.
 - HDR mastering output stays [conditional](#conditional-future-work).
+
+**Scope as decided (2026-12-01, [CG8 decisions](./color-grading-cg8-decisions.md))**
+
+The owner decisions narrow the scope above; the scope lines are kept as
+written so the change stays visible.
+
+- One output target: SDR 100-nit Rec.709/sRGB, through either the CG7 `clip`
+  exit or the ACES 2.0 output transform, with ACES 1.3 RGC as optional gamut
+  compression. There is no per-composition choice of target primaries or
+  transfer.
+- The output transform applies to scene-referred sources (camera encodings,
+  PQ, HLG), per layer before compositing. Display-referred sources keep the
+  colorimetric exit.
+- No new delivery profile. The existing `hevc10`, `prores422hq`,
+  `prores4444` and `png16` profiles carry real high-bit pixels only on the
+  direct path (one full-frame clip with pointwise grades); every other
+  high-bit export carries the 8-bit composite and warns
+  `comp-output-precision`. 10-bit H.264 is not added: `h264` stays 8-bit,
+  and `hevc10` is the 10-bit delivery codec.
+- A float compositor, which would give every composition high-bit output, is
+  deferred.
 
 **Checks**
 
