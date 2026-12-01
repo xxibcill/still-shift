@@ -249,6 +249,11 @@ still hold before relying on them.
   `look fit` always writes 1, and no committed look file is affected. A
   look's LUT records `fit.lut.baseSpace`. `cga2-equivalence` reads a
   legacy-expressible look-2 file.
+- **[Review](https://github.com/xxibcill/still-shift/pull/93#pullrequestreview-6138615643)
+  fixes:**
+  - `fit.lut.baseSpace` is optional. As a required field it refused every
+    LUT look fitted before it, including the owner pair's local A3 LUT look,
+    which reads again.
 - **Results:**
   - `check:fast` passed 5,149 tests in 491 files.
   - Browser groups CGA2, CG2, CG4–CG8 and composition grade effects passed.

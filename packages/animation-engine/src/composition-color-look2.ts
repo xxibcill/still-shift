@@ -215,13 +215,14 @@ export const ColorLook2Schema = z
          * `lut` model: table nodes no sample touched, kept at model 3, and
          * the space model 3 was fitted in (the LUT is fitted once, on model
          * 3's better space: its table maps encoded values either way).
+         * Looks fitted before the space was recorded have no `baseSpace`.
          */
         lut: z
           .object({
             size: z.number().int(),
             nodes: z.number().int(),
             filledFromModel3: z.number().int(),
-            baseSpace: z.enum(COLOR_LOOK_SPACES),
+            baseSpace: z.enum(COLOR_LOOK_SPACES).optional(),
           })
           .strict()
           .optional(),

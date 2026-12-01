@@ -418,6 +418,18 @@ describe("look 2 documents", () => {
     expect(code(lutLook("legacy-srgb"))).toBe("ok");
     expect(code(lutLook("srgb"))).toBe("ok");
     expect(code(lutLook("acescct"))).toBe("comp-look-format");
+    // fit.lut.baseSpace is recorded when present; a LUT look fitted before
+    // it was recorded still reads.
+    const lutFit = (lut: Record<string, unknown>) =>
+      code({
+        ...lutLook("legacy-srgb"),
+        model: "lut",
+        fit: { ...valid.fit, lut },
+      });
+    const counts = { size: 33, nodes: 33 ** 3, filledFromModel3: 33_000 };
+    expect(lutFit(counts)).toBe("ok");
+    expect(lutFit({ ...counts, baseSpace: "encoded-srgb" })).toBe("ok");
+    expect(lutFit({ ...counts, baseSpace: "log" })).toBe("comp-look-format");
     // Operators are at strength 1: look apply --strength mixes the look, so a
     // stored mix would be overwritten (one operator) or applied twice.
     const mixer = (strength: number) =>
