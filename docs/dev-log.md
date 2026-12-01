@@ -43,17 +43,20 @@ still hold before relying on them.
 
 ## Current state
 
-- **Repository cleanup (2026-12-01):** PR #90 merged as `5023ae0d`. It
-  removed 443 historical `docs/*.json` records (about 370 MB); the
-  [evidence index](./evidence-index.md) lists them. Phase 0,
-  [PR #91](https://github.com/xxibcill/still-shift/pull/91), brings the
-  primary checkout's unique work onto `main` (G0 files, two research notes and
-  53 dev log entries). The
-  primary checkout itself is still on the stale
-  `codex/roadmap-reconciliation` branch with its edits intact. Pending owner
-  decisions:
+- **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
+  `docs/*.json` records; the [evidence index](./evidence-index.md) lists
+  them. Phase 0 ([PR #91](https://github.com/xxibcill/still-shift/pull/91))
+  brought the primary checkout's unique work onto `main`. Phase 1's safe
+  batches freed about 30 GB of local worktrees, results and branches. The
+  unpushed PR #83 review fixes from the `cga2-a3` worktree are ported on
+  `codex/cga2-a3-followups`. Pending owner decisions:
   - whether bulky raw output should stay out of git;
-  - switching the primary checkout to `main` after its local backup.
+  - switching the primary checkout, still on the stale
+    `codex/roadmap-reconciliation` branch, to `main` after its local backup;
+  - the remaining phase 1 items: four worktrees used this week, three
+    worktrees holding local results (MS3 renders, 0.1.1 records, editorial
+    rerenders), the 15.7 GB showcase renders and seven old branches with
+    commits not on `main`.
 
 - **G0.2 done; calibration levels and G0 decisions pending (2026-11-30):**
   the owner approved the 30-still set (manifest review recorded). Both external
@@ -228,6 +231,41 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-02 — Port the unpushed PR #83 review fixes
+
+- **Agent / branch:** Claude Code on `codex/cga2-a3-followups` (from
+  `069883a5`).
+- **Scope:** PR #83 (CGA2 A3) merged at `d24271b2` about 40 minutes after its
+  second review raised F6–F19. One commit per finding was then made in the
+  `cga2-a3` worktree but never pushed, plus an uncommitted F19 edit. The owner
+  asked to review and port them.
+- **Done:** cherry-picked the fixes for F8–F18 with `-x`. Three conflicted with
+  later work: an import in `composition-color-solve.ts`, an A6 paragraph in the
+  CLI README and decision 6 in the CGA2 plan. Each resolution keeps `main`'s
+  current text and adds only the finding's change. Committed the F19 edit
+  unchanged. Skipped F6, a dev log correction that `main` already reflects.
+- **Behaviour changes:** a look-2 file storing a `grade.rgb-mixer` strength
+  or `grade.lut` intensity other than 1 is now refused (`comp-look-format`).
+  `look fit` always writes 1, and no committed look file is affected. A
+  look's LUT records `fit.lut.baseSpace`. `cga2-equivalence` reads a
+  legacy-expressible look-2 file.
+- **Results:**
+  - `check:fast` passed 5,149 tests in 491 files.
+  - Browser groups CGA2, CG2, CG4–CG8 and composition grade effects passed.
+  - The F19 gate was run on a generated BT.709 clip with a one-mixer encoded
+    look 2: all 11 rows were within the bound. A linear look 2 was refused
+    with `comp-look-engine` before measuring. `main`'s script refused both
+    files with `comp-look-format`.
+  - `check:runtime` failed. Runtime passed 376 tests; integration failed 39
+    of 436, in soundtrack, passage audio and depth-worker protocol tests.
+    The same five files on `main` `069883a5`, in a fresh worktree, failed 36.
+    Every failure there is among the branch's 39, and the cause is the same:
+    no soundtrack Python runtime has been set up. The branch's three extra
+    failures are depth-worker 5 s timeouts. That file passed 5/5 twice when
+    run alone, and the branch changes no depth or runtime code.
+- **Not run:** `release:check`, `pnpm soundtrack:setup` (it installs the
+  soundtrack runtime) and the other browser groups.
+
 ### 2026-12-02 — Second review of PR #92 (CG8): four nits fixed
 
 - **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from
@@ -263,6 +301,28 @@ still hold before relying on them.
   preview watcher timeout that passes alone. Both recorded in the results.
 - **Recorded, not fixed:** the high-bit levels check is missed as written
   (97 of 124 source levels in png16); ACES 2.0 is 2.95× slower than clip.
+
+### 2026-12-01 — Cleanup phase 1: remove safe local worktrees, results and branches
+
+- **Agent / branch:** Claude Code in the primary checkout (local disk only; no
+  repository change).
+- **Scope:** the owner approved the safe batches from the phase 1 inventory.
+- **Done:** removed 19 worktrees. Each was merged into `main`, had no
+  uncommitted changes and had no process running inside, checked again just
+  before removal. Pruned six stale worktree entries. Deleted 92
+  `benchmarks/results` folders dated before November that nothing on `main`
+  links to. Deleted 169 local branches, each merged into `main` or with its
+  patches already there. Every deletion was checked against the commit
+  recorded in the manifest.
+- **Results:** `.claude/worktrees` fell from 33 GB to 4.7 GB and
+  `benchmarks/results` from 21.6 GB to 20 GB; about 30 GB freed in total.
+  Local branches fell from 183 to 14.
+- **Backup:** the owner's machine keeps a manifest of every removed worktree,
+  folder and branch with its commit, a verified bundle of the seven branches
+  whose exact commits are not on `main`, and the removed worktrees' local
+  results.
+- **Not done:** each remaining item needs an owner decision; Current state
+  lists them.
 
 ### 2026-12-01 — CG8: ACES 2.0 output transform and the direct high-bit path
 
