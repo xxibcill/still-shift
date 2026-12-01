@@ -148,6 +148,71 @@ describe("direct output eligibility", () => {
       },
       /blends two source frames/,
     ],
+    [
+      "a blend mode",
+      (d) => {
+        d.layers[0].blendMode = "multiply";
+      },
+      /blends multiply/,
+    ],
+    [
+      "a mask",
+      (d) => {
+        d.layers[0].masks = [
+          {
+            id: "m",
+            mode: "add",
+            path: {
+              vertices: [
+                [0, 0],
+                [160, 0],
+                [160, 40],
+              ],
+              closed: true,
+            },
+          },
+        ];
+      },
+      /has masks/,
+    ],
+    [
+      "a track matte (its matte is a second layer)",
+      (d) => {
+        d.layers.push({
+          id: "matte",
+          type: "solid",
+          color: "#ffffff",
+          size: [160, 80],
+        });
+        d.layers[0].trackMatte = { layer: "matte", mode: "alpha" };
+      },
+      /2 visual layers/,
+    ],
+    [
+      "a source that is not the composition size",
+      (d) => {
+        const video = d.assets.find(
+          (a: { type: string }) => a.type === "video",
+        );
+        video.width = 320;
+        video.height = 160;
+        d.layers[0].size = [160, 80];
+        d.layers[0].fit = "stretch";
+      },
+      /source "video" is 320×160, not the composition size/,
+    ],
+    [
+      "a neighbourhood effect after a color-managed source stage",
+      (d) => {
+        d.colorManagement = {};
+        d.layers[0].effects = [
+          primary,
+          { id: "b", effect: "blur.gaussian", params: { radius: 4 } },
+          { ...primary, id: "g2" },
+        ];
+      },
+      /blur\.gaussian.*not a pointwise grade/,
+    ],
   ];
   for (const [name, edit, reason] of refused)
     it(`refuses ${name}`, () => {
