@@ -63,6 +63,7 @@ import {
   colorLookModelOps,
   colorLookOps,
   colorLookOpsResidual,
+  colorLookResidualCache,
   fitColorLookLut,
   fitColorLookModel,
   type ColorLookEffect,
@@ -72,12 +73,15 @@ import {
 } from "./composition-color-look-models.ts";
 import { prepareCompositionLuts } from "./composition-luts.ts";
 import { paramsWithDefaults } from "./composition-color-engine.ts";
+import type { ColorCorrectionEffect } from "./composition-color-solve.ts";
 import { bakeGradeOps, gradeCdlText } from "./composition-grade-interchange.ts";
 import { roundTo } from "./composition-color-round.ts";
 
 export const COLOR_LOOK_2_VERSION = "still-shift-look-2";
 const round = (value: number, digits = 4) => roundTo(value, digits);
 
+/** The operators' own mix parameters, fixed at 1 in a look. */
+const LOOK_MIX_PARAMS = ["strength", "intensity"] as const;
 const LookEffectSchema = z
   .object({
     id: z
@@ -112,6 +116,15 @@ const LookEffectSchema = z
         )[],
         message: checked.error.issues[0]?.message ?? "invalid parameters",
       });
+    // Operators are at strength 1; the strength is applied (look apply
+    // --strength), so a stored mix would be overwritten or mixed twice.
+    for (const mix of LOOK_MIX_PARAMS)
+      if (effect.params[mix] !== undefined && effect.params[mix] !== 1)
+        ctx.addIssue({
+          code: "custom",
+          path: ["params", mix],
+          message: `A look's operators are at strength 1 (${mix} must be 1 or absent); the strength is applied with --strength`,
+        });
     if ((effect.effect === "grade.lut") !== (effect.assets?.lut !== undefined))
       ctx.addIssue({
         code: "custom",
@@ -198,12 +211,18 @@ export const ColorLook2Schema = z
             .strict(),
         ),
         unmatchedShots: z.array(z.tuple([z.number().int(), z.number().int()])),
-        /** `lut` model: table nodes no sample touched, kept at model 3. */
+        /**
+         * `lut` model: table nodes no sample touched, kept at model 3, and
+         * the space model 3 was fitted in (the LUT is fitted once, on model
+         * 3's better space: its table maps encoded values either way).
+         * Looks fitted before the space was recorded have no `baseSpace`.
+         */
         lut: z
           .object({
             size: z.number().int(),
             nodes: z.number().int(),
             filledFromModel3: z.number().int(),
+            baseSpace: z.enum(COLOR_LOOK_SPACES).optional(),
           })
           .strict()
           .optional(),
@@ -292,13 +311,24 @@ export type ColorLookLut = {
   lut: CubeLut;
 };
 
-/** Read and verify a look-2 file's LUT assets (paths relative to the look). */
-export async function loadColorLookLuts(
+/** A look with its LUT assets read and verified (`loadColorLook`). */
+export type LoadedColorLook = {
+  look: AnyColorLook;
+  luts: ReadonlyMap<string, ColorLookLut>;
+};
+/** A loaded look, or a bare look (one with no LUT asset needs no loading). */
+export type ColorLookInput = AnyColorLook | LoadedColorLook;
+/** The look and its LUTs (none for a bare look). */
+export const loadedColorLook = (input: ColorLookInput): LoadedColorLook =>
+  "schemaVersion" in input ? { look: input, luts: new Map() } : input;
+
+/** Read and verify a look's LUT assets (paths relative to the look file). */
+export async function loadColorLook(
   look: AnyColorLook,
   lookPath: string,
-): Promise<Map<string, ColorLookLut>> {
+): Promise<LoadedColorLook> {
   const out = new Map<string, ColorLookLut>();
-  if (!isColorLook2(look) || !look.assets.length) return out;
+  if (!isColorLook2(look) || !look.assets.length) return { look, luts: out };
   const prepared = await prepareCompositionLuts(
     { assets: look.assets },
     dirname(resolve(lookPath)),
@@ -309,25 +339,17 @@ export async function loadColorLookLuts(
       path: prepared.assetPaths[asset.id]!,
       lut: prepared.luts.get(asset.id)!,
     });
-  return out;
+  return { look, luts: out };
 }
 
 const tablesOf = (luts: ReadonlyMap<string, ColorLookLut>) =>
   new Map([...luts].map(([id, entry]) => [id, entry.lut]));
 
-/** The look's ops at strength 1 (LUTs from `luts`). */
-export const colorLookStackOps = (
-  look: AnyColorLook,
-  luts: ReadonlyMap<string, ColorLookLut> = new Map(),
-): FloatGradeOp[] => colorLookOps(colorLookStack(look), tablesOf(luts));
-
-/** An effect a correction can carry: a look operator or a strength key. */
-export type ColorLookApplyEffect = {
-  id: string;
-  effect: string;
-  params: Record<string, number | number[][]>;
-  assets?: Record<string, string>;
-};
+/** The look's ops at strength 1. */
+export function colorLookStackOps(input: ColorLookInput): FloatGradeOp[] {
+  const { look, luts } = loadedColorLook(input);
+  return colorLookOps(colorLookStack(look), tablesOf(luts));
+}
 
 /**
  * The grade-engine effects that apply a look at a 0–1 strength: the mix of
@@ -338,11 +360,11 @@ export type ColorLookApplyEffect = {
  * carries its prepared table for the exact prediction.
  */
 export function colorLookApplyEffects(
-  look: AnyColorLook,
+  input: ColorLookInput,
   strength: number,
-  luts: ReadonlyMap<string, ColorLookLut> = new Map(),
   options: { closed?: boolean } = {},
-): ColorLookApplyEffect[] {
+): ColorCorrectionEffect[] {
+  const { look, luts } = loadedColorLook(input);
   const s = roundTo(Math.max(0, Math.min(1, strength)), 6);
   const stack = colorLookStack(look).map((effect) => {
     const lutId = effect.assets?.lut;
@@ -352,10 +374,11 @@ export function colorLookApplyEffects(
       passageError("comp-look-lut", `Look LUT ${lutId} is not loaded`, {
         path: "look.assets",
       });
-    return Object.assign(
-      { ...effect, params: { ...effect.params } },
-      { [EFFECT_LUTS]: { lut: preparedLut(entry.asset.sha256, entry.lut) } },
-    );
+    return {
+      ...effect,
+      params: { ...effect.params },
+      [EFFECT_LUTS]: { lut: preparedLut(entry.asset.sha256, entry.lut) },
+    };
   });
   if (stack.length === 1) {
     const only = stack[0]!;
@@ -366,10 +389,10 @@ export function colorLookApplyEffects(
   }
   if (s === 1) return stack;
   return [
-    { id: "look-strength", effect: "grade.key", params: { gain: s } },
+    { id: "look-strength", effect: "grade.key" as const, params: { gain: s } },
     ...stack,
     ...(options.closed
-      ? [{ id: "look-end", effect: "grade.key", params: {} }]
+      ? [{ id: "look-end", effect: "grade.key" as const, params: {} }]
       : []),
   ];
 }
@@ -387,7 +410,6 @@ export function colorLookLegacyParams(
   const definition = compositionEffectDefinition("color.matrix")!;
   if (
     only?.effect === "grade.rgb-mixer" &&
-    (only.params.strength ?? 1) === 1 &&
     definition.params.safeParse({ ...only.params, strength: 1 }).success
   ) {
     const params = { ...only.params } as Record<string, number>;
@@ -415,7 +437,7 @@ export type ColorLook2Fit = {
   cube?: string;
 };
 
-const SELECTION_RULE = `score = mean leave-one-shot-out per-pixel RMS (of 255; in-sample with one shot) + ${COLOR_LOOK_PENALTY_PER_PARAMETER} per free parameter; lowest score among the requested models in either space; lut is fitted only on request (owner decision 5 open; recommendation: opt-in)`;
+const SELECTION_RULE = `score = mean leave-one-shot-out per-pixel RMS (of 255; in-sample with one shot) + ${COLOR_LOOK_PENALTY_PER_PARAMETER} per free parameter; lowest score among the requested models in either space; lut is fitted only on request (owner decision 5 open; recommendation: opt-in), and its penalty counts 3 parameters per table node, so this rule never selects one over models 1–3`;
 
 type Measured = {
   fit: ColorLookModelFit;
@@ -443,6 +465,7 @@ export async function fitColorLook2(
   const otherSets = shots.map((shot) =>
     sets.filter((set) => set.shot !== shot),
   );
+  const cache = colorLookResidualCache();
   const measure = (
     fitOn: (subset: readonly ColorBlockSet[]) => ColorLookModelFit,
   ): Measured => {
@@ -450,13 +473,16 @@ export async function fitColorLook2(
     const ops = colorLookModelOps(fit);
     return {
       fit,
-      residual: colorLookOpsResidual(ops, sets),
-      shotResidual: shotSets.map((own) => colorLookOpsResidual(ops, own)),
+      residual: colorLookOpsResidual(ops, sets, cache),
+      shotResidual: shotSets.map((own) =>
+        colorLookOpsResidual(ops, own, cache),
+      ),
       heldOut: shots.map((shot) =>
         otherSets[shot]!.length
           ? colorLookOpsResidual(
               colorLookModelOps(fitOn(otherSets[shot]!)),
               shotSets[shot]!,
+              cache,
             )
           : null,
       ),
@@ -583,6 +609,7 @@ export async function fitColorLook2(
               size: COLOR_LOOK_LUT_SIZE,
               nodes: chosen.fit.lutFill.nodes,
               filledFromModel3: chosen.fit.lutFill.filled,
+              baseSpace: chosen.fit.lutFill.baseSpace,
             },
           }
         : {}),
@@ -672,8 +699,7 @@ export type ColorLookExportReport = {
  * through CG5's CDL export (a look that is one encoded `grade.cdl`).
  */
 export function exportColorLook(
-  look: AnyColorLook,
-  luts: ReadonlyMap<string, ColorLookLut>,
+  input: ColorLookInput,
   options:
     | {
         format: "cube";
@@ -683,6 +709,7 @@ export function exportColorLook(
       }
     | { format: CdlFileKind },
 ): { text: string; report: ColorLookExportReport } {
+  const { look } = loadedColorLook(input);
   const stack = colorLookStack(look);
   const description = isColorLook2(look)
     ? {
@@ -706,7 +733,7 @@ export function exportColorLook(
         { path: "size" },
       );
     const strength = options.strength ?? 1;
-    const ops = colorLookStackOps(look, luts);
+    const ops = colorLookStackOps(input);
     // A partial strength is the mix of the look's output with its input.
     const mixed =
       strength === 1

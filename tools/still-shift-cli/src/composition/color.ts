@@ -24,15 +24,14 @@ import {
   exportColorLook,
   fitColorLook,
   fitColorLook2,
-  loadColorLookLuts,
+  loadColorLook,
   measureColorFrames,
   openColorClip,
   parseAnyColorLook,
   readColorFrames,
-  type AnyColorLook,
   type AutoColorRequest,
   type ColorEngine,
-  type ColorLookLut,
+  type LoadedColorLook,
   type ColorLookModel,
   type WhiteBalanceModel,
 } from "@still-shift/animation-engine";
@@ -185,20 +184,14 @@ function whiteBalanceModel(
   return model;
 }
 /** A look-1 or look-2 file and its verified LUT assets. */
-async function loadLook(path: string | undefined): Promise<{
-  look?: AnyColorLook;
-  lookLuts?: Map<string, ColorLookLut>;
-}> {
-  if (path === undefined) return {};
+async function loadLook(path: string): Promise<LoadedColorLook> {
   let value: unknown;
   try {
     value = JSON.parse(await readFile(resolve(path), "utf8"));
   } catch {
     programError("comp-look-format", "Look file is not readable JSON", "look");
   }
-  const look = parseAnyColorLook(value);
-  const lookLuts = await loadColorLookLuts(look, path);
-  return { look, ...(lookLuts.size ? { lookLuts } : {}) };
+  return loadColorLook(parseAnyColorLook(value), path);
 }
 /** Outputs are never overwritten: resolve a path that must not exist yet. */
 export async function newOutput(path: string, option: string): Promise<string> {
@@ -543,7 +536,7 @@ export async function runColorCommand(
       values.get("output"),
       values.get("write-composition"),
       {
-        ...look,
+        look,
         adaptive: false,
         lookStrength: unit(values, "strength"),
         report: values.get("report"),
@@ -579,7 +572,8 @@ export async function runColorCommand(
       "scopes",
       "diff",
     ]);
-    const { look, lookLuts } = await loadLook(values.get("look"));
+    const lookPath = values.get("look");
+    const look = lookPath === undefined ? undefined : await loadLook(lookPath);
     const toggles = {
       exposure: correction(values, "exposure"),
       contrast: correction(values, "contrast"),
@@ -597,7 +591,6 @@ export async function runColorCommand(
       values.get("write-composition"),
       {
         look,
-        ...(lookLuts ? { lookLuts } : {}),
         // With a look, adaptive corrections run only when asked for.
         adaptive: flag(values, "adaptive") ?? (look ? explicitToggle : true),
         protectHighlights: flag(values, "protect-highlights"),
@@ -661,10 +654,9 @@ export async function runColorCommand(
             name,
           );
     const output = await newOutput((cube ?? cdl)!, cube ? "cube" : "cdl");
-    const { look, lookLuts } = await loadLook(requireArgument(values, "look"));
+    const look = await loadLook(requireArgument(values, "look"));
     const { text, report } = exportColorLook(
-      look!,
-      lookLuts ?? new Map(),
+      look,
       kind
         ? { format: kind }
         : {

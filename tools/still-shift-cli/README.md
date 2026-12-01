@@ -422,12 +422,14 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
   `grade.lut` as a smoothed correction of `matrix-curves` and writes the table
   beside the look as `<output stem>.cube` (refused if it exists). Table nodes
   no sample reaches keep `matrix-curves` and are counted in `fit.lut`
-  (`filledFromModel3`); a pair rarely covers the gamut, so LUT looks are only
-  fitted on request. `--model` requires the grade engine. With
-  `--engine legacy`, the only compatible Look 2 is a single encoded
-  `grade.rgb-mixer` (`comp-look-engine` for other Look 2 models). For a LUT
-  look, the grade engine reads the LUT relative to the look file and checks
-  its pin (`comp-lut-checksum`). Below full strength, a
+  (`filledFromModel3`). The LUT is fitted once, on `matrix-curves` in its
+  better space (`fit.lut.baseSpace`), and maps encoded values whichever space
+  that was. A pair rarely covers the gamut, so LUT looks are only fitted on
+  request. `--model` requires the grade engine. With `--engine legacy`, the
+  only compatible Look 2 is a single encoded `grade.rgb-mixer`
+  (`comp-look-engine` for other Look 2 models). For a LUT look, the grade
+  engine reads the LUT relative to the look file and checks its pin
+  (`comp-lut-checksum`). Below full strength, a
   one-operator look mixes by its own parameter (`strength`, `intensity`); a
   longer look sits behind a constant `grade.key` (`gain` = strength), closed
   by a neutral key when adaptive corrections follow.

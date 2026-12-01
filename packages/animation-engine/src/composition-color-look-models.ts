@@ -18,6 +18,7 @@
  */
 import {
   bakeCubeLut,
+  lumaCoefficients,
   pchip,
   sampleLut,
   type CubeLut,
@@ -40,6 +41,8 @@ import {
   colorBlockMeans,
   colorMatrixParams,
   fitColorMatrixRows,
+  solveLinearSystem,
+  trimWorstBlocks,
   type ColorBlockMeans,
   type ColorBlockSet,
 } from "./composition-color-matrix-fit.ts";
@@ -93,7 +96,12 @@ export type ColorLookModelFit = {
   /** The fitted table of a `lut` model. */
   lut?: CubeLut;
   /** `lut` only: table nodes with no sample nearby, kept at model 3. */
-  lutFill?: { nodes: number; filled: number };
+  lutFill?: {
+    nodes: number;
+    filled: number;
+    /** The space model 3 was fitted in (the table itself maps encoded). */
+    baseSpace: ColorLookSpace;
+  };
 };
 
 // --- spaces ---------------------------------------------------------------------
@@ -147,34 +155,73 @@ export function colorLookOps(
 }
 
 /**
+ * Each 24-bit color's quantized output under the current call's ops, valid
+ * where `stamps` holds the call's `generation`. One per fit, reused by every
+ * residual call: new tables are zeroed (not filled), and a call only
+ * advances the generation.
+ */
+export type ColorLookResidualCache = {
+  outputs: Int32Array;
+  stamps: Uint8Array;
+  generation: number;
+};
+export const colorLookResidualCache = (): ColorLookResidualCache => ({
+  outputs: new Int32Array(1 << 24),
+  stamps: new Uint8Array(1 << 24),
+  generation: 0,
+});
+
+/**
  * Residuals of a run of float ops through the renderer's math (straight
  * bytes / 255, float64, one quantization): per pixel and per 4×4 block mean.
+ * Pass one `cache` to a run of calls (a fit's 80 MB of tables, allocated
+ * once); without one, a call keeps only the colors the sets hold.
  */
 export function colorLookOpsResidual(
   ops: readonly FloatGradeOp[],
   sets: readonly ColorBlockSet[],
+  cache?: ColorLookResidualCache,
 ): ColorLookResidual {
-  // Only the colors the sets hold: a full 2²⁴ table per call cost 64 MB.
-  const cache = new Map<number, number>();
   const histogram = new Float64Array(256);
   const blockErrors: number[] = [];
   let squares = 0,
     blockSquares = 0,
     pixels = 0;
-  const outputOf = (r: number, g: number, b: number) => {
-    const key = (r << 16) | (g << 8) | b;
-    let out = cache.get(key);
-    if (out === undefined) {
-      let v: Rgb = [r / 255, g / 255, b / 255];
-      for (const op of ops) v = op.apply(v);
-      out =
-        (quantizeGrade(v[0]) << 16) |
-        (quantizeGrade(v[1]) << 8) |
-        quantizeGrade(v[2]);
-      cache.set(key, out);
-    }
-    return out;
+  const compute = (r: number, g: number, b: number) => {
+    let v: Rgb = [r / 255, g / 255, b / 255];
+    for (const op of ops) v = op.apply(v);
+    return (
+      (quantizeGrade(v[0]) << 16) |
+      (quantizeGrade(v[1]) << 8) |
+      quantizeGrade(v[2])
+    );
   };
+  let outputOf: (r: number, g: number, b: number) => number;
+  if (cache) {
+    // A new generation invalidates every entry without touching the table.
+    if (cache.generation === 255) {
+      cache.stamps.fill(0);
+      cache.generation = 0;
+    }
+    const generation = ++cache.generation;
+    const { outputs, stamps } = cache;
+    outputOf = (r, g, b) => {
+      const key = (r << 16) | (g << 8) | b;
+      if (stamps[key] === generation) return outputs[key]!;
+      const out = compute(r, g, b);
+      outputs[key] = out;
+      stamps[key] = generation;
+      return out;
+    };
+  } else {
+    const seen = new Map<number, number>();
+    outputOf = (r, g, b) => {
+      const key = (r << 16) | (g << 8) | b;
+      let out = seen.get(key);
+      if (out === undefined) seen.set(key, (out = compute(r, g, b)));
+      return out;
+    };
+  }
   for (const set of sets)
     for (let b = 0; b < set.count; b++) {
       const predicted = [0, 0, 0],
@@ -261,34 +308,8 @@ function sampleBlocks(means: ColorBlockMeans, limit: number): number[] {
     (_, k) => blocks[Math.floor(k * stride)]!,
   );
 }
-/** The blocks with the smallest errors: the worst 5% dropped. */
-function trimmed(blocks: readonly number[], errors: readonly number[]) {
-  return blocks
-    .map((block, index) => [block, errors[index]!] as const)
-    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
-    .slice(0, Math.max(64, Math.floor(blocks.length * 0.95)))
-    .map(([block]) => block);
-}
-/** Solve a small dense symmetric system (Gaussian elimination, pivoting). */
-function solveDense(a: number[][], v: number[]): number[] | null {
-  const n = v.length;
-  const m = a.map((row, i) => [...row, v[i]!]);
-  for (let col = 0; col < n; col++) {
-    let pivot = col;
-    for (let row = col + 1; row < n; row++)
-      if (Math.abs(m[row]![col]!) > Math.abs(m[pivot]![col]!)) pivot = row;
-    [m[col], m[pivot]] = [m[pivot]!, m[col]!];
-    const p = m[col]![col]!;
-    if (Math.abs(p) < 1e-14) return null;
-    for (let row = 0; row < n; row++) {
-      if (row === col) continue;
-      const factor = m[row]![col]! / p;
-      if (!factor) continue;
-      for (let k = col; k <= n; k++) m[row]![k]! -= factor * m[col]![k]!;
-    }
-  }
-  return m.map((row, i) => row[n]! / row[i]!);
-}
+/** Pivot magnitude below which a look-2 normal system is degenerate. */
+const DEGENERATE_PIVOT = 1e-14;
 /**
  * Levenberg–Marquardt on a residual vector with a forward-difference
  * Jacobian, parameters clamped to their bounds after each step.
@@ -340,7 +361,7 @@ function levenbergMarquardt(
       const damped = jtj.map((row, a) =>
         row.map((v, b) => (a === b ? v * (1 + lambda) + 1e-12 : v)),
       );
-      const step = solveDense(damped, jtr);
+      const step = solveLinearSystem(damped, jtr, DEGENERATE_PIVOT);
       if (!step) {
         lambda *= 10;
         continue;
@@ -400,7 +421,8 @@ const CDL_BOUNDS: [number, number][] = [
   ...Array.from({ length: 3 }, () => [0.1, 8] as [number, number]),
   [0, 4],
 ];
-const LUMA = [0.2126, 0.7152, 0.0722];
+/** The CDL saturation's luma weights (ASC CDL: Rec. 709). */
+const LUMA = lumaCoefficients("bt709");
 /** `grade.cdl` (unclamped) on one value: θ = slope×3, offset×3, power×3, saturation. */
 function cdlValue(
   theta: readonly number[],
@@ -460,7 +482,7 @@ function fitCdlModel(
       for (let c = 0; c < 3; c++) e += (out[c]! - means.after[b * 3 + c]!) ** 2;
       return e;
     });
-    blocks = trimmed(blocks, errors);
+    blocks = trimWorstBlocks(blocks, errors);
   }
   const channels = ["R", "G", "B"];
   const params: Record<string, number> = {};
@@ -573,7 +595,7 @@ function fitCurve(
       for (let q = 0; q < 3; q++)
         a[k - 1 + p]![k - 1 + q]! += scale * d[p]! * d[q]!;
   }
-  let ys = solveDense(a, v) ?? xs.map((x) => x);
+  let ys = solveLinearSystem(a, v, DEGENERATE_PIVOT) ?? xs.map((x) => x);
   ys = monotone(ys, mass).map((value) => Math.min(1, Math.max(0, value)));
   // Gauss–Newton refinement on the PCHIP curve (forward differences).
   const sample = Math.max(1, Math.floor(u.length / 20_000));
@@ -620,7 +642,7 @@ function fitCurve(
       }
     }
     for (let k = 0; k < n; k++) jtj[k]![k]! += 1e-9 + 1e-3 * jtj[k]![k]!;
-    const step = solveDense(jtj, jtr);
+    const step = solveLinearSystem(jtj, jtr, DEGENERATE_PIVOT);
     if (!step) break;
     ys = monotone(
       ys.map((value, k) => value + step[k]!),
@@ -694,14 +716,14 @@ function fitCurvesState(means: ColorBlockMeans): CurvesState {
         }
       }
       for (let i = 0; i < 4; i++) a[i]![i]! += 1e-9 + 1e-4 * a[i]![i]!;
-      const step = solveDense(a, v);
+      const step = solveLinearSystem(a, v, DEGENERATE_PIVOT);
       if (step)
         state.rows[c] = state.rows[c]!.map((value, i) => value + step[i]!);
     }
     // Drop the worst 5% once the shape has settled.
     if (iteration === 1) {
       const predict = curvesPredict(state);
-      blocks = trimmed(
+      blocks = trimWorstBlocks(
         blocks,
         blocks.map((b) => {
           let e = 0;
@@ -961,7 +983,7 @@ export function fitColorLookLut(
       },
     ],
     lut: fitted,
-    lutFill: { nodes: total, filled },
+    lutFill: { nodes: total, filled, baseSpace: base.space },
   };
 }
 

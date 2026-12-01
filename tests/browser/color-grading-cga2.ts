@@ -23,7 +23,7 @@ import {
   applyColorEffects,
   autoColorClip,
   fitColorLook2,
-  loadColorLookLuts,
+  loadColorLook,
   openColorClip,
   parseColorLook,
   readColorFrames,
@@ -304,8 +304,7 @@ async function lookParity() {
     const composition = join(work, `look-${model}.composition.json`);
     const report = await autoColorClip({
       input: before[0]!,
-      look,
-      lookLuts: await loadColorLookLuts(look, lookPath),
+      look: await loadColorLook(look, lookPath),
       engine: "grade",
       writeComposition: composition,
       cacheDirectory,

@@ -277,7 +277,13 @@ _As built (2026-11-23):_
   `grade.cdl` power before the model and its inverse after, so it renders and
   exports exactly (the sRGB curve itself has no exact `grade.*` form).
   Linear-light fits are least squares in linear values and are worse on the
-  owner's pair for every model; both are recorded in `fit.candidates`.
+  owner's pair for every model; both are recorded in `fit.candidates`. The
+  LUT is the one exception: it is fitted once, as a correction of model 3 in
+  model 3's better space (recorded as `fit.lut.baseSpace`). Its table bakes
+  model 3's space wrapper and is corrected on encoded block means, so it maps
+  encoded sRGB to encoded sRGB either way and is one `encoded-srgb`
+  candidate. On the owner's pair an exploratory LUT on the linear-light base
+  was worse held out (1.81 against 1.56; local exploration, not committed).
 - **Owner's pair** (12 Flow clips, the owner's graded edit; 11 shots, 44
   pairs, 22.8 M pixels; local only), held-out mean per-pixel RMS (block):
   matrix 2.285 (1.81) encoded / 3.34 linear, CDL 2.13 (1.64) / 2.98,
@@ -493,11 +499,20 @@ Still open:
    A0 shipped without it: the equivalence gate requires both metrics (block
    RMS ≤ 1 and per-pixel p99 ≤ 3), the stricter reading, so A1–A2 do not
    wait on it. Needed by A3, whose look-2 acceptance bound depends on it.
+   A3 did not wait either. It took the stricter reading, per pixel (its
+   check: held-out per-pixel RMS ≤ 2), and reports block RMS beside it. The
+   selected look is within 2 on both (1.836 per pixel, 1.24 block), so the
+   answer cannot change A3's result. The decision stays open for the owner
+   and sets the bound for A4–A6.
 5. **LUT looks.** Opt-in only (recommended), or chosen automatically when they
    win the held-out residual. Needed at A3. A3 follows the recommendation
    (`--model lut` only); on the owner's pair the LUT wins held out (1.56
    against 1.84) but 94% of its nodes are filled from model 3, so the
-   decision stays the owner's.
+   decision stays the owner's. Choosing it automatically needs its own rule:
+   A3's penalty counts 3 parameters per node (107,811 at 33³, about 216 codes
+   against about 2 for the other models), so under that rule a LUT never wins.
+   Options are a penalty on the nodes the samples move (2,300 of 35,937 here)
+   or a required held-out margin over model 3.
 6. **CGA visual review.** Pending owner feedback on the local A6 sheets,
    including the A4 highlight knee.
 

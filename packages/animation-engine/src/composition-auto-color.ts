@@ -52,8 +52,9 @@ import {
 import {
   colorLookApplyEffects,
   colorLookLegacyParams,
-  type AnyColorLook,
-  type ColorLookLut,
+  loadedColorLook,
+  type ColorLookInput,
+  type LoadedColorLook,
 } from "./composition-color-look2.ts";
 import {
   COLOR_ENGINES,
@@ -103,10 +104,11 @@ export type AutoColorRequest = ColorFrameOptions & {
   input: string;
   /** Rendered MP4. Optional when only `writeComposition` is requested. */
   output?: string | undefined;
-  /** A look-1 or look-2 document (look 2 other than one mixer needs `grade`). */
-  look?: AnyColorLook | undefined;
-  /** A look-2 file's LUT assets, read and verified (`loadColorLookLuts`). */
-  lookLuts?: ReadonlyMap<string, ColorLookLut> | undefined;
+  /**
+   * A look-1 or look-2 document (look 2 other than one mixer needs `grade`),
+   * loaded with its LUT assets (`loadColorLook`) when it has any.
+   */
+  look?: ColorLookInput | undefined;
   /** Scales the adaptive corrections, 0–1 (default 1). */
   strength?: number | undefined;
   /** Scales the look, 0–1 (default 0.6; the learned look at 1 is strong). */
@@ -503,8 +505,10 @@ async function clipAudio(
 }
 
 /** A look's LUT assets with absolute paths (the effects bind them by id). */
-function lookLutAssets(request: AutoColorRequest): CompositionAsset[] {
-  return [...(request.lookLuts?.values() ?? [])].map((entry) => ({
+function lookLutAssets(
+  loaded: LoadedColorLook | undefined,
+): CompositionAsset[] {
+  return [...(loaded?.luts.values() ?? [])].map((entry) => ({
     ...entry.asset,
     path: entry.path,
   }));
@@ -814,20 +818,17 @@ export async function autoColorClip(
     width: clip.probe.width,
   });
   const effects: ColorCorrectionEffect[] = [];
-  const lookLuts = lookLutAssets(request);
-  if (request.look && engine === "legacy")
+  const loaded = request.look && loadedColorLook(request.look);
+  const look = loaded?.look;
+  const lookLuts = lookLutAssets(loaded);
+  if (look && engine === "legacy")
     effects.push(
-      colorLookEffect(
-        { params: colorLookLegacyParams(request.look) },
-        lookStrength,
-      ),
+      colorLookEffect({ params: colorLookLegacyParams(look) }, lookStrength),
     );
   // Look 1 reads as a one-entry grade.rgb-mixer look (A1's mapping).
-  else if (request.look)
+  else if (loaded)
     effects.push(
-      ...(colorLookApplyEffects(request.look, lookStrength, request.lookLuts, {
-        closed: adaptive,
-      }) as ColorCorrectionEffect[]),
+      ...colorLookApplyEffects(loaded, lookStrength, { closed: adaptive }),
     );
   const solve = (samples: readonly ColorFrame[], scale: number) =>
     solveColorCorrection(colorSolverFrames(samples), {
@@ -843,7 +844,7 @@ export async function autoColorClip(
       lumaContrast: request.lumaContrast,
       zoneExposure: request.zoneExposure,
       // A look measured from a graded edit supplies the solver's targets.
-      ...(request.look?.targets ? { targets: request.look.targets } : {}),
+      ...(look?.targets ? { targets: look.targets } : {}),
     });
   let decisions: ColorSolveDecision[] = [];
   let temporalReport: TemporalColorReport | undefined;
@@ -934,12 +935,12 @@ export async function autoColorClip(
       frameCount: clip.probe.frameCount,
       fps: clip.probe.frameRate.numerator / clip.probe.frameRate.denominator,
     },
-    ...(request.look
+    ...(look
       ? {
           look: {
             sha256s: [
-              ...request.look.sources.before.map((source) => source.sha256),
-              request.look.sources.after.sha256,
+              ...look.sources.before.map((source) => source.sha256),
+              look.sources.after.sha256,
             ],
             strength: lookStrength,
           },

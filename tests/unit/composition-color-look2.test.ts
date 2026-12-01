@@ -22,6 +22,7 @@ import {
   colorLookModelOps,
   colorLookOps,
   colorLookOpsResidual,
+  colorLookResidualCache,
   colorLookResidual,
   colorLookStack,
   colorLookStackOps,
@@ -294,6 +295,8 @@ describe("look 2 models", () => {
     expect(fit.lutFill!.nodes).toBe(nodes);
     expect(fit.lutFill!.filled).toBeGreaterThan(nodes / 2);
     expect(fit.lutFill!.filled).toBeLessThan(nodes);
+    expect(fit.space).toBe("encoded-srgb");
+    expect(fit.lutFill!.baseSpace).toBe("encoded-srgb");
     // The white node is far from every sample: model 3 exactly.
     const ops = colorLookModelOps(base);
     let white: Rgb = [1, 1, 1];
@@ -316,6 +319,26 @@ describe("look 2 models", () => {
     const integer = colorLookResidual(params, sets);
     expect(Math.abs(float.rms - integer.rms)).toBeLessThan(0.1);
     expect(Math.abs(float.blockRms - integer.blockRms)).toBeLessThan(0.1);
+  });
+
+  // `fresh` is the cacheless path (a Map of the colors present); the shared
+  // cache must give the same residuals.
+  it("a residual cache shared across calls (past its generation wrap) changes nothing", () => {
+    const sets = blockPairs(matrix, { shots: 1, blocks: 200 });
+    const looks = [matrix, cdl, curved].map((transform) =>
+      colorLookModelOps(
+        fitColorLookModel(blockPairs(transform), "matrix", "encoded-srgb"),
+      ),
+    );
+    const fresh = looks.map((ops) => colorLookOpsResidual(ops, sets));
+    const cache = colorLookResidualCache();
+    // 300 calls: the 8-bit generation wraps once, and each call's ops differ
+    // from the last, so a stale entry would show.
+    for (let call = 0; call < 300; call++)
+      expect(
+        colorLookOpsResidual(looks[call % 3]!, sets, cache),
+        `call ${call}`,
+      ).toEqual(fresh[call % 3]);
   });
 });
 
@@ -397,6 +420,47 @@ describe("look 2 documents", () => {
     expect(code(lutLook("legacy-srgb"))).toBe("ok");
     expect(code(lutLook("srgb"))).toBe("ok");
     expect(code(lutLook("acescct"))).toBe("comp-look-format");
+    // fit.lut.baseSpace is recorded when present; a LUT look fitted before
+    // it was recorded still reads.
+    const lutFit = (lut: Record<string, unknown>) =>
+      code({
+        ...lutLook("legacy-srgb"),
+        model: "lut",
+        fit: { ...valid.fit, lut },
+      });
+    const counts = { size: 33, nodes: 33 ** 3, filledFromModel3: 33_000 };
+    expect(lutFit(counts)).toBe("ok");
+    expect(lutFit({ ...counts, baseSpace: "encoded-srgb" })).toBe("ok");
+    expect(lutFit({ ...counts, baseSpace: "log" })).toBe("comp-look-format");
+    // Operators are at strength 1: look apply --strength mixes the look, so a
+    // stored mix would be overwritten (one operator) or applied twice.
+    const mixer = (strength: number) =>
+      code({
+        ...valid,
+        model: "matrix",
+        effects: [
+          {
+            id: "look",
+            effect: "grade.rgb-mixer",
+            params: { ...MATRIX, strength },
+          },
+        ],
+      });
+    expect(mixer(1)).toBe("ok");
+    expect(mixer(0.5)).toBe("comp-look-format");
+    const lut = lutLook("legacy-srgb");
+    expect(
+      code({
+        ...lut,
+        effects: [{ ...lut.effects[0]!, params: { intensity: 1 } }],
+      }),
+    ).toBe("ok");
+    expect(
+      code({
+        ...lut,
+        effects: [{ ...lut.effects[0]!, params: { intensity: 0.5 } }],
+      }),
+    ).toBe("comp-look-format");
   });
 
   it("the legacy engine applies look 1 only", () => {
@@ -455,10 +519,7 @@ describe("applying look 2", () => {
         CUBE,
       );
       const grade = applyColorEffects(
-        colorLookApplyEffects(
-          look1(MATRIX),
-          strength,
-        ) as ColorCorrectionEffect[],
+        colorLookApplyEffects(look1(MATRIX), strength),
         CUBE,
       );
       expect(maxDifference(legacy, grade)).toBeLessThanOrEqual(1);
@@ -504,19 +565,14 @@ describe("applying look 2", () => {
       ],
       CUBE,
     );
-    expect(
-      maxDifference(
-        applyColorEffects(effects as ColorCorrectionEffect[], CUBE),
-        mixed,
-      ),
-    ).toBe(0);
+    expect(maxDifference(applyColorEffects(effects, CUBE), mixed)).toBe(0);
     // With an effect after the look, the closing key leaves it unmixed.
     const after: ColorCorrectionEffect = {
       id: "after",
       effect: "grade.primary",
       params: { gainMaster: 1.2 },
     };
-    const closed = colorLookApplyEffects(look, 0.6, new Map(), {
+    const closed = colorLookApplyEffects(look, 0.6, {
       closed: true,
     });
     expect(closed.at(-1)).toEqual({
@@ -539,13 +595,7 @@ describe("applying look 2", () => {
       CUBE,
     );
     expect(
-      maxDifference(
-        applyColorEffects(
-          [...(closed as ColorCorrectionEffect[]), after],
-          CUBE,
-        ),
-        gain,
-      ),
+      maxDifference(applyColorEffects([...closed, after], CUBE), gain),
     ).toBe(0);
     // At full strength there is no key.
     expect(
@@ -566,10 +616,10 @@ describe("exporting look 2", () => {
     luts: ReadonlyMap<string, ColorLookLut>,
     size?: number,
   ) => {
-    const { text, report } = exportColorLook(look, luts, {
-      format: "cube",
-      ...(size ? { size } : {}),
-    });
+    const { text, report } = exportColorLook(
+      { look, luts },
+      { format: "cube", ...(size ? { size } : {}) },
+    );
     expect(report.sha256).toMatch(/^sha256:[a-f0-9]{64}$/);
     const lutOps = colorLookOps(
       [{ id: "lut", effect: "grade.lut", params: {}, assets: { lut: "x" } }],
@@ -577,7 +627,7 @@ describe("exporting look 2", () => {
     );
     return maxDifference(
       applyOps(lutOps, CUBE),
-      applyOps(colorLookStackOps(look, luts), CUBE),
+      applyOps(colorLookStackOps({ look, luts }), CUBE),
     );
   };
 
@@ -597,12 +647,12 @@ describe("exporting look 2", () => {
     const linearLook = look2(linear.effects as ColorLook2["effects"], "cdl", {
       space: "linear-gamma-2.2",
     });
-    const exported = exportColorLook(linearLook, new Map(), { format: "cube" });
+    const exported = exportColorLook(linearLook, { format: "cube" });
     expect(exported.report.roundTrip!.colors).toBe(52 ** 3 + 256);
     if (exported.report.roundTrip!.maxCodes > 2)
       expect(exported.report.notes[0]).toMatch(/near black, in linear light/);
     else expect(exported.report.notes).toEqual([]);
-    const encoded = exportColorLook(curvesLook(), new Map(), {
+    const encoded = exportColorLook(curvesLook(), {
       format: "cube",
     });
     expect(encoded.report.roundTrip!.maxCodes).toBeLessThanOrEqual(2);
@@ -648,7 +698,7 @@ describe("exporting look 2", () => {
 
   it("a .cube at a partial strength is that mix of the look", () => {
     const look = curvesLook();
-    const { text } = exportColorLook(look, new Map(), {
+    const { text } = exportColorLook(look, {
       format: "cube",
       strength: 0.6,
     });
@@ -656,7 +706,7 @@ describe("exporting look 2", () => {
       [{ id: "lut", effect: "grade.lut", params: {}, assets: { lut: "x" } }],
       new Map([["x", parseCubeLut(text)]]),
     );
-    const effects = colorLookApplyEffects(look, 0.6) as ColorCorrectionEffect[];
+    const effects = colorLookApplyEffects(look, 0.6);
     expect(
       maxDifference(applyOps(lutOps, CUBE), applyColorEffects(effects, CUBE)),
     ).toBeLessThanOrEqual(2);
@@ -666,7 +716,7 @@ describe("exporting look 2", () => {
     const sets = blockPairs(cdl);
     const fit = fitColorLookModel(sets, "cdl", "encoded-srgb");
     const look = look2(fit.effects as ColorLook2["effects"], "cdl");
-    const { text, report } = exportColorLook(look, new Map(), { format: "cc" });
+    const { text, report } = exportColorLook(look, { format: "cc" });
     const parsed = parseCdlXml(text);
     expect(parsed.corrections).toHaveLength(1);
     const params = fit.effects[0]!.params as Record<string, number>;
@@ -679,7 +729,7 @@ describe("exporting look 2", () => {
     expect(report.notes).toHaveLength(1);
     for (const other of [curvesLook(), look1(MATRIX)])
       try {
-        exportColorLook(other, new Map(), { format: "cc" });
+        exportColorLook(other, { format: "cc" });
         expect.unreachable();
       } catch (error) {
         expect(passageDiagnostics(error)[0]!.code).toBe("comp-look-export");

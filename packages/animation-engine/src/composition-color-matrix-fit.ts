@@ -66,13 +66,12 @@ export type ColorBlockMeans = {
   after: Float64Array;
   usable: Uint8Array;
 };
-type BlockMeans = ColorBlockMeans;
 export function colorBlockMeans(
   sets: readonly ColorBlockSet[],
   decode?: Float64Array,
 ): ColorBlockMeans {
   const total = sets.reduce((sum, set) => sum + set.count, 0);
-  const means: BlockMeans = {
+  const means: ColorBlockMeans = {
     before: new Float64Array(total * 3),
     after: new Float64Array(total * 3),
     usable: new Uint8Array(total),
@@ -99,9 +98,8 @@ export function colorBlockMeans(
     }
   return means;
 }
-const blockMeans = (sets: readonly ColorBlockSet[]) => colorBlockMeans(sets);
 /** 4-parameter least squares per output channel over selected blocks. */
-function fitMatrix(means: BlockMeans, selected: ArrayLike<number>) {
+function fitMatrix(means: ColorBlockMeans, selected: ArrayLike<number>) {
   const rows: number[][] = [];
   for (let channel = 0; channel < 3; channel++) {
     const a = Array.from({ length: 4 }, () => new Float64Array(4)),
@@ -123,26 +121,41 @@ function fitMatrix(means: BlockMeans, selected: ArrayLike<number>) {
   return rows;
 }
 function solve4(a: Float64Array[], v: Float64Array): number[] {
-  const m = a.map((row, i) => [...row, v[i]!]);
-  for (let col = 0; col < 4; col++) {
+  const solution = solveLinearSystem(a, v, 1e-12);
+  if (!solution)
+    passageError(
+      "comp-look-fit",
+      "Look fit is degenerate: the matched frames have too little color variation",
+      { path: "before" },
+    );
+  return solution;
+}
+/**
+ * Solve a small dense system by Gauss–Jordan elimination with partial
+ * pivoting; null when a pivot is below `tolerance` (degenerate).
+ */
+export function solveLinearSystem(
+  a: readonly ArrayLike<number>[],
+  v: ArrayLike<number>,
+  tolerance: number,
+): number[] | null {
+  const n = v.length;
+  const m = a.map((row, i) => [...Array.from(row), v[i]!]);
+  for (let col = 0; col < n; col++) {
     let pivot = col;
-    for (let row = col + 1; row < 4; row++)
+    for (let row = col + 1; row < n; row++)
       if (Math.abs(m[row]![col]!) > Math.abs(m[pivot]![col]!)) pivot = row;
     [m[col], m[pivot]] = [m[pivot]!, m[col]!];
     const p = m[col]![col]!;
-    if (Math.abs(p) < 1e-12)
-      passageError(
-        "comp-look-fit",
-        "Look fit is degenerate: the matched frames have too little color variation",
-        { path: "before" },
-      );
-    for (let row = 0; row < 4; row++) {
+    if (Math.abs(p) < tolerance) return null;
+    for (let row = 0; row < n; row++) {
       if (row === col) continue;
       const factor = m[row]![col]! / p;
-      for (let k = col; k < 5; k++) m[row]![k]! -= factor * m[col]![k]!;
+      if (!factor) continue;
+      for (let k = col; k <= n; k++) m[row]![k]! -= factor * m[col]![k]!;
     }
   }
-  return m.map((row, i) => row[4]! / row[i]!);
+  return m.map((row, i) => row[n]! / row[i]!);
 }
 export function colorMatrixParams(rows: number[][]): Record<string, number> {
   const params: Record<string, number> = {};
@@ -160,7 +173,7 @@ export function colorMatrixParams(rows: number[][]): Record<string, number> {
  * blocks, drop the worst 5% by residual, refit twice.
  */
 export function fitColorMatrix(sets: readonly ColorBlockSet[]) {
-  return colorMatrixParams(fitColorMatrixRows(blockMeans(sets)));
+  return colorMatrixParams(fitColorMatrixRows(colorBlockMeans(sets)));
 }
 /**
  * The trimmed fit on block means (any space): rows of [r, g, b, offset] per
@@ -187,15 +200,24 @@ export function fitColorMatrixRows(means: ColorBlockMeans): number[][] {
       }
       return error;
     });
-    const order = selected
-      .map((block, index) => [block, errors[index]!] as const)
-      .sort((a, b) => a[1] - b[1] || a[0] - b[0]);
-    selected = order
-      .slice(0, Math.max(64, Math.floor(order.length * 0.95)))
-      .map(([block]) => block);
+    selected = trimWorstBlocks(selected, errors);
     rows = fitMatrix(means, selected);
   }
   return rows;
+}
+/**
+ * The blocks with the smallest errors (ties by block): the worst 5% dropped,
+ * keeping at least 64.
+ */
+export function trimWorstBlocks(
+  blocks: readonly number[],
+  errors: readonly number[],
+): number[] {
+  return blocks
+    .map((block, index) => [block, errors[index]!] as const)
+    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+    .slice(0, Math.max(64, Math.floor(blocks.length * 0.95)))
+    .map(([block]) => block);
 }
 /**
  * Residuals of `color.matrix` (strength 1) through its exact integer path:
