@@ -106,6 +106,7 @@ export type { CompositionOutputFormat } from "./composition-output.ts";
 export {
   COMPOSITION_OUTPUT_FORMATS,
   COMPOSITION_OUTPUT_VERSION,
+  compositionOutputProfile,
 } from "./composition-output.ts";
 import {
   launchRenderBrowser,

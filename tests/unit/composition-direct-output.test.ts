@@ -1,0 +1,277 @@
+/**
+ * CG8: the direct high-bit output path — eligibility from the render graph
+ * and the source stage's 16-bit output. Design:
+ * docs/color-grading-cg8-decisions.md § 4.
+ */
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import {
+  CompositionSchema,
+  compositionEffectDefinition,
+  type Composition,
+  type CompositionAsset,
+} from "@still-shift/scene-contract";
+import { directOutputEligibility } from "../../packages/renderer-core/src/composition/render/direct-output.ts";
+import { outputPrecisionWarning } from "../../packages/animation-engine/src/composition-render.ts";
+import {
+  floatGradeBytes,
+  floatGradeOp,
+  sourceStagePixels,
+} from "../../packages/renderer-core/src/composition/render/float-grade.ts";
+import type { RenderEffect } from "../../packages/renderer-core/src/composition/render/graph.ts";
+
+type Video = Extract<CompositionAsset, { type: "video" }>;
+// Fixture JSON edited freely before CompositionSchema validates it.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Doc = Record<string, any>;
+/** One 160×80 clip at identity in a 160×80 composition, no frame blending. */
+const clip = (edit: (doc: Doc) => void = () => {}) => {
+  const doc = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../benchmarks/fixtures/composition/ce13/contract.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  doc.layers = doc.layers.filter(
+    (l: { type: string }) => l.type === "video" || l.type === "audio",
+  );
+  const video = doc.layers.find((l: { type: string }) => l.type === "video");
+  delete video.size;
+  video.transform = { position: [80, 40] };
+  video.frameBlending = "hold";
+  edit(doc);
+  return CompositionSchema.parse(doc) as Composition;
+};
+const primary = {
+  id: "g",
+  effect: "grade.primary",
+  params: { gainMaster: 1.2 },
+};
+
+describe("direct output eligibility", () => {
+  it("accepts one full-frame clip with a pointwise grade (legacy)", () => {
+    const doc = clip((d) => {
+      d.layers.find((l: { type: string }) => l.type === "video").effects = [
+        primary,
+      ];
+    });
+    const result = directOutputEligibility(doc);
+    expect(result.eligible).toBe(true);
+    if (!result.eligible) return;
+    expect(result.frames).toHaveLength(doc.frameCount);
+    expect(result.frames[0]!.stage.working).toBe("legacy-srgb");
+    expect(result.frames[0]!.stage.effects.map((e) => e.effect)).toEqual([
+      "grade.primary",
+    ]);
+  });
+
+  it("carries a color-managed clip's source stage and output transform", () => {
+    const doc = clip((d) => {
+      d.colorManagement = { outputTransform: "aces-2.0-sdr-100nit-rec709" };
+      (d.assets[0] as Video).color = {
+        primaries: "unspecified",
+        transfer: "unspecified",
+        matrix: "bt709",
+        range: "tv",
+        encoding: "sony-slog3-sgamut3",
+      };
+      d.layers.find((l: { type: string }) => l.type === "video").effects = [
+        primary,
+      ];
+    });
+    const result = directOutputEligibility(doc);
+    expect(result.eligible).toBe(true);
+    if (!result.eligible) return;
+    const { stage } = result.frames[0]!;
+    expect(stage.working).toBe("acescct");
+    expect(stage.output).toBe("aces-2.0-sdr-100nit-rec709");
+    expect(stage.effects).toHaveLength(1);
+  });
+
+  const refused: [string, (doc: Doc) => void, RegExp][] = [
+    [
+      "a second visual layer",
+      (d) =>
+        d.layers.push({
+          id: "title",
+          type: "solid",
+          color: "#ffffff",
+          size: [10, 10],
+        }),
+      /2 visual layers/,
+    ],
+    [
+      "a scaled clip",
+      (d) => {
+        d.layers[0].transform = { position: [80, 40], scale: [101, 100] };
+      },
+      /moved, scaled or rotated/,
+    ],
+    [
+      "a moved clip",
+      (d) => {
+        d.layers[0].transform = { position: [81, 40] };
+      },
+      /moved, scaled or rotated/,
+    ],
+    [
+      "partial opacity",
+      (d) => {
+        d.layers[0].transform = { position: [80, 40], opacity: 0.5 };
+      },
+      /not fully opaque/,
+    ],
+    [
+      "a neighbourhood effect",
+      (d) => {
+        d.layers[0].effects = [
+          primary,
+          { id: "b", effect: "blur.gaussian", params: { radius: 4 } },
+        ];
+      },
+      /blur\.gaussian.*not a pointwise grade/,
+    ],
+    [
+      "frame blending between source frames",
+      (d) => {
+        d.layers[0].frameBlending = "linear";
+        delete d.layers[0].timeRemap;
+        d.layers[0].stretch = 1.5;
+      },
+      /blends two source frames/,
+    ],
+  ];
+  for (const [name, edit, reason] of refused)
+    it(`refuses ${name}`, () => {
+      const result = directOutputEligibility(
+        clip((d) => {
+          d.layers = d.layers.filter(
+            (l: { type: string }) => l.type === "video",
+          );
+          edit(d);
+        }),
+      );
+      expect(result.eligible).toBe(false);
+      if (result.eligible) return;
+      expect(result.reason).toMatch(reason);
+    });
+});
+
+describe("16-bit source stage output", () => {
+  const effect = (params: Record<string, number>): RenderEffect =>
+    ({
+      id: "g",
+      effect: "grade.primary",
+      enabled: true,
+      params: {
+        ...Object.fromEntries(
+          Object.entries(
+            compositionEffectDefinition("grade.primary")!.properties,
+          ).map(([k, p]) => [k, p.default]),
+        ),
+        ...params,
+      },
+    }) as RenderEffect;
+  const grade = { gainMaster: 1.17, liftMaster: -0.03, saturation: 1.3 };
+
+  it("legacy: 8-bit output equals the float run's CPU reference", () => {
+    const bytes: number[] = [];
+    for (let i = 0; i < 256; i++) bytes.push(i, (i * 7) % 256, 255 - i, 255);
+    const samples = new Uint16Array(bytes.map((b) => b * 257));
+    const out = new Uint8ClampedArray(bytes.length);
+    const stage = {
+      working: "legacy-srgb" as const,
+      encoding: {
+        kind: "display" as const,
+        primaries: "bt709" as const,
+        transfer: "srgb" as const,
+      },
+      effects: [effect(grade)],
+    };
+    sourceStagePixels(samples, 256, 1, stage, out);
+    const op = floatGradeOp("grade.primary", effect(grade).params, {})!;
+    for (let i = 0; i < 256; i++) {
+      const v = [bytes[i * 4]!, bytes[i * 4 + 1]!, bytes[i * 4 + 2]!].map(
+        (b) => b / 255,
+      ) as [number, number, number];
+      expect([...out.subarray(i * 4, i * 4 + 4)]).toEqual([
+        ...floatGradeBytes([op], v),
+        255,
+      ]);
+    }
+    // No effects: the bytes come back unchanged.
+    sourceStagePixels(samples, 256, 1, { ...stage, effects: [] }, out);
+    expect([...out]).toEqual(bytes);
+  });
+
+  it("16-bit output rounds once and stays within the 8-bit result's bound", () => {
+    const width = 64;
+    const samples = new Uint16Array(width * 4);
+    for (let i = 0; i < width; i++) {
+      // A 10-bit ramp (widened as FFmpeg does) through S-Log3.
+      const code = 300 + i * 9;
+      samples.set([code << 6, (code << 6) | 7, code << 6, 65535], i * 4);
+    }
+    const stage = {
+      working: "acescct" as const,
+      encoding: { kind: "camera" as const, id: "sony-slog3-sgamut3" },
+      effects: [effect(grade)],
+      output: "aces-2.0-sdr-100nit-rec709" as const,
+    };
+    const narrow = new Uint8ClampedArray(width * 4);
+    const wide = new Uint16Array(width * 4);
+    sourceStagePixels(samples, width, 1, stage, narrow);
+    sourceStagePixels(samples, width, 1, stage, wide);
+    const bound = 0.5 / 255 + 0.5 / 65535;
+    for (let i = 0; i < width * 4; i++) {
+      if (i % 4 === 3) {
+        expect(wide[i]).toBe(65535);
+        continue;
+      }
+      expect(Math.abs(wide[i]! / 65535 - narrow[i]! / 255)).toBeLessThanOrEqual(
+        bound,
+      );
+    }
+    // The ramp keeps more distinct levels at 16 bits than at 8.
+    const levels = (a: ArrayLike<number>) =>
+      new Set(Array.from(a).filter((_, i) => i % 4 === 1)).size;
+    expect(levels(wide)).toBeGreaterThan(levels(narrow));
+  });
+});
+
+describe("comp-output-precision", () => {
+  const eligible = clip((d) => {
+    d.layers.find((l: { type: string }) => l.type === "video").effects = [
+      primary,
+    ];
+  });
+  it("is silent for 8-bit profiles and legacy MP4", () => {
+    expect(outputPrecisionWarning(eligible, undefined)).toBeUndefined();
+    expect(outputPrecisionWarning(eligible, "h264")).toBeUndefined();
+    expect(outputPrecisionWarning(eligible, "png8")).toBeUndefined();
+  });
+  it("warns on every high-bit profile and says why", () => {
+    for (const format of [
+      "hevc10",
+      "prores422hq",
+      "prores4444",
+      "png16",
+    ] as const) {
+      const warning = outputPrecisionWarning(eligible, format)!;
+      expect(warning.code).toBe("comp-output-precision");
+      expect(warning.severity).toBe("warning");
+      expect(warning.message).toMatch(/carries 8-bit precision/);
+      expect(warning.message).toMatch(/qualifies for the direct high-bit path/);
+    }
+    const scaled = clip((d) => {
+      d.layers = d.layers.filter((l: { type: string }) => l.type === "video");
+      d.layers[0].transform = { position: [80, 40], scale: [50, 50] };
+    });
+    expect(outputPrecisionWarning(scaled, "hevc10")!.message).toMatch(
+      /does not apply: layer "clip" is moved, scaled or rotated \(frame 0\)/,
+    );
+  });
+});

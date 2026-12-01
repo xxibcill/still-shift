@@ -156,15 +156,26 @@ computed by the same float64 source stage and quantized once to **16 bits**
 (`round(v × 65535)`, clamped), then piped to the encoder as `rgba64le`; the
 encoder's matrix and range conversion are unchanged. Alpha is opaque (65535).
 
-**Equality guard.** For every eligible fixture, the direct path's output
-quantized to 8 bits equals the ordinary render byte for byte on Canvas, and
-within the float-stage parity bound (one 8-bit code) on WebGL. This keeps the
-two paths one implementation in practice.
+**Equality guard.** Two checks keep the direct path one implementation
+with the ordinary render. (1) The same stage writing 8-bit output equals the
+ordinary render byte for byte on Canvas (in a legacy composition it equals
+the float run's CPU reference), and within the float-stage parity bound (one
+8-bit code) on WebGL. (2) The 16-bit output differs from that 8-bit output by
+at most half an 8-bit code plus half a 16-bit code. Re-rounding the 16-bit
+output to 8 bits is **not** required to equal the 8-bit render: double
+rounding can move a value that sits within 1/514 of a code boundary by one
+code (found while writing the tests, 2026-12-01).
 
 **Not eligible + high-bit profile:** the export still runs at 8-bit
 precision, as today, with the warning `comp-output-precision` naming the
-first reason (for example "layer `title` above the clip"). Output bytes are
-unchanged.
+first reason and frame (for example `layer "clip" is moved, scaled or
+rotated (frame 0)`). Output bytes are unchanged.
+
+**Status (2026-12-01).** Eligibility (`directOutputEligibility`, from the
+render graph of every frame) and the stage's 16-bit output are built and
+tested; the encoder wiring is not. Until it lands, every high-bit export
+warns, and an eligible composition's warning says it qualifies but the path
+is not wired yet.
 
 ## 5. Preview view transform
 

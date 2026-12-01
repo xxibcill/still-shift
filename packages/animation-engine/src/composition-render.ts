@@ -29,7 +29,9 @@ import {
   type ExportMetrics,
   type ExportRequest,
   COMPOSITION_OUTPUT_VERSION,
+  compositionOutputProfile,
 } from "@still-shift/execution-runtime/export";
+import { directOutputEligibility } from "../../renderer-core/src/composition/render/direct-output.ts";
 import {
   readCompositionSource,
   type CompositionSource,
@@ -117,6 +119,31 @@ export type CompositionRenderResult = {
   checksums: { source: string; scene: string; output: string };
   metrics: ExportMetrics;
 };
+
+/**
+ * CG8: a high-bit delivery profile receives the 8-bit composite unless the
+ * direct high-bit path applies (docs/color-grading-cg8-decisions.md § 4).
+ * The direct path is not wired to the encoder yet, so every high-bit export
+ * warns; the message says whether the composition would qualify.
+ */
+export function outputPrecisionWarning(
+  composition: Composition,
+  format: ExportRequest["format"],
+): CompositionDiagnostic | undefined {
+  if (format === undefined) return undefined;
+  const profile = compositionOutputProfile(format);
+  if (profile.bitDepth <= 8) return undefined;
+  const direct = directOutputEligibility(composition);
+  const why = direct.eligible
+    ? "the composition qualifies for the direct high-bit path, which is not wired to the encoder yet"
+    : `the direct high-bit path does not apply: ${direct.reason}${direct.frame === undefined ? "" : ` (frame ${direct.frame})`}`;
+  return {
+    code: "comp-output-precision",
+    severity: "warning",
+    message: `${format} is a ${profile.bitDepth}-bit profile but this export carries 8-bit precision; ${why}`,
+    path: "format",
+  };
+}
 
 /**
  * CG6: paths of enabled `grade.key` effects whose authored `view` (gray key,
@@ -263,6 +290,10 @@ export async function renderComposition(request: {
         `A grade.key matte view is for preview and comp grade key, not export: set view to 0 at ${views.join(", ")}`,
       );
     const { width, height } = loaded.scene.canvas;
+    const precision = outputPrecisionWarning(
+      loaded.composition,
+      request.format,
+    );
     const nativeObservation = await createNativeObservationRequestVersions(
       loaded,
       request.nativeMechanism,
@@ -410,7 +441,9 @@ export async function renderComposition(request: {
           durationMs: loaded.scene.timeline.durationMs,
           outputPath,
           sceneManifestPath,
-          warnings: loaded.warnings,
+          warnings: precision
+            ? [...loaded.warnings, precision]
+            : loaded.warnings,
           systemFontLayers: loaded.systemFontLayers,
           ...(reportsFontCoverage(loaded)
             ? { fontCoverage: loaded.fontCoverage }
