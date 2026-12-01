@@ -170,17 +170,35 @@ async function adaptiveGradeParity() {
   assert.ok(report.effects.some(({ params }) => params.lumaMix === 1));
   await renderParity(name, input, composition, report);
 
-  // The single-shot comparison must use automatic white balance in both
-  // runs because per-shot mode cannot share one explicit neutral region.
+  // Per-shot mode rejects --neutral-region, so the single-shot comparison
+  // relies on automatic Bradford white balance. The tungsten frame has no
+  // pixels the automatic near-neutral mask trusts, so it uses the flat clip,
+  // whose cast the automatic estimate does correct.
+  const flat = join(work, "single-shot-flat.mkv");
+  await writeCgaClip(
+    flat,
+    cgaDegradeAll(cgaReferenceFrames(), CGA_FLAT_COMBINED),
+  );
+  const automatic = { ...options, input: flat };
   const baseline = join(work, "single-shot-static.composition.json");
   const baselineReport = await autoColorClip({
-    ...options,
+    ...automatic,
     writeComposition: baseline,
   });
-  await renderParity("single-shot-static", input, baseline, baselineReport);
+  // Without these, a run whose automatic corrections vanished would still
+  // match its per-shot twin and the comparison would test nothing.
+  assert.ok(
+    baselineReport.effects.some(
+      ({ effect }) => effect === "grade.white-balance",
+    ),
+  );
+  assert.ok(
+    baselineReport.effects.some(({ id }) => id === "auto-zone-exposure"),
+  );
+  await renderParity("single-shot-static", flat, baseline, baselineReport);
   const single = join(work, "single-shot.composition.json");
   const singleReport = await autoColorClip({
-    ...options,
+    ...automatic,
     writeComposition: single,
     perShot: true,
   });
@@ -191,7 +209,7 @@ async function adaptiveGradeParity() {
   assert.deepEqual(await readFile(single), await readFile(baseline));
   await renderParity(
     "single-shot",
-    input,
+    flat,
     single,
     singleReport,
     "single-shot-static",
