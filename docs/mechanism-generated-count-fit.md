@@ -22,7 +22,7 @@ commerce fit variants pass on both backends. Run `pnpm test:browser:mechanism-co
 for the normal fixed-code proof; `--probe` is a historical-defect assertion mode
 and is expected to fail after this repair.
 
-[Evidence and retained attempts](./mechanism-shorts-ms2-count-fit-results.json)
+[Evidence and retained attempts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-count-fit-results.json)
 record the staged runs, exact font identity, measurements, encoded checks and limits.
 The six Thai stress strings and production-copy probes remain open. These software
 checks do not imply human viewing acceptance or completion of MS2.

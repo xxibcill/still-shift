@@ -192,7 +192,7 @@ needed after the final checkpoint. Only completion documentation follows it.
 
 Gate log SHA-256: `d66ada96369773a5dc604fe9e270c119a517434e617f11b2183c51b09caa09c7`.
 Exact commands, timings, artifact paths and hashes are retained in
-[CE14 results](./composition-ce14-results.json). CE15 remains complete in
+[CE14 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json). CE15 remains complete in
 [PR #49](https://github.com/xxibcill/still-shift/pull/49); CE14 is delivered on its
 separate branch. No merge or scheduled work was performed. No CE14 acceptance work,
 blocker or owner decision remains.
@@ -215,7 +215,7 @@ transform parents. 84 focused unit/graph tests, types, lint and boundaries pass.
 The complete mesh browser suite passes its pixel, ownership, forward/reverse demo
 and eight production export checks. All seven native-effects catalogues and
 repeated exports pass; details are recorded in the
-[review results](./pr-50-review-fix-results.json).
+[review results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-review-fix-results.json).
 
 Renderer identities advance to Canvas 1.47.3 and WebGL2 0.68.3. This is a focused
 review repair, not another complete repository gate. The original milestone gate
@@ -266,7 +266,7 @@ A four-frame fixture exercises the intended mesh failure; no export-worker repai
 was required. The final combined command passes. Existing thresholds and baselines
 remain unchanged. These are scoped follow-up checks, not a repeated full milestone
 gate. Both posted findings have one dedicated commit, followed by one final push.
-Detailed evidence: [completeness-review repairs](./pr-50-ce14-review-repairs-results.json).
+Detailed evidence: [completeness-review repairs](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-ce14-review-repairs-results.json).
 
 ## PR #50 collapsed owner repair — 2026-10-09
 
@@ -310,7 +310,7 @@ output, and the new helper initially used the wrong erased typed-array annotatio
 both are corrected. Independent review caught the rounded-product provenance
 case before delivery, and final checks rerun after that production change.
 One finding is delivered in one commit followed by one final normal push. Detailed
-logs, artifacts and source fingerprints: [collapsed-mesh repair evidence](./pr-50-collapsed-mesh-fix-results.json).
+logs, artifacts and source fingerprints: [collapsed-mesh repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-collapsed-mesh-fix-results.json).
 
 ## PR #50 main conflict resolution — 2026-10-09
 
@@ -335,7 +335,7 @@ This is focused conflict-resolution verification. No full milestone gate is reru
 or claimed; the historical CE14 gate remains tied to its named checkpoint. Deliver
 one normal merge commit to the existing PR #50 branch for owner review/merge.
 GitHub Actions remain disabled. Detailed logs, artifacts and input fingerprints:
-[main-conflict evidence](./pr-50-main-conflict-results.json).
+[main-conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-main-conflict-results.json).
 
 ## PR #50 stacked owner mesh repair — 2026-10-09
 
@@ -356,7 +356,7 @@ the pinned request digest changes only with renderer identity.
 The separate small-nonzero-scale finding is repaired in the next slice below.
 Complete affected mesh/export and native-effect catalogue verification passes on
 the final combined repair checkpoint. No full repository gate is rerun or claimed. Evidence:
-[stack and scale repair results](./pr-50-stack-scale-fix-results.json).
+[stack and scale repair results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-stack-scale-fix-results.json).
 
 ## PR #50 small nonzero mesh scale repair — 2026-10-09
 
@@ -383,7 +383,7 @@ Four newly added unit regressions fail on the preceding checkpoint. The new scal
 preview checks include pinned/zero-pin puppets, reflections, translated tiny scales,
 small/large external spaces and restored invalid-pin diagnostics. Final affected
 mesh/export and native-effect baseline evidence is recorded in
-[repair results](./pr-50-stack-scale-fix-results.json). Canvas 1.47.7 / WebGL 0.68.7
+[repair results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-stack-scale-fix-results.json). Canvas 1.47.7 / WebGL 0.68.7
 invalidate caches; the pinned request digest follows those identities. These are
 scoped follow-up checks; no full repository gate is rerun or claimed.
 

@@ -32,7 +32,7 @@ A local CLI `npm pack --dry-run --ignore-scripts --json` succeeds, listing
 or sibling engine sources. Reported archive size is 31,779 bytes (125,516 bytes
 unpacked). This checks the proposed contents only; it creates no archive,
 performs no installed-package execution and publishes nothing. The raw output
-and its hash are recorded in [release results](./production-release-results.json).
+and its hash are recorded in [release results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/production-release-results.json).
 
 The `workspace:*` dependencies require a coordinated packaging strategy, but
 their syntax alone is not a blocker: [pnpm rewrites workspace references when
@@ -122,7 +122,7 @@ The earlier preparation audit found the detailed mechanism and authoring records
 absent. MS0 on 2026-10-09 restores the [mechanism production plan](./mechanism-shorts-production-plan.md)
 and [feedback audit](./mechanism-shorts-feedback-coverage-audit-2026-10-07.md),
 locates original E01 sources and records their dependencies in the
-[MS0 results](./mechanism-shorts-ms0-results.json). This resolves mechanism source
+[MS0 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json). This resolves mechanism source
 recovery; portable E01 implementation and human visual/listening acceptance remain
 separate work. Veymelo authoring-study files remain outside this milestone's scope.
 Existing technical examples do not establish the E01 production proof.
@@ -169,7 +169,7 @@ remain intact when switching checkouts.
 ## Verification evidence
 
 Fresh preparation checks and sample exports are recorded in
-[release results](./production-release-results.json). Raw logs, result manifests
+[release results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/production-release-results.json). Raw logs, result manifests
 and rendered samples remain in the ignored artifact directory recorded there.
 The core code checkpoint is fixed; documentation changes are checked separately.
 
@@ -193,8 +193,8 @@ restored, and the two sandbox-limited process-lock tests passed unchanged outsid
 the sandbox. This is not an uninterrupted aggregate `check:fast` result.
 
 CE14 and CE15's historical full-gate logs and hashes are retained in their
-[completion](./composition-ce14-results.json)
-[records](./composition-ce15-completion-results.json). They establish their named
+[completion](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json)
+[records](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json). They establish their named
 checkpoints, not a new release approval for a later commit.
 
 ## Promotion checklist

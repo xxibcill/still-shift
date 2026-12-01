@@ -130,7 +130,7 @@ provides a credible route to closing every current gate with the two experiments
 
 Detailed timings, fingerprints, preview intervals, profiles and a reconstructable
 harness snapshot are saved in
-[composition-ce4b-feasibility-results.json](./composition-ce4b-feasibility-results.json).
+[composition-ce4b-feasibility-results.json](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4b-feasibility-results.json).
 To rerun the final diagnostics, materialize `harnessSnapshot`, replace
 `{{REPOSITORY_ROOT}}` with the absolute repository directory and `{{HARNESS_ROOT}}`
 with a directory under `/private/tmp`, use the retained commit and locked

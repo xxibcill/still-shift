@@ -40,7 +40,7 @@ This route does not transfer Blender drivers, procedural shaders or editable
 mesh rigs into Three.js or the Lab. It preserves native `.blend` editability
 and a verified cached receiving subset.
 
-The [current evidence](./mechanism-shorts-ms3-blender-capture-results.json) retains
+The [current evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-capture-results.json) retains
 all ten native contract/geometry probes and a full129,768-vertex zipper capture.
 Its four control states and repeated pose match; two lossless Still Shift exports
 change only the text area, with all captured bytes unchanged. H.264 comparison

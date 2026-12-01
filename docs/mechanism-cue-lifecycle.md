@@ -46,4 +46,4 @@ encoded-file rejection exercise this lifecycle. Genuine spoken inputs, rendered 
 layout/readability/typography, listening, supported-pack promotion, production pilot,
 remaining resource/lifetime gates and final installed-package verification remain
 separate requirements. See [cue authoring](./mechanism-cue-authoring.md) and the
-[lifecycle evidence](./mechanism-shorts-ms2-cue-lifecycle-results.json).
+[lifecycle evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-lifecycle-results.json).

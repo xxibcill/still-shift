@@ -9,8 +9,8 @@ controls complete in recorded stages, retaining2 original protocol timeouts.
 Current affected private archive91 builds/installs on committede44;2,368 members/
 971 corresponding sources and13 installed native API controls, strict public types
 and discovery pass with original roots denied. No new full installed render matrix
-or product acceptance is inferred. [Package proof](./mechanism-shorts-ms2-current-package91-results.json).
-[Current repair evidence](./mechanism-shorts-ms2-current-prerequisite-repair90-results.json).
+or product acceptance is inferred. [Package proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-package91-results.json).
+[Current repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-prerequisite-repair90-results.json).
 
 2026-10-13. Reusable mechanism-family and saved cue software is delivered in
 recorded stages on `codex/mechanism-ms2`, carrying exact MS1N `bf30a253`
@@ -23,7 +23,7 @@ transitions, camera recipes, deterministic screen/world/surface annotations,
 genuine cue-driven presentation evidence, registry/schema/help/CAS editing,
 classified ten-question coverage and typography/count-fit scope. Pack references
 and unresolved review dimensions are explicit in the
-[disposition](./mechanism-shorts-ms2-pack-disposition.json).
+[disposition](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pack-disposition.json).
 
 Verification completes in separate stages:
 
@@ -48,9 +48,9 @@ Verification completes in separate stages:
   survive and owner disposal retires reservations. All2,367 installed files match
   the archive.
 
-[Full history](./mechanism-shorts-ms2-full-gate-results.json),
-[declaration failure/repair](./mechanism-shorts-ms2-declaration-repair-results.json)
-and [final installed history](./mechanism-shorts-ms2-final-installed-results.json)
+[Full history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json),
+[declaration failure/repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-declaration-repair-results.json)
+and [final installed history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-final-installed-results.json)
 retain stopped/nonzero attempts and existing timing deferrals. Consumer failures
 include a wrong runtime enum expectation, macOS setuid-ps restriction and an older
 cable-tie fixture reference. The documented consumer-only live-libproc adapter

@@ -4,7 +4,7 @@ Native video, numbered PNG sequences and audio are delivered in CE13, including
 FFmpeg source probing, SDR conversion, atomic frame-cache preparation, bounded
 browser readiness, PCM mixing, waveform inspection and whole-passage audio.
 Production source/export/Lab integration and the complete local CE13 software gate
-are verified in [CE13 results](./composition-ce13-results.json). Technical checks do
+are verified in [CE13 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json). Technical checks do
 not establish human listening or a real project's visual acceptance. The contract
 fixture uses placeholder hashes and is a structural fixture, not a playable media
 example.

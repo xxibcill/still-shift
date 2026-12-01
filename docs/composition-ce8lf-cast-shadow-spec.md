@@ -240,5 +240,5 @@ Before production integration is complete, require all of the following:
 
 Normal-map relighting, inferred depicted geometry, PBR/specular materials,
 reflections, self-shadowing, ambient occlusion and volumetric lighting are outside
-this resumed scope. See [preparation evidence](./composition-ce8lf-results.json)
+this resumed scope. See [preparation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8lf-results.json)
 for actual commands/results, failed attempts and remaining checks.

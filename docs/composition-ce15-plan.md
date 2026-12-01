@@ -23,7 +23,7 @@ All 38 authored alpha cases pass exact PNG/raw equality, fresh/incremental reads
 and repeated forward/reverse frames across both backends. Build, schema,
 boundaries, changed-file lint, 19 readback/exposure units and the complete original
 WebGL regression suite pass. Earlier failed diagnostics remain in the
-[results](./composition-ce15-results.json). No full gate has run for CE15 yet.
+[results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-results.json). No full gate has run for CE15 yet.
 
 ## Accepted format checkpoint — 2026-10-07
 
@@ -52,7 +52,7 @@ boundaries and both existing composition WebGL-export/native-media browser suite
 pass. H264 CRF18 exceeded the unchanged four-level gray check; the explicit
 profile now uses CRF16 while legacy encoding retains 18. Direct precision conversion
 and simple tag rewriting were rejected because they changed alpha or RGB samples.
-[Detailed evidence](./composition-ce15-format-results.json) retains the attempts,
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-format-results.json) retains the attempts,
 checksums, scoped code fingerprint and actual reports. No CE15 full gate has run.
 
 ## Accepted cache store foundation — 2026-10-07
@@ -71,7 +71,7 @@ Chromium and is rejected. An asynchronous preparation/rendezvous prototype has
 four distinct actual renderer processes, overlapping native Canvas workloads,
 one canonical surface paint and three byte-identical consumers. This establishes
 a small protocol candidate, not composition/parallel acceptance or speedup.
-[Evidence](./composition-ce15-cache-results.json) retains both rejected paths.
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-cache-results.json) retains both rejected paths.
 Full static layer/precomp coverage and integration remain mandatory below.
 
 ## Accepted independent surface integration — 2026-10-07
@@ -94,7 +94,7 @@ changing backdrops still need an exact strategy. One custom-provider source pain
 once, but provider preparation occurs in each page; built-in source preparation
 needs a complete paint audit. Aggregate allocations, native/spatial coverage,
 parallel production delivery, the two-minute speed proof and full gate remain
-mandatory. [Detailed evidence](./composition-ce15-surface-results.json).
+mandatory. [Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-surface-results.json).
 
 ## Accepted ordered-pipe foundation — 2026-10-07
 
@@ -105,7 +105,7 @@ return and missing final frames fail closed. Original Error and non-Error abort
 reasons reach active and queued workers. The first implementation passed its
 assertions but emitted two uncaught deferred stream errors; retaining the error
 listener through the actual close event fixes the race. This is a pipe foundation,
-not production parallel acceptance. [Evidence](./composition-ce15-parallel-results.json).
+not production parallel acceptance. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-parallel-results.json).
 
 ## Accepted production worker checkpoint — 2026-10-07
 
@@ -132,7 +132,7 @@ is retained and the complete mandatory command passes on rerun.
 Static independent precomps paint once globally. Complete direct/root/prefix and
 built-in preparation counts, total allocation admission, per-layer timing, the
 actual two-minute 3× proof and final full gate remain mandatory.
-[Detailed production evidence](./composition-ce15-parallel-results.json).
+[Detailed production evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-parallel-results.json).
 
 ## Accepted native preparation checkpoint — 2026-10-07
 
@@ -159,7 +159,7 @@ painting, runtime tinting, broader variable/correction coverage, complete aggreg
 allocation, per-layer timing, two-minute speed acceptance and the final full gate
 remain mandatory. The permanent parallel browser suite includes the 32 new exports;
 its expanded whole command will run at final acceptance. Prior failed fixtures and
-the redundant-paint finding remain in the [evidence](./composition-ce15-source-results.json).
+the redundant-paint finding remain in the [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-source-results.json).
 
 ## Accepted original-target root checkpoint — 2026-10-07
 
@@ -189,7 +189,7 @@ the full command passes after focused native root verification.
 Closed static prefixes, the remaining direct/tint and broader source audit,
 complete allocation admission, per-layer statistics, actual two-minute speed
 acceptance and the final full gate remain mandatory.
-[Detailed evidence](./composition-ce15-root-results.json).
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-root-results.json).
 
 ## Accepted closed-prefix checkpoint — 2026-10-07
 
@@ -214,7 +214,7 @@ until final acceptance.
 
 Runtime tint and broader preparation coverage, complete allocation/metadata
 admission, per-layer statistics, actual two-minute speed acceptance and the final
-full gate remain mandatory. [Detailed evidence](./composition-ce15-prefix-results.json).
+full gate remain mandatory. [Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-prefix-results.json).
 
 ## Accepted submission-statistics checkpoint — 2026-10-07
 
@@ -239,7 +239,7 @@ actual consumer pixels are restored. The corrected whole audit passes.
 confirms that this excludes startup/file opening and final cleanup. A verified
 whole-process measurement, complete allocation/metadata admission, remaining
 preparation coverage, actual two-minute speed proof and final gates remain pending.
-[Detailed evidence](./composition-ce15-statistics-results.json).
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-statistics-results.json).
 
 ## Accepted complete FFmpeg CPU checkpoint — 2026-10-07
 
@@ -258,7 +258,7 @@ and prove both exited, browsers closed, private stages removed and foreign files
 preserved. The first prototype's already-exited-group ESRCH and the initial CLI
 runner/sandbox errors are retained. Complete CE15 acceptance, memory admission,
 remaining preparation coverage and actual two-minute speed proof are pending.
-[Detailed evidence](./composition-ce15-cpu-results.json).
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-cpu-results.json).
 
 ## Accepted runtime tint and broader source checkpoint — 2026-10-07
 
@@ -285,7 +285,7 @@ Aggregate allocation/metadata admission, maximum-area/worker verification, actua
 120-second 3× speed proof and the immutable complete CE15 gate remain pending.
 The permanent parallel command now includes 303 successful exports / 2,680 decoded
 frames plus 24 live failures; its expanded whole run is reserved for final acceptance.
-[Detailed evidence](./composition-ce15-tint-results.json).
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-tint-results.json).
 
 ## Accepted managed allocation foundation — 2026-10-07
 
@@ -304,7 +304,7 @@ and boundaries pass. Production rendering has not yet adopted these primitives.
 The 8,192 control-entry cap is not complete metadata-byte admission, and declared
 storage is distinct from physical RSS. Aggregate allocation coverage, full area/
 worker matrix, actual 120-second speed proof and final gate remain pending.
-[Detailed evidence](./composition-ce15-memory-foundation-results.json).
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-memory-foundation-results.json).
 
 ## Accepted Canvas allocation and bounded receive checkpoint — 2026-10-08
 
@@ -336,7 +336,7 @@ Node and complete metadata admission remain pending, followed by the full area/
 worker matrix, authentic 120-second speed proof and immutable complete CE15 gate.
 Audit oracle/loaded assets are outside this Canvas scope; declared per-page peaks
 are distinct from actual process RSS and simultaneous aggregate memory.
-[Detailed evidence](./composition-ce15-canvas-memory-results.json).
+[Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-canvas-memory-results.json).
 
 ## Accepted GPU storage ownership checkpoint — 2026-10-08
 
@@ -363,7 +363,7 @@ units pass. The complete original WebGL command passes unchanged assertions; all
 17 actual-default depth timelines / 1,530 frames have zero delta. Sixty-four public
 exports preserve all 768 complete PNG bodies and decoded frames against the prior
 accepted Canvas checkpoint. Failed strict typing and review repairs are retained in
-[the evidence](./composition-ce15-gpu-memory-results.json).
+[the evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gpu-memory-results.json).
 
 Asset/font inputs/decodes, capture/upload, Node and complete metadata admission
 remain pending before enabling the production allocator. Native driver/codec memory
@@ -395,7 +395,7 @@ frames against the previous accepted GPU checkpoint.
 
 Four discarded 1×1 typography canvases found by exact native accounting and the new
 helper's strict typing/diagnostic assertion repairs are retained in
-[the evidence](./composition-ce15-resource-memory-results.json). Private decoder,
+[the evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-resource-memory-results.json). Private decoder,
 font, driver, codec and VM bytes remain distinct from declared storage and physical
 RSS. Production admission is still disabled pending capture/upload, Node and
 complete metadata integration, then aggregate/area/worker checks, the authentic
@@ -422,7 +422,7 @@ export commands pass. All 64 public exports preserve 768 PNG bodies and decoded
 frames against the previous accepted resource checkpoint.
 
 Strict native-observer typing and captured-allocator validation repairs are kept in
-[the evidence](./composition-ce15-capture-memory-results.json). Logical Blob ownership
+[the evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-capture-memory-results.json). Logical Blob ownership
 and declared capture capacity remain distinct from codec/network/driver/VM private
 memory and physical RSS. Production scope stays disabled until Node and complete
 metadata integration, then aggregate/area/worker checks, authentic 120-second speed
@@ -440,7 +440,7 @@ quota failures release started ownership. Nested serialization restores its pare
 
 Build, lint, boundaries and 78 focused tests, including eight new metadata tests,
 pass. Sparse-fixture lint, native cycle-fixture semantics and boxed primitive sizing
-repairs are retained in [the evidence](./composition-ce15-metadata-foundation-results.json).
+repairs are retained in [the evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-metadata-foundation-results.json).
 Capacity discovery assumes ordinary enumerable records; arbitrary Proxy trap
 semantics are not covered. Borrowed callback-produced data and private VM builder
 storage remain separate from declared output/shallow-copy capacity.
@@ -471,7 +471,7 @@ frames against the prior accepted capture checkpoint.
 The native proof found and repaired an unreleased WebGL 300x150 measurement
 Canvas. It now releases after original coverage/text preparation, including failure;
 post-preview native pixel admission is zero on both backends. Typing/lint/IPC and
-native failure evidence is retained in [the record](./composition-ce15-statistics-memory-results.json).
+native failure evidence is retained in [the record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-statistics-memory-results.json).
 
 Selected statistics capacities are declared logical container/text storage. Ledger
 control, remaining cache/provider/graph/font metadata, Node protocol/results and
@@ -503,7 +503,7 @@ preserve 768 complete PNG bodies and decoded frames against pushed `741e976`.
 Selected logical source metadata is admitted. Root/Surface/provider keys, graph/
 font structures, pixel checksum metadata, ledger control, Node protocol/results
 and production/aggregate admission remain pending. No speed or full-gate acceptance
-is claimed. [Evidence](./composition-ce15-source-metadata-results.json).
+is claimed. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-source-metadata-results.json).
 
 ## Accepted retained root metadata checkpoint — 2026-10-08
 
@@ -524,7 +524,7 @@ maximum. All 64 exports preserve 768 complete bodies/frames against `e121eef`.
 
 Surface/provider keys, graph/font/checksum/ledger/Node metadata, actual production/
 aggregate admission, speed and the full gate remain pending. No milestone acceptance
-is claimed. [Evidence](./composition-ce15-root-metadata-results.json).
+is claimed. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-root-metadata-results.json).
 
 ## Accepted retained independent-surface metadata checkpoint — 2026-10-08
 
@@ -548,7 +548,7 @@ bodies and frames against pushed `c37f797`.
 
 Provider/WebGL keys, evaluated graph/font/checksum/ledger/Node metadata, actual
 production/aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-surface-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-surface-metadata-results.json).
 
 ## Accepted cache pixel checksum metadata checkpoint — 2026-10-08
 
@@ -574,7 +574,7 @@ bodies and frames against pushed `9d7cea9`.
 
 Other checksum text, provider/WebGL/graph/font/ledger/Node metadata, actual production/
 aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-checksum-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-checksum-metadata-results.json).
 
 ## Accepted WebGL definition/isolate metadata checkpoint — 2026-10-08
 
@@ -598,7 +598,7 @@ pushed `32c8edb`. Initial typing/lint and intermediate-browser evidence is retai
 
 Other frame/damage/vector/provider keys, graph/font/checksum/ledger/Node metadata,
 actual production/aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-webgl-key-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-webgl-key-metadata-results.json).
 
 ## Accepted retained frame-key metadata checkpoint — 2026-10-08
 
@@ -620,7 +620,7 @@ bodies/frames against pushed `22654d6`. Initial fixture typing and unchanged gly
 
 Damage/vector/provider keys, retained graphs, font/checksum/ledger/Node metadata,
 actual production/aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-frame-key-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-frame-key-metadata-results.json).
 
 ## Accepted WebGL damage metadata checkpoint — 2026-10-08
 
@@ -643,7 +643,7 @@ bodies/frames against pushed `e2659ca`. Both initial test failures are retained.
 
 Vector/provider keys, retained graphs, font/checksum/ledger/Node metadata, actual
 production/aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-damage-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-damage-metadata-results.json).
 
 ## Accepted vector-cache key/control metadata checkpoint — 2026-10-08
 
@@ -667,7 +667,7 @@ byte-counter admission review evidence is retained.
 Vector geometry/RasterPart/recording metadata, provider keys, retained graphs,
 font/checksum/ledger/Node metadata, actual production/aggregate admission, speed
 and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-vector-key-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-vector-key-metadata-results.json).
 
 ## Accepted raster-part and paint-call metadata checkpoint — 2026-10-08
 
@@ -692,7 +692,7 @@ and ten stationary native frames pass. Original WebGL, 69 typography tests,
 
 Vector extent/region/recording and other WebGL bounds/device/pool/shader/paint
 controls, provider keys, retained graphs, font/checksum/ledger/Node metadata, actual
-production/aggregate admission, speed and full-gate acceptance remain pending. [Evidence](./composition-ce15-vector-parts-metadata-results.json).
+production/aggregate admission, speed and full-gate acceptance remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-vector-parts-metadata-results.json).
 
 ## Accepted vector geometry metadata checkpoint — 2026-10-08
 
@@ -716,7 +716,7 @@ All 64 exports preserve 768 complete bodies/frames against pushed `90b1339`.
 Recording/replay and other WebGL bounds/device/pool/shader/paint controls, provider
 keys, retained graphs, font/checksum/ledger/Node metadata, actual production/
 aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-vector-geometry-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-vector-geometry-metadata-results.json).
 
 ## Accepted framebuffer bounds metadata checkpoint — 2026-10-08
 
@@ -740,7 +740,7 @@ frames against pushed `3f27971`. First focused/native attempts pass.
 Recording/replay, remaining device/pool/shader/paint controls, provider keys,
 retained graphs, font/checksum/pixel-view/ledger/Node metadata, actual production/
 aggregate admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-webgl-bounds-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-webgl-bounds-metadata-results.json).
 
 ## Accepted readback metadata checkpoint — 2026-10-08
 
@@ -762,7 +762,7 @@ preserve 768 complete encoded bodies/decoded frames against pushed `7ab58ce`.
 Remaining class/helper/ledger and returned pixel-view controls, recording/device/
 pool/shader/paint/provider/graph/font/Node metadata, complete production/aggregate
 admission, speed and full-gate acceptance remain pending.
-[Evidence](./composition-ce15-readback-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-readback-metadata-results.json).
 
 ## Accepted path metadata checkpoint — 2026-10-08
 
@@ -785,7 +785,7 @@ snapshots, 22 moving/blurred and ten stationary native frames pass. Original Web
 decoded frames against pushed `970ab69`. First compile's closure narrowing and
 missing fixture transforms were repaired; the failed attempt remains recorded.
 Production/aggregate admission, authentic speed and complete gate remain pending.
-[Evidence](./composition-ce15-path-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-path-metadata-results.json).
 
 ## Accepted paint-bound and replay metadata checkpoint — 2026-10-08
 
@@ -809,7 +809,7 @@ frames against pushed `13482c9`. Initial checks passed; final affected checks we
 rerun after explicit unmanaged Set cleanup. Remaining recording/Proxy/command/mark/
 group/snapshot/prepared clone/argument controls and shared runtime/Node/production
 admission, aggregate memory, authentic speed and full gate remain pending.
-[Evidence](./composition-ce15-paint-bounds-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-paint-bounds-metadata-results.json).
 
 ## Accepted recording-group metadata checkpoint — 2026-10-08
 
@@ -834,7 +834,7 @@ frames against pushed `ce72950`. First lint found unused copied fixture type/
 counter; removed before final checks. Recording command/mark/argument/clone/Proxy/
 snapshot and shared runtime/Node/production admission, aggregate memory, authentic
 speed and complete gate remain pending.
-[Evidence](./composition-ce15-groups-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-groups-metadata-results.json).
 
 ## Accepted recording command/mark/snapshot checkpoint — 2026-10-08
 
@@ -861,7 +861,7 @@ updated result-quota fixture that permitted production; repaired to the intended
 one-byte denial before final focused/native checks. Proxy/rest-call arguments/
 method wrappers/controller/common helper and remaining runtime/Node/production/
 aggregate/speed/full-gate admission remain pending.
-[Evidence](./composition-ce15-recording-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-recording-metadata-results.json).
 
 ## Accepted method call-input checkpoint — 2026-10-08
 
@@ -884,7 +884,7 @@ unchanged 1.5 maximum. All 64 exports retain 768 complete bodies/frames against
 pushed `3158c32`. Two lint failures are retained before passing compile3. Method
 wrappers, Proxy/handler/controller/common helpers and variable query results,
 remaining runtime/Node/production/aggregate admission, speed and full gate are
-pending. [Evidence](./composition-ce15-call-arguments-metadata-results.json).
+pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-call-arguments-metadata-results.json).
 
 ## Accepted recording controller/wrapper checkpoint — 2026-10-08
 
@@ -909,7 +909,7 @@ tests and provider fixtures pass. Glyph 1.424679× meets unchanged 1.5 maximum;
 64 exports preserve 768 complete bodies/frames against pushed `3d94d35`. Variable
 query-result/helper and remaining runtime/Node/production/aggregate admission,
 speed and full gate remain pending.
-[Evidence](./composition-ce15-recording-controls-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-recording-controls-metadata-results.json).
 
 ## Accepted device state/native surface checkpoint — 2026-10-08
 
@@ -934,7 +934,7 @@ tests and provider fixtures pass. Glyph 1.384365× meets unchanged 1.5 maximum;
 64 exports preserve 768 complete bodies/frames against pushed `0b73555`. Dynamic
 pool/shader/uniform/dirty/solid/clip/pass/read/swap metadata, helper/remaining runtime/
 Node/production/aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-device-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-device-metadata-results.json).
 
 ## Accepted GPU pool key/array checkpoint — 2026-10-08
 
@@ -958,7 +958,7 @@ fixtures pass. Glyph 1.427885× meets unchanged 1.5 maximum. All 64 exports pres
 768 complete bodies/frames against pushed `6ccd94c`. Shader/program/uniform/dirty/
 solid/clip/pass/read/swap metadata, helper/remaining runtime/Node/production/aggregate
 admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-pool-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-pool-metadata-results.json).
 
 ## Accepted GPU pass temporary checkpoint — 2026-10-08
 
@@ -979,7 +979,7 @@ meets unchanged 1.5 maximum. All 64 exports preserve 768 complete bodies/frames
 against pushed `6edb907`. Shader/program/compile/diagnostic/uniform-map/dirty/solid/
 clip/read/swap metadata, helper/remaining runtime/Node/production/aggregate
 admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-pass-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-pass-metadata-results.json).
 
 ## Accepted GPU row-view/swap checkpoint — 2026-10-08
 
@@ -1000,7 +1000,7 @@ meets unchanged 1.5 maximum. All 64 exports preserve 768 complete bodies/frames
 against pushed `c648f28`. Primary returned view, shader/program/uniform/dirty/solid/
 clip and helper/remaining runtime/Node/production/aggregate admission, speed and
 full gate remain pending.
-[Evidence](./composition-ce15-device-views-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-device-views-metadata-results.json).
 
 ## Accepted original dirty-screen Set checkpoint — 2026-10-08
 
@@ -1021,7 +1021,7 @@ and provider fixtures pass; glyph 1.460133× meets unchanged 1.5 maximum. All 64
 exports preserve 768 complete bodies/frames against pushed `d4a41d9`. Shader/program/
 solid/clip and helper/remaining runtime/Node/production/aggregate admission, speed
 and full gate remain pending.
-[Evidence](./composition-ce15-dirty-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-dirty-metadata-results.json).
 
 ## Accepted screen-clear color checkpoint — 2026-10-08
 
@@ -1044,7 +1044,7 @@ original WebGL, 69 typography tests and provider fixtures pass; glyph 1.417886×
 meets unchanged 1.5 maximum. All 64 exports preserve 768 complete bodies/frames
 against pushed `4f74360`. Shader/program/clip and helper/remaining runtime/Node/
 production/aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-solid-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-solid-metadata-results.json).
 
 ## Accepted clip-intersection checkpoint — 2026-10-08
 
@@ -1062,7 +1062,7 @@ native frames, native snapshots, original WebGL, 69 typography tests and provide
 pass; glyph 1.430669× meets unchanged 1.5 maximum. All 64 exports preserve 768
 complete bodies/frames against pushed `fc7999a`. Shader/helper/remaining runtime/
 Node/production/aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-clip-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-clip-metadata-results.json).
 
 ## Accepted device shader/program checkpoint — 2026-10-08
 
@@ -1091,7 +1091,7 @@ compile failures, zero denied log queries, original cache reuse and both final
 cleanup orders. All 64 exports preserve 768 complete bodies/frames against pushed
 `f02068d`. Other shader/helper/paint/runtime/Node/production/aggregate admission,
 speed and full gate remain pending.
-[Evidence](./composition-ce15-program-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-program-metadata-results.json).
 
 ## Accepted paint metadata checkpoint — 2026-10-08
 
@@ -1111,7 +1111,7 @@ probes, original WebGL, 69 typography tests/providers pass; glyph 1.430645× mee
 unchanged 1.5 maximum. All 64 exports preserve 768 complete bodies/frames against
 pushed `201449e`. Other shader/effect/cache/controller/helper/runtime/Node/production/
 aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-paint-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-paint-metadata-results.json).
 
 ## Accepted Gaussian kernel/rescale checkpoint — 2026-10-08
 
@@ -1134,7 +1134,7 @@ checks/providers pass; glyph 1.433007× meets unchanged 1.5 maximum. All 64
 exports preserve 768 complete bodies/frames against pushed `ae1cbf9`. Box-plan/global
 shader caches, remaining effect/image/depth/controller/helper/runtime/Node/production/
 aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-blur-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-blur-metadata-results.json).
 
 ## Accepted box-blur pass metadata checkpoint — 2026-10-08
 
@@ -1156,7 +1156,7 @@ Type/new rejection-fixture failures and first glyph timing 1.52× are retained i
 evidence; affected typography rerun passes unchanged policy. Original global
 box-plan/sum-shader caches, effect/image/depth/controller/helper/runtime/Node data,
 production/aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-box-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-box-metadata-results.json).
 
 ## Accepted managed box-plan/sum-shader cache checkpoint — 2026-10-08
 
@@ -1183,7 +1183,7 @@ match pushed `544abbf`. Test receiver/record/tie-fixture failures and rejected a
 lifetime remain in evidence; native disposal was repaired and independently checked.
 Common bootstrap/registry/helper/lease/ledger controls, effects/images/depth/
 controllers/providers/graph/font/Node and production/aggregate admission, speed
-and full gate remain pending. [Evidence](./composition-ce15-box-cache-metadata-results.json).
+and full gate remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-box-cache-metadata-results.json).
 
 ## Accepted Gaussian fallback data checkpoint — 2026-10-08
 
@@ -1204,7 +1204,7 @@ WebGL/providers and 69 typography tests pass; glyph 1.430645× meets unchanged
 1.5 maximum. All 64 exports / 768 bodies/frames match pushed `6a9e0ce`. Other effect/
 image/depth/controller/provider/graph/font/common helper/registry/ledger/Node and
 production/aggregate admission, speed and full gate remain pending.
-[Evidence](./composition-ce15-gaussian-fallback-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gaussian-fallback-metadata-results.json).
 
 ## Accepted seeded particle/consumer metadata checkpoint — 2026-10-08
 
@@ -1229,7 +1229,7 @@ WebGL/providers and 69 typography tests pass; glyph 1.468647× meets unchanged
 binding failure is retained. Caller CSS/effect records and remaining effect/image/
 depth/controller/provider/graph/font/common helper/registry/ledger/Node, production/
 aggregate admission, speed/full gate remain pending.
-[Evidence](./composition-ce15-particles-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-particles-metadata-results.json).
 
 ## Accepted effect paint/replace metadata checkpoint — 2026-10-08
 
@@ -1250,7 +1250,7 @@ bodies/frames match pushed `ebeb0f7`. Private verification path omission in atte
 1 is retained as incomplete; corrected attempt 2 includes both prior particles and
 new paint tests. Remaining caller effects/images/depth/controllers/provider/graph/
 font/common helper/registry/ledger/Node, production/aggregate admission, speed/full
-gate remain pending. [Evidence](./composition-ce15-effect-paint-metadata-results.json).
+gate remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-effect-paint-metadata-results.json).
 
 ## Accepted built-in effect metadata checkpoint — 2026-10-08
 
@@ -1272,7 +1272,7 @@ snapshots, prior native probes, WebGL/providers and 69 typography tests pass; gl
 pushed `dd4ec7b`. Strict fixture type and double-spy failures are retained. Remaining
 plugin/effect controllers/images/depth/provider/graph/font/checksum/common helper/
 registry/ledger/Node, production/aggregate admission, speed/full gate remain pending.
-[Evidence](./composition-ce15-builtins-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-builtins-metadata-results.json).
 
 ## Accepted depth mesh metadata checkpoint — 2026-10-08
 
@@ -1295,7 +1295,7 @@ uses original seven-round median and unchanged 1.5 maximum. Existing second-pixe
 native pixels/timing remain unchanged. Dedicated depth programs/controllers/cache/
 state, PNG/other controllers/provider/graph/font/common helper/registry/ledger/Node,
 production/aggregate admission, speed/full gate remain pending.
-[Evidence](./composition-ce15-depth-grid-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-grid-metadata-results.json).
 
 ## Accepted PNG source-cache metadata checkpoint — 2026-10-08
 
@@ -1318,7 +1318,7 @@ prior native probes, WebGL/providers and 69 typography tests pass; glyph
 pushed `3a90483`. PNG draw/placement/coordinate controls, dedicated depth programs/
 controllers/cache/state, other controllers/provider/graph/font/common helper/registry/
 ledger/Node, production/aggregate admission, speed/full gate remain pending.
-[Evidence](./composition-ce15-png-source-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-png-source-metadata-results.json).
 
 ## Accepted PNG draw/coordinate metadata checkpoint — 2026-10-08
 
@@ -1339,7 +1339,7 @@ glyph 1.328205× meets unchanged 1.5 maximum. All 64 exports / 768 bodies/frames
 match pushed `960a433`. Class/caller factories, dedicated depth program/controller/
 cache/state, effects/plugins/provider/graph/font/common helper/registry/ledger/Node,
 production/aggregate admission, speed/full gate remain pending.
-[Evidence](./composition-ce15-png-draw-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-png-draw-metadata-results.json).
 
 ## Accepted depth texture-cache metadata checkpoint — 2026-10-08
 
@@ -1360,7 +1360,7 @@ glyph 1.392188× meets unchanged 1.5 maximum. All 64 exports / 768 bodies/frames
 match pushed `0b9fc54`. Class/caller factories, dedicated depth program/locations/
 renderer text/multisample/draw state, effects/plugins/provider/graph/font/common
 helper/registry/ledger/Node, production/aggregate admission, speed/full gate pending.
-[Evidence](./composition-ce15-depth-texture-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-texture-metadata-results.json).
 
 ## Accepted retained depth multisample control checkpoint — 2026-10-08
 
@@ -1380,7 +1380,7 @@ glyph 1.426357× meets unchanged 1.5 maximum. All 64 exports / 768 bodies/frames
 match pushed `311c4cf`. Native sampling-query backing/Array.from payload, class/
 caller factories, depth program/locations/renderer text/draw, effects/plugins/
 provider/graph/font/common/registry/ledger/Node, production/aggregate and final gates
-remain pending. [Evidence](./composition-ce15-depth-multisample-metadata-results.json).
+remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-multisample-metadata-results.json).
 
 ## Accepted depth uniform-cache metadata checkpoint — 2026-10-08
 
@@ -1401,7 +1401,7 @@ fixtures include the new 1536 header while retaining their exact producer quota
 cuts and pixel/native checks. Class/caller, sampling-query backing/Array.from,
 depth program/renderer text/draw, effects/plugins/provider/graph/font/common/
 registry/ledger/Node, production/aggregate and final gates remain pending.
-[Evidence](./composition-ce15-depth-uniform-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-uniform-metadata-results.json).
 
 ## Accepted depth draw metadata checkpoint — 2026-10-08
 
@@ -1422,7 +1422,7 @@ tests pass; glyph 1.409524× meets unchanged 1.5 maximum. All 64 exports / 768
 bodies/frames match pushed `6db615c`. Class/caller, sampling-query backing/Array.from,
 depth program/shader/renderer text/diagnostics, effects/plugins/provider/graph/font/
 common/registry/ledger/Node, production/aggregate and final gates remain pending.
-[Evidence](./composition-ce15-depth-draw-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-draw-metadata-results.json).
 
 ## Accepted depth renderer/diagnostic text checkpoint — 2026-10-08
 
@@ -1445,7 +1445,7 @@ to 2\*2^29+128 KiB; original 16 MiB pixels/native sizes/protected source/root/PN
 quotas remain unchanged. Class/caller/program/shader/native controls, sampling query
 payload, effects/provider/graph/font/common/registry/ledger/Node, production/
 aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-depth-text-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-text-metadata-results.json).
 
 ## Accepted depth initialization/native control checkpoint — 2026-10-08
 
@@ -1467,7 +1467,7 @@ match `83e99b8`. Incomplete attempt 3 omitted prior text tests and is retained a
 unaccepted; final attempt 4 includes every prior suite. Class/caller factories,
 sampling query payload, effects/provider/graph/font/common/registry/ledger/Node,
 production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-depth-native-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-native-metadata-results.json).
 
 ## Accepted effect callback control checkpoint — 2026-10-08
 
@@ -1490,7 +1490,7 @@ complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers and
 complete original GPU/Canvas native traces stay exact (14/16 calls). All 64 exports /
 768 bodies/frames match `6bbf7eb`. Remaining factory/kernel/provider/graph/font/
 common/registry/ledger/Node, production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-effect-controls-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-effect-controls-metadata-results.json).
 
 ## Accepted shadow Gaussian kernel checkpoint — 2026-10-08
 
@@ -1511,7 +1511,7 @@ complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers and
 64 exports / 768 bodies/frames match `695a815`. Other shadow working/per-pixel/
 view/shader/native/cache/registry, remaining factories/provider/graph/font/common/
 ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-shadow-kernel-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-kernel-metadata-results.json).
 
 ## Accepted GPU shadow working checkpoint — 2026-10-08
 
@@ -1533,7 +1533,7 @@ stay exact, with prior four GPU/Canvas and seven Gaussian traces rerun. All
 64 exports / 768 bodies/frames match `9459a4f`. Canvas shadow working/per-pixel/
 view/native, cache/registry, remaining factories/provider/graph/font/common/ledger/
 Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-shadow-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-gpu-metadata-results.json).
 
 ## Accepted Canvas shadow working checkpoint — 2026-10-08
 
@@ -1555,7 +1555,7 @@ WebGL/providers and 69 typography tests pass; glyph 1.434650× meets unchanged
 stay exact, with prior Gaussian/GPU traces rerun. All 64 exports / 768 bodies/frames
 match `7e22ec9`. Remaining helper/effect/cache/registry/class/caller/sampling/provider/
 graph/font/common/ledger/Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-shadow-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-canvas-metadata-results.json).
 
 ## Accepted standalone shadow helper checkpoint — 2026-10-08
 
@@ -1576,7 +1576,7 @@ and 16 original complete blur masks match active/inactive scopes. Complete audit
 1.395023× meets unchanged 1.5 maximum. Attempt 1 lint failure retained; attempt 2
 accepted. Default sampler/cache/registry/error/class/caller/depth sampling/provider/
 graph/font/common/ledger/Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-shadow-helpers-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-helpers-metadata-results.json).
 
 ## Accepted default sampler result checkpoint — 2026-10-08
 
@@ -1596,7 +1596,7 @@ providers, 69 typography and 64 exports / 768 prior-exact encoded bodies and dec
 frames pass. Glyph 1.361893× meets unchanged 1.5 maximum. Remaining supplied-output/
 transform/effect/cache/registry/error/class/caller/depth sampling/provider/graph/font/
 common/ledger/Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-sampler-default-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-sampler-default-metadata-results.json).
 
 ## Accepted sampled-blur GPU work checkpoint — 2026-10-08
 
@@ -1617,7 +1617,7 @@ native probes, WebGL/providers, 69 typography and 64 prior-exact exports / 768 b
 frames pass; glyph 1.401351× meets unchanged 1.5 maximum. Remaining Canvas/helper/
 effect/cache/registry/class/caller/depth sampling/provider/graph/font/common/ledger/
 Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-sampled-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-sampled-gpu-metadata-results.json).
 
 ## Accepted sampled-blur Canvas work checkpoint — 2026-10-08
 
@@ -1640,7 +1640,7 @@ Complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.434383× meets unchanged 1.5 maximum. Remaining helper/other sampling/effect/cache/
 registry/class/caller/depth sampling/provider/graph/font/common/ledger/Node and
 production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-sampled-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-sampled-canvas-metadata-results.json).
 
 ## Accepted standalone transform result checkpoint — 2026-10-08
 
@@ -1663,7 +1663,7 @@ accepted. Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.422481× meets unchanged 1.5 maximum. Remaining other sampling/effect/cache/
 registry/class/caller/depth sampling/provider/graph/font/common/ledger/Node and
 production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-transform-results-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-transform-results-metadata-results.json).
 
 ## Accepted map-effect GPU work checkpoint — 2026-10-08
 
@@ -1686,7 +1686,7 @@ hashes. Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.361355× meets unchanged 1.5 maximum. Remaining map Canvas/helpers/other effects/
 cache/registry/class/caller/depth sampling/provider/graph/font/common/ledger/Node and
 production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-map-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-map-gpu-metadata-results.json).
 
 ## Accepted map-effect Canvas work checkpoint — 2026-10-08
 
@@ -1711,7 +1711,7 @@ WebGL/providers, 69 typography and 64 prior-exact exports / 768 bodies/frames pa
 glyph 1.500000× meets unchanged 1.5 maximum. Remaining standalone helpers/other
 effects/cache/registry/class/caller/depth sampling/provider/graph/font/common/ledger/
 Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-map-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-map-canvas-metadata-results.json).
 
 ## Accepted standalone map-channel work checkpoint — 2026-10-08
 
@@ -1730,7 +1730,7 @@ fixture attempts remain recorded; final attempt 4 accepted. Audit 144/8,000,
 exports / 768 bodies/frames pass; glyph 1.408163× meets unchanged 1.5 maximum.
 Other helpers/effects/cache/registry/class/caller/depth sampling/provider/graph/font/
 common/ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-map-channel-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-map-channel-metadata-results.json).
 
 ## Accepted warp GPU mapping work checkpoint — 2026-10-08
 
@@ -1751,7 +1751,7 @@ Complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.382883× meets unchanged 1.5 maximum. Canvas/standalone mapping/helpers/other
 effects/cache/registry/error/class/depth sampling/provider/graph/font/common/ledger/
 Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-warp-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-gpu-metadata-results.json).
 
 ## Accepted warp Canvas mapping work checkpoint — 2026-10-08
 
@@ -1772,7 +1772,7 @@ import lint failure retained; final attempt 2 accepted. Complete audit 144/8,000
 exports / 768 bodies/frames pass; glyph 1.390805× meets unchanged 1.5 maximum.
 Standalone mappings/helpers/other effects/cache/registry/error/class/depth sampling/
 provider/graph/font/common/ledger/Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-warp-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-canvas-metadata-results.json).
 
 ## Accepted radial GPU factor work checkpoint — 2026-10-08
 
@@ -1794,7 +1794,7 @@ hashes; full-size export/aggregate matrix remains pending. Complete audit 144/8,
 exports / 768 bodies/frames pass; glyph 1.247944× meets unchanged 1.5 maximum.
 Canvas/standalone controls/helpers/other effects/cache/registry/error/class/depth
 sampling/provider/graph/font/common/ledger/Node and production/final gates pending.
-[Evidence](./composition-ce15-radial-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-gpu-metadata-results.json).
 
 ## Accepted radial Canvas factor work checkpoint — 2026-10-08
 
@@ -1815,7 +1815,7 @@ Complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.461759× meets unchanged 1.5 maximum. Standalone controls/point/table results,
 other effects/cache/registry/error/class/depth sampling/provider/graph/font/common/
 ledger/Node and production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-radial-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-canvas-metadata-results.json).
 
 ## Accepted standalone radial point result checkpoint — 2026-10-08
 
@@ -1834,7 +1834,7 @@ Complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.413165× meets unchanged 1.5 maximum. Standalone radial controls/table and warp
 mapping, other effects/cache/registry/error/class/depth sampling/provider/graph/font/
 common/ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-radial-point-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-point-metadata-results.json).
 
 ## Standalone radial control implementation checkpoint — 2026-10-08
 
@@ -1857,7 +1857,7 @@ Affected repeat remains pending after an observed external owner browser workloa
 causality is not established. No timing/threshold/profile change or acceptance claim. Standalone encoded table/warp mapping,
 other effects/cache/registry/error/class/depth sampling/provider/graph/font/common/
 ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-radial-controls-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-controls-metadata-results.json).
 
 ## Accepted standalone radial encoded view checkpoint — 2026-10-08
 
@@ -1882,7 +1882,7 @@ protocol, oracle or code adjustment. Final milestone full gate remains pending.
 
 Standalone warp mapping/point, other effects/cache/registry/error/class/depth sampling/
 provider/graph/font/common/ledger/Node, production/aggregate/speed/final gates pending.
-[Evidence](./composition-ce15-radial-bytes-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-bytes-metadata-results.json).
 
 ## Accepted standalone warp mapping result checkpoint — 2026-10-08
 
@@ -1904,7 +1904,7 @@ Complete audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers,
 1.382429× meets unchanged 1.5 maximum. Later point results, other effects/cache/
 registry/error/class/depth sampling/provider/graph/font/common/ledger/Node and
 production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-warp-mapping-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-mapping-metadata-results.json).
 
 ## Accepted late standalone warp point results checkpoint — 2026-10-08
 
@@ -1929,7 +1929,7 @@ depth sampling/provider/graph/font/common/ledger/Node, production/aggregate/spee
 final gates remain pending. Prior glyph timing displayed 1.57× and failed; workload
 snapshot, failed reports and affected successful repeat are retained without
 threshold/protocol/code adjustment or a claimed cause.
-[Evidence](./composition-ce15-warp-points-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-points-metadata-results.json).
 
 ## Accepted stylize GPU callback metadata checkpoint — 2026-10-08
 
@@ -1949,7 +1949,7 @@ typography tests and 64 prior-exact exports / 768 bodies/frames pass; glyph
 1.410180× meets unchanged 1.5 maximum. Stylize Canvas/default offset, other effects/
 cache/registry/error/class/depth sampling/provider/graph/font/common/ledger/Node,
 production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-stylize-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-stylize-gpu-metadata-results.json).
 
 ## Accepted stylize Canvas callback metadata checkpoint — 2026-10-08
 
@@ -1972,7 +1972,7 @@ providers, 69 typography tests and 64 prior-exact exports / 768 bodies/frames pa
 glyph 1.357456× meets unchanged 1.5 maximum. Standalone offset, other effects/cache/
 registry/error/class/depth sampling/provider/graph/font/common/ledger/Node and
 production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-stylize-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-stylize-canvas-metadata-results.json).
 
 ## Accepted standalone chromatic offset result checkpoint — 2026-10-08
 
@@ -1992,7 +1992,7 @@ Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers, 69 typography
 and 64 prior-exact exports / 768 bodies/frames pass; glyph 1.422721× meets unchanged
 1.5 maximum. Other effects/cache/registry/error/class/depth sampling/provider/graph/
 font/common/ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-stylize-offset-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-stylize-offset-metadata-results.json).
 
 ## Accepted noise GPU callback metadata checkpoint — 2026-10-08
 
@@ -2012,7 +2012,7 @@ tests and 64 prior-exact exports / 768 bodies/frames pass; glyph 1.415045× meet
 unchanged 1.5 maximum. Noise Canvas/default helpers, other effects/cache/registry/
 error/class/depth sampling/provider/graph/font/common/ledger/Node and production/
 aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-noise-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-gpu-metadata-results.json).
 
 ## Accepted noise Canvas callback metadata checkpoint — 2026-10-08
 
@@ -2034,7 +2034,7 @@ native probes, WebGL/providers, 69 typography tests and 64 prior-exact exports /
 bodies/frames pass; glyph 1.458716× meets unchanged 1.5 maximum. Standalone noise
 helpers, other effects/cache/registry/error/class/depth sampling/provider/graph/font/
 common/ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-noise-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-canvas-metadata-results.json).
 
 ## Accepted standalone noise-controls metadata checkpoint — 2026-10-08
 
@@ -2057,7 +2057,7 @@ and 64 prior-exact exports / 768 bodies/frames pass; glyph 1.470339× meets unch
 1.5 maximum. Uniform/field/color helpers, other effects/cache/registry/error/class/
 depth sampling/provider/graph/font/common/ledger/Node and production/aggregate/speed/
 final gates remain pending.
-[Evidence](./composition-ce15-noise-controls-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-controls-metadata-results.json).
 
 ## Accepted standalone noise-uniform metadata checkpoint — 2026-10-08
 
@@ -2078,7 +2078,7 @@ newly owned uniforms after their unchanged frozen assertions. Audit 144/8,000,
 exact exports / 768 bodies/frames pass; glyph 1.368082× meets unchanged 1.5 maximum.
 Field/color helpers, other effects/cache/registry/error/class/depth sampling/provider/
 graph/font/common/ledger/Node and production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-noise-uniforms-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-uniforms-metadata-results.json).
 
 ## Accepted standalone noise-field metadata checkpoint — 2026-10-08
 
@@ -2099,7 +2099,7 @@ Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers, 69 typography
 and 64 prior-exact exports / 768 bodies/frames pass; glyph 1.407681× meets unchanged
 1.5 maximum. Color helper, other effects/cache/registry/error/class/depth sampling/
 provider/graph/font/common/ledger/Node and production/aggregate/speed/final gates
-remain pending. [Evidence](./composition-ce15-noise-field-metadata-results.json).
+remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-field-metadata-results.json).
 
 ## Accepted standalone native noise-color metadata checkpoint — 2026-10-08
 
@@ -2125,7 +2125,7 @@ and 64 prior-exact exports / 768 bodies/frames pass; glyph 1.410120× meets unch
 invocation, exceeding eventual 8-GiB quotas. Arbitrary map/species intermediates still
 need ownership contracts. Other effects/cache/class/provider/common/ledger/Node and
 production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-noise-color-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-color-metadata-results.json).
 
 ## Accepted standalone gradient-control metadata checkpoint — 2026-10-08
 
@@ -2150,7 +2150,7 @@ rerun. Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers, 69 typ
 tests and 64 prior-exact exports / 768 bodies/frames pass; glyph 1.439883× meets
 unchanged 1.5 maximum. Gradient uniforms/tables/cache and other color callback arrays/
 stores, arbitrary borrowed factories, common/Node and production/aggregate/speed/final
-gates remain pending. [Evidence](./composition-ce15-gradient-controls-metadata-results.json).
+gates remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gradient-controls-metadata-results.json).
 
 ## Accepted standalone gradient-uniform metadata checkpoint — 2026-10-08
 
@@ -2174,7 +2174,7 @@ hashes; all 835 prior tests including 46 full native color callbacks rerun. Audi
 64 prior-exact exports / 768 bodies/frames pass; glyph 1.304455× meets unchanged
 1.5 maximum. Gradient tables/cache, remaining color callbacks/stores, arbitrary
 borrowed factories, common/Node, aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-gradient-uniforms-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gradient-uniforms-metadata-results.json).
 
 ## Accepted gradient-table cache/key/view metadata checkpoint — 2026-10-08
 
@@ -2201,7 +2201,7 @@ Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers, 69 typography
 64 prior-exact exports / 768 bodies/frames pass; glyph 1.440780× meets unchanged
 1.5 maximum. Broader color callbacks/stores, arbitrary borrowed factories, module
 bootstrap/common/Node, production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-gradient-table-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gradient-table-metadata-results.json).
 
 ## Accepted standalone color-pixel metadata checkpoint — 2026-10-08
 
@@ -2227,7 +2227,7 @@ Audit 144/8,000, 96 RPC snapshots, native probes, WebGL/providers, 69 typography
 64 prior-exact exports / 768 bodies/frames pass; glyph 1.414894× meets unchanged
 1.5 maximum. Broader callback/store/registry work, arbitrary borrowed methods/species,
 common/Node, production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-color-pixel-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-pixel-metadata-results.json).
 
 ## Accepted selected GPU color metadata checkpoint — 2026-10-08
 
@@ -2254,7 +2254,7 @@ Arbitrary facade ownKeys key-list capacity still needs admission before its nati
 producer; captured/cleared refs do not establish its byte bound. Canvas callbacks,
 kernel/shader/registry, arbitrary borrowed methods/species, common/Node, production/
 aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-color-gpu-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-gpu-metadata-results.json).
 
 ## Accepted selected Canvas color metadata checkpoint — 2026-10-08
 
@@ -2280,7 +2280,7 @@ freezing new input traces; preserve original ctx/width/height order and all nati
 
 GPU ownKeys capacity, kernel/shader/registry, arbitrary borrowed methods/species/
 identity contracts, common/Node, production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-color-canvas-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-canvas-metadata-results.json).
 
 ## Accepted common memory/native retirement checkpoint — 2026-10-08
 
@@ -2308,7 +2308,7 @@ the affected checks with unchanged source, threshold and original pixel evidence
 
 Generic allocation/identity/adoption cleanup, lease/ledger/control bootstrap, color key-list/
 kernel/registry and other backend/class/provider/font/Node/production/aggregate/speed/final
-gates remain pending. [Evidence](./composition-ce15-memory-retirement-results.json).
+gates remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-memory-retirement-results.json).
 
 ## Accepted generic/native allocation failure checkpoint — 2026-10-08
 
@@ -2334,7 +2334,7 @@ prior-exact exports / 768 bodies/frames pass; glyph 1.395620× stays within 1.5.
 Foreign-allocator/opaque/shared/fake product identity contracts, native class/accessor and
 common control/ledger bootstrap, color key-list/kernel/registry, backend/caller/font/
 provider/Node/production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-allocation-failure-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-allocation-failure-results.json).
 
 ## Accepted selected fixed color-kernel metadata checkpoint — 2026-10-08
 
@@ -2363,7 +2363,7 @@ Kernel state holds do not prove GPU/Canvas work or independently owned image/cur
 gradient/control/table/backend lifetimes. These, common metadata producer handoff,
 escaped immutable wrapper/closure/global/bootstrap ownership, params ownKeys capacity,
 provider/font/Node/production/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-color-kernel-metadata-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-kernel-metadata-results.json).
 
 ## Accepted common metadata factory/registry lifetime checkpoint — 2026-10-08
 
@@ -2392,7 +2392,7 @@ unregistered foreign ownership and arbitrary replaced intrinsics remain pending.
 The helper hold ends at return; callback parent/curve/image/gradient/control/table/
 key/cache native-consumer lifetimes remain separate work. Production admission,
 bootstrap/params/provider/font/Node/aggregate/speed/final gates remain pending.
-[Evidence](./composition-ce15-metadata-factory-lifetime-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-metadata-factory-lifetime-results.json).
 
 ## Accepted GPU non-gradient callback dependency lifetime — 2026-10-08
 
@@ -2428,7 +2428,7 @@ pending.
 Gradient combined/control/uniform/table/cache/entry/key/backing, Canvas/image,
 borrowed params/values, backend/input/output/device, arbitrary replaced intrinsic/
 foreign products and bootstrap/provider/font/Node/production/aggregate/speed/final
-gates remain pending. [Evidence](./composition-ce15-color-gpu-lifetime-results.json).
+gates remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-gpu-lifetime-results.json).
 
 ## Accepted Canvas non-gradient callback dependency lifetime — 2026-10-08
 
@@ -2454,7 +2454,7 @@ failures are retained alongside the passing reruns.
 Gradient/table dependencies, borrowed params, backend/input/output/device and broader
 production admission remain pending. These focused checks are not the final CE15
 gate or two-minute speed proof.
-[Evidence](./composition-ce15-color-canvas-lifetime-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-canvas-lifetime-results.json).
 
 ## Completion checkpoint — 2026-10-08
 
@@ -2483,7 +2483,7 @@ closures invalidate reuse. Exact baseline comparisons cover both cases.
 311 focused tests and static checks pass, as do 36 dependency-sensitive exports,
 105 format/rate/audio exports and 8 production result-memory exports. The full-area
 matrix, isolated 120-second speed comparison and full gate remain pending.
-[Evidence](./composition-ce15-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ## Final code checkpoint — 2026-10-09
 
@@ -2504,7 +2504,7 @@ analysis is memoized. All 21 focused units and 72 Canvas/WebGL dependency export
 pass, including actual once-global prefix painting. The preceding regression
 chain passes all 28 format cases, expanded parallel/native/cache checks, 24 live
 failures and four legacy WebGL fixtures. Detailed checkpoint evidence and logs
-are in [completion results](./composition-ce15-completion-results.json).
+are in [completion results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ## Native loader checkpoint — 2026-10-09
 
@@ -2562,7 +2562,7 @@ The required format, alpha, parallel-boundary, cancellation and frozen-baseline
 checks pass in the complete gate. Full-area smoke checks also pass on this code.
 
 All CE15 requirements and final acceptance are complete. PR #49 contains the
-implementation and [checkpoint-specific evidence](./composition-ce15-completion-results.json).
+implementation and [checkpoint-specific evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 GitHub Actions remain disabled. CE14 follows this checkpoint on a separate branch under the expanded goal.
 CE5-X/Q9, CE6-P and separate owner work remain outside scope. No PR is merged.
 
@@ -2579,7 +2579,7 @@ across both backends and one/four/repeated workers. All 144 existing surface cas
 8,000 frame checks, 101 focused units, eight typography fixtures and all eight frozen
 typography items / 1,309 frames pass. Glyph ratio is 1.395806× under the unchanged 1.5×
 assertion. Build, scoped lint and package boundaries pass. Test broker/decoder
-corrections and complete local evidence are in [review repair results](./pr-49-review-fix-results.json).
+corrections and complete local evidence are in [review repair results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-review-fix-results.json).
 
 The second repair uses the mixer's `compositionPcmBoundary` rule in Lab's
 prepared-master validation. The three new valid-master unit cases at 7, 29 and
@@ -2604,7 +2604,7 @@ untouched, and GitHub Actions remain prohibited.
 
 Three P2 findings are posted inline on `2cd76eca`; each repair has its own
 commit. Evidence is in [second review
-results](./pr-49-second-review-fix-results.json). These are scoped follow-ups;
+results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-second-review-fix-results.json). These are scoped follow-ups;
 no full repository gate is run or claimed.
 
 The shared store returns a typed capacity denial only for opted-in glyph tints.

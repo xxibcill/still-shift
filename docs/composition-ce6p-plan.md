@@ -47,10 +47,10 @@ forward/reverse/random seeking, repeated-export identity and pinned SwiftShader
 policy. Hardware preview must still agree with pinned export. Separate preview
 and export budgets with environment fingerprints and warm/cold methods.
 
-Prior evidence: [performance slices](./composition-ce6-performance-results.json),
+Prior evidence: [performance slices](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json),
 [feasibility report](./composition-ce4b-feasibility.md),
-[feasibility results](./composition-ce4b-feasibility-results.json),
-[CE7 exposure costs](./composition-ce7-results.json).
+[feasibility results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4b-feasibility-results.json),
+[CE7 exposure costs](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json).
 Do not repeat the rejected scratch readback, framebuffer, PBO, skipped-clear,
 unspecialized blur or upload-variant experiments.
 
@@ -177,7 +177,7 @@ It has not run any matrix yet.
 
 The independent pinned fusion-only bracket completes all four sessions without
 observed contention; source refs/hashes and raw cold/warm preview/export samples
-are committed in [exposure evidence](./composition-ce6p-exposure-brackets.json).
+are committed in [exposure evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json).
 At two shutter samples, mean export session medians improve from 15.85 ms to
 14.25 ms (1.112×); both candidate medians are below both baseline medians.
 Baseline bookend drift is 1.058× and Canvas control changes by 1.012×. Higher-count
@@ -247,7 +247,7 @@ is established; RAF intervals remain about 8.3 ms. Retain the candidate for its
 pinned benefits and existing exactness, rather than claiming all workloads improve.
 
 All four valid raw brackets and descriptive analyses are committed in
-[exposure evidence](./composition-ce6p-exposure-brackets.json). Count one remains
+[exposure evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json). Count one remains
 below the native 2× target on both profiles; this exposure fixture's counts 2–64
 exceed 2×, without proving the broader native target. Strict family audits still
 follow unchanged. Renderer/runtime remains fixed at `7a797a9`; its passing full
@@ -284,7 +284,7 @@ overlap/echo/matte case; the control has zero legacy delta. Candidate source has
 match the measured brackets. These four gaps are inherited; fixture tiers and
 CE6-P correctness acceptance remain unchanged and unachieved.
 
-[Family evidence](./composition-ce6p-family-audit.json) retains every case, timing,
+[Family evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-family-audit.json) retains every case, timing,
 failure, original-case disposition, export record, workload observation, source
 hash and the executed diagnostic source. Runtime stays at reviewed `7a797a9`; the
 already-passed full gate is not duplicated. The owner-authorized quiet window was
@@ -301,5 +301,5 @@ environment bookend drift limits those comparisons. The native diagnostic
 rejects paint/copy removal alone: owned reads remain above the observed Canvas
 half-budget on both profiles. No original strict pinned timing closure is claimed.
 The final full local gate and unchanged strict audits remain required.
-[Decisions and controls](./composition-ce6p-cost-results.json),
+[Decisions and controls](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json),
 [execution record](./composition-ce6p-resolution-plan.md#quiet-window-cost-decisions--2026-10-06).

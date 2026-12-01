@@ -6,9 +6,9 @@ Explicit `mechanism-scene-3` preparation, verified binary admission, shared-worl
 composition preview, authenticated normal/mixed exports and isolated installed
 source3 execution are implemented and have source-bound software evidence.
 Original source1/source2 parsers remain strict. The sections below retain their
-staged history; use [normal export](./mechanism-shorts-ms2-output3-export-results.json),
-[mixed export](./mechanism-shorts-ms2-output3-mixed-results.json) and
-[installed source3](./mechanism-shorts-ms2-installed-source3-results.json) records
+staged history; use [normal export](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-export-results.json),
+[mixed export](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-mixed-results.json) and
+[installed source3](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-installed-source3-results.json) records
 for those completed software scopes. Whole imported-world design/material/hardware
 appearance, supported-family/pilot review and current MS3 final package gates
 remain separate.
@@ -136,9 +136,9 @@ fixture retains 18 frames across all six minification filters, both magnificatio
 modes, every wrap mode and a 300×257 tiled NPOT case. It rejects 10 actual corruption/
 quota faults and verifies 28 restorations with deliberately foreign PBO/pixel-store
 state. Failed quota admission creates zero reference textures. Each case retains
-zero verifier owners after disposal. [Mip results](./mechanism-shorts-ms2-pbr-mip-results.json)
+zero verifier owners after disposal. [Mip results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-mip-results.json)
 record the current pass and all preceding typing/format failures.
-[MS2 results](./mechanism-shorts-ms2-results.json) retain all staged inputs,
+[MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json) retain all staged inputs,
 expected reds, compiler/lint failures and the failed valid-stride browser run;
 that run's unavailable terminal receipt is not reconstructed.
 
@@ -213,7 +213,7 @@ reverse and restored captures. It compares actual GPU model-view/projection
 uniforms against independent camera/pose math, checks the PBR draw resources and
 rejects a seeded incorrect world pose. Literal pivot/anchor references and repeated
 pixel hashes constrain this diagnostic. It is not a human appearance review.
-Detailed staged receipts are in [source3 world results](./mechanism-shorts-ms2-pbr-world-results.json).
+Detailed staged receipts are in [source3 world results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-world-results.json).
 
 ## Source3 composition preview
 
@@ -256,7 +256,7 @@ validation remains a separate proof boundary.
 Explicit source3 export requests now use execution3 and normal dispatch below.
 Installed proof, whole-world
 accounting and bounded source JSON admission remain required. The importer
-criterion stays unchecked. [Staged results](./mechanism-shorts-ms2-pbr-composition-results.json)
+criterion stays unchecked. [Staged results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-composition-results.json)
 retain every failed run, lost terminal receipt and strict aggregate timeout.
 
 ## Standalone source3 observations
@@ -291,7 +291,7 @@ below; installed consumer proof remains pending. Original frame1/frame2/output2 
 The scoped allocator proof covers observation copies, metadata and hashing;
 world/PMREM/source JSON/body and aggregate multi-pass admission are still separate.
 
-The [retained observation results](./mechanism-shorts-ms2-pbr-observation-results.json)
+The [retained observation results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-observation-results.json)
 include actual repeated/reverse/hidden/outside frames, queued captures, corruption
 and lifecycle controls, failed runs and current source identities.
 
@@ -317,7 +317,7 @@ and are frozen. Metadata ownership lasts until the next begin, abort or disposal
 The collector is now wired into composition rendering through conservative
 capacity admission and explicit asynchronous runtime hooks described below.
 Authenticated transport/export now uses explicit protocol3 below; installed
-proof remains pending. [Collector results](./mechanism-shorts-ms2-output3-collector-results.json)
+proof remains pending. [Collector results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-collector-results.json)
 retain mixed completion, byte/pass admission, original protocol rejection and
 lifecycle tests, staged failures and existing native2 composition/export checks.
 
@@ -335,7 +335,7 @@ finite-number upper bound is a sizing device and never measured evidence.
 Fresh standalone actual GPU receipts, including hidden/outside-frustum cases,
 produce 2,512–10,133B output3 packets inside 28,165B capacity, with zero collector
 owners after disposal. These diagnostic envelopes do not prove authenticated
-execution identity or composition rendering. [Capacity results](./mechanism-shorts-ms2-output3-capacity-results.json)
+execution identity or composition rendering. [Capacity results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-capacity-results.json)
 retain invalid new fixtures, type failures, the original strict aggregate timeout
 and the unchanged default-worker unit/Node/browser continuation. Later composition
 integration and compositor-owned world-artwork admission are documented below.
@@ -366,7 +366,7 @@ and exact collected/uncollected pixels. The allocator covers the added Scene,
 artwork resources, observation copies and collector metadata; complete world,
 source/body and replay budgets remain separate unfinished requirements.
 
-[Composition results](./mechanism-shorts-ms2-output3-composition-results.json)
+[Composition results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-composition-results.json)
 retain six repeated/reverse frames, two artwork controls, five HTTP binary faults,
 four async API faults, zero owners after disposal, legacy/native2 regressions,
 held inputs and earlier type failures/qualified lost terminal receipts. Diagnostic
@@ -395,7 +395,7 @@ sinks still use their original strict packet schemas. All existing packet/pass/
 shard/total limits remain fixed. Checker admission sizes the admitted receipt plus
 bounded frame-key/geometry scratch; replay keeps its default16MiB metadata quota.
 
-[Journal results](./mechanism-shorts-ms2-output3-journal-results.json) cover two
+[Journal results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-journal-results.json) cover two
 repeated real composed one-frame raw journals, successful replay, five forged
 receipts rejected before pixel authorization, lifecycle/admission controls,
 ordinary Node loader compatibility and original native2 regressions. Admission
@@ -421,7 +421,7 @@ Run `pnpm test:browser:native3d-pbr-export` serially. Current software proof pro
 two normal11-frame MP4s, each with11 actual independently validated source3 passes
 and matching final output checksums, plus an unused-source3 export that retains
 protocol3 with0 passes. The shared real glTF/PNG fixture prepares fresh verified
-binary resources. [Normal export results](./mechanism-shorts-ms2-output3-export-results.json)
+binary resources. [Normal export results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-export-results.json)
 retain command/type failures, current scoped local checks and held source inputs.
 Actual mixed exposure/export/fault controls are documented below. Installed source3 consumer proof,
 whole world/source/body/replay accounting and remaining MS2 full/pack gates remain
@@ -439,7 +439,7 @@ and complete packet rows are checked through independent durable replay.
 Seven actual authenticated first-observation faults downgrade the packet, forge
 its frame3 key/sample clock/pass coverage or alter worker/credential/origin. Each
 rejection occurs before any pixel request and leaves no published output or manifest.
-Producer cancellation and unbound appearance also reject. [Mixed results](./mechanism-shorts-ms2-output3-mixed-results.json)
+Producer cancellation and unbound appearance also reject. [Mixed results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-mixed-results.json)
 retain the initial invalid overlapping fixture, current checks and held inputs.
 Production source is unchanged from the normal export slice. Installed consumer
 proof, complete world/source/body/replay accounting and remaining MS2 criteria
@@ -475,7 +475,7 @@ artifact/manifest hashes, separate binary corruption and old output2 parsing
 reject. Changed RGBA fails before publishing output. Pixel rows here are retained
 manifest associations; the separate mixed HTTP proof captures actual raw pixels.
 The archive contains928 exact Git source members and2,275 total members. Earlier
-harness/auditor failures are retained in [installed evidence](./mechanism-shorts-ms2-installed-source3-results.json).
+harness/auditor failures are retained in [installed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-installed-source3-results.json).
 
 This archive remains tied to `b4fc65ed`, before these evidence-guide edits. Whole
 source/world/body/replay accounting, final archive refresh, remaining MS2 criteria
@@ -498,7 +498,7 @@ frames match the preceding production renders byte for byte. Admission limits
 are unchanged. Nested PBR retirement uses the captured owners described below.
 Driver-internal failed allocations/RSS, aggregate accounting, full milestone and
 final installed refresh remain separate.
-See [ownership evidence](./mechanism-shorts-ms2-world-ownership-results.json).
+See [ownership evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-ownership-results.json).
 
 ## Nested private PBR retirement
 
@@ -514,7 +514,7 @@ Partial construction and the source3 wrapper preserve the original failure,
 including `null`, through secondary cleanup errors. Four new actual-object
 controls and all owning PBR GPU/composition/export groups verify this behavior;
 normal MP4s and mixed raw HTTP pixels preserve the preceding renders. See
-[nested ownership evidence](./mechanism-shorts-ms2-pbr-ownership-results.json).
+[nested ownership evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-ownership-results.json).
 The pinned Node/Chromium runtimes provide native ArrayBuffer detachment.
 Shared native source/catalogue/result admission is described below. Root Node
 I/O/serialization and remaining producers, whole world/body/replay accounting,
@@ -539,7 +539,7 @@ catalogue/variant boundary. Its held capacity then grows into admitted catalogue
 storage; a shared Node owner retains that capacity beside export results/RPC, as
 described below. Standalone producers hand their products to the caller.
 Whole world/body/replay, RSS, full milestone and installed refresh remain separate.
-See [JSON ingestion evidence](./mechanism-shorts-ms2-json-source-admission-results.json).
+See [JSON ingestion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-json-source-admission-results.json).
 
 ## Shared native catalogue and Node result admission
 
@@ -565,7 +565,7 @@ normal exports report `composition-node-source-and-result-capacity`; their metri
 are snapshots before final publication validation. Root I/O and scene serialization admission are described below. Semantic
 validation/report and other media/code-identity producers, whole world/body/replay,
 physical RSS, full milestone and final installed verification remain separate.
-See [Node owner evidence](./mechanism-shorts-ms2-node-owner-results.json).
+See [Node owner evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-node-owner-results.json).
 
 ## Root I/O and scene JSON admission
 
@@ -584,7 +584,7 @@ the serializer runs. Render manifests and default composition scene manifests
 admit text plus write encoding first; supplied strings admit write encoding.
 Semantic validation/diagnostic report storage, other producers, final lifecycle/
 RSS, aggregate world/body/replay, full milestone and installed refresh remain open.
-See [Root I/O evidence](./mechanism-shorts-ms2-root-io-results.json).
+See [Root I/O evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-root-io-results.json).
 
 ## Native catalogue preparation admission
 
@@ -606,7 +606,7 @@ retires them with that phase, while successful preparation commits them through
 subsequent frame scratch. Standalone managed callers retain their owners until
 allocator retirement. Source schemas, pixel math and driver behavior are unchanged.
 
-[Current scoped evidence](./mechanism-shorts-ms2-native-catalogue-admission-results.json)
+[Current scoped evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-catalogue-admission-results.json)
 retains genuine quota and rollback regressions, incomplete-edit/identity failures
 and source-specific reruns. Final fast4363/429,26 owning cases and six actual
 native/PBR/family/cache groups pass. Five public normal exports demonstrate

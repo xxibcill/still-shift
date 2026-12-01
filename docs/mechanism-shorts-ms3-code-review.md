@@ -40,8 +40,8 @@ original histories were not backfilled.
 Findings: Standards has zero hard violations and an optional P3 chronology
 maintenance judgment; Spec's two original P2 gaps and two followup P2 propagation
 findings are repaired at the source/scoped-test level, with full production gates
-still open. [Handoff evidence](./mechanism-shorts-ms3-native-handoff-review-results.json)
-and [first-pass evidence](./mechanism-shorts-ms3-first-pass-provenance-results.json)
+still open. [Handoff evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-handoff-review-results.json)
+and [first-pass evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-pass-provenance-results.json)
 retain checks, failures and practical limits.
 
 ## Native encoded-review followup (2026-10-15)
@@ -59,7 +59,7 @@ image projections and exception projections reuse the native anchor contract.
 Legacy admission remains unchanged;257-character native names still reject.
 Scoped23 tests/6 files pass. The first attempted schema access failed because
 callouts are defaulted; unwrap repair and failed stages remain in the
-[native encoded-review evidence](./mechanism-shorts-ms3-native-encoded-review-results.json).
+[native encoded-review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-encoded-review-results.json).
 Full current native producer/CLI/installed and whole review remain open.
 
 ## Four-state QA followup (2026-10-15)
@@ -74,7 +74,7 @@ sampled assertion execution rather than six-dimension applicability.
 
 Both reviews are read-only. Two regressions reproduce the missing state before
 repair;48 scoped tests and TypeScript checks pass afterward. Full current producer
-and whole pilot proof remain open. [Contract/evidence](./mechanism-shorts-ms3-four-state-qa-results.json).
+and whole pilot proof remain open. [Contract/evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-four-state-qa-results.json).
 
 ## Broad final review and native coverage repair (2026-10-15)
 
@@ -93,11 +93,11 @@ read-only followup confirms closure. Physical fault proof remains open.
 Actual auditor returns10 selected/0 supported,8 reuse/2 asset revisions/0 new rig
 types; current E1 verifies, nine retained failures stay unavailable. This is an
 actual auditor proof over a failed production cohort, not all-ten production
-success. [Checks/failures/limits](./mechanism-shorts-ms3-native-coverage-review-results.json).
+success. [Checks/failures/limits](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-coverage-review-results.json).
 
 Package declaration followup (2026-10-15), source `20e1afe2` from `a37038ef`:
 Standards: no findings; existing named domain type clarifies the public result.
 Spec: no findings; it matches the returned CompositionSchema and preserves native
 assets, narration, captions and physical proof. Review was read-only; actual build,
 fast, installed input and type checks are separate evidence. Original TS2742/TS7056
-package failure remains retained. [Evidence](./mechanism-shorts-ms3-package-portability-results.json).
+package failure remains retained. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).

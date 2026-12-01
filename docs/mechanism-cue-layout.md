@@ -61,5 +61,5 @@ The initial hidden-label fixture was rejected as inadequate evidence after sampl
 image inspection. Synthetic PCM and small diagnostic frames remain engineering
 fixtures; full encoded readability, broader labels/world/surface routes, continuous
 contact, production narration and human acceptance remain separate gates.
-See [evidence](./mechanism-shorts-ms2-cue-layout-results.json) and
+See [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-layout-results.json) and
 [the current cue lifecycle](./mechanism-cue-lifecycle.md).

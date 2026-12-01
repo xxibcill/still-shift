@@ -169,11 +169,11 @@ The authoring browser suite produces temporary renders, desktop/phone captures a
 
 Both the authoring browser suite and existing continuous-motion checks are included in the normal `pnpm test` sequence. Completion evidence and remaining limits are recorded in the [implementation tracker](./story-engine-tooling-plan.md).
 
-The E7 package checks are included in `tests/integration/story-workspace.test.ts` and `tests/integration/passage-lab.test.ts`. The authoring browser suite also creates a narrated package, relocates it, renders it with a fresh cache, compares decoded video, and verifies reuse from the original beat cache. See the [2026-09-27 package verification record](./review/story-engine-tooling/workspace-verification.json) for the actual results. No renderer or visual-layout behavior is changed by packaging.
+The E7 package checks are included in `tests/integration/story-workspace.test.ts` and `tests/integration/passage-lab.test.ts`. The authoring browser suite also creates a narrated package, relocates it, renders it with a fresh cache, compares decoded video, and verifies reuse from the original beat cache. See the [2026-09-27 package verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/story-engine-tooling/workspace-verification.json) for the actual results. No renderer or visual-layout behavior is changed by packaging.
 
 ### Recorded result — 2026-09-26
 
-The [verification record](./review/story-engine-tooling/verification.json) captures 235 passing unit/integration tests across 47 files, the authoring browser checks, 98 existing story parity comparisons and the continuous-motion regression results. New authoring preview/export parity passed at nine frames, including both joins. Fresh and cached 576-frame outputs decoded identically.
+The [verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/story-engine-tooling/verification.json) captures 235 passing unit/integration tests across 47 files, the authoring browser checks, 98 existing story parity comparisons and the continuous-motion regression results. New authoring preview/export parity passed at nine frames, including both joins. Fresh and cached 576-frame outputs decoded identically.
 
 The local fixture took 12.25 seconds for a fresh render, 2.12 seconds with all three beats cached, and 5.48 seconds after a title edit invalidated only its beat. A 24-frame range crossing a join took 0.79 seconds from cache; adding narration reused all three silent beat clips. These are single local measurements, not production throughput or cost claims. Separate preparation, beat and assembly timings are retained in the record.
 

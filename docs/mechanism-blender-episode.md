@@ -146,13 +146,13 @@ content requires current input/output/runtime/profile verification; handoff resu
 paths come from the receiving manifest. Final installed-package qualification is
 separate from source-checkout execution.
 
-The [source-bound evidence](./mechanism-shorts-ms3-blender-episode-results.json)
+The [source-bound evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-episode-results.json)
 retains the actual full Alden zipper engineering draft, cache/font/caption repairs
 and failed checks. Its320×568 draft supplies no1080×1920 production, whole glyph,
 mechanical/contact, factual, continuous-motion or listening acceptance. Current
-pilot admission remains0/10. [All ten HD plans and phone scouts](./mechanism-shorts-ms3-first-ten-scout-results.json)
+pilot admission remains0/10. [All ten HD plans and phone scouts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-scout-results.json)
 retain their sampled scope. The subsequent
-[actual first-ten lifecycle](./mechanism-shorts-ms3-first-ten-terminal90-results.json)
+[actual first-ten lifecycle](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-terminal90-results.json)
 completed run/report/resume and ten handoffs on its recorded original producer;
 whole reviews and final integrated-package gates remain separate. Runtime identity
 changes require fresh current product/QA validation. Matching native states can
@@ -224,7 +224,7 @@ The encoded review package below supplies phone overviews, shot/contact crops,
 complete decoded review audio and native handoff integration. Producing those
 artifacts does not perform listening or continuous audiovisual review.
 
-[Current native framing proof](./mechanism-shorts-ms3-native-framing-results.json)
+[Current native framing proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-framing-results.json)
 retains all ten 59-shot/177-state HD scouts and scoped camera repairs. Later
 whole products retain their own annotation/hold and output bindings; the scout
 images alone do not approve those products. Same-material cut faces can remain

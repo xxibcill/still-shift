@@ -28,7 +28,7 @@ the ten saved masters, complete existing Alden recordings at 1×, and the select
 1080×1920/30 fps output. Current installed all-ten proofs and whole reviews remain
 required. The core/default Three workflow retains its Blender-free contract.
 See the [plan amendment](./mechanism-shorts-production-plan.md#product-outcome-and-boundaries)
-and [owner decision](./mechanism-shorts-ms3-owner-decisions120-results.json).
+and [owner decision](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-owner-decisions120-results.json).
 
 ## Inputs and production work
 
@@ -42,6 +42,6 @@ The private inventory retains full paths, scripts, input/evidence hashes, actual
 
 ## Revision history
 
-This owner decision supersedes the earlier ten mechanism questions as the active MS3 pilot. The [original brief](./mechanism-shorts-ms3-pilot-brief-original-v1.md), [original JSON](./mechanism-shorts-ms3-pilot-brief-original-v1.json), [MS2 candidate board](./mechanism-topic-family-coverage.md) and source-bound [original pilot results](./mechanism-shorts-ms3-pilot-results.json) retain their identities. Earlier extension implementations remain reusable engineering work. The request for seven additional test-plan recordings is closed.
+This owner decision supersedes the earlier ten mechanism questions as the active MS3 pilot. The [original brief](./mechanism-shorts-ms3-pilot-brief-original-v1.md), [original JSON](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-brief-original-v1.json), [MS2 candidate board](./mechanism-topic-family-coverage.md) and source-bound [original pilot results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-results.json) retain their identities. Earlier extension implementations remain reusable engineering work. The request for seven additional test-plan recordings is closed.
 
 Former E01/E03/E08 correspond by topic to EU-001/EU-002/EU-003. Their old Alex recordings, cue clocks, outputs and reviews remain historical and are not reclassified as current Alden products. The broader channel selection is a planning record; the version-1 three-family registry auditor does not yet admit its seven additional objects.

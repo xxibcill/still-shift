@@ -417,7 +417,7 @@ run. `png_pipe` is the default transport; explicit profiles require `png_pipe` o
 `raw_rgba`. Programmatic `renderComposition` accepts `format`, `workers`,
 `cacheStatic`, `transport` and media `cacheDirectory`. Results record actual worker,
 cache, timing, memory, profile and source identities. Cancellation or verification
-failure publishes no completed output. See [CE15 delivery evidence](./composition-ce15-completion-results.json).
+failure publishes no completed output. See [CE15 delivery evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### Automatic color for SDR footage
 
@@ -1118,7 +1118,7 @@ texture limits; violations fail before painting. Bounded flat lighting is descri
 
 Use [the native camera program](../examples/composition/10-native-camera.ts) and
 [the acceptance scenes](../benchmarks/fixtures/composition/ce8/README.md) for
-concrete authored setups. [CE8 acceptance](./composition-ce8-results.json) is complete.
+concrete authored setups. [CE8 acceptance](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json) is complete.
 
 ### Bounded flat-surface lighting (CE8-L)
 

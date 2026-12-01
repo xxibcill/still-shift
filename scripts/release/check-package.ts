@@ -149,12 +149,7 @@ try {
       `Installed documentation/source example differs: ${path}`,
     );
   await assert.rejects(
-    readFile(
-      resolve(
-        installedSource,
-        "docs/composition-ce15-radial-gpu-metadata-results.json",
-      ),
-    ),
+    readFile(resolve(installedSource, "docs/color-grading-cga2-results.json")),
     { code: "ENOENT" },
     "Historical measurement dumps must remain outside the installed package",
   );

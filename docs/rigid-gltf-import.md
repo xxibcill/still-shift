@@ -11,9 +11,9 @@ resources. A declared `mechanism-scene-3` source references separate verified
 RGBA files and drives imported rigid parts through the shared native Three world.
 That source now has composition preview, authenticated normal MP4 export and
 mixed source1/source2/source3 execution evidence. See [resource/source3 preparation](./native-pbr-resources.md),
-[normal exports](./mechanism-shorts-ms2-output3-export-results.json),
-[mixed exports](./mechanism-shorts-ms2-output3-mixed-results.json) and
-[isolated installed source3](./mechanism-shorts-ms2-installed-source3-results.json).
+[normal exports](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-export-results.json),
+[mixed exports](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-mixed-results.json) and
+[isolated installed source3](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-installed-source3-results.json).
 Each record retains its own verified source and failed stages. These are software
 and fixture claims; whole imported-world design/material/hardware appearance,
 supported packs and pilot acceptance remain separate.
@@ -130,7 +130,7 @@ a located budget error; the complete asset returned by import remains available.
 beginning with `gltf`.
 
 Verification and retained failed stages are recorded in
-[MS2 results](./mechanism-shorts-ms2-results.json). Native source3 preview/export
+[MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). Native source3 preview/export
 and installed checks have the scoped records linked above; current MS3 final
 package verification, whole imported-world review and human visual/listening
 acceptance remain separate.

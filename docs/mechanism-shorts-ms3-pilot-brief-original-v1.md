@@ -107,7 +107,7 @@ Status: new recording draft, 73 words, estimated22.81–26.07 seconds. Actual na
 Can pulling backward make a tie seat more firmly? In this load-responsive design, the pawl can shift a little inside the head. The strap already meets its first tooth. Further loading shifts and turns the pawl while the thin hinge deforms. A second tooth moves into contact, and the rounded stop reaches the frame. That stop bounds the movement. The shape turns reverse tension into additional contact at the teeth and the frame.
 ```
 
-Sources and model basis: [US3872547A official PDF](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/3872547), [mechanism-shorts-ms3-load-alignment-results.json](mechanism-shorts-ms3-load-alignment-results.json).
+Sources and model basis: [US3872547A official PDF](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/3872547), [mechanism-shorts-ms3-load-alignment-results.json](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-alignment-results.json).
 
 ### E07 — Why does squeezing a clothespeg handle open its jaws?
 
@@ -145,7 +145,7 @@ Status: new recording draft, 80 words, estimated25.0–28.57 seconds. Actual nar
 What are these matching recesses in the jaws for? Put a round line between them. As the jaws close, the two notches form a shaped seat around the line. The spring keeps the arms biased toward closure, while the recesses make room for the round shape. Those are separate roles: the spring supplies the closing bias, and the notches define where the line sits. The opening motion lets the line enter; the shaped seat is where the jaws meet it.
 ```
 
-Sources and model basis: [US2590881A](https://patents.google.com/patent/US2590881A/en), [mechanism-shorts-ms3-line-results.json](mechanism-shorts-ms3-line-results.json).
+Sources and model basis: [US2590881A](https://patents.google.com/patent/US2590881A/en), [mechanism-shorts-ms3-line-results.json](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-line-results.json).
 
 ### E10 — How does pressing farther from the pivot change the force needed in an idealized clothespeg?
 
@@ -164,7 +164,7 @@ Status: new recording draft, 73 words, estimated22.81–26.07 seconds. Actual na
 Why can pressing farther from the pivot take less force? Compare the two push points while keeping the resisting twist the same. In this ideal balance, force times its perpendicular distance from the pivot must match that twist. A push line farther from the pivot needs less force for the same balance. Real pegs also have changing spring and contact geometry. This comparison isolates the leverage: same resistance, different distance from the pivot.
 ```
 
-Sources and model basis: [OpenStax ideal levers](https://openstax.org/books/college-physics-ap-courses/pages/9-5-simple-machines), [mechanism-shorts-ms3-lever-results.json](mechanism-shorts-ms3-lever-results.json).
+Sources and model basis: [OpenStax ideal levers](https://openstax.org/books/college-physics-ap-courses/pages/9-5-simple-machines), [mechanism-shorts-ms3-lever-results.json](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-lever-results.json).
 
 ## Evidence and review contract
 

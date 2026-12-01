@@ -21,7 +21,7 @@ was within variation, and scratch-buffer reuse produced mixed results. The
 source research explains why an apparent readback bottleneck can actually be
 unfinished raster/compositing work. It does not establish a new speedup.
 
-The preserved [family audit](./composition-ce6p-family-audit.json) covers 195
+The preserved [family audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-family-audit.json) covers 195
 cases / 40,783 forward frames; 119 exceed the unchanged composition/legacy
 ratio of 1.25. All original 117 remain failures. The separate native 1080p 2×
 target also remains open at sample count one. Four inherited echo pixel-tier
@@ -29,7 +29,7 @@ failures must remain visible independently of the timing work.
 
 ## What the existing evidence already rules out
 
-The [CE6 research follow-up](./composition-ce6-performance-results.json) and
+The [CE6 research follow-up](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json) and
 [CE4b feasibility record](./composition-ce4b-feasibility.md) are more relevant
 than generic advice about making WebGL faster:
 
@@ -253,7 +253,7 @@ Derived from the retained strict audit, without executing any fixture. Commerce
 uses the pass with the median ratio and its timed frame count, including cycles.
 Story/components and typography use their recorded first-traversal totals.
 `Allowed = 1.25 × legacy`; `reduction = 1 − 1.25 / ratio`. Values here are rounded;
-the unrounded [audit](./composition-ce6p-family-audit.json) remains authoritative.
+the unrounded [audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-family-audit.json) remains authoritative.
 These are case budgets, not measurements of a particular suspected bottleneck.
 All original 117 IDs remain; the two additional misses are marked.
 

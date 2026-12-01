@@ -52,4 +52,4 @@ GPU receipt validation and rendered-frame QA retain their own responsibilities.
 This interface does not yet compile supplied narration cues into picture,
 annotation, caption or sound tracks. Those MS2 requirements, whole-resource
 accounting, pack support promotion, final installed verification and MS3 pilot
-acceptance remain open. See [MS2 results](./mechanism-shorts-ms2-results.json).
+acceptance remain open. See [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).

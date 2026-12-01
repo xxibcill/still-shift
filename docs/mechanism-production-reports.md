@@ -46,6 +46,6 @@ paired measurements for every selected task; setup/routine fields stay separate.
 No unit-fixture value is a real pilot metric.
 
 See the [finite MS3 tracker](./mechanism-shorts-ms3-acceptance.md) and
-[run evidence](./mechanism-shorts-ms3-results.json). Structural field/row bounds
+[run evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-results.json). Structural field/row bounds
 alone do not qualify file-I/O budgets, managed-memory admission, renderer output,
 physical RSS, real review or production acceptance.

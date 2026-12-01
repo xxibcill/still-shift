@@ -1,7 +1,7 @@
 # Next atomic batch — motion, state and path travel
 
 - **Date:** 2026-09-27
-- **Status:** RC-07–09 implemented together at the owner’s request; see the [guide](./reusable-components.md) and [verification record](./review/reusable-components/behavior-verification.json). Examples remain Experimental.
+- **Status:** RC-07–09 implemented together at the owner’s request; see the [guide](./reusable-components.md) and [verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/behavior-verification.json). Examples remain Experimental.
 - **Baseline:** `bde52d6` — RC-01–06, with shared instances, layout, repetition, annotations, values, gallery and export/package verification.
 - **Implementation commit:** `28c24cb`. The delivered follow-up is [RC-10–14: visibility, sequences, pins, text fitting and masks](./reusable-components-timing-batch-plan.md).
 - **Delivery:** Three bounded behavior modules, five gallery examples in isolated/commerce/story views, two composed proofs, and a portable four-beat story workspace. Existing atoms and renderer are reused.
@@ -96,7 +96,7 @@ For every module, require an isolated example and both composition consumers. Te
 | Authoring and files  | Invalid edits preserve valid pixels; settings/source reload reproduces output; story template parameters/cues survive edit/undo/redo; relocated packages retain cache identity and freshly decoded frames. |
 | Regression           | Existing RC-01–06 fixtures and legacy story/commerce behavior remain unchanged; run the affected unit/integration/browser suites, build, lint, schema and formatting checks.                               |
 
-The [RC-01–06 record](./review/reusable-components/verification.json) remains the baseline. The [RC-07–09 record](./review/reusable-components/behavior-verification.json) contains the commands and measured results for this implementation.
+The [RC-01–06 record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/verification.json) remains the baseline. The [RC-07–09 record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/behavior-verification.json) contains the commands and measured results for this implementation.
 
 ## 6. Deferred from this batch
 

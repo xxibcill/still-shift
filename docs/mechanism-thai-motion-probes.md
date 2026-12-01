@@ -41,7 +41,7 @@ tests/browser/mechanism-thai-motion-render.ts`; its lossless/seek companion is
 `node --import tsx tests/browser/mechanism-thai-motion-preview.ts`. Both consume
 and verify the exact retained preflight root in its evidence record.
 
-[Slice49 native evidence](./mechanism-shorts-ms2-thai-native-results.json) records
+[Slice49 native evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-thai-native-results.json) records
 142 actual streams/3,408 encoded frames, 3,072 fully decoded frames, 9,216
 native/320/360 PNGs and 426 inspection sheets. Every case retains frames 2–19
 consecutively at all three sizes. Native contact sheets declare their crop and
@@ -64,7 +64,7 @@ pending work; the combined count-fit/Thai acceptance checkbox stays open.
 
 ## Expanded sampled review and current adoption limits
 
-[Slice51 review](./mechanism-shorts-ms2-thai-review-results.json) binds all 42
+[Slice51 review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-thai-review-results.json) binds all 42
 retained overview sheets to artifact hashes. The agent inspected active frame8
 and settled frame18 for all 114 distinct zero/optical cells at native-contact,
 320 and 360 sizes: 228 distinct case/frame samples, shown at three sizes (684).

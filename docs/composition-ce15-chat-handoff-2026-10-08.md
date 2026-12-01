@@ -22,10 +22,10 @@ bodies remain unchanged. Build/lint/boundaries, 999 focused tests across 107 fil
 Glyph ratio 1.3760683750482494 passes unchanged 1.5. The focused count combines 985
 integrated tests with 14 separately run GPU regressions on the same frozen source.
 
-- [Canvas evidence](./composition-ce15-color-canvas-lifetime-results.json)
-- [GPU evidence](./composition-ce15-color-gpu-lifetime-results.json)
+- [Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-canvas-lifetime-results.json)
+- [GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-gpu-lifetime-results.json)
 - [Milestone plan](./composition-ce15-plan.md)
-- [Overall results](./composition-ce15-results.json)
+- [Overall results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-results.json)
 
 These are focused results. No final CE15 full gate or authentic speed proof has passed.
 

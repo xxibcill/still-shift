@@ -43,6 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
+- **Evidence cleanup (2026-12-01):** 443 historical `docs/*.json` records
+  (about 370 MB) removed on `codex/evidence-index`; one-line summaries and
+  fixed-commit links are in the [evidence index](./evidence-index.md). Not yet
+  committed or reviewed. New milestone records still land in `docs/`; whether
+  bulky raw output should stay out of git is an open owner decision.
+
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
   A0–A1 merged to `main` as [PR #80](https://github.com/xxibcill/still-shift/pull/80) (1d52bc5e) and A2 as
   [PR #82](https://github.com/xxibcill/still-shift/pull/82) (b99b5d22): `comp auto-color` and `comp look apply` take
@@ -153,7 +159,7 @@ still hold before relying on them.
 
 - **0.2.0 published and registry-verified (2026-10-16):** owner-approved source `ba13d26a` is remote `production` and fixed annotated `v0.2.0`. Public npm `latest` is `0.2.0`; its downloaded archive matches the verified SHA-256 `232e17f91c565b3d1d886a03399c0597dbaaaa29f4227e45276029d755c7e85f` byte for byte. Technical verification completed in recorded stages; all 28 standard installed checks, both focused mechanism groups and browser bundle pass. Original aggregate/harness failures, npm `EOTP`/browser retry, registry-processing reads and 19 timing deferrals remain retained. PR #59 carries the publication records; its authorized merge preserves release ancestry, with final readback retained separately. MS3 remains experimental: original first-pass 1/10, token savings null, accepted 0/10. [Results](./npm-release-results.json), [plan](./npm-release-plan.md), [PR #59](https://github.com/xxibcill/still-shift/pull/59).
 
-- **Integrated feature baseline:** PR #58 is owner-merged as `9c94101d`; its review/fix/conflict records retain their original source and staged verification bindings. The released source includes that merged source plus committed 0.2.0 metadata and guidance. Earlier published tags remain fixed. Primary checkout edits are preserved. [PR #58](https://github.com/xxibcill/still-shift/pull/58), [fix record](./pr-58-fix-results.json).
+- **Integrated feature baseline:** PR #58 is owner-merged as `9c94101d`; its review/fix/conflict records retain their original source and staged verification bindings. The released source includes that merged source plus committed 0.2.0 metadata and guidance. Earlier published tags remain fixed. Primary checkout edits are preserved. [PR #58](https://github.com/xxibcill/still-shift/pull/58), [fix record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-fix-results.json).
 
 - **MS0–MS3 historical technical evidence:** checkpoint `0da1f1dd` includes
   upstream PR56/57 repairs. Fast143 passes4,608 units; runtime368 and staged146
@@ -167,14 +173,14 @@ still hold before relying on them.
   current audits in recorded stages157 verify6,181 frames/130 artifacts/1,084 images/24,724 native pins,
   complete original Alden1× and zero new captures. All ten sealed snapshots bind
   current products/resume paths. Earlier149 separately retains ten CLI handoffs.
-  [Current160](./mechanism-shorts-ms3-current160-results.json).
+  [Current160](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current160-results.json).
 - **Delivery/review:** [ten current videos](../benchmarks/results/ms3-current-review161/index.md)
-  and [saved current project/archive161](./mechanism-shorts-ms3-delivery161-results.json)
+  and [saved current project/archive161](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery161-results.json)
   retained outside temp. Whole factual/mechanical/glyph/normal-speed/listening and
   owner reviews pending; reviewed-ready/supported/accepted0. Original first-pass
   remains1/10/nine failures; comparable token savings null. Blender permitted for
   pilot; core/default Three Blender-free. No ElevenLabs spending or pilot-video publication.
-- **Finite evidence:** [162](./mechanism-shorts-acceptance-reconciliation162-results.json)
+- **Finite evidence:** [162](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-reconciliation162-results.json)
   reconciles49 rows/26 clauses/21 traceability. Original56598 wrapper1/corrected1490,
   runtime staged completions, six older missing raw paths and19 timing deferrals
   remain explicit. Packs candidate; finer Thai unadopted. MS4 scale/diversity remains
@@ -184,9 +190,30 @@ still hold before relying on them.
   mergeable at capture. Actions disabled; approved historical PR58 body unchanged.
   This later receipt adds metadata only. Primary edits and ignored pilot evidence
   preserved; no PR merge, package/video publication or human acceptance inferred.
-  [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
+  [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Remove historical evidence records
+
+- **Agent / branch:** Claude Code on `codex/evidence-index` (from `3852ba5b`).
+- **Scope:** the owner asked to remove the unused evidence JSON and add an
+  index.
+- **Done:** removed 443 of 473 non-schema `docs/*.json` files, all from
+  September–October 2026. Kept the release records, files that scripts or
+  tests read, all records from November onwards and `docs/schemas/`. Added
+  the [evidence index](./evidence-index.md) with one row per removed file.
+  Repointed 1,452 markdown links in 60 files to permalinks at `3852ba5b`. The
+  release check's "historical measurements stay out of the package" guard now
+  targets `color-grading-cga2-results.json`, because its old target was
+  removed.
+- **Results:** tracked `docs/` fell from about 412 MB to 24 MB. Repository-wide
+  Prettier passed. `check:fast` passed 5,102 tests in 488 files on Node
+  22.23.1. An earlier run under Node 24 without workspace links stopped at
+  module resolution before any test; it was a setup error, not a failure of
+  this change. The runtime tier was not run.
+- **Not done:** git history keeps its existing size. Nine plain-text mentions
+  of removed files remain in historical prose.
 
 ### 2026-12-01 — Address the PR #89 review
 
@@ -1157,7 +1184,7 @@ still hold before relying on them.
   owning rerun cases. Independent reviews find 0/0; all 3,452 held inputs match.
 - **Open / next:** deliver both finding-specific commits in one final push.
   Owner merge, separate release gates and human acceptance remain pending.
-- **Records:** [Repair and retained failures](./pr-58-fix-results.json).
+- **Records:** [Repair and retained failures](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-fix-results.json).
 
 ### 2026-10-16 — PR #58 identifier admission repair
 
@@ -1169,7 +1196,7 @@ still hold before relying on them.
   failing runs remain retained. Native object/camera/anchor names stay supported.
 - **Open / next:** separate FPS commit, broad local verification, one final push.
   No fresh full pilot/render/release gate or human visual/listening acceptance.
-- **Records:** [Findings](./pr-58-review-results.json), [fixes](./pr-58-fix-results.json).
+- **Records:** [Findings](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-review-results.json), [fixes](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-fix-results.json).
 
 ### 2026-10-16 — Resolve PR #58 conflicts with integrated prerequisites
 
@@ -1184,7 +1211,7 @@ still hold before relying on them.
   timeouts; offline link repair/full fast and unchanged complete five-case reruns pass.
 - **Delivery / next:** one two-parent merge and normal push to PR #58; actual
   delivery receipt retained with evidence. Owner merge and human acceptance separate.
-- **Records:** [Resolution evidence](./pr-58-conflict-resolution-results.json).
+- **Records:** [Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-conflict-resolution-results.json).
 
 ### 2026-10-16 — Fix PR #57 family lifecycle false-success dispatch
 
@@ -1198,7 +1225,7 @@ still hold before relying on them.
   permitted remote read confirms the original PR head before delivery.
 - **Delivery / next:** one finding/one commit; one final normal push to PR #57.
   Full release/package and human acceptance remain separate; primary edits preserved.
-- **Records:** [Repair and delivery evidence](./pr-57-third-review-fix-results.json),
+- **Records:** [Repair and delivery evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-third-review-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/57#discussion_r4291506496).
 
 ### 2026-10-16 — Resolve PR #57 conflicts with merged native prerequisites
@@ -1214,7 +1241,7 @@ still hold before relying on them.
   complete unchanged five-case rerun passes. No threshold or assertion changes.
 - **Delivery / next:** one merge commit and normal push to PR #57; owner merge and
   human production acceptance remain separate. Primary checkout edits preserved.
-- **Records:** [Resolution evidence](./pr-57-conflict-resolution-results.json),
+- **Records:** [Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-conflict-resolution-results.json),
   [PR #57](https://github.com/xxibcill/still-shift/pull/57).
 
 ### 2026-10-16 — Verify final public MS3 technical delivery165
@@ -1230,7 +1257,7 @@ still hold before relying on them.
 - **Open product gates:** whole factual/mechanical/glyph/motion/listening and owner
   review; original1/10/nine failures/null savings, candidate packs/Thai/retention
   gaps/timing deferrals remain explicit in the finite162 reconciliation.
-- **Records:** [Delivery165](./mechanism-shorts-ms3-delivery165-results.json),
+- **Records:** [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json),
   [ten current videos](../benchmarks/results/ms3-current-review161/index.md).
 
 ### 2026-10-16 — Complete current actual-ten runtime and finite reconciliation
@@ -1247,9 +1274,9 @@ still hold before relying on them.
   retained. Completed pixels/products were not rerun or changed.
 - **Limits:** original1/10/nine failures/null tokens; whole and owner review pending,
   reviewed-ready/supported/accepted0; six older raw gaps/19 timing deferrals retained.
-- **Records:** [current160](./mechanism-shorts-ms3-current160-results.json),
-  [delivery161](./mechanism-shorts-ms3-delivery161-results.json),
-  [reconciliation162](./mechanism-shorts-acceptance-reconciliation162-results.json).
+- **Records:** [current160](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current160-results.json),
+  [delivery161](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery161-results.json),
+  [reconciliation162](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-reconciliation162-results.json).
 
 ### 2026-10-16 — Verify all current ten outputs in recorded stages157
 
@@ -1262,7 +1289,7 @@ still hold before relying on them.
   No source, product, isolation policy, threshold or completed pixel audit changed.
 - **Open:** actual151 final read-only CLI phases/driver terminal, current durable
   delivery/finite reconciliation; whole/owner reviews and original1/10/null targets.
-- **Records:** [Current independent audit157](./mechanism-shorts-ms3-current157-audits-results.json).
+- **Records:** [Current independent audit157](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current157-audits-results.json).
 
 ### 2026-10-16 — Reauthenticate frozen inputs and qualified older evidence158
 
@@ -1274,7 +1301,7 @@ still hold before relying on them.
   source equality, new alternate-path search, reconstruction, rendering or approval.
 - **Open:** actual current151 production and independent154 audits continue;
   this static evidence is input to the final49/26/21 scoped reconciliation.
-- **Records:** [Evidence158](./mechanism-shorts-evidence158-results.json).
+- **Records:** [Evidence158](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-evidence158-results.json).
 
 ### 2026-10-16 — Qualify fresh package and start current-identity actual-ten151
 
@@ -1288,8 +1315,8 @@ still hold before relying on them.
   No fresh native capture can stage. Original first-pass denominator remains1/10.
 - **Open:** actual positive151 completion, independent154 current product/packet
   audits and finite reconciliation; whole/owner reviews remain pending.
-- **Records:** [Package145](./mechanism-shorts-ms3-package145-results.json),
-  [preflight/copy/current151](./mechanism-shorts-ms3-current151-preparation-results.json).
+- **Records:** [Package145](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package145-results.json),
+  [preflight/copy/current151](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current151-preparation-results.json).
 
 ### 2026-10-16 — Combine verified code and receiving documentation checkpoint
 
@@ -1312,7 +1339,7 @@ still hold before relying on them.
 - **Scope:** plan rule4 scoped follow-up; old full119 retains original binding,
   staged runtime146 retains its original aggregate1. No new whole review claim.
 - **Next:** fresh installed package then updated-runtime report over existing ten.
-- **Records:** [Affected144](./mechanism-shorts-ms3-affected144-results.json).
+- **Records:** [Affected144](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-affected144-results.json).
 
 ### 2026-10-16 — Close original installed CLI evidence in recorded stages149/150
 
@@ -1327,8 +1354,8 @@ still hold before relying on them.
   relocation proof claimed. Guarded140/142 finisher refuses original1 and is retained.
 - **Open:** isolated newer-upstream candidate checks and finite reconciliation;
   whole/owner reviews remain pending, original pilot metrics unchanged.
-- **Records:** [Staged149](./mechanism-shorts-ms3-complete-installed149-results.json),
-  [backup150](./mechanism-shorts-ms3-project150-results.json).
+- **Records:** [Staged149](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-complete-installed149-results.json),
+  [backup150](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-project150-results.json).
 
 ### 2026-10-16 — Complete scoped runtime qualification in recorded stages146
 
@@ -1341,8 +1368,8 @@ still hold before relying on them.
   capture staging, including descendant checks. No native capture/export.
 - **Open:** eight affected browser groups running; fresh package/current-runtime
   checks pending. No fresh full gate claim; original119 binding remains.
-- **Records:** [Runtime146](./mechanism-shorts-ms3-runtime146-results.json),
-  [integration143](./mechanism-shorts-ms3-upstream143-results.json).
+- **Records:** [Runtime146](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-runtime146-results.json),
+  [integration143](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-upstream143-results.json).
 
 ### 2026-10-16 — Prepare isolated integration of newer prerequisite fixes143
 
@@ -1352,7 +1379,7 @@ still hold before relying on them.
 - **Observation reads:** the shared journal repair covers both protocol versions;
   keep both upstream runtime regression fixtures under distinct filenames.
 - **Validation:** fast0/4,608 unit tests; runtime49004/two-axis review running.
-  [Candidate143](./mechanism-shorts-ms3-upstream143-results.json). Historical full119/package121/all-ten receiving evidence
+  [Candidate143](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-upstream143-results.json). Historical full119/package121/all-ten receiving evidence
   keeps its exact earlier source/archive binding. Original main56598 still running.
 - **Open:** complete local verification before advancing the milestone branch;
   human whole-video acceptance remains pending. No merge, publication or spending.
@@ -1370,7 +1397,7 @@ still hold before relying on them.
 - **Delivered:**10 byte-exact independent current video copies and review index;
   owner watch/listen/content feedback requested. Original1/10/null tokens unchanged.
 - **Next:** main56598 actual final report/resume/ten-handoff terminal and whole/owner
-  gates remain open. [Product139](./mechanism-shorts-ms3-final-products139-results.json).
+  gates remain open. [Product139](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final-products139-results.json).
 
 ### 2026-10-16 — Retain installed progress and independent audits137
 
@@ -1384,7 +1411,7 @@ still hold before relying on them.
   initial recorder-field lookup failure retained.2793 source inputs exact; 59 positive/negative raw snapshots retained.
 - **Next:** main56598/audit44813 running, EU-008 active; all10/6181, EU008 bounded
   repair/final handoffs and whole reviews remain required.
-- **Records:** [installed127 checkpoint137](./mechanism-shorts-ms3-installed127-results.json).
+- **Records:** [installed127 checkpoint137](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed127-results.json).
 
 ### 2026-10-16 — Retain installed progress and independent audits134
 
@@ -1396,7 +1423,7 @@ still hold before relying on them.
 - **Results:**2793 source inputs exact; 41 positive/negative raw snapshots retained.
 - **Next:** main56598/audit44813 running, EU-007 active; all10/6181, EU008 bounded
   repair/final handoffs and whole reviews remain required.
-- **Records:** [installed127 checkpoint134](./mechanism-shorts-ms3-installed127-results.json).
+- **Records:** [installed127 checkpoint134](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed127-results.json).
 
 ### 2026-10-16 — Retain installed progress and independent audits133
 
@@ -1408,7 +1435,7 @@ still hold before relying on them.
 - **Results:**2793 source inputs exact; 26 positive/negative raw snapshots retained.
 - **Next:** main56598/audit44813 running, EU-004 active; all10/6181, EU008 bounded
   repair/final handoffs and whole reviews remain required.
-- **Records:** [installed127 checkpoint133](./mechanism-shorts-ms3-installed127-results.json).
+- **Records:** [installed127 checkpoint133](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed127-results.json).
 
 ### 2026-10-16 — Verify current installed capability and guide parity131
 
@@ -1422,7 +1449,7 @@ still hold before relying on them.
 - **Next:** installed lifecycle56598 and independent current-product audits129
   remain live. EU001 pixel/audio/native checks pass; prior audit-loader128 failure
   and its corrected public-module native129 success remain retained. Whole reviews open.
-- **Records:** [installed parity131](./mechanism-shorts-ms3-installed131-capability-results.json).
+- **Records:** [installed parity131](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed131-capability-results.json).
 
 ### 2026-10-16 — Pass exact package and complete closure copy126
 
@@ -1435,7 +1462,7 @@ still hold before relying on them.
   fixed system-ps exception stay explicit. Prior failures and original metrics retained.
 - **Next:** actual56598 installed all10/6,181/EU008 repair lifecycle is live;
   final packet/full decode/native audits and whole reviews still required.
-- **Records:** [package/copy126](./mechanism-shorts-ms3-package126-results.json).
+- **Records:** [package/copy126](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package126-results.json).
 
 ### 2026-10-16 — Complete required full119 and retain actual terminal125
 
@@ -1448,8 +1475,8 @@ still hold before relying on them.
   original pilot1/10/nine failures/null paired tokens/accepted0. No whole acceptance.
 - **Next:** clean frozen standard package121, exact archive install/full content
   copy and independent all10/6181/EU008 repair lifecycle; whole review still open.
-- **Records:** [actual terminal125](./mechanism-shorts-ms3-full125-terminal-results.json),
-  [run119](./mechanism-shorts-ms3-final119-full-gate-results.json).
+- **Records:** [actual terminal125](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-full125-terminal-results.json),
+  [run119](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final119-full-gate-results.json).
 
 ### 2026-10-15 — Fix PR #57 source3 Lab dispatch and verify all three repairs
 
@@ -1466,7 +1493,7 @@ still hold before relying on them.
   rerun; all three pre-repair regression failures. No threshold/assertion changes.
 - **Open / next:** one final fast-forward push and commit-linked inline replies;
   merge and human production acceptance remain separate. Primary edits preserved.
-- **Records:** [Repair evidence](./pr-57-rereview-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-rereview-fix-results.json).
 
 ### 2026-10-15 — Fix PR #57 opaque PBR preview resources
 
@@ -1477,7 +1504,7 @@ still hold before relying on them.
   checks exact bytes/type/length, invalid routes and capture release behavior.
   Journal fix `dec445f6` is committed; both finding commits remain local.
 - **Open / next:** source3 async preview, required checks and one final push.
-- **Records:** [Repair evidence](./pr-57-rereview-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-rereview-fix-results.json).
 
 ### 2026-10-15 — Fix PR #57 observation-journal file admission
 
@@ -1488,7 +1515,7 @@ still hold before relying on them.
   both runtime regressions pass afterward. Child timeout cleanup is retained.
 - **Open / next:** repair both Lab findings, run required checks, and push all
   three finding commits together. Primary checkout edits remain preserved.
-- **Records:** [Repair evidence](./pr-57-rereview-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-rereview-fix-results.json).
 
 ### 2026-10-15 — Bound and cancel saved cue snapshot validation in PR #57
 
@@ -1504,7 +1531,7 @@ still hold before relying on them.
   unchanged owning reruns and isolated-temp cache proof pass. No gate weakened.
 - **Open / next:** commit this second finding and push both fixes together;
   owner merge and human acceptance remain separate.
-- **Records:** [Fix evidence](./pr-57-fix-results.json).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-fix-results.json).
 
 ### 2026-10-15 — Reject unsupported cue camera roll in PR #57
 
@@ -1515,7 +1542,7 @@ still hold before relying on them.
   narrated-cycle and cue-authoring checks pass after it.
 - **Open / next:** fix snapshot admission/cancellation in a separate commit,
   run final local gates, then push both commits once.
-- **Records:** [Fix evidence](./pr-57-fix-results.json).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-fix-results.json).
 
 ### 2026-10-15 — Repair PR #56 second-review findings
 
@@ -1532,7 +1559,7 @@ still hold before relying on them.
   errors and three unproven 5-second protocol timeouts; unchanged five-case rerun passes.
 - **Open / next:** one final push of the three repair commits; owner merge pending.
   No refreshed release/E01 gate or human visual/listening acceptance.
-- **Records:** [Fix and verification receipt](./pr-56-second-review-fix-results.json).
+- **Records:** [Fix and verification receipt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-second-review-fix-results.json).
 
 ### 2026-10-15 — Retain complete frozen-baseline checkpoint inside live full119
 
@@ -1545,7 +1572,7 @@ still hold before relying on them.
   and collecting helper; all176 baseline rows and deferral list retained locally.
 - **Open / next:** same full71989 must finish all remaining groups and benchmark;
   no complete/package/installed/human pass inferred or failed history relabeled.
-- **Records:** [Checkpoint124](./mechanism-shorts-ms3-baseline124-checkpoint-results.json).
+- **Records:** [Checkpoint124](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-baseline124-checkpoint-results.json).
 
 ### 2026-10-15 — Pass normal story checkpoint inside live full119
 
@@ -1557,7 +1584,7 @@ still hold before relying on them.
   observation and unchanged guard; all69 parsed rows/14 export proofs retained.
 - **Open / next:** same full71989 continues into commerce-adapter and all remaining
   groups/benchmark. No full/package/all-ten/human pass inferred;113 stays failed.
-- **Records:** [Checkpoint123](./mechanism-shorts-ms3-story123-checkpoint-results.json).
+- **Records:** [Checkpoint123](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-story123-checkpoint-results.json).
 
 ### 2026-10-15 — Prepare directly gated all-ten installed proof121
 
@@ -1573,7 +1600,7 @@ still hold before relying on them.
   Exact dated readiness receipt is retained locally; full119 remains live.
 - **Open / next:** await actual71989 terminal; retain full raw evidence, then run
   standard package and independent all10/6,181/EU008 repair only on genuine0.
-- **Records:** [Prepared121](./mechanism-shorts-ms3-installed121-preparation-results.json).
+- **Records:** [Prepared121](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed121-preparation-results.json).
 
 ### 2026-10-15 — Record owner pilot runtime and public PR approvals120
 
@@ -1590,8 +1617,8 @@ still hold before relying on them.
 - **Open / next:** retain actual full119 terminal before standard package/current
   all10 proof; live run has4,594 unit/346 runtime/324 integration passes and has
   entered browser checks. Held2793 inputs remain exact.
-- **Records:** [Owner120](./mechanism-shorts-ms3-owner-decisions120-results.json),
-  [live119](./mechanism-shorts-ms3-final119-full-gate-results.json).
+- **Records:** [Owner120](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-owner-decisions120-results.json),
+  [live119](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final119-full-gate-results.json).
 
 ### 2026-10-15 — Complete whole story diagnostics and prepare required full119
 
@@ -1612,8 +1639,8 @@ still hold before relying on them.
   path changes, same2793-input comparison passes. No test-harness or timing edit.
 - **Local only:** no push/public-description retry, new Blender asset work or
   paid generation. Architecture choice and explicit public-description approval pending.
-- **Records:** [owning118](./mechanism-shorts-ms3-story118-results.json),
-  [required full119](./mechanism-shorts-ms3-final119-full-gate-results.json).
+- **Records:** [owning118](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-story118-results.json),
+  [required full119](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final119-full-gate-results.json).
 
 ### 2026-10-15 — Retain actual full113 timing failure and prepare owning diagnostics118
 
@@ -1631,7 +1658,7 @@ still hold before relying on them.
   retained. If qualified, another complete full remains mandatory before package.
 - **Local only:** no new asset/Blender/paid generation or public metadata write;
   architecture choice and rejected PR-description approval still pending.
-- **Record:** [full113 failure/owning118](./mechanism-shorts-ms3-story118-results.json).
+- **Record:** [full113 failure/owning118](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-story118-results.json).
 
 ### 2026-10-15 — Preserve current full-run raw evidence locally117
 
@@ -1648,7 +1675,7 @@ still hold before relying on them.
 - **Local only:** full package/all10 installed work stays after actual full0;
   portability choice and rejected public PR-description approval remain pending.
   No external metadata retry/push or new asset/render/generation work.
-- **Record:** [retention117](./mechanism-shorts-ms3-log-retention117-results.json).
+- **Record:** [retention117](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-log-retention117-results.json).
 
 ### 2026-10-15 — Inspect actual-ten portability scope while full gate runs115
 
@@ -1668,7 +1695,7 @@ still hold before relying on them.
 - **Verified wait116:** same8967 live at09:38UTC after50s; required command
   prefix61/116 exact, source2793 exact. Current turn is a verified wait, no new
   tests/render/metadata-publication. Local raw handoff: `/private/tmp/still-shift-ms3-full113-verifiedwait116.json`.
-- **Record:** [portability115](./mechanism-shorts-ms3-portability115-results.json).
+- **Record:** [portability115](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-portability115-results.json).
 
 ### 2026-10-15 — Reconcile acceptance scopes and evidence availability114
 
@@ -1689,8 +1716,8 @@ still hold before relying on them.
   indirect write or remote-body change. This follow-up status note stays local.
 - **Next:** genuine complete terminal0, current exact archive/all10 installed
   lifecycle/EU008 repair, independent current review; architecture choice unresolved.
-- **Records:** [audit114](./mechanism-shorts-acceptance-audit114-results.json),
-  [completefull113](./mechanism-shorts-ms3-final113-full-gate-results.json).
+- **Records:** [audit114](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-audit114-results.json),
+  [completefull113](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final113-full-gate-results.json).
 
 ### 2026-10-15 — Prepare unmodified complete final gate on both corrected assertions113
 
@@ -1705,7 +1732,7 @@ still hold before relying on them.
   take longer. No parallel render group. No full/package/pilot pass inferred.
 - **Scope:** mandatory complete software gate before current archive/all-ten
   installed lifecycle; no shrinking to staged or one-episode proof.
-- **Records:** [complete final gate113](./mechanism-shorts-ms3-final113-full-gate-results.json).
+- **Records:** [complete final gate113](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final113-full-gate-results.json).
 
 ### 2026-10-15 — Verify focused metrics and refresh current fault evidence111
 
@@ -1722,8 +1749,8 @@ still hold before relying on them.
   assertions differ from full91; all production/other source bytes exact.
 - **Next:** required complete final full on corrected tests before package/all-ten
   installed work. Whole review, pilot metrics/acceptance and human gates stay open.
-- **Records:** [fault coverage111](./mechanism-shorts-ms3-fault-coverage111-results.json),
-  [focused110](./mechanism-shorts-ms3-repair110-results.json).
+- **Records:** [fault coverage111](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-fault-coverage111-results.json),
+  [focused110](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair110-results.json).
 
 ### 2026-10-15 — Correct second stale recovery metric without forgiving recovery110
 
@@ -1738,7 +1765,7 @@ still hold before relying on them.
   replay against retained real data, then current2D controls and a complete required
   full. Replay cannot turn the failed browser run into a pass. Old107/108 admissions
   requiring1050 are superseded/unexecuted; no package/whole/pilot pass inferred.
-- **Records:** [repair110 and exact failed artifacts](./mechanism-shorts-ms3-repair110-results.json).
+- **Records:** [repair110 and exact failed artifacts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair110-results.json).
 
 ### 2026-10-15 — Preserve required complete full gate before package acceptance107
 
@@ -1752,7 +1779,7 @@ still hold before relying on them.
   scope. Old106 staged-only preparation is retained but not the execution path.
 - **Discovery:** actual current source CLI0/32 items/no truncation, correct limits;
   15 guide/source pins exact. Installed parity and full/artifact acceptance open.
-- **Records:** [required full107/package108 preparation](./mechanism-shorts-ms3-final107-preparation-results.json).
+- **Records:** [required full107/package108 preparation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final107-preparation-results.json).
 
 ### 2026-10-15 — Prepare truthful staged-qualified package and all-ten guards106
 
@@ -1768,7 +1795,7 @@ still hold before relying on them.
   bounded EU008 repair remain unchanged. Prior93/102 runners retained unexecuted.
 - **Next:** observe actual53131 terminal, audit/commit evidence before the future
   package wrapper freezes the whole checkout/HEAD.
-- **Records:** [successor106 guards](./mechanism-shorts-ms3-installed106-preparation-results.json).
+- **Records:** [successor106 guards](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed106-preparation-results.json).
 
 ### 2026-10-15 — Correct stale native first-pass assertion and prepare staged completion105
 
@@ -1781,7 +1808,7 @@ still hold before relying on them.
 - **Next:** focused format/lint/build, owning native-production group, previously
   unrun recovery/benchmark suffix, all serial with a new source hold. Require only
   this one test differs from the held full source; retain the original aggregate1.
-- **Records:** [repair105](./mechanism-shorts-ms3-repair105-results.json).
+- **Records:** [repair105](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair105-results.json).
 
 ### 2026-10-15 — Capture and inspect the approved four physical fault images104
 
@@ -1797,8 +1824,8 @@ still hold before relying on them.
 - **Open / next:** correct stale test, run its owning group and unrun suffix with
   honest staged qualification. No full, whole review, pilot or human pass inferred;
   no further diagnostic asset work or ElevenLabs spending.
-- **Records:** [fault104](./mechanism-shorts-ms3-physical-fault104-results.json),
-  [failed full91](./mechanism-shorts-ms3-final91-full-gate-results.json).
+- **Records:** [fault104](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-fault104-results.json),
+  [failed full91](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-full-gate-results.json).
 
 ### 2026-10-15 — Record approved total50/200M for the same four fault images103
 
@@ -1813,7 +1840,7 @@ still hold before relying on them.
   long installed checks. Helper syntax and actual pre-terminal refusal pass with
   no capture/native identity command started. No ElevenLabs spending
   approved. This is internal API-equivalent accounting, not an exact bill.
-- **Records:** [approval103](./mechanism-shorts-ms3-work-allowance103-results.json).
+- **Records:** [approval103](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-work-allowance103-results.json).
 
 ### 2026-10-15 — Prepare supported installed repair revision before final handoffs102
 
@@ -1829,7 +1856,7 @@ still hold before relying on them.
   claim is rejected by the running raw full receipt. No receiver or renderer starts.
 - **Open / next:** full42543 actual terminal, package/copy/installed execution,
   actual revised-label picture/audio/native-reuse proof and whole reviews.
-- **Records:** [active serial102 preparation](./mechanism-shorts-ms3-installed102-preparation-results.json).
+- **Records:** [active serial102 preparation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed102-preparation-results.json).
 
 ### 2026-10-15 — Audit completed cinematic group in live full91 prefix5
 
@@ -1842,7 +1869,7 @@ still hold before relying on them.
   counts include aliases, not completion percentages. Full aggregate/benchmark,
   current archive/all-ten installed checks, prepared label repair and whole reviews
   remain open. No competing renderer or source change.
-- **Records:** [immutable live prefix5 and group audit](./mechanism-shorts-ms3-final91-full-gate-results.json).
+- **Records:** [immutable live prefix5 and group audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-full-gate-results.json).
 
 ### 2026-10-15 — Inspect60 actual phone frames and prepare latch copy repair101
 
@@ -1856,7 +1883,7 @@ still hold before relying on them.
   full42543/current all-ten checkpoint; keyhole169/binder416/buckle642/can396,602
   remain review attention. Whole mechanical/factual/glyph/motion/listening and human
   acceptance stay open; original first-pass1/10 and accepted0/10 retained.
-- **Records:** [60 actual image observations/candidate repair](./mechanism-shorts-ms3-phone101-review-results.json).
+- **Records:** [60 actual image observations/candidate repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-phone101-review-results.json).
 
 ### 2026-10-15 — Check actual-ten spoken/callout inputs against primary sources100
 
@@ -1870,7 +1897,7 @@ still hold before relying on them.
 - **Open / next:** no product QA seal promoted. Current full/archive/all-ten
   installed proof, rendered contact/leader/glyph/factual/AV/listening/human reviews
   and budget-gated fault images remain. No render, synthesis or source edits.
-- **Records:** [factual-input scope and source locators](./mechanism-shorts-ms3-factual-input100-results.json).
+- **Records:** [factual-input scope and source locators](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-factual-input100-results.json).
 
 ### 2026-10-15 — Reconcile actual-first-ten results and inventory49 requirements99
 
@@ -1884,8 +1911,8 @@ still hold before relying on them.
   launched aliases/groups, cinematic adapter active; not completion/passed totals.
 - **Open / next:** exact final acceptance-clause reconciliation; full42543, current
   archive/all-ten installed validation, fault images and whole reviews remain open.
-- **Records:** [results](./mechanism-shorts-ms3-results.json),
-  [49-row inventory](./mechanism-shorts-requirement-inventory99-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-results.json),
+  [49-row inventory](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-requirement-inventory99-results.json).
 
 ### 2026-10-15 — Record explicit fault-batch allowance and live guard98
 
@@ -1897,7 +1924,7 @@ still hold before relying on them.
   blocked. No captures or paid generation started; not an asset-only invoice.
 - **Open / next:** requested same-batch total50/200M, pending reply. Full42543
   remains live; source2,793 files/122,415,262B exact. No concurrent render group.
-- **Records:** [allowance/live accounting](./mechanism-shorts-ms3-work-allowance98-results.json).
+- **Records:** [allowance/live accounting](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-work-allowance98-results.json).
 
 ### 2026-10-15 — Reconcile production guides with implemented lifecycle
 
@@ -1911,7 +1938,7 @@ still hold before relying on them.
   full42543 remains live and no competing render/paid generation was started.
 - **Open / next:** final full/benchmark and exact installed capability/all-ten proof;
   whole/fault/human gates remain. Guide corrections do not transfer product acceptance.
-- **Records:** [guide96 evidence](./mechanism-shorts-ms3-guide96-results.json),
+- **Records:** [guide96 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-guide96-results.json),
   [current acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-15 — Verify milestone PR delivery and live full command coverage
@@ -1926,8 +1953,8 @@ still hold before relying on them.
   aliases and are not completed-suite totals or a completion percentage.
 - **Open / next:** actual full/benchmark terminal, exact final package/all-ten
   receiving proof and remaining fault/whole/human gates. No merge/publication.
-- **Records:** [public-state audit95](./mechanism-shorts-ms3-repository95-results.json),
-  [running full91](./mechanism-shorts-ms3-final91-full-gate-results.json).
+- **Records:** [public-state audit95](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repository95-results.json),
+  [running full91](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-full-gate-results.json).
 
 ### 2026-10-15 — Prepare serial final package matrix and all-ten receiving lifecycle
 
@@ -1942,8 +1969,8 @@ still hold before relying on them.
   Markdown), with its earlier draft retained exactly and final admission negative0.
 - **Open / next:** actual42543 remains live. Run serial package/archive/copy/current
   lifecycle only after observed terminal0 and held-input check; whole reviews remain.
-- **Records:** [runner94 scope and controls](./mechanism-shorts-ms3-post-full-runner94-results.json),
-  [complete cache/isolation preparation93](./mechanism-shorts-ms3-installed-preparation93-results.json).
+- **Records:** [runner94 scope and controls](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-post-full-runner94-results.json),
+  [complete cache/isolation preparation93](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed-preparation93-results.json).
 
 ### 2026-10-15 — Final all-ten native closure and combined isolation prepared
 
@@ -1958,8 +1985,8 @@ still hold before relying on them.
   failed descendant `uv_cwd`; unchanged probe succeeds from neutral `/private/tmp`.
 - **Open / next:** full42543 is confirmed live; keep held inputs frozen and wait
   for actual terminal before fresh archive/copy/current all-ten installed replay.
-- **Records:** [preparation93](./mechanism-shorts-ms3-installed-preparation93-results.json),
-  [required current scope92](./mechanism-shorts-ms3-current-installed-scope92-results.json).
+- **Records:** [preparation93](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed-preparation93-results.json),
+  [required current scope92](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-installed-scope92-results.json).
 
 ### 2026-10-15 — Require all-ten current installed validation after the full gate
 
@@ -1975,7 +2002,7 @@ still hold before relying on them.
   and corrected outside-parent0; no Blender/episode/voice generation was started.
 - **Open:** after actual42543 terminal, current archive and independent all-ten
   cache-only run/report/resume/handoffs; preserve original first-pass10%/pairednull.
-- **Records:** [Installed scope and controls](./mechanism-shorts-ms3-current-installed-scope92-results.json).
+- **Records:** [Installed scope and controls](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-installed-scope92-results.json).
 
 ### 2026-10-15 — Full91 clears the prior cache failures under unchanged tests
 
@@ -1987,7 +2014,7 @@ still hold before relying on them.
   browser/render matrix is active. No full aggregate/benchmark pass is inferred.
 - **Open:** get actual42543 terminal and final source hold, then current MS3 package/
   installed and whole/fault-budget gates. No other renderer group or code change.
-- **Records:** [Live full attempt](./mechanism-shorts-ms3-final91-full-gate-results.json).
+- **Records:** [Live full attempt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-full-gate-results.json).
 
 ### 2026-10-15 — Correct stale milestone summaries while full91 runs
 
@@ -2000,7 +2027,7 @@ still hold before relying on them.
   remains exact. No production/schema/ROADMAP change or new renderer group.
 - **Open:** actual current full91 terminal, current MS3 archive/installed and whole/
   fault-budget gates; no acceptance or target achievement inferred.
-- **Records:** [Documentation reconciliation](./mechanism-shorts-ms3-documentation-reconciliation91-results.json).
+- **Records:** [Documentation reconciliation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-documentation-reconciliation91-results.json).
 
 ### 2026-10-15 — Start complete current matrix with proven isolated media cache
 
@@ -2015,7 +2042,7 @@ still hold before relying on them.
   browser/export group, package build or benchmark competes with this full run.
 - **Next:** actual42543 terminal and frozen-source check, then current MS3 archive/
   installed checks and remaining whole/fault-budget gates; no acceptance inferred.
-- **Records:** [Current full attempt](./mechanism-shorts-ms3-final91-full-gate-results.json).
+- **Records:** [Current full attempt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-full-gate-results.json).
 
 ### 2026-10-15 — Carry qualified MS2 archive into final pilot verification
 
@@ -2029,8 +2056,8 @@ still hold before relying on them.
   and corrupt-cache controls pass. Previous complete matrix took5h35m local compute.
 - **Open:** current MS3 archive/installed and whole reviews/fault-budget gate;
   original failed runs, first-pass10% and pairednull remain preserved.
-- **Records:** [MS2 package](./mechanism-shorts-ms2-current-package91-results.json),
-  [cache preflight](./mechanism-shorts-ms3-final91-cache-preflight-results.json).
+- **Records:** [MS2 package](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-package91-results.json),
+  [cache preflight](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-cache-preflight-results.json).
 
 ### 2026-10-15 — Qualify current MS2 private package after review repairs
 
@@ -2043,7 +2070,7 @@ still hold before relying on them.
 - **Limits:** affected installed qualification, no fresh full installed render
   matrix/release or whole acceptance. All earlier full/archive proofs keep bindings.
 - **Open:** final integrated MS3 gates and whole product reviews/fault-budget gate.
-- **Records:** [Current package](./mechanism-shorts-ms2-current-package91-results.json).
+- **Records:** [Current package](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-package91-results.json).
 
 ### 2026-10-15 — Diagnose full-gate cache failure without weakening validation
 
@@ -2057,8 +2084,8 @@ still hold before relying on them.
   control pass6/2. No code, validation policy, test or threshold was altered.
 - **Next:** finish MS2 private package52505, then full91 with a new isolated cache;
   historical complete matrix took5h35m local compute. Whole/pilot reviews remain open.
-- **Records:** [Cache preflight](./mechanism-shorts-ms3-final91-cache-preflight-results.json),
-  [failed full attempt](./mechanism-shorts-ms3-final90-full-gate-results.json).
+- **Records:** [Cache preflight](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-cache-preflight-results.json),
+  [failed full attempt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final90-full-gate-results.json).
 
 ### 2026-10-15 — Start final integrated MS3 full software and benchmark gate
 
@@ -2070,7 +2097,7 @@ still hold before relying on them.
   remain open; prior products retain3df/runtime1090 and first-pass10%/pairednull.
 - **Next:** get29678 actual terminal, verify held inputs and retain any failures;
   then fresh current package/installed checks. Physical fault budget still pending.
-- **Records:** [Current full attempt](./mechanism-shorts-ms3-final90-full-gate-results.json).
+- **Records:** [Current full attempt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final90-full-gate-results.json).
 
 ### 2026-10-15 — Reconcile delivered MS2 repairs before final pilot source freeze
 
@@ -2084,8 +2111,8 @@ still hold before relying on them.
   GET and both git refs verifye44, without another push or body rewrite.
 - **Open:** current MS2 package proof and final MS3 full90 software/benchmark,
   archive/installed and whole review. Original first-pass10% target miss retained.
-- **Records:** [MS2 repair](./mechanism-shorts-ms2-current-prerequisite-repair90-results.json),
-  [whole-review coordination](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [MS2 repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-prerequisite-repair90-results.json),
+  [whole-review coordination](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — Qualify current MS2 runtime and exact native prerequisite
 
@@ -2098,7 +2125,7 @@ still hold before relying on them.
   preserve MS2 source/test bytes and both dated histories. No renderer group overlaps.
 - **Open:** fresh current package/installed qualification and whole production
   acceptance; historical full/archive proofs keep original bindings.
-- **Records:** [Current repair](./mechanism-shorts-ms2-current-prerequisite-repair90-results.json).
+- **Records:** [Current repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-prerequisite-repair90-results.json).
 
 ### 2026-10-15 — Reconcile current MS2 prerequisites and native policies
 
@@ -2111,7 +2138,7 @@ still hold before relying on them.
   remain bound to original sources, with no pass transferred to this merge.
 - **Open:** fresh affected runtime/render/package qualification before PR57 update;
   whole production reviews remain open. Other renderer groups remain serial.
-- **Records:** [Repair evidence](./mechanism-shorts-ms2-current-prerequisite-repair90-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-prerequisite-repair90-results.json).
 
 ### 2026-10-15 — Carry delivered native repair evidence into the MS3 pilot
 
@@ -2125,8 +2152,8 @@ still hold before relying on them.
   actual stale localbf30); local-only ancestry-checked correction0, no repush/force.
 - **Open:** MS2 current runtime group78259; final MS3 full/package/installed gates
   and whole production review. No simultaneous renderer group or acceptance.
-- **Records:** [Native current proof](./pr-56-current-runtime90-results.json),
-  [whole-review coordination](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [Native current proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-current-runtime90-results.json),
+  [whole-review coordination](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — Qualify current native review repairs in recorded stages
 
@@ -2139,7 +2166,7 @@ still hold before relying on them.
 - **Evidence:** all1,725 source inputs exact; actual first3 mask PNG hashes equal,
   discarded control differs and has0 nonbackground pixels. No full E01/release
   or human acceptance is inferred; previous full/archive proofs retain bindings.
-- **Records:** [Current verification](./pr-56-current-runtime90-results.json).
+- **Records:** [Current verification](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-current-runtime90-results.json).
 
 ### 2026-10-15 — Verify the affected MS1N installed APIs
 
@@ -2151,7 +2178,7 @@ still hold before relying on them.
 - **Open / next:** serial fresh repaired GPU and required runtime/render checks,
   then verify remote PR56 head before fast-forward. Full legacy/human acceptance
   stays scoped; archive retained privately, no publication or merge.
-- **Records:** [PR56 repair evidence](./pr-56-fix-results.json).
+- **Records:** [PR56 repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-fix-results.json).
 
 ### 2026-10-15 — Preserve located native source diagnostics
 
@@ -2164,7 +2191,7 @@ still hold before relying on them.
   path; both repaired with located/sanitized controls. Intermediate passes remain.
 - **Open / next:** serial fresh GPU and required runtime/render gates; verify PR56
   head before fast-forward, then port both fixes to the later MS3 source formats.
-- **Records:** [repair evidence](./pr-56-fix-results.json).
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-fix-results.json).
 
 ### 2026-10-15 — Match native mask visibility to GPU uniform precision
 
@@ -2176,7 +2203,7 @@ still hold before relying on them.
   Standards0 / Spec0. The failed legacy expectation and unchanged rerun remain.
 - **Open / next:** actual repaired GPU boundary proof, located source diagnostics,
   required runtime/render gates and safe fast-forward of existing PR #56.
-- **Records:** [review repair evidence](./pr-56-fix-results.json).
+- **Records:** [review repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-fix-results.json).
 
 ### 2026-10-15 — Resolve native 3D PR #56 conflicts
 
@@ -2193,7 +2220,7 @@ still hold before relying on them.
   Exact timeout cause remains unproven; budgets unchanged; no uninterrupted runtime aggregate pass.
 - **Open / next:** PR #56 owner review/merge and human
   acceptance remain pending. Full E01/release verification was not refreshed.
-- **Records:** [Resolution evidence](./pr-56-conflict-resolution-results.json),
+- **Records:** [Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-conflict-resolution-results.json),
   [PR #56](https://github.com/xxibcill/still-shift/pull/56).
 
 ### 2026-10-14 — Fix all-shot rig and part preflight in PR #52's final slice
@@ -2213,7 +2240,7 @@ still hold before relying on them.
 - **Delivery / limits:** two finding-specific commits share one final push to
   PR #52. Owner merge and human review remain pending; no full E01 encode or
   release gate, publication or paid generation.
-- **Records:** [fix evidence](./pr-52-rereview-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-rereview-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/52#discussion_r4267137464).
 
 ### 2026-10-14 — Fix camera-clipped anchor visibility after PR #52 re-review
@@ -2227,8 +2254,8 @@ still hold before relying on them.
   installation succeeds. Existing cutout/material-group/cancellation checks pass.
 - **Open / next:** fix shot rig/part preflight in its own second commit; push both
   fixes only after that slice. No full E01 encode or human acceptance inferred.
-- **Records:** [review](./pr-52-rereview-results.json),
-  [fix evidence](./pr-52-rereview-fix-results.json),
+- **Records:** [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-rereview-results.json),
+  [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-rereview-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/52#discussion_r4267137457).
 
 ### 2026-10-14 — Repair discarded-cutout anchor visibility; finish PR #52 fixes
@@ -2247,7 +2274,7 @@ still hold before relying on them.
 - **Review / next:** independent Standards and Spec agents find no remaining
   actionable defects. Commit this third finding, then push all three to PR #52.
   Owner merge and human acceptance remain separate; no release publication.
-- **Records:** [fix results](./pr-52-fix-results.json),
+- **Records:** [fix results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-fix-results.json),
   [cutout comment](https://github.com/xxibcill/still-shift/pull/52#discussion_r4266537132).
 
 ### 2026-10-14 — Protect proof regions from overlay panels
@@ -2266,7 +2293,7 @@ still hold before relying on them.
   encode or human acceptance. These repairs stay in this finding's commit.
 - **Next:** complete the cutout slice, refresh local gates after the default-layout
   repair, and push all three commits after the final slice.
-- **Records:** [fix results](./pr-52-fix-results.json),
+- **Records:** [fix results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-fix-results.json),
   [panel comment](https://github.com/xxibcill/still-shift/pull/52#discussion_r4266537129).
 
 ### 2026-10-14 — Repair PR #52 displayed-copy case handling
@@ -2281,7 +2308,7 @@ still hold before relying on them.
 - **Next:** fix panel proof-region coverage, then cutout visibility; complete
   local gates and push all three commits after the final slice. MS0 PR #51 is
   integrated in this PR's merged `main` prerequisite; old dated evidence remains.
-- **Records:** [fix results](./pr-52-fix-results.json),
+- **Records:** [fix results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-fix-results.json),
   [case comment](https://github.com/xxibcill/still-shift/pull/52#discussion_r4266537125).
 
 ### 2026-10-15 — Integrate reviewed prerequisites after actual producer terminal
@@ -2295,7 +2322,7 @@ still hold before relying on them.
   prepared86 do not qualify integrated source. MS1N runtime/depth3591 is active;
   current MS3 full software/benchmark/package checks must follow serially.
 - **Open:** MS2 shared repair delivery and whole visual/listening/factual reviews.
-- **Records:** [Integration](./mechanism-shorts-ms3-prerequisite-integration89-results.json).
+- **Records:** [Integration](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-prerequisite-integration89-results.json).
 
 ### 2026-10-15 — All ten actual episode lifecycle handoffs completed
 
@@ -2308,8 +2335,8 @@ still hold before relying on them.
   corrected4-case actual GPU proof passes on403 with4 PNGs and complete RGBA controls.
 - **Open:** repaired MS1N runtime/depth group3591; integrated-source final gates,
   MS2 prerequisite delivery, fault-budget decision and whole production reviews.
-- **Records:** [Terminal](./mechanism-shorts-ms3-first-ten-terminal90-results.json),
-  [whole review](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [Terminal](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-terminal90-results.json),
+  [whole review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — Reconcile current MS1 prerequisites in idle MS3 repair
 
@@ -2321,7 +2348,7 @@ still hold before relying on them.
   Archive85/prepared86 remain bound to their earlier source, with no evidence transfer.
 - **Open:** preserve live58827 source until terminal, then current full/package
   verification and stacked MS2 repairs; actual EU001–EU010 whole reviews stay open.
-- **Records:** [Prerequisite integration](./mechanism-shorts-ms3-prerequisite-integration89-results.json).
+- **Records:** [Prerequisite integration](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-prerequisite-integration89-results.json).
 
 ### 2026-10-15 — MS3 retry-only provenance cannot hide recovery
 
@@ -2334,7 +2361,7 @@ still hold before relying on them.
   preserved; no production acceptance, source integration or renderer activity.
 - **Open / next:** both independent reviews find0 defects; final current package/runtime/
   render gates after producer58827 becomes terminal. Archive81 is earlier source.
-- **Records:** [Whole review](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [Whole review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — MS3 whole review: restore runtime suite placement
 
@@ -2345,7 +2372,7 @@ still hold before relying on them.
   at most two workers; no browser/native/asset commands.
 - **Open / next:** fix stale planned-edit retry provenance; final fast/runtime,
   independent repair reviews and integration await the live producer freeze.
-- **Records:** [Whole review](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [Whole review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — Verify installed native source repairs without original roots
 
@@ -2359,7 +2386,7 @@ still hold before relying on them.
 - **Open / next:** primary58827 terminal, source integration, fresh GPU/runtime/
   full gates and fresh installed export/report/resume/handoff. Archive81 retained
   separately from77, with durable ignored exact copy; no publication or acceptance.
-- **Records:** [current package source repair evidence](./mechanism-shorts-ms3-native-source-review-results.json).
+- **Records:** [current package source repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-source-review-results.json).
 
 ### 2026-10-15 — Carry reviewed native visibility and diagnostics into MS3
 
@@ -2371,7 +2398,7 @@ still hold before relying on them.
 - **Open / next:** integrate after58827 terminal; serial GPU/runtime/full/current
   archive proofs. Original1090 producer and earlierd734 installed evidence stay
   bound to their exact historical source; no new render or acceptance claimed.
-- **Records:** [native source adaptation](./mechanism-shorts-ms3-native-source-review-results.json).
+- **Records:** [native source adaptation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-source-review-results.json).
 
 ### 2026-10-15 — Fix declaration emit and admit copied first ten from installed archive
 
@@ -2387,7 +2414,7 @@ still hold before relying on them.
   followed by exact pinned dependency fetch. Prior generated package is preserved.
 - **Open / next:** integrate after live 58827 terminal; installed real export,
   report/resume/handoff, full software/benchmark/archive gate and whole pilot.
-- **Record:** [package portability](./mechanism-shorts-ms3-package-portability-results.json).
+- **Record:** [package portability](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).
 
 ### 2026-10-15 — Prepare retained MS1N GPU regression evidence
 
@@ -2403,7 +2430,7 @@ still hold before relying on them.
   audit;7/10 verified, remaining3 continue in primary58827. No source integration.
 - **Open / next:** run this probe after primary terminal, then remaining current
   runtime/render/package gates. No episode/Blender asset work or paid generation.
-- **Records:** [Prepared upstream probe](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [Prepared upstream probe](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — MS3 CPU-only gate and exact integration preflight
 
@@ -2419,7 +2446,7 @@ still hold before relying on them.
 - **Open / next:** primary58827 is live. Full runtime/toolchain include actual
   browsers; integrate source and run full gates only after actual terminal.
   No renderer, new source change, asset work or spending in this slice.
-- **Records:** [CPU/integration qualification](./mechanism-shorts-ms3-whole-review84-results.json).
+- **Records:** [CPU/integration qualification](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 ### 2026-10-15 — Latest installed MS3 repairs and process isolation
 
@@ -2439,7 +2466,7 @@ still hold before relying on them.
   /610 native frames. Guard correctly blocks it while primary58827 stays live.
   Earlier79/82 stay unexecuted. Integration/fresh full runtime/render/package and
   whole reviews remain open; no publication, paid generation or acceptance.
-- **Records:** [Latest package evidence](./mechanism-shorts-ms3-package-portability-results.json).
+- **Records:** [Latest package evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).
 
 ### 2026-10-15 — Actual first ten retained; whole review repairs verified
 
@@ -2455,8 +2482,8 @@ still hold before relying on them.
 - **Open / next:** finish original handoffs before integrating repairs; refresh
   current package/installed/runtime/render gates. Archive81 belongs to older code.
   Whole audiovisual acceptance and pending physical-fault allowance stay open.
-- **Records:** [Whole review](./mechanism-shorts-ms3-whole-review84-results.json),
-  [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+- **Records:** [Whole review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json),
+  [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
   [ten local videos](../benchmarks/results/ms3-actual-first-ten-review80/index.md).
 
 ### 2026-10-15 — Verify resume, first compact handoff and upstream installed repair
@@ -2472,8 +2499,8 @@ still hold before relying on them.
   Actions disabled/no workflows. Deprecated GraphQL body edit failed; REST succeeds.
 - **Open / next:** remaining handoffs, integration/ROADMAP, serial GPU/full/current
   installed lifecycle, four fault images pending allowance and whole reviews.
-- **Records:** [current lifecycle and coordination](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
-  [isolated source/package checks](./mechanism-shorts-ms3-native-source-review-results.json).
+- **Records:** [current lifecycle and coordination](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+  [isolated source/package checks](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-source-review-results.json).
 
 ### 2026-10-15 — Reconcile actual cohort metrics and current installed contracts
 
@@ -2491,9 +2518,9 @@ still hold before relying on them.
   installed gates; four physical fault images and whole reviews remain.
 - **Plan:** reconcile actual PR51/52 merges, attached five-milestone sequence,
   MS1N/MS2 staged checkpoints and current MS3 status. Frozen ROADMAP awaits terminal.
-- **Records:** [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
-  [current package](./mechanism-shorts-ms3-native-source-review-results.json),
-  [fault guard](./mechanism-shorts-ms3-physical-fault-preparation-results.json).
+- **Records:** [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+  [current package](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-source-review-results.json),
+  [fault guard](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-fault-preparation-results.json).
 
 ### 2026-10-15 — Deliver actual first ten local review videos
 
@@ -2506,7 +2533,7 @@ still hold before relying on them.
   before copying; corrected reader passes. No media added to Git/publication.
 - **Open / next:**58827 still runs report/resume/ten handoffs; source/GPU/installed
   renderer must wait. Source repairs qualified in isolation; whole reviews pending.
-- **Records:** [run, independent evidence and delivery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json).
+- **Records:** [run, independent evidence and delivery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json).
 
 ### 2026-10-15 — Verify ninth episode and prepare fresh installed lifecycle
 
@@ -2520,8 +2547,8 @@ still hold before relying on them.
   corrected copy passes. Renderer admission properly rejects the live primary.
 - **Open / next:** collect terminal primary lifecycle, serial GPU/installed/fault
   checks and integrate isolated reviewed fixes only after source freeze ends.
-- **Records:** [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
-  [package preparation](./mechanism-shorts-ms3-package-portability-results.json).
+- **Records:** [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+  [package preparation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).
 
 ### 2026-10-15 — Verify eight current episodes and isolated installed receiving
 
@@ -2535,8 +2562,8 @@ still hold before relying on them.
   rejected it. Exact sidecar added; corrected reader actually exits0.
 - **Open / next:** terminal run/report/resume/ten handoffs, fresh installed
   production, full gates, physical fault images and whole production reviews.
-- **Records:** [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
-  [installed receiving](./mechanism-shorts-ms3-package-portability-results.json).
+- **Records:** [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+  [installed receiving](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).
 
 ### 2026-10-15 — Verify recovered zipper; qualify declaration repair in isolation
 
@@ -2556,8 +2583,8 @@ still hold before relying on them.
 - **Open / next:** integrate isolated `0491e622` after terminal lifecycle, complete
   actual installed/receiving export/handoff and full gates; physical fault images
   and whole reviews remain. Pilot acceptance 0/10; paired tokens unavailable.
-- **Records:** [package portability](./mechanism-shorts-ms3-package-portability-results.json),
-  [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json).
+- **Records:** [package portability](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json),
+  [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json).
 
 ### 2026-10-15 — Prove physical fault geometry and recovered clothespeg
 
@@ -2576,8 +2603,8 @@ still hold before relying on them.
   and compact handoff are retained; no fresh renders or positive acceptance.
 - **Open / next:** actual captured fault images/review and selector replay, current
   terminal/receiving/installed/full software and whole reviews. Pilot 0/10.
-- **Records:** [fault preparation](./mechanism-shorts-ms3-physical-fault-preparation-results.json),
-  [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json).
+- **Records:** [fault preparation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-fault-preparation-results.json),
+  [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json).
 
 ### 2026-10-15 — Verify recovered cable tie and actual label-state admission
 
@@ -2593,8 +2620,8 @@ still hold before relying on them.
 - **Open / next:** session 58827 live, E3 running, original attempt prefixes exact.
   Finish terminal lifecycle, receiving/installed/full software, actual mount/
   intersection fault output and whole reviews. Pilot acceptance remains 0/10.
-- **Records:** [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
-  [label-state proof](./mechanism-shorts-ms3-physical-label-state-results.json).
+- **Records:** [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+  [label-state proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-label-state-results.json).
 
 ### 2026-10-15 — Integrate coverage and start exact bounded recovery
 
@@ -2609,8 +2636,8 @@ still hold before relying on them.
 - **Open / next:** hold2,792 source inputs/107 current/1,221 prior files and collect
   actual terminal status; independent new products, full receiving/installed/
   software, physical fault proof and whole reviews. Accepted0/10, tokensnull.
-- **Records:** [recovery](./mechanism-shorts-ms3-current-first-ten-recovery-results.json),
-  [native coverage](./mechanism-shorts-ms3-native-coverage-review-results.json).
+- **Records:** [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json),
+  [native coverage](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-coverage-review-results.json).
 
 ### 2026-10-15 — Native selected-cohort coverage and actual failed-state audit
 
@@ -2626,7 +2653,7 @@ still hold before relying on them.
   existing approved process-inspection route. No source defect inferred from input loss.
 - **Open / next:** integrate qualified repair, bounded nine-row retry, full receiving/
   installed/software, real intersection/mount/physical-label and whole reviews.
-- **Records:** [coverage evidence](./mechanism-shorts-ms3-native-coverage-review-results.json),
+- **Records:** [coverage evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-coverage-review-results.json),
   [native board/command](./mechanism-native-coverage.md).
 
 ### 2026-10-15 — Start the integrated actual first-ten lifecycle
@@ -2641,8 +2668,8 @@ still hold before relying on them.
 - **Open / next:** collect actual wrapper terminal exit before any source mutation;
   independent new evidence/pixels/PCM, full receiving/installed and software gates.
   Whole pilot accepted0/10 and tokensnull; original histories remain untouched.
-- **Records:** [current lifecycle](./mechanism-shorts-ms3-current-first-ten-lifecycle-results.json),
-  [earlier terminal all-ten](./mechanism-shorts-ms3-first-ten-portable-lifecycle-results.json),
+- **Records:** [current lifecycle](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-lifecycle-results.json),
+  [earlier terminal all-ten](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-portable-lifecycle-results.json),
   [PR58](https://github.com/xxibcill/still-shift/pull/58).
 
 ### 2026-10-15 — Integrate review repairs and complete four-state QA contract
@@ -2657,7 +2684,7 @@ still hold before relying on them.
   Combined fast4,619/459 passes77.15s. Actual pilot accepted0/10; tokens remainnull.
 - **Open / next:** fresh current native/CLI/receiving/installed proofs, full software
   gates and whole factual/mechanical/glyph/motion/listening review. No paid spend.
-- **Records:** [four-state QA evidence](./mechanism-shorts-ms3-four-state-qa-results.json),
+- **Records:** [four-state QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-four-state-qa-results.json),
   [review](./mechanism-shorts-ms3-code-review.md).
 
 ### 2026-10-15 — Native final-file review package and anchor compatibility repair
@@ -2674,7 +2701,7 @@ still hold before relying on them.
   and default-schema-access failures retained; no historical binding relabelled.
 - **Open / next:** integrate after current gate; fresh native/CLI/installed and
   whole factual/mechanical/glyph/motion/listening review. No spend or acceptance.
-- **Records:** [review evidence](./mechanism-shorts-ms3-native-encoded-review-results.json),
+- **Records:** [review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-encoded-review-results.json),
   [separate Standards/Spec review](./mechanism-shorts-ms3-code-review.md).
 
 ### 2026-10-15 — First-pass provenance and recovery reporting
@@ -2692,7 +2719,7 @@ still hold before relying on them.
   each keep10 first-pass classifications unverified and target null.
 - **Open:** actual integrated producer/relocated/installed proofs, full gates,
   paired effort and whole pilot reviews. Frozen portable68 continues unchanged.
-- **Records:** [Provenance and independent review](./mechanism-shorts-ms3-first-pass-provenance-results.json).
+- **Records:** [Provenance and independent review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-pass-provenance-results.json).
 
 ### 2026-10-15 — Native compact handoff review repair
 
@@ -2704,7 +2731,7 @@ still hold before relying on them.
 - **Retained:** red tests, parser/type/canonical-path and type-import failures.
 - **Open:** actual current/relocated/installed handoff, full gates, first-pass
   classification, whole ten-episode reviews. Portable68 continues unchanged.
-- **Records:** [Independent review and source evidence](./mechanism-shorts-ms3-native-handoff-review-results.json).
+- **Records:** [Independent review and source evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-handoff-review-results.json).
 
 ### 2026-10-15 — Corrected tie/buckle deliveries and portable first-ten inputs
 
@@ -2720,9 +2747,9 @@ still hold before relying on them.
 - **Open:** eight baseline product bindings need canonical/portable rebinding;
   whole AV/contact/factual review, fresh portable/installed handoff, broader faults,
   paired effort/final gates and owner acceptance remain open; accepted0/10.
-- **Records:** [correction closure](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json),
-  [buckle repair](./mechanism-shorts-ms3-first-ten-buckle-review-results.json),
-  [portable inputs](./mechanism-shorts-ms3-first-ten-portable-input-results.json).
+- **Records:** [correction closure](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json),
+  [buckle repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-buckle-review-results.json),
+  [portable inputs](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-portable-input-results.json).
 
 ### 2026-10-15 — All ten current exports and source-timed buckle repairs
 
@@ -2748,9 +2775,9 @@ still hold before relying on them.
   equal the retained baseline; only camera changes.
 - **Open:** complete corrected outputs/AV/whole reviews and remaining production
   acceptance gates; accepted0/10. No new spend, merge, publish or Actions.
-- **Records:** [terminal/source evidence](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json),
-  [buckle review](./mechanism-shorts-ms3-first-ten-buckle-review-results.json),
-  [cable-tie cut](./mechanism-shorts-ms3-first-ten-camera-cut-review-results.json).
+- **Records:** [terminal/source evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json),
+  [buckle review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-buckle-review-results.json),
+  [cable-tie cut](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-camera-cut-review-results.json).
 
 ### 2026-10-14 — Zipper/keyhole/binder current exports and keyhole review
 
@@ -2767,7 +2794,7 @@ still hold before relying on them.
   contact/encoded glyph/continuous/listening/factual approval remains open.
 - **Live / next:** Original71417 confirmed live, EU007 exporting. Continue outputs;
   scoped EU002 camera scouts/repair wait for frozen lifecycle. Accepted0/10.
-- **Records:** [Current outputs and image scope](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Current outputs and image scope](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — Two more verified outputs and a located cable-tie cut repair
 
@@ -2783,8 +2810,8 @@ still hold before relying on them.
   edits or new renders. Candidate scouts/encoded repair remain unrun.
 - **Next:** Continue confirmed-live71417/EU004 export; run candidate scouts and
   scoped repair after frozen lifecycle, plus whole reviews. Accepted0/10.
-- **Records:** [Current outputs](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json),
-  [cut review/candidate](./mechanism-shorts-ms3-first-ten-camera-cut-review-results.json).
+- **Records:** [Current outputs](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json),
+  [cut review/candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-camera-cut-review-results.json).
 
 ### 2026-10-14 — First-ten spoken source review and complete dependency audit
 
@@ -2803,8 +2830,8 @@ still hold before relying on them.
   Native audit EU001/EU002 covers1,198 frames/4,792 pins/873 label frames,
   zero fresh native captures. EU002 exporting in confirmed-live71417. Continue
   original process; text/technical evidence supplies no whole/AV/pilot acceptance.
-- **Records:** [Claim review](./mechanism-shorts-ms3-first-ten-claim-review-results.json),
-  [live cohort and input scope](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Claim review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-claim-review-results.json),
+  [live cohort and input scope](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — All-ten output audit and buckle verification memory repair
 
@@ -2824,7 +2851,7 @@ still hold before relying on them.
   live71417 on4b58f49b/fc4cc2ae after exact6,935-file/2,795,500,494B COW import.
   Same ten input rows and53 private dependencies; all prior journals held. New
   lifecycle and whole reviews remain,
-  accepted0/10. [Evidence](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+  accepted0/10. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — Complete zipper geometry/cameras and two more sealed exports
 
@@ -2840,7 +2867,7 @@ still hold before relying on them.
 - **Live / next:** Original wrapper11682 continues; EU005 technical completion,
   EU006 running. Full/audiovisual/glyph/contact reviews and later output audits
   remain; source held, accepted0/10. Native audit2,439 frames/9,756pins/1,614labels.
-- **Records:** [Current sealed output and full zipper scope](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Current sealed output and full zipper scope](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — First sealed export passes the repaired production quota path
 
@@ -2858,7 +2885,7 @@ still hold before relying on them.
   original process; all-ten run/report/resume and remaining output audits pending.
   Source held; no edits while frozen lifecycle is live. Full reviews/acceptance0/10.
 - **Retained:** Sandbox denies tsx CLI IPC socket; direct node import succeeds.
-- **Records:** [Current completion and source-scoped evidence](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Current completion and source-scoped evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — Verified memory fix and separate all-ten retry
 
@@ -2874,7 +2901,7 @@ still hold before relying on them.
 - **Next:** Re-poll11682; source edits wait until the frozen lifecycle is terminal.
   Full fresh outputs/audits, whole reviews, broader faults/handoff/effort/final
   gates remain; acceptance0/10. No paid generation, merge or publication.
-- **Records:** [Verified fix and retry](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Verified fix and retry](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — Release completed native-proof authentication capacity
 
@@ -2890,7 +2917,7 @@ still hold before relying on them.
   zero new native calls; old export binding remains old and acceptance0/10.
 - **Next:** Complete runtime591.06s passes actual0 (271/52,324/59,depth14,smoke),
   held inputs exact. New code-bound cohort60 runs in11682; prior cohort stays canceled.
-- **Records:** [Retained run, fix and scoped replay](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Retained run, fix and scoped replay](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 ### 2026-10-14 — First-ten purposes, fixed cameras and current-source queue
 
@@ -2909,7 +2936,7 @@ still hold before relying on them.
   old-source red and fixed9-case green. Fast4,593/457 and actual shared610-frame
   pixel/glyph replay pass (0 errors/37 warnings), no quota change. Runtime18455
   live; finish it before a new code-bound cohort. Retain all failures.
-- **Records:** [Purpose/camera evidence](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+- **Records:** [Purpose/camera evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
   Acceptance0/10, full reviews/effort/final gates open; no spending/publication.
 
 ### 2026-10-14 — Native authored hold evidence and whole-sequence shot clocks
@@ -2928,7 +2955,7 @@ still hold before relying on them.
   failures; premature runtime attempt canceled143 and restarted sequentially.
 - **Open / next:** Whole-cohort purpose/phase/staging and current-source exports/QA,
   whole reviews and final milestone gates remain.
-- **Records:** [Held source and scoped evidence](./mechanism-shorts-ms3-native-hold-results.json),
+- **Records:** [Held source and scoped evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-hold-results.json),
   [native contract](./mechanism-blender-episode.md). Pilot still 0/10; no spending.
 
 ### 2026-10-14 — Verify centered binder output and current cohort captures
@@ -2944,7 +2971,7 @@ still hold before relying on them.
 - **Retained:** Lossy decoded changes0–160/283–406 exceed source0–113/293–406.
   Hold contract needs complete shot-layer/paint evidence; guessed file read failed,
   actual interfaces inspected. No engine edits or PNG-equality suppression.
-- **Records:** [Centered encoded/current cohort evidence](./mechanism-shorts-ms3-binder-centered-encoded-results.json).
+- **Records:** [Centered encoded/current cohort evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-binder-centered-encoded-results.json).
   Whole/fault/handoff/effort/final gates remain; accepted pilot0/10.
 
 ### 2026-10-14 — Verify binder cleanup output and locate remaining framing issue
@@ -2962,7 +2989,7 @@ still hold before relying on them.
   Framing-only revision2 is live with nine current rows/seals exact at start.
 - **Open:** Binder QA still19 static errors / 18 warnings / 57 images. Actual camera
   capture/encoded/terminal checks and all whole/fault/handoff/effort/final requirements.
-- **Records:** [Binder staging/framing evidence](./mechanism-shorts-ms3-binder-staging-framing-results.json).
+- **Records:** [Binder staging/framing evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-binder-staging-framing-results.json).
   Pilot0/10; no live revision1 edits or finding suppression.
 
 ### 2026-10-14 — Verify repaired cable-tie timing and clothespeg pointer outputs
@@ -2977,7 +3004,7 @@ still hold before relying on them.
   227–283. EU-002 QA still12 static errors / 15 warnings; EU-00320 / 17.
 - **In flight:** Binder export; actual six-leaf flags pass1,482 checks and keep
   insertion visible. Repair report/resume and whole reviews remain; seven seals exact.
-- **Records:** [Scoped repair output and propagation](./mechanism-shorts-ms3-first-ten-scoped-repair-results.json).
+- **Records:** [Scoped repair output and propagation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-scoped-repair-results.json).
   Pilot0/10; no source/voice/master edits or QA suppression.
 
 ### 2026-10-14 — Close original full lifecycle and start scoped repair revision
@@ -2994,7 +3021,7 @@ still hold before relying on them.
   Export and encoded event/contact/continuous review remain in flight.
 - **Next:** Repaired capture/export/report/resume and independent byte/event/target/
   staging checks; holds/whole/fault/handoff/effort/final gates. Pilot0/10.
-- **Records:** [Terminal original lifecycle and repair start](./mechanism-shorts-ms3-first-ten-hd-lifecycle-repair-results.json).
+- **Records:** [Terminal original lifecycle and repair start](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-lifecycle-repair-results.json).
 
 ### 2026-10-14 — Complete first-ten HD exports and independent whole-byte checks
 
@@ -3008,7 +3035,7 @@ still hold before relying on them.
   resume remain live; whole factual/mechanical/glyph/continuous/listening remain open.
 - **Prepared:** Same-ten three-input repair revision compiles; executor requires
   terminal original run/report/resume and seven exact unchanged neighbors.
-- **Records:** [Complete export evidence](./mechanism-shorts-ms3-first-ten-complete-hd-export-results.json).
+- **Records:** [Complete export evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-complete-hd-export-results.json).
   Pilot acceptance 0/10, routine telemetry null; no engine/live-input changes.
 
 ### 2026-10-14 — Verify binder/buckle HD and prepare binder staging cleanup
@@ -3024,7 +3051,7 @@ still hold before relying on them.
   female-actuator buckle; quantitative stress/security/contact remain unreviewed.
 - **Open:** First-seven QA retains 127 static errors / 110 warnings / 374 images.
   Available eighth map verifies; remaining cohort/export/report/resume stay live.
-- **Records:** [Binder/buckle checks and candidate](./mechanism-shorts-ms3-first-ten-hd-EU006-EU007-results.json).
+- **Records:** [Binder/buckle checks and candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU006-EU007-results.json).
   Whole reviews / pilot 0/10; routine effort null; no live input/source edits.
 
 ### 2026-10-14 — Verify zipper and keyhole HD deliveries
@@ -3039,7 +3066,7 @@ still hold before relying on them.
 - **Open:** Five completed QA reports retain 90 static errors / 78 warnings / 264
   images. Sixth capture map verifies; remaining export/cohort report/resume stay live.
   Prepared EU-002/EU-003 repairs await capture/encode; no live inputs changed.
-- **Records:** [Zipper/keyhole HD evidence](./mechanism-shorts-ms3-first-ten-hd-EU004-EU005-results.json).
+- **Records:** [Zipper/keyhole HD evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU004-EU005-results.json).
   Whole reviews / accepted pilot 0/10; routine effort null.
 
 ### 2026-10-14 — Verify clothespeg HD output and locate spring-pointer repair
@@ -3055,7 +3082,7 @@ still hold before relying on them.
   20 static errors / 17 warnings / 54 images. Remaining seven batch stages continue.
 - **Sources:** Conventional construction distinguished from unstable Fig7 state and
   added invention parts; qualitative fabric-bias inference remains explicit.
-- **Records:** [EU-003 output/source/pointer](./mechanism-shorts-ms3-first-ten-hd-EU003-results.json).
+- **Records:** [EU-003 output/source/pointer](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU003-results.json).
   Whole reviews / pilot 0/10 and routine effort null remain.
 
 ### 2026-10-14 — Verify cable-tie HD output and locate a tongue-return cue repair
@@ -3071,7 +3098,7 @@ still hold before relying on them.
   source support is separate from dimensional/contact or whole audiovisual review.
 - **Open:** EU-002 QA retains 17 static errors / 15 warnings / 50 images. Eight
   remaining batch stages and full report/resume remain live; pilot acceptance 0/10.
-- **Records:** [EU-002 output, sources and candidate](./mechanism-shorts-ms3-first-ten-hd-EU002-results.json).
+- **Records:** [EU-002 output, sources and candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU002-results.json).
 
 ### 2026-10-14 — Verify the first full-cohort HD delivery
 
@@ -3084,7 +3111,7 @@ still hold before relying on them.
 - **In flight:** Remaining nine episodes and full run/report/resume; no source edits or
   new paid generation. All2,777 engine inputs/122,189,105 bytes remain exact.
 - **Retained:** Harmless metadata helper TypeError; no production/source mutation.
-- **Records:** [Full-ten progress](./mechanism-shorts-ms3-first-ten-hd-progress-results.json),
+- **Records:** [Full-ten progress](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-progress-results.json),
   [acceptance](./mechanism-shorts-ms3-acceptance.md). Pilot0/10; routine effortnull.
 
 ### 2026-10-14 — Inspect the remaining eight actual episode annotations
@@ -3099,7 +3126,7 @@ still hold before relying on them.
 - **In flight:** Separate fixed ten-item HD batch uses exact1,851-file/653,583,036B
   native-cache copy; two-item journal/deliveries untouched. Full terminal/audits remain.
 - **Next:** Batch completion, native hold/handoff/whole/fault/effort/final gates. Pilot0/10.
-- **Records:** [Remaining-eight proof](./mechanism-shorts-ms3-first-ten-annotation-scout-results.json),
+- **Records:** [Remaining-eight proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-annotation-scout-results.json),
   [acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-14 — Bound receiving root pixels and package-verifier controls
@@ -3122,7 +3149,7 @@ still hold before relying on them.
   with28 new/606 reused native states and exact can neighbor unchanged. Two corrected
   encoded phone frames are inspected. Empty-parent failure/prior outputs retained.
   All-ten drafts compile6,181 frames/42 labels; eight new scouts remain. Pilot0/10.
-- **Records:** [Annotation and cache evidence](./mechanism-shorts-ms3-native-annotation-results.json),
+- **Records:** [Annotation and cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-annotation-results.json),
   [acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-14 — Bind native causal annotations to captured states (in flight)
@@ -3142,9 +3169,9 @@ still hold before relying on them.
   cleanup, missing batch ID, offscreen flange target and shared-cache export failures.
 - **Next:** Complete encoded/report/resume proof and label/audio audit; then all-ten
   annotations/holds/handoff/whole/fault/effort/final gates. Accepted coverage:0/10.
-- **Records:** [Annotation evidence](./mechanism-shorts-ms3-native-annotation-results.json),
+- **Records:** [Annotation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-annotation-results.json),
   [native guide](./mechanism-blender-episode.md),
-  [framing history](./mechanism-shorts-ms3-native-framing-results.json).
+  [framing history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-framing-results.json).
 
 ### 2026-10-14 — Frame native shots and expose saved cutaways
 
@@ -3162,8 +3189,8 @@ still hold before relying on them.
   view revision. No whole HD/AV acceptance; pilot 0/10, routine effort null.
 - **Next:** Annotations/resolved holds, native handoff, whole products/reviews,
   broader faults/effort/final gates. No spending, publication, merge or Actions.
-- **Records:** [Native framing](./mechanism-shorts-ms3-native-framing-results.json),
-  [first-ten scouts](./mechanism-shorts-ms3-first-ten-scout-results.json), [native guide](./mechanism-blender-episode.md).
+- **Records:** [Native framing](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-framing-results.json),
+  [first-ten scouts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-scout-results.json), [native guide](./mechanism-blender-episode.md).
 
 ### 2026-10-14 — Restore native drivers after actual first-ten phone scouts
 
@@ -3180,7 +3207,7 @@ still hold before relying on them.
   that Blender reported as exit0; the corrected probe uses an explicit error exit.
 - **Next:** Framing/contact visibility repairs before whole captures; HD all-ten,
   native handoff, remaining whole/fault/effort/final gates. Accepted coverage: 0/10.
-- **Records:** [First-ten scouts](./mechanism-shorts-ms3-first-ten-scout-results.json),
+- **Records:** [First-ten scouts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-scout-results.json),
   [native guide](./mechanism-blender-episode.md), [acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-14 — Measure native rendered frames and retain encoded QA images
@@ -3199,7 +3226,7 @@ still hold before relying on them.
   fixture failures remain recorded; completion verifies the existing missing-audio case.
 - **Next:** Hold/staging review, native review/handoff, HD all-ten, broader faults/
   coverage/whole reviews, comparable effort and final gates. Accepted coverage: 0/10.
-- **Records:** [Rendered QA](./mechanism-shorts-ms3-blender-visual-results.json),
+- **Records:** [Rendered QA](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-visual-results.json),
   [native guide](./mechanism-blender-episode.md), [acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-14 — Bind native Blender observation QA to current episode exports
@@ -3217,7 +3244,7 @@ still hold before relying on them.
   helper registration-order assumption and all predecessor held gates.
 - **Next:** Native rendered QA/evidence/handoff, HD all-ten products, broader faults/
   coverage/whole reviews, comparable effort and final gates. Accepted coverage: 0/10.
-- **Records:** [QA evidence](./mechanism-shorts-ms3-blender-qa-results.json),
+- **Records:** [QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-qa-results.json),
   [native guide](./mechanism-blender-episode.md), [acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-14 — Route native Blender episodes through the production CLI
@@ -3234,7 +3261,7 @@ still hold before relying on them.
   technical passes, other five dimensions unreviewed. Prior products stay bound.
 - **Next:** Native QA/grouped warnings/evidence/handoff, HD/all-ten plans/products,
   broader faults/coverage, whole reviews and final gates. Accepted0/10, effortnull.
-- **Records:** [CLI evidence](./mechanism-shorts-ms3-blender-cli-results.json),
+- **Records:** [CLI evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-cli-results.json),
   [native guide](./mechanism-blender-episode.md), [capabilities](./mechanism-production-capabilities.md).
 
 ### 2026-10-14 — Render the first whole actual take through a native Blender queue
@@ -3254,7 +3281,7 @@ still hold before relying on them.
   private-script imports; optional FFmpeg doctor gaps remain scoped to unused features.
 - **Next:** Native QA/handoff/CLI, HD/all-ten products, broader faults/coverage,
   whole reviews, paired effort and final gates. Accepted0/10; no spend/merge/publication.
-- **Records:** [Evidence](./mechanism-shorts-ms3-blender-episode-results.json),
+- **Records:** [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-episode-results.json),
   [Node workflow](./mechanism-blender-episode.md).
 
 ### 2026-10-14 — Version the native Blender production lifecycle
@@ -3271,7 +3298,7 @@ still hold before relying on them.
   discrepancy retains its prior recheck. No new transcription/generation/review.
 - **Next:** Actual Blender executor/cue/semantic QA integration and ten narrated
   products, broader faults/coverage, whole reviews and final gates. Accepted0/10, tokensnull.
-- **Records:** [Lifecycle evidence](./mechanism-shorts-ms3-blender-versions-results.json),
+- **Records:** [Lifecycle evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-versions-results.json),
   [API scope](./mechanism-blender-capture.md). No spend, merge or publication.
 
 ### 2026-10-14 — Preserve actual native asset content in a shared capture producer
@@ -3292,7 +3319,7 @@ still hold before relying on them.
   H.264 region-byte failure; host command and lossless scopes remain distinct.
 - **Next:** Actual first-ten cue/control/camera and generic queue/QA integration,
   all whole reviews/broader coverage and full/final gates. Accepted0/10, tokensnull.
-- **Records:** [Native capture](./mechanism-shorts-ms3-blender-capture-results.json),
+- **Records:** [Native capture](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-capture-results.json),
   [API scope](./mechanism-blender-capture.md). No synthesis, merge or publication.
 
 ### 2026-10-14 — Bind rendered caption QA to verified cached native products
@@ -3313,7 +3340,7 @@ still hold before relying on them.
 - **Next:** Ten channel asset/control contracts are located (two separate control
   files); actual first-ten binding/cues/whole reviews and full/final gates remain.
   Accepted0/10; no spending, merge, publication or human acceptance.
-- **Records:** [Visual QA evidence](./mechanism-shorts-ms3-visual-qa-results.json).
+- **Records:** [Visual QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-visual-qa-results.json).
 
 ### 2026-10-14 — Select Everyday Unlocked actual first ten for the pilot
 
@@ -3335,7 +3362,7 @@ still hold before relying on them.
 - **Subsequent work:** The following visual-QA entry retains the earlier failures
   and current verified implementation; this selection entry remains intake only.
 - **Records:** [Pilot selection](./mechanism-shorts-ms3-pilot-selection.json),
-  [intake results](./mechanism-shorts-ms3-pilot-selection-results.json),
+  [intake results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-selection-results.json),
   [brief](./mechanism-shorts-ms3-pilot-brief.md); private inputs in
   `/private/tmp/still-shift-ms3-everyday34/inputs.json`. No ElevenLabs spend.
 
@@ -3354,7 +3381,7 @@ still hold before relying on them.
   identity is528b/d6ee/53d0; earlier042a genuine checks remain historical.
 - **Open / next:** Broader rendered faults, current native/cohort seals, original
   seven inputs/all ten whole reviews, paired metrics and full/final package gates.
-- **Records:** [Located failures](./mechanism-shorts-ms3-located-failure-results.json).
+- **Records:** [Located failures](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-located-failure-results.json).
 
 ### 2026-10-14 — Verify all three existing pilot videos with the current runtime
 
@@ -3370,7 +3397,7 @@ still hold before relying on them.
 - **Open / next:** Historical unified seals/cohort retain old runtime bindings;
   seven matching inputs/scope clarification, whole reviews, broader seeded QA and
   final package/software gates remain. No new export or human admission inferred.
-- **Records:** [Current native checks](./mechanism-shorts-ms3-current-native-results.json).
+- **Records:** [Current native checks](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-native-results.json).
 
 ### 2026-10-14 — Reconcile supplied asset-plan reference and current recovery state
 
@@ -3383,7 +3410,7 @@ still hold before relying on them.
 - **Open / next:** Clarify missing narration versus a requested pilot change;
   rebind the available three products to042a runtime with verified plate reuse.
   Original ten-question/whole-review/full-package scope remains; no spending.
-- **Records:** [Recovery](./mechanism-shorts-ms3-repair-results.json),
+- **Records:** [Recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json),
   [pilot brief](./mechanism-shorts-ms3-pilot-brief.md).
 
 ### 2026-10-13 — Complete real bounded MS1 bridge recovery and fresh handoff
@@ -3402,7 +3429,7 @@ still hold before relying on them.
 - **Open / next:** Current native QA rebinding for042a code; broader seeded QA,
   original seven inputs/all ten whole reviews, paired token metrics and full/final
   source/archive/installed gates. Legacy/UI proof is not whole/pilot admission.
-- **Records:** [Recovery](./mechanism-shorts-ms3-repair-results.json),
+- **Records:** [Recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json),
   [acceptance](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — Repair explicit cache loss exposed by the real bridge baseline
@@ -3422,7 +3449,7 @@ still hold before relying on them.
   New identity stays separate; the verified restoration has its own record.
 - **Next:** Resume actual final checking with the owned cache, then bounded
   recovery/696-plate proof. Original seven inputs/whole/full-final scope remains.
-- **Record:** [Recovery evidence](./mechanism-shorts-ms3-repair-results.json).
+- **Record:** [Recovery evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json).
 
 ### 2026-10-13 — Shared capabilities and bounded bridge recovery CLI
 
@@ -3441,8 +3468,8 @@ still hold before relying on them.
   hold0. Actual package code/profile identity still matches current native products.
 - **Open / next:** Fresh current696-plate bridge baseline now runs as setup; bounded
   recovery/final-file proof, original seven inputs/whole and full/final gates remain.
-- **Records:** [Capabilities](./mechanism-shorts-ms3-capability-results.json),
-  [recovery](./mechanism-shorts-ms3-repair-results.json).
+- **Records:** [Capabilities](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-capability-results.json),
+  [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json).
 
 ### 2026-10-13 — E01 scoped input revision and captured witness proof
 
@@ -3466,7 +3493,7 @@ still hold before relying on them.
   final isolated typecheck5 and historical pure policy2 pass. Missing export,
   position inference and incidental harness/type-startup failures are retained.
   Seven genuine inputs and all original whole/final requirements remain open.
-- **Record:** [Framing evidence](./mechanism-shorts-ms3-framing-results.json).
+- **Record:** [Framing evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-framing-results.json).
 
 ### 2026-10-13 — Seal framing products, capture audits and current 3D guides
 
@@ -3485,9 +3512,9 @@ still hold before relying on them.
 - **Open / next:** Current E01 scoped input revision (revision0 archived, onlyE01 changed); fresh bounded bridge recovery; scoped
   machine/generated capabilities; original seven inputs/whole/final gates. No
   pilot/human admission; measured seat residual is not whole geometry acceptance.
-- **Records:** [Framing](./mechanism-shorts-ms3-framing-results.json),
-  [capabilities](./mechanism-shorts-ms3-capability-results.json),
-  [recovery](./mechanism-shorts-ms3-repair-results.json).
+- **Records:** [Framing](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-framing-results.json),
+  [capabilities](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-capability-results.json),
+  [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json).
 
 ### 2026-10-13 — Verify E03 caption export and author E01/E08 framing repairs
 
@@ -3504,8 +3531,8 @@ still hold before relying on them.
   cue windows stay exact. Hidden fabric-contact policy remains an explicit limit.
 - **Open / next:** Same normal native25 process is live on E01; E08 pending.
   Actual native/encoded review, unified rebinding and original full scope remain.
-- **Records:** [Caption](./mechanism-shorts-ms3-caption-results.json),
-  [framing](./mechanism-shorts-ms3-framing-results.json).
+- **Records:** [Caption](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-caption-results.json),
+  [framing](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-framing-results.json).
 
 ### 2026-10-13 — Shared caption geometry and safe-area compiler repair
 
@@ -3520,8 +3547,8 @@ still hold before relying on them.
   tests ran in that startup attempt. The corrected red/green results are separate.
 - **Open / next:** Current E03 original-plate check/export/final-check is live onb5f8fbae;
   E01/E08 framing, current production bindings and full original scope remain.
-- **Records:** [Caption](./mechanism-shorts-ms3-caption-results.json),
-  [original subset](./mechanism-shorts-ms3-pilot-results.json).
+- **Records:** [Caption](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-caption-results.json),
+  [original subset](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-results.json).
 
 ### 2026-10-13 — Seal three supplied portrait products and reproduce caption defect
 
@@ -3539,8 +3566,8 @@ still hold before relying on them.
 - **Open / next:** Caption/exclusion compiler repair, current source verification,
   episode framing and actual bounded bridge recovery. Seven matching narration
   inputs and original whole/pilot/final gate scope remain; no synthesis/spending.
-- **Records:** [Pilot](./mechanism-shorts-ms3-pilot-results.json),
-  [recovery](./mechanism-shorts-ms3-repair-results.json).
+- **Records:** [Pilot](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-results.json),
+  [recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json).
 
 ### 2026-10-13 — E03 portrait audit and bounded overlap-recovery preflight
 
@@ -3557,8 +3584,8 @@ still hold before relying on them.
   on a private MS1 copy, preserving seven dependencies and scoped cache effects.
 - **Open / next:** E08 terminal/audit; fresh automatic bad/fixed exports, final-file
   recheck and all696 unchanged bridge plates. Preflight is not that completed gate.
-- **Records:** [Pilot](./mechanism-shorts-ms3-pilot-results.json),
-  [automatic recovery](./mechanism-shorts-ms3-repair-results.json).
+- **Records:** [Pilot](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-results.json),
+  [automatic recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json).
 
 ### 2026-10-13 — Original ten-question pilot inputs and recording drafts
 
@@ -3577,7 +3604,7 @@ still hold before relying on them.
 - **Open / next:** Finish the same serial run, audit/repair actual products and
   receive seven matching supplied audio/timing inputs. No new speech generation.
 - **Records:** [Brief](./mechanism-shorts-ms3-pilot-brief.md),
-  [results](./mechanism-shorts-ms3-pilot-results.json), [tracker](./mechanism-shorts-ms3-acceptance.md).
+  [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-results.json), [tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — E06 lower-rear hinge anatomy repair
 
@@ -3596,7 +3623,7 @@ still hold before relying on them.
 - **Open / next:** Original E06 explanation and factual/design/continuous/whole
   review; five engineering assets/two behaviors delivered, pilot0/10. Four decoded
   stills viewed, nine extracted; all handles closed.
-- **Records:** [Alignment evidence](./mechanism-shorts-ms3-load-alignment-results.json).
+- **Records:** [Alignment evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-alignment-results.json).
   Accepted0/10; no spending, merge/publication or Actions change.
 
 ### 2026-10-13 — E06 separate load-stop asset and two-seat flexible web
@@ -3616,7 +3643,7 @@ still hold before relying on them.
 - **Open / next:** Four actually viewed decoded stills identify hinge placement
   source alignment as required repair; original E06 explanation and whole/pilot
   reviews remain. Four malformed observation packets reject. All handles closed.
-- **Records:** [Asset evidence](./mechanism-shorts-ms3-load-asset-results.json).
+- **Records:** [Asset evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-asset-results.json).
   Geometry and compliance are illustrative; accepted0/10, no spending/publication.
 
 ### 2026-10-13 — E06 force-driven load seating foundation
@@ -3632,7 +3659,7 @@ still hold before relying on them.
   rejections. Numeric native proof is a generic fixture; all handles closed.
 - **Open / next:** Separate two-tooth/frame-stop asset, flexible web and physical
   contact/stop/nonpenetration native proof; original MS3 and whole reviews remain.
-- **Records:** [Load results](./mechanism-shorts-ms3-load-results.json),
+- **Records:** [Load results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-results.json),
   [law and bounds](./mechanism-load-seat.md). Pilot0/10; no spending/publication.
 
 ### 2026-10-13 — E10 press-point asset and observed ideal-force selectors
@@ -3649,8 +3676,8 @@ still hold before relying on them.
   focused passed label was erroneous and corrected; final focused5 actually passes.
 - **Open / next:** Visual errors6/14/14; E06 asset/load behavior and original MS3
   ten-question/genuine narration/whole reviews, repairs, metrics and final gates.
-- **Records:** [Lever results](./mechanism-shorts-ms3-lever-results.json),
-  [E06 primary supplement](./mechanism-shorts-ms2-e06-primary-admission-results.json).
+- **Records:** [Lever results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-lever-results.json),
+  [E06 primary supplement](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-e06-primary-admission-results.json).
   Accepted pilot0/10; no spending, publication, merge or Actions change.
 
 ### 2026-10-13 — E10 calibrated ideal moment behavior foundation
@@ -3665,7 +3692,7 @@ still hold before relying on them.
   emitted dependency links. Public proof reuses pinned workspace dependencies.
 - **Open / next:** Separate press-point asset/family/cue/native proof and original
   E06/MS3 scope. No physical force, asset/episode/whole acceptance or spending.
-- **Records:** [Moment results](./mechanism-shorts-ms3-moment-results.json),
+- **Records:** [Moment results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-moment-results.json),
   [API and assumptions](./mechanism-static-moment.md). Accepted pilot remains0/10.
 
 ### 2026-10-13 — E05 closed extended-trigger factory candidate
@@ -3685,7 +3712,7 @@ still hold before relying on them.
   runtime1 stale CLI checks and audit1 wrong saved-family field are retained.
 - **Open / next:** Visual errors T0:7/E1:8/E2:8 and final views; actual
   visual/factual/design/genuine narration/whole review; E06/E10 and original MS3 scope.
-- **Records:** [trigger candidate](./mechanism-shorts-ms3-trigger-results.json).
+- **Records:** [trigger candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-trigger-results.json).
   Accepted pilot remains0/10; no paid generation, publication or merge.
 
 ### 2026-10-13 — E09 notched-jaw and round-line factory candidate
@@ -3703,7 +3730,7 @@ still hold before relying on them.
   Longer-handle geometry preserves separation through the sampled opening range.
 - **Open / next:** Retained visual errors (default6/new10 each), clear line views,
   readable/factual/design/genuine narration/whole reviews and original MS3 scope.
-- **Records:** [line candidate](./mechanism-shorts-ms3-line-results.json),
+- **Records:** [line candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-line-results.json),
   [tracker](./mechanism-shorts-ms3-acceptance.md). Accepted pilot remains0/10.
 
 ### 2026-10-13 — Integrate E02 three-rivet retention factory candidate
@@ -3723,7 +3750,7 @@ still hold before relying on them.
   and exact all-frame default picture/audio parity against priorc474 capture.
 - **Open / next:** Clear retention views, retained visual findings,
   factual/design/genuine narration/reviews and remaining original MS3 work.
-- **Records:** [retention candidate](./mechanism-shorts-ms3-retention-results.json),
+- **Records:** [retention candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-retention-results.json),
   [tracker](./mechanism-shorts-ms3-acceptance.md). Accepted pilot remains0/10.
 
 ### 2026-10-13 — Actual native CLI recovery and independent artifact audit
@@ -3740,8 +3767,8 @@ still hold before relying on them.
   faceted-slot clearance failures retained; corrected draft passes44,928 rays.
 - **Open / next:** Integrate E02 factual candidate, remaining four assets/two
   behaviors, scoped/MS1 repair, original ten genuine/reviewed episodes and final gates.
-- **Records:** [native recovery](./mechanism-shorts-ms3-native-recovery-results.json),
-  [asset drafts](./mechanism-shorts-ms3-asset-evidence.json), [tracker](./mechanism-shorts-ms3-acceptance.md).
+- **Records:** [native recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-recovery-results.json),
+  [asset drafts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-asset-evidence.json), [tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — Register actual native CLI/OS recovery verification
 
@@ -3757,8 +3784,8 @@ still hold before relying on them.
   started and is confirmed live. Real PNG/SIGKILL and resumed S1 attempt2 are
   observed; no terminal gate or independent audit pass yet. Poll its saved
   handle/receipt before starting anything else. Original MS3 remains open.
-- **Records:** [native lifecycle record](./mechanism-shorts-ms3-native-recovery-results.json),
-  [retry proof](./mechanism-shorts-ms3-retry-results.json).
+- **Records:** [native lifecycle record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-recovery-results.json),
+  [retry proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-retry-results.json).
 
 ### 2026-10-13 — Add exact-CAS targeted retry with retained ancestry
 
@@ -3775,7 +3802,7 @@ still hold before relying on them.
   hold0,2,702 inputs/121,387,685B exact. Runtime/session65430 is live on the same
   source. It now passes253 runtime/322 integration/depth14/smoke actual0/hold0.
   Next: integrate/check/run native draft3 and independently audit it. All original MS3 pilot/extension gates remain.
-- **Records:** [retry proof](./mechanism-shorts-ms3-retry-results.json),
+- **Records:** [retry proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-retry-results.json),
   [queue/retry commands](./mechanism-production-queue.md).
 
 ### 2026-10-13 — Add declarative production queue and run commands
@@ -3793,8 +3820,8 @@ still hold before relying on them.
   with2,698 inputs/121,356,886B exact. Runtime/session9677 starts on the same
   source. It now actually passes runtime252/44 and integration322/57, depth14
   and smoke, all0/hold0. Real native CLI faults and targeted retry remain next. Original MS3 assets/behaviors/pilot/final gates remain.
-- **Records:** [execution evidence](./mechanism-shorts-ms3-execution-results.json),
-  [queue commands](./mechanism-production-queue.md), [QA7 proof](./mechanism-shorts-ms3-qa-results.json).
+- **Records:** [execution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-execution-results.json),
+  [queue commands](./mechanism-production-queue.md), [QA7 proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json).
 
 ### 2026-10-13 — Verify native capacity repair and independent QA history
 
@@ -3809,7 +3836,7 @@ still hold before relying on them.
   engineering checks grant no whole review or pilot acceptance.
 - **Next:** integrate declarative queue creation/run CLI, then bounded retry and
   real native faults/recovery; all original MS3 repairs/extensions/pilot/gates remain.
-- **Records:** [QA results](./mechanism-shorts-ms3-qa-results.json),
+- **Records:** [QA results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json),
   [acceptance tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — Verify current QA tiers and start native capacity proof
@@ -3824,8 +3851,8 @@ still hold before relying on them.
   dimensional moment-balance draft passes scoped oracles only, not extension admission.
 - **Next:** close native3 receipt, run independent artifact/history/current report
   audit, then remaining actual faults/repairs/extensions/ten pilot/final gates.
-- **Records:** [QA history](./mechanism-shorts-ms3-qa-results.json),
-  [extension research](./mechanism-shorts-ms3-asset-evidence.json), [PR58](https://github.com/xxibcill/still-shift/pull/58).
+- **Records:** [QA history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json),
+  [extension research](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-asset-evidence.json), [PR58](https://github.com/xxibcill/still-shift/pull/58).
 
 ### 2026-10-13 — Preserve native diagnostics and direct Node imports
 
@@ -3837,7 +3864,7 @@ still hold before relying on them.
   preflight passes87 owning plus6 affected runtime checks and package checks.
 - **Next:** commit, refresh complete fast/runtime, then actual native attempt3 and
   independent artifact/lifecycle/current-report audit. Original full MS3 remains open.
-- **Records:** [QA history](./mechanism-shorts-ms3-qa-results.json),
+- **Records:** [QA history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json),
   [acceptance tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — Preserve valid native products under shared-capacity rejection
@@ -3854,7 +3881,7 @@ still hold before relying on them.
   300 scalars/221 pins, with no lifecycle success or whole/pilot/human acceptance.
 - **Open / next:** fresh current complete tiers and native proof, plus original
   faults/repairs, five assets/two behaviors/ten questions/genuine inputs/reviews/final gates.
-- **Records:** [QA evidence](./mechanism-shorts-ms3-qa-results.json),
+- **Records:** [QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json),
   [QA API](./mechanism-production-qa.md). E02 primary research remains unadmitted.
 
 ### 2026-10-13 — Retain native QA preparation failure and repair its input resources
@@ -3871,7 +3898,7 @@ still hold before relying on them.
   repaired787d passes complete4440-unit fast; native attempt2/session92659 is live
   at root TVn7h4. Its independent audit and complete runtime remain required.
   No pilot/human acceptance or uninterrupted pass claimed.
-- **Records:** [QA evidence](./mechanism-shorts-ms3-qa-results.json). Original
+- **Records:** [QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json). Original
   broader faults/repairs, ten questions/five assets/two behaviors/genuine inputs/
   reviews/final gates remain. No spending, Actions, merge or publication.
 
@@ -3889,7 +3916,7 @@ still hold before relying on them.
 - **Open / next:** current source-held native/independent QA and local tiers; original
   broader faults/repairs, ten-question/five-asset/two-behavior pilot, genuine inputs/
   reviews and final gates remain. No spending, Actions, merge or publication.
-- **Records:** [QA evidence](./mechanism-shorts-ms3-qa-results.json),
+- **Records:** [QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json),
   [QA API](./mechanism-production-qa.md), [tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — MS3 operational native QA and artifact-bound warnings
@@ -3906,7 +3933,7 @@ still hold before relying on them.
   complete local tiers; original broader faults/repairs and ten-question/five-asset/
   two-behavior pilot/genuine inputs/reviews/final gates remain.
 - **Records:** [QA API](./mechanism-production-qa.md),
-  [QA evidence](./mechanism-shorts-ms3-qa-results.json). No spending/Actions/merge/publication.
+  [QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-qa-results.json). No spending/Actions/merge/publication.
 
 ### 2026-10-13 — MS3 native review evidence and held local gates
 
@@ -3925,7 +3952,7 @@ still hold before relying on them.
 - **Open / next:** operational semantic/grouped-warning QA, real native faults/
   relocation and scoped repair; original ten-question/five-asset/two-behavior pilot,
   genuine inputs/reviews and final gates remain unaccepted.
-- **Records:** [evidence](./mechanism-shorts-ms3-evidence-results.json),
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-evidence-results.json),
   [acceptance tracker](./mechanism-shorts-ms3-acceptance.md). No spending/publication/merge/Actions.
 
 ### 2026-10-13 — MS3 source-bound review images, exact audio and compact handoffs
@@ -3945,7 +3972,7 @@ still hold before relying on them.
 - **Open / next:** Current native/fresh-session proof, fast/runtime gates, then
   every original remaining QA/fault/repair/extension/pilot/review requirement.
 - **Records:** [Evidence API](./mechanism-production-evidence.md),
-  [scope/controls](./mechanism-shorts-ms3-evidence-results.json),
+  [scope/controls](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-evidence-results.json),
   [PR58](https://github.com/xxibcill/still-shift/pull/58).
 
 ### 2026-10-13 — MS3 durable episode/cohort report command and schema registry
@@ -3967,7 +3994,7 @@ still hold before relying on them.
 - **Open / next:** Every original remaining QA/warnings/evidence/repair/native-
   fault/pilot extension/review requirement and final full/archive/installed/MS3 PR.
 - **Records:** [Command](./mechanism-production-report-command.md),
-  [report evidence](./mechanism-shorts-ms3-report-command-results.json),
+  [report evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-report-command-results.json),
   [tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — MS3 bounded semantic programs and inherited warning evidence
@@ -3987,7 +4014,7 @@ still hold before relying on them.
   and121017359B held exact; original staged verification remains visible.
 - **Open / next:** Durable QA/warnings/handoff integration, original
   analytic/continuous/fault/repair/CLI and complete pilot extension/review scope.
-- **Records:** [Semantic evidence](./mechanism-shorts-ms3-semantic-results.json),
+- **Records:** [Semantic evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-semantic-results.json),
   [API and limits](./mechanism-production-semantic.md),
   [tracker](./mechanism-shorts-ms3-acceptance.md).
 
@@ -4006,7 +4033,7 @@ still hold before relying on them.
   truncated49709 final observation retained; no uninterrupted-pass claim.
 - **Open / next:** Fast gate, remaining native fault/relocation, semantic QA,
   warning/handoff/repair/CLI and every original pilot extension/review requirement.
-- **Records:** [Native evidence](./mechanism-shorts-ms3-native-executor-results.json),
+- **Records:** [Native evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-executor-results.json),
   [tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — MS3 durable-controller fast gate passes after boundary repair
@@ -4018,7 +4045,7 @@ still hold before relying on them.
 - **Next:** Real renderer/dependency adapter and original QA/semantics/repair/
   artifacts/capability/CLI/ten-question scope, including five assets/two behaviors.
   No generic fixture is a native/video/pilot/human acceptance result.
-- **Records:** [Queue evidence](./mechanism-shorts-ms3-queue-results.json),
+- **Records:** [Queue evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-queue-results.json),
   [finite tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — MS3 queue boundary failure and public-entry repair
@@ -4030,7 +4057,7 @@ still hold before relying on them.
 - **Repair:** Export existing JSON sizing helper beside the public serializer;
   queue uses the public export entry. No boundary exemption or logic/limit change.
 - **Next:** Fresh owning/boundary/type verification and fast2; native adapter and
-  original MS3 scope remain. [Evidence](./mechanism-shorts-ms3-queue-results.json).
+  original MS3 scope remain. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-queue-results.json).
 
 ### 2026-10-13 — MS3 durable controller mechanics verified
 
@@ -4043,7 +4070,7 @@ still hold before relying on them.
 - **Next:** Real native adapter and original MS3 scope; ten questions/five assets/
   two behaviors remain. No paid generation, human review or publication.
 - **Records:** [Queue](./mechanism-production-queue.md),
-  [evidence](./mechanism-shorts-ms3-queue-results.json), [tracker](./mechanism-shorts-ms3-acceptance.md).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-queue-results.json), [tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — MS3 report checkpoint fast tier completes
 
@@ -4054,7 +4081,7 @@ still hold before relying on them.
 - **Next:** Durable queue/cache/cancellation/recovery/retries, followed by actual
   QA/semantics/repairs/artifacts/capabilities/CLI and original ten questions with
   five assets/two behaviors. No MS3 full/pilot/human review or spending claim.
-- **Records:** [MS3 results](./mechanism-shorts-ms3-results.json),
+- **Records:** [MS3 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-results.json),
   [finite tracker](./mechanism-shorts-ms3-acceptance.md).
 
 ### 2026-10-13 — MS3 artifact-bound report foundation
@@ -4069,7 +4096,7 @@ still hold before relying on them.
 - **Next:** Durable queue and actual QA/semantics/repairs/artifacts/ten-question
   extensions/CLI/capabilities/final gates. No fixture is pilot or human evidence.
 - **Records:** [MS3 tracker](./mechanism-shorts-ms3-acceptance.md),
-  [reports](./mechanism-production-reports.md), [results](./mechanism-shorts-ms3-results.json).
+  [reports](./mechanism-production-reports.md), [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-results.json).
 
 ### 2026-10-13 — MS3 separate branch and prerequisite integration
 
@@ -4104,8 +4131,8 @@ still hold before relying on them.
 - **Next:** MS2 PR against main before separate MS3 original queue/QA/report/pilot
   scope. No merge, publication, Actions or ElevenLabs spending.
 - **Records:** [Completion](./mechanism-shorts-ms2-completion.md),
-  [final installed](./mechanism-shorts-ms2-final-installed-results.json),
-  [pack disposition](./mechanism-shorts-ms2-pack-disposition.json).
+  [final installed](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-final-installed-results.json),
+  [pack disposition](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pack-disposition.json).
 
 ### 2026-10-13 — MS2 package closure and installed retry history
 
@@ -4119,7 +4146,7 @@ still hold before relying on them.
   registry/schema/thumbnails and all-family saved-reference preflight pass.
 - **Next:** Actual final native/cache completion, independent decoded audit,
   finite pack disposition and MS2 PR; MS3 not started and no human acceptance.
-- **Records:** [Final installed history](./mechanism-shorts-ms2-final-installed-results.json).
+- **Records:** [Final installed history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-final-installed-results.json).
 
 ### 2026-10-13 — MS2 package declaration failure and scoped repair
 
@@ -4132,7 +4159,7 @@ still hold before relying on them.
 - **Verification scope:** Full70 stays tied to963d3991. The plan permits affected
   follow-up checks where broad evidence stays valid; fresh archive/installed checks
   still remain. No full rerun or human acceptance is claimed.
-- **Records:** [Declaration repair](./mechanism-shorts-ms2-declaration-repair-results.json),
+- **Records:** [Declaration repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-declaration-repair-results.json),
   [acceptance](./mechanism-shorts-ms2-acceptance.md).
 
 ### 2026-10-13 — Final MS2 full gate completes
@@ -4145,7 +4172,7 @@ still hold before relying on them.
   historical terminal. No human, supported-pack or pilot acceptance is inferred.
 - **Next:** Fresh package/archive audit and isolated installed execution, then pack
   disposition and MS2 PR. MS3 remains unstarted; no spending/publication/merge.
-- **Records:** [Full gate](./mechanism-shorts-ms2-full-gate-results.json),
+- **Records:** [Full gate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json),
   [acceptance](./mechanism-shorts-ms2-acceptance.md).
 
 ### 2026-10-13 — Final MS2 cached-export gate in flight
@@ -4155,7 +4182,7 @@ still hold before relying on them.
 - **Results:** unit4363/runtime243/integration322 and frozen176 items/36061 frames/262.12s pass; prior failures and explicit WebGL timing deferrals remain retained.
 - **Open / next:** specific session32036 remains live at world-plate exports; CLI/lifetime suffix, benchmark and current archive/source audit/installed consumer/pack disposition precede MS2 PR. MS3 stays pending that boundary.
 - **Limits:** historical world61 producer terminal remains unverified; fresh owning evidence cannot invent it. Human/factual/listening/whole glyph/physical-memory/material/hardware/portrait review stays separate; no paid generation, merge or publication.
-- **Records:** [full gate](./mechanism-shorts-ms2-full-gate-results.json), [acceptance](./mechanism-shorts-ms2-acceptance.md), [all evidence](./mechanism-shorts-ms2-results.json).
+- **Records:** [full gate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json), [acceptance](./mechanism-shorts-ms2-acceptance.md), [all evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-12 — Resolve MS0 PR #51 conflicts
 
@@ -4171,7 +4198,7 @@ still hold before relying on them.
 - **Limits / next:** documentation-only diff against `main`; no new software,
   release or render gate. PR integration and human acceptance remain separate.
 - **Records:** [PR #51](https://github.com/xxibcill/still-shift/pull/51),
-  [MS0 audit](./mechanism-shorts-ms0-results.json), [release record](./npm-release-results.json).
+  [MS0 audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json), [release record](./npm-release-results.json).
 
 ### 2026-10-12 — Native catalogue admission verified in stages
 
@@ -4180,7 +4207,7 @@ still hold before relying on them.
 - **Retained:** initial missing fixture clocks, genuine red quota failure, identity-stale fast1 and superseded64KiB scanner fast2. Worker128MiB metadata/8GiB application and Node512MiB policies remain fixed; payload admission is not RSS certification.
 - **Final results:** phase rollback initially retains11520 payload/577344 metadata instead of foreign1024; corrected transaction ownership passes26 cases. Partial formatted edit/undefined-retained failures are retained. Final fast5 owns0:4363/429; browser2/session4692 owns0 for six groups; parent probe1/session5759 owns0 for5 exports/56frames/134passes, audit25 pins owns0. Held2644/120860793B remains exact.
 - **Next:** committed `963d3991`; fresh full70/session32036 runs102 groups/frozen176/36061/benchmark on held2644 inputs. Current archive/installed and pack disposition precede MS2 PR; stage-specific evidence and physical/driver/human limits remain. The latest owned snapshot confirms it remains live at group99; runtime243 and integration322 pass. Five portable consumer projects/29 input pins are staged, public replay/rejection harness and independent full-decoded frame/PCM caption-edit auditor syntax pass; the package-retention wrapper is syntax-checked; execution waits for the full gate. Acceptance handoff now names the live attempt and completed Node repair. Installed registry/CLI help/schema/bounded-report controls and source-rebuild denial are prepared and syntax-checked; actual execution remains pending. Commerce127 items/28200 frames complete; cinematic15 fixtures/46 rows/5520 frames qualify with18 WebGL timing deferrals retained. Earlier partial173-row count is invalidated after anchoring actual group headers (original snapshot retained). Composition/native depth, PBR resource/world/observation/composition/normal/mixed exports and native-shapes complete on held inputs. Legacy7 fixtures/26 rows/3552 frames qualify with1 retained timing deferral; family timeline completes. Frozen176/36061 frames/262.12s independently reconcile; remaining mechanism suffix/benchmark/package still pending. Narrated/cue edits/lifecycle/count-fit/weight matrices complete; layout/cameras/five annotation recipes complete; world/surface/native-plate scripts complete; current cached cue/world/CLI/lifetime suffix and benchmark remain. No aggregate/installed completion is inferred.
-- **Records:** [Catalogue admission](./mechanism-shorts-ms2-native-catalogue-admission-results.json), [acceptance](./mechanism-shorts-ms2-acceptance.md).
+- **Records:** [Catalogue admission](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-catalogue-admission-results.json), [acceptance](./mechanism-shorts-ms2-acceptance.md).
 
 ### 2026-10-12 — Deliver declared family thumbnail assets
 
@@ -4189,7 +4216,7 @@ still hold before relying on them.
 - **Results:** producer2/session64920 owns0;6 actual native frame2 captures independently checked, complete repeat PNG/RGBA exact. Pillow audit compares2,073,600 full decoded RGBA bytes with captured pixels; all3 images agent-viewed.
 - **Rejected:** producer1/session45838 owns1 before any thumbnail draw because the harness assumed tape640×360. Preserve its declared320×180 recipe; no upscaling or pack/reference change.
 - **Next:** final full/archive/installed, whole resource closure and pack disposition/MS2 PR. Candidates/support/pilot counts stay0; no factual/material/human approval is inferred.
-- **Records:** [Thumbnail evidence](./mechanism-shorts-ms2-pack-thumbnail-results.json), [manifest](../examples/mechanism/pack-thumbnails/manifest.json), [acceptance](./mechanism-shorts-ms2-acceptance.md).
+- **Records:** [Thumbnail evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pack-thumbnail-results.json), [manifest](../examples/mechanism/pack-thumbnails/manifest.json), [acceptance](./mechanism-shorts-ms2-acceptance.md).
 
 ### 2026-10-12 — Repair ordinary Node loading exposed by the full gate
 
@@ -4197,7 +4224,7 @@ still hold before relying on them.
 - **Failed:** fresh full67-1/session25739 exits1 after4353 units and242 runtime passes; one maintained raw Node/Lab import rejects a constructor parameter property.2638 held inputs stay exact; baseline/benchmark were not reached.
 - **Done:** declare the readonly parent field and assign it explicitly. Existing owning/ledger/transfer/cleanup tests13/3 pass(session60538); ordinary fast1 passes4353 units/428 files(session18398), four-worker ceiling. No loader bypass, assertion, quota or rendering change.
 - **Next:** finite14-row acceptance matrix identifies packaged family thumbnails, aggregate resource closure and final full/archive/installed/pack disposition before the MS2 PR. New assets/behaviors and positive frozen10-question coverage belong to MS3; human review remains separate.
-- **Records:** [Repair](./mechanism-shorts-ms2-node-strip-repair-results.json), [full history](./mechanism-shorts-ms2-full-gate-results.json), [acceptance matrix](./mechanism-shorts-ms2-acceptance.md).
+- **Records:** [Repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-node-strip-repair-results.json), [full history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json), [acceptance matrix](./mechanism-shorts-ms2-acceptance.md).
 
 ### 2026-10-12 — Finish independent spoken presentation evidence
 
@@ -4205,7 +4232,7 @@ still hold before relying on them.
 - **Done:** independent audit1 owns terminal0 after native1's prior recovered0; all79 selected final-first decoded frames agent-viewed. Whole source audio/words and unchanged before/after AAC PCM remain exact.
 - **Results:**8 exports/5136 native and decoded frames;64 fact pins/41028 hierarchy pairs/5136 cameras/1286 peg frames.1064 hook matrices include734 compensation-window and330 later legacy frames. Held2638 source inputs remain exact.
 - **Limits / next:** sampled stills are not whole-clip glyph proof or normal-speed/listening/human acceptance. Fresh full67/session25739 runs the102-group full gate on held `aa58eddf`; final archive/installed/pack gates precede its PR. Keep frozen pilot questions and their MS3 extensions.
-- **Records:** [Presentation](./mechanism-shorts-ms2-spoken-presentation-results.json), [MS2](./mechanism-shorts-ms2-results.json), [ordered plan](./mechanism-shorts-production-plan.md).
+- **Records:** [Presentation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-presentation-results.json), [MS2](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json), [ordered plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-12 — MS2 spoken presentation checkpoint and new-chat handoff
 
@@ -4224,7 +4251,7 @@ still hold before relying on them.
   Owner requested a new chat with the same goal; resume from this checkpoint.
 - **Next:** Finish owned export/full independent audit/encoded review. Full102,
   final installed/archive/pack/coverage/MS2 PR and human/portrait gates remain open.
-- **Records:** [Presentation](./mechanism-shorts-ms2-spoken-presentation-results.json),
+- **Records:** [Presentation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-presentation-results.json),
   [Plan](./mechanism-shorts-production-plan.md). No spend, Actions or publication.
 
 ### 2026-10-12 — MS2 E06 official primary-source access supplement
@@ -4239,7 +4266,7 @@ still hold before relying on them.
   are insufficient. Scan has no text; missing pdftotext did not become a text pass.
 - **Open / next:** Dedicated factual asset, analytic behavior/continuous native
   proof; genuine presentation and remaining resources/full/final MS2 gates. Packs0.
-- **Records:** [Primary-source supplement](./mechanism-shorts-ms2-e06-primary-admission-results.json).
+- **Records:** [Primary-source supplement](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-e06-primary-admission-results.json).
 
 ### 2026-10-12 — MS2 genuine supplied speech and native cue outputs
 
@@ -4255,7 +4282,7 @@ still hold before relying on them.
 - **Open / next:** Hidden contact labels/subtle hook travel, continuous/encoded and
   human QA; E06 source supplement; whole resources/full102/frozen/benchmark/final
   archive/installed/pack/coverage/MS2 PR. Packs/pilot0; no paid generation or Actions.
-- **Records:** [Genuine cue evidence](./mechanism-shorts-ms2-genuine-spoken-cue-results.json).
+- **Records:** [Genuine cue evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-genuine-spoken-cue-results.json).
 
 ### 2026-10-12 — MS2 real cached-output lifetime and shared Node owner
 
@@ -4273,7 +4300,7 @@ still hold before relying on them.
   as top-first view; type/proof-argument and scratch quoting failures retained.
 - **Open / next:** Whole application/driver/source/replay resources, genuine speech,
   full102/frozen/benchmark/archive/installed/pack/MS2 PR. Packs/pilot0; no acceptance.
-- **Records:** [Lifetime evidence](./mechanism-shorts-ms2-cue-cache-lifetime-results.json),
+- **Records:** [Lifetime evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-cache-lifetime-results.json),
   [API/CLI](./mechanism-cue-native-plates.md). No paid generation or Actions.
 
 ### 2026-10-12 — MS2 public native cue cache API and CLI
@@ -4290,7 +4317,7 @@ still hold before relying on them.
   scratch prefixed/unprefixed hash mismatch. Unverified format2 retained.
 - **Open / next:** Live edits/cancellation/whole resources, genuine speech,
   full101/frozen/benchmark/source/archive/installed/pack/MS2 PR; packs/pilot0.
-- **Records:** [Public cache evidence](./mechanism-shorts-ms2-public-cue-cache-results.json),
+- **Records:** [Public cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-public-cue-cache-results.json),
   [API and CLI](./mechanism-cue-native-plates.md). No paid generation/human acceptance.
 
 ### 2026-10-12 — MS2 slice61: world and surface cache breadth
@@ -4311,7 +4338,7 @@ still hold before relying on them.
   absent zscale filter; scalar inversion of declared BT.709 recovers original pixels.
 - **Open:** Public API/CLI/in-flight/whole resources, genuine spoken/native outputs,
   full100/frozen/benchmark/final installed/pack/MS2 PR and broader encoded/human QA.
-- **Records:** [World/surface cache evidence](./mechanism-shorts-ms2-world-plate-export-results.json).
+- **Records:** [World/surface cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-plate-export-results.json).
 
 ### 2026-10-12 — MS2 slice60: fresh recovered speech sample clocks
 
@@ -4326,9 +4353,9 @@ still hold before relying on them.
   files remain outsideGit. No speed/trim/filler/loudness/synthesis change or spending.
 - **Open / next:** actual world/surface cache/public API/CLI and genuine cue/native
   exports, full99/resources/archive/installed/pack/MS2 PR. No listening/pilot acceptance.
-- **Records:** [sample clocks](./mechanism-shorts-ms2-spoken-sample-clock-results.json),
-  [original metadata](./mechanism-shorts-ms2-spoken-input-results.json),
-  [plan](./mechanism-shorts-production-plan.md), [MS2](./mechanism-shorts-ms2-results.json).
+- **Records:** [sample clocks](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-sample-clock-results.json),
+  [original metadata](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-input-results.json),
+  [plan](./mechanism-shorts-production-plan.md), [MS2](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-12 — MS2 slice59: current overlays on proven original native plates
 
@@ -4345,8 +4372,8 @@ still hold before relying on them.
   inputs/120,570,245B unchanged. Failed attempts retained; lossy encoded deltas diagnostic.
 - **Open / next:** world/surface cache breadth/public API/CLI, genuine spoken cues,
   full99/resources/archive/installed/pack/MS2 PR. Packs/pilot0; MS3 not started.
-- **Records:** [export](./mechanism-shorts-ms2-native-plate-export-results.json),
-  [plan](./mechanism-shorts-production-plan.md), [MS2](./mechanism-shorts-ms2-results.json).
+- **Records:** [export](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-plate-export-results.json),
+  [plan](./mechanism-shorts-production-plan.md), [MS2](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-12 — MS2 slice58: original native plate capture and closed evidence
 
@@ -4365,8 +4392,8 @@ still hold before relying on them.
 - **Open / next:** actual cached overlays/zero new3D draws/public API/CLI, world/
   surface breadth, genuine speech, full98/resources/installed/pack/MS2 PR.
   Internal capture/check only; packs/pilot0 and MS3 not started.
-- **Records:** [capture](./mechanism-shorts-ms2-native-plate-capture-results.json),
-  [plan](./mechanism-shorts-production-plan.md), [MS2](./mechanism-shorts-ms2-results.json).
+- **Records:** [capture](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-plate-capture-results.json),
+  [plan](./mechanism-shorts-production-plan.md), [MS2](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-12 — MS2 slice57: native picture partition and overlay lowering
 
@@ -4383,8 +4410,8 @@ still hold before relying on them.
 - **Open / next:** authenticated shared native plates, actual cached export and
   zero fresh3D draw proof, invalidation/cancel/resource/full97/installed/pack/MS2 PR.
   This slice has no public cache API or cached render. Packs/pilot0; MS3 not started.
-- **Records:** [plate foundation](./mechanism-shorts-ms2-native-plate-reuse-results.json),
-  [plan](./mechanism-shorts-production-plan.md), [MS2](./mechanism-shorts-ms2-results.json).
+- **Records:** [plate foundation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-plate-reuse-results.json),
+  [plan](./mechanism-shorts-production-plan.md), [MS2](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-12 — MS2 slice56: rigid surface marking and stable depth ties
 
@@ -4401,7 +4428,7 @@ still hold before relying on them.
   Failed attempts retained; build10 lost terminal receipt remains unverified.
 - **Open / next:** real label-only plate reuse, genuine speech, whole resources,
   full97/final installed/pack/PR/owner gates. Packs/pilot0; MS3 not started.
-- **Records:** [Surface evidence](./mechanism-shorts-ms2-surface-marking-results.json),
+- **Records:** [Surface evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-surface-marking-results.json),
   [API](./mechanism-narrated-cycles.md#rigid-surface-markings), [MS2 plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-12 — MS2 slice55: part-bound world text and physical visibility
@@ -4419,7 +4446,7 @@ still hold before relying on them.
   evidence formatting during the fast formatter. Failures retained.
 - **Open / next:** true surface marking, label plate reuse, genuine speech and
   remaining MS2/full96/final/pack/PR gates. Packs/pilot0; MS3 not started.
-- **Records:** [World text evidence](./mechanism-shorts-ms2-world-annotation-results.json),
+- **Records:** [World text evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-annotation-results.json),
   [API](./mechanism-narrated-cycles.md#part-bound-world-text), [MS2 plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-12 — MS2 slice54: screen cue styles and multi-anchor visibility
@@ -4436,8 +4463,8 @@ still hold before relying on them.
   visible bracket anchors. Arrow fill must match shaft ink. All failed attempts retained.
 - **Open / next:** World/surface authoring, label-only plate reuse, genuine speech,
   full/final installed/resource/pack/owner/MS2 PR gates. Packs/pilot0; MS3 not started.
-- **Records:** [Style evidence](./mechanism-shorts-ms2-annotation-style-results.json),
-  [API](./mechanism-narrated-cycles.md), [full gate](./mechanism-shorts-ms2-full-gate-results.json).
+- **Records:** [Style evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-annotation-style-results.json),
+  [API](./mechanism-narrated-cycles.md), [full gate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json).
 
 ### 2026-10-12 — MS2 shared bracket/arrow geometry and retained full-gate stop
 
@@ -4452,8 +4479,8 @@ still hold before relying on them.
   38 completed groups/interrupted39th preserved. Final complete gate remains required.
 - **Next:** Cue styles/world/surface authoring, plate reuse, genuine speech clocks,
   resources/full/final installed/pack admission/MS2 PR. Packs/pilot0; MS3 not started.
-- **Records:** [Annotation evidence](./mechanism-shorts-ms2-annotation-results.json),
-  [full gate history](./mechanism-shorts-ms2-full-gate-results.json), [plan](./mechanism-shorts-production-plan.md).
+- **Records:** [Annotation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-annotation-results.json),
+  [full gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-12 — MS2 slice52: recover existing three-family spoken inputs
 
@@ -4468,7 +4495,7 @@ still hold before relying on them.
   unchanged. Fresh speech decode/compile/export, broader annotation/world/surface
   routes, label-only plate reuse, whole resources/final installed/pack admission
   and MS2 PR remain open. No synthesis/spending; packs/pilot 0; MS3 not started.
-- **Records:** [Spoken input evidence](./mechanism-shorts-ms2-spoken-input-results.json),
+- **Records:** [Spoken input evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-input-results.json),
   [MS2 plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-12 — MS2 slice51: expanded Thai review; full gate running
@@ -4483,7 +4510,7 @@ still hold before relying on them.
 - **Open / next:** Continue the same owner to an actual receipt. Finer Thai motion
   unadopted; full-cell review, whole resources, genuine speech, final/installed,
   pack admission and MS2 PR remain open. Packs/pilot0; MS3 not started.
-- **Records:** [Thai review](./mechanism-shorts-ms2-thai-review-results.json),
+- **Records:** [Thai review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-thai-review-results.json),
   [MS2 plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-12 — MS2 slice50: frozen topic-to-family candidate coverage board
@@ -4501,7 +4528,7 @@ still hold before relying on them.
   inputs/119,595,348B, including board; all 2,564 previous inputs unchanged.
 - Full load-pawl primary patent access failed; excerpt-only candidate remains
   provisional. Thai cell review and broader MS2/PR/support/pilot gates remain open.
-- [Board](./mechanism-topic-family-coverage.md), [evidence](./mechanism-shorts-ms2-coverage-results.json),
+- [Board](./mechanism-topic-family-coverage.md), [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-coverage-results.json),
   [plan](./mechanism-shorts-production-plan.md). No media generation or spending.
 
 ### 2026-10-12 — MS2 slice49: full native Thai exports and lossless seek proof
@@ -4520,7 +4547,7 @@ still hold before relying on them.
   interruption recovery and premature sheet observations retained; no rerender restart.
 - Partial retype/low-contrast quantity states remain diagnostic negatives. Remaining
   mark/overlap/gap cell review, broader MS2/full/final/owner gates and packs/pilot 0 stay open.
-- [Evidence](./mechanism-shorts-ms2-thai-native-results.json),
+- [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-thai-native-results.json),
   [scope](./mechanism-thai-motion-probes.md), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-12 — MS2 slice48: exact Thai motion/tracking preflight matrix
@@ -4555,7 +4582,7 @@ still hold before relying on them.
 - Fixture, weak-type, strict authoring/renderer boundary and lint failures retained
   beside intermediate passes; no uninterrupted-pass claim. Native encoded midpoint
   inspected by agent. Thai risks and broader MS2/full/final/owner review stay open.
-- [Evidence](./mechanism-shorts-ms2-count-fit-results.json),
+- [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-count-fit-results.json),
   [behavior](./mechanism-generated-count-fit.md), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-12 — MS2 slice46: actual-font native weight treatment acceptance
@@ -4573,7 +4600,7 @@ still hold before relying on them.
 - Four final native peak images inspected; explicit weight criterion closes at
   software/native scope. Count+fit, six Thai/production-copy risks and broader
   MS2/resource/full/final/owner review remain pending. Packs/pilot still 0.
-- [Evidence](./mechanism-shorts-ms2-text-weight-render-results.json),
+- [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-render-results.json),
   [API](./mechanism-text-weight-treatments.md), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-11 — MS2 slice45: explicit weight and outline treatment API
@@ -4591,7 +4618,7 @@ still hold before relying on them.
   style. Corrected fixture passes; no rendering defect inferred from that failure.
 - Actual pinned-font raster/encoded treatment and English spacing checks remain
   pending, alongside typography risks and broader MS2/full/final/owner acceptance.
-- [Evidence](./mechanism-shorts-ms2-text-weight-results.json),
+- [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-results.json),
   [API](./mechanism-text-weight-treatments.md), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-11 — MS2 slice44: deterministic visible crowded cue layout
@@ -4608,7 +4635,7 @@ still hold before relying on them.
   the initial proof: deliberately stopped exit130 and strengthened actual visibility.
 - Six encoded frame20 samples inspected; full encoded readability, broader routes,
   continuous contact and remaining MS2/full/final-installed/owner gates stay open.
-- [Evidence](./mechanism-shorts-ms2-cue-layout-results.json),
+- [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-layout-results.json),
   [API](./mechanism-cue-layout.md), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-11 — MS2 slice43: revision-bound cue lifecycle
@@ -4623,7 +4650,7 @@ still hold before relying on them.
   refreshed passing checks in stages. Whole-cycle rerender only; supported packs/pilot remain 0.
 - Selective shot reuse, full label/coverage/typography, genuine narration and remaining
   resource/lifetime/full/final installed gates remain open before MS2 PR/MS3.
-- [Evidence](./mechanism-shorts-ms2-cue-lifecycle-results.json),
+- [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-lifecycle-results.json),
   [API](./mechanism-cue-lifecycle.md), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-11 — MS2 source-pinned saved cue edits and actual exports
@@ -4639,7 +4666,7 @@ still hold before relying on them.
   import; runtime4 unrun. Fresh held final gates pass without contract relaxation.
 - **Next:** dependent render/check, full label/coverage/typography and MS2 acceptance.
 - **Records:** [Cue edit API](./mechanism-cue-authoring.md),
-  [Evidence](./mechanism-shorts-ms2-cue-authoring-results.json).
+  [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-authoring-results.json).
 
 ### 2026-10-11 — MS2 saved family revisions and scoped edits
 
@@ -4654,7 +4681,7 @@ still hold before relying on them.
   Guarded narrowing and fresh focused/held gates pass. No rendering is inferred.
 - **Next:** cue revisions/dependent render/check and remaining MS2 acceptance.
 - **Records:** [Authoring API](./mechanism-family-authoring.md),
-  [Evidence](./mechanism-shorts-ms2-family-authoring-results.json).
+  [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-family-authoring-results.json).
 
 ### 2026-10-11 — MS2 family registry discovery and schema expansion
 
@@ -4669,7 +4696,7 @@ still hold before relying on them.
   held fast4/runtime4 pass; no rendering or support promotion is inferred.
 - **Next:** saved revision-aware family/cue editing and remaining MS2 acceptance.
 - **Records:** [Registry API](./mechanism-family-registry.md),
-  [Evidence](./mechanism-shorts-ms2-family-registry-results.json).
+  [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-family-registry-results.json).
 
 ### 2026-10-11 — MS2 supplied narration cue tracks
 
@@ -4687,7 +4714,7 @@ still hold before relying on them.
 - **Next:** full label QA/discovery/editing/coverage/typography, genuine spoken inputs,
   supported packs and remaining whole-resource/full/installed criteria before PR/MS3.
 - **Records:** [Cue API](./mechanism-narrated-cycles.md),
-  [Cue evidence](./mechanism-shorts-ms2-narrated-cycle-results.json).
+  [Cue evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-narrated-cycle-results.json).
 
 ### 2026-10-11 — MS2 authored mechanism state timelines
 
@@ -4702,7 +4729,7 @@ still hold before relying on them.
 - **Next:** narration cues/all tracks and remaining MS2 criteria/full/installed;
   no continuous-time, whole-quota, supported-pack or human acceptance claim.
 - **Records:** [Timeline API](./mechanism-pack-timelines.md),
-  [Timeline evidence](./mechanism-shorts-ms2-pack-timeline-results.json).
+  [Timeline evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pack-timeline-results.json).
 
 ### 2026-10-11 — MS2 root I/O and scene serialization admission
 
@@ -4717,8 +4744,8 @@ still hold before relying on them.
   sent no signal, so the second aggregate is an actual failure, not an interruption.
 - **Next:** semantic validation/reports and remaining producers; aggregate/lifetime,
   remaining MS2 authoring/full gates and final installed refresh before PR/MS3.
-- **Records:** [Root I/O evidence](./mechanism-shorts-ms2-root-io-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [Root I/O evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-root-io-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 shared native catalogue and Node result owner
 
@@ -4734,8 +4761,8 @@ still hold before relying on them.
   their original suffixes were unrun.
 - **Next:** remaining Node producers and aggregate/world/body/replay, remaining
   MS2 authoring/full criteria and final installed refresh before MS2 PR/MS3.
-- **Records:** [Node owner evidence](./mechanism-shorts-ms2-node-owner-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [Node owner evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-node-owner-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 bounded native JSON ingestion foundation
 
@@ -4751,8 +4778,8 @@ still hold before relying on them.
   failures; their unrun suffixes are explicit in the evidence.
 - **Next:** ingestion is a foundation. Catalogue/variants and result coexistence,
   whole world/body/replay, remaining MS2/full gates and final installed refresh.
-- **Records:** [JSON ingestion evidence](./mechanism-shorts-ms2-json-source-admission-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [JSON ingestion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-json-source-admission-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 nested PBR owner and private backing retirement
 
@@ -4767,8 +4794,8 @@ still hold before relying on them.
 - **Next:** join native source/preparation to the existing 512 MiB Node allowance,
   aggregate world/body/replay, remaining MS2/full gates and final archive refresh.
   Original native2/depth and installed evidence keep their earlier source identities.
-- **Records:** [nested PBR ownership](./mechanism-shorts-ms2-pbr-ownership-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [nested PBR ownership](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-ownership-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 shared-world constructor and destructor ownership
 
@@ -4782,8 +4809,8 @@ still hold before relying on them.
 - **Limits:** no driver-internal failed allocation/RSS claim; quotas stay fixed.
   Prior installed proof remains at b4fc65ed. Aggregate/nested resource admission,
   remaining MS2 criteria/full gates and final installed refresh stay open.
-- **Records:** [world ownership](./mechanism-shorts-ms2-world-ownership-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [world ownership](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-ownership-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 installed source3/mixed execution with checkout access denied
 
@@ -4799,8 +4826,8 @@ still hold before relying on them.
   change. Pixel-row replay is association evidence; actual raw HTTP captures are
   separate. Whole quotas/constructor cleanup, full gates and final refresh remain.
 - **Next:** remaining MS2 contracts/packs/full evidence before its PR and MS3.
-- **Records:** [installed evidence](./mechanism-shorts-ms2-installed-source3-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [installed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-installed-source3-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 bounded source descriptor and streamed Node resource checks
 
@@ -4815,8 +4842,8 @@ still hold before relying on them.
   two new lint violations; corrected gates pass in stages, with no skipped suffix.
 - **Next:** aggregate source/world/body/replay and constructor cleanup, installed
   proof, remaining MS2 contracts/packs/full gates; no paid ElevenLabs performed.
-- **Records:** [source admission evidence](./mechanism-shorts-ms2-source-admission-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [source admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-source-admission-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 actual mixed source3 HTTP export and rejection controls
 
@@ -4831,8 +4858,8 @@ still hold before relying on them.
   its own precomposition and the existing overlap rule remains strict.
 - **Next:** installed source3/mixed proof, whole world/source/body/replay admission
   and remaining MS2 pack/full criteria before its PR. No paid narration performed.
-- **Records:** [mixed evidence](./mechanism-shorts-ms2-output3-mixed-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [mixed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-mixed-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 normal authenticated source3 export dispatch
 
@@ -4847,8 +4874,8 @@ still hold before relying on them.
   Final helper scope-label edits alone have a fresh composition15/input14 receipt.
 - **Next:** actual mixed exposure/export/fault proof, installed source3, whole
   world/source/body/replay admission and remaining MS2 gates before its PR.
-- **Records:** [normal export evidence](./mechanism-shorts-ms2-output3-export-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json). No paid narration performed.
+- **Records:** [normal export evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-export-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No paid narration performed.
 
 ### 2026-10-11 — MS2 strict source3 execution and actual journal replay
 
@@ -4864,8 +4891,8 @@ still hold before relying on them.
   scratch quota rejection, publication getter assertion and statistics accessor fix.
 - **Next:** normal source3 request/export dispatch, mixed exports/installed and
   whole world/source/body/replay budgets; remaining MS2 criteria before its PR.
-- **Records:** [journal evidence](./mechanism-shorts-ms2-output3-journal-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json). No paid narration performed.
+- **Records:** [journal evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-journal-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No paid narration performed.
 
 ### 2026-10-11 — MS2 source3 async composition receipts and shared artwork depth
 
@@ -4881,8 +4908,8 @@ still hold before relying on them.
   qualified, fresh browser12 supplies exit0; browser6 stale stdout count corrected.
 - **Next:** authenticated source3 export/installed, world/source/body/replay budgets,
   remaining packs/authoring/full gates. Supported packs/pilot 0; no MS2 PR yet.
-- **Records:** [composition evidence](./mechanism-shorts-ms2-output3-composition-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json). No paid narration performed.
+- **Records:** [composition evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-composition-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No paid narration performed.
 
 ### 2026-10-11 — MS2 incremental output3 capacity and fresh GPU packet bounds
 
@@ -4899,8 +4926,8 @@ still hold before relying on them.
 - **Next:** output3 renderer/collector integration and explicit world-artwork ownership,
   authenticated export/installed and whole world/source/body/replay admission.
   Source3 composition collection/export still rejected; supported packs/pilot 0.
-- **Records:** [capacity evidence](./mechanism-shorts-ms2-output3-capacity-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json). No paid narration performed.
+- **Records:** [capacity evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-capacity-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No paid narration performed.
 
 ### 2026-10-11 — MS2 explicit output3 contract and ordered async collector
 
@@ -4916,8 +4943,8 @@ still hold before relying on them.
 - **Next:** output3 capacity/renderer integration, authenticated transport/export,
   world/source/body/replay admission and remaining MS2 criteria. Collection/export3
   still rejected; supported packs/pilot 0; no full/installed refresh or milestone PR.
-- **Records:** [collector evidence](./mechanism-shorts-ms2-output3-collector-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [collector evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-collector-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 strict-gate repair with unchanged acceptance limits
 
@@ -4933,8 +4960,8 @@ still hold before relying on them.
   failure and Node43 wrong-name seven-test subset; no full/installed refresh.
 - **Next:** output3 collector/capacity, authenticated export/installed and remaining
   MS2 criteria. Supported packs/pilot 0; no milestone PR or human acceptance.
-- **Records:** [strict-gate history](./mechanism-shorts-ms2-strict-gates-results.json),
-  [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [strict-gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-strict-gates-results.json),
+  [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 standalone source3 observed frames and chat handoff
 
@@ -4949,8 +4976,8 @@ still hold before relying on them.
 - **Next / handoff:** continue the same Goal in a fresh chat: resolve strict gates,
   implement composition/output3, authenticated export/installed and remaining MS2
   criteria before its PR, then MS3. Supported packs/pilot 0; no human acceptance.
-- **Records:** [observation evidence](./mechanism-shorts-ms2-pbr-observation-results.json),
-  [API](./native-pbr-resources.md), [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [observation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-observation-results.json),
+  [API](./native-pbr-resources.md), [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 complete used-mip component validation
 
@@ -4965,8 +4992,8 @@ still hold before relying on them.
   existing profile remains0.0001 and no budget or original timeout was relaxed.
 - **Next:** formal source3 observations/export/installed and whole MS2 gates before
   its PR. Supported packs/pilot 0; no full-world or human acceptance inferred.
-- **Records:** [mip evidence](./mechanism-shorts-ms2-pbr-mip-results.json),
-  [API](./native-pbr-resources.md), [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [mip evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-mip-results.json),
+  [API](./native-pbr-resources.md), [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 source3 composition preview
 
@@ -4981,8 +5008,8 @@ still hold before relying on them.
   timeout causation remains unproven. No uninterrupted aggregate pass claimed.
 - **Next:** source3 observations/mips/export/installed and whole MS2 gates before
   its PR; source3 export stays closed. Supported packs/pilot 0; no human review.
-- **Records:** [preview evidence](./mechanism-shorts-ms2-pbr-composition-results.json),
-  [API](./native-pbr-resources.md), [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [preview evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-composition-results.json),
+  [API](./native-pbr-resources.md), [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 rigid PBR source3 in the shared native world
 
@@ -4998,8 +5025,8 @@ still hold before relying on them.
 - **Next:** source3 composition/binary/frame3/mip/preview/export admission and owning
   authoring/registry/world/label/event/cue/typography/coverage/full/installed gates.
   Supported packs/pilot 0; no MS2 PR/MS3 or human appearance/listening acceptance.
-- **Records:** [source3 evidence](./mechanism-shorts-ms2-pbr-world-results.json),
-  [API](./native-pbr-resources.md), [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [source3 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-world-results.json),
+  [API](./native-pbr-resources.md), [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — MS2 native PBR resource component
 
@@ -5014,7 +5041,7 @@ still hold before relying on them.
 - **Open / next:** Source/binary composition admission, mip-data and imported
   preview/export proof; remaining whole MS2 acceptance. Supported packs/pilot 0.
 - **Records:** [PBR API](./native-pbr-resources.md), [import API](./rigid-gltf-import.md),
-  [retained results](./mechanism-shorts-ms2-results.json). No MS2 PR/MS3 or human acceptance.
+  [retained results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No MS2 PR/MS3 or human acceptance.
 
 ### 2026-10-11 — MS2 bounded rigid glTF import foundation
 
@@ -5027,7 +5054,7 @@ still hold before relying on them.
   type-import lint and original write terminal lost after truncation; later source verified.
 - **Next:** pixel decoding/native PBR-tangent consumer/GPU proof, full MS2 registry,
   preflight/labels/cues/typography/board/full/installed gates. Supported/pilot 0; no MS2 PR/MS3.
-- **Records:** [results](./mechanism-shorts-ms2-results.json),
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [import API](./rigid-gltf-import.md), [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — MS2 six bounded camera recipes and actual surface proof
@@ -5043,7 +5070,7 @@ still hold before relying on them.
   replay command-path failures; source2 root receipt unavailable after truncation.
 - **Open:** full import/registry/preflight, labels/cues/typography/topic board and
   full/installed gates; candidates3/supported/pilot0, no MS2 PR/MS3/human acceptance.
-- **Records:** [results](./mechanism-shorts-ms2-results.json),
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [API](./mechanism-pack-api.md), [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — MS2 cable-tie/clothespeg candidates and bound pack metadata
@@ -5062,7 +5089,7 @@ still hold before relying on them.
 - **Next:** cameras/contrast/decisive surfaces, full generator/import/registry/
   allocation closure, labels/cues/typography/board/full/installed gates.
   Three candidates, supported/pilot0; no whole MS2 PR or human acceptance.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [pack API](./mechanism-pack-api.md).
 
 ### 2026-10-11 — Commit bounded shared mechanism primitives
@@ -5080,7 +5107,7 @@ still hold before relying on them.
 - **Next:** Cable-tie/clothespeg, metadata/import/preflight and camera/label/cue/
   typography/300-board/full/installed acceptance precede MS2 PR/MS3. Packs/pilot0;
   primitive software proof does not infer family or human acceptance.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [primitive API](./mechanism-primitives.md), [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — Commit first reusable tape-hook candidate
@@ -5099,7 +5126,7 @@ still hold before relying on them.
 - **Next:** Actual images reveal large-housing crop/push-face occlusion. Camera
   recipes and all remaining MS2 family/authoring/import/full/installed acceptance
   precede its PR/MS3. Candidate only; supported packs/pilot 0, human review separate.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [pack API](./mechanism-pack-api.md), [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — Commit native2 Lab playback and physical controls
@@ -5117,7 +5144,7 @@ still hold before relying on them.
   timing/overlap fixture failures remain; browser RED timed out before readiness.
 - **Next:** Full preflight, three packs/import/camera/label/cue/typography/board and
   full milestone/installed gates before MS2 PR. Packs/pilot0; human review separate.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — Commit normal authenticated native2 final exports
@@ -5136,7 +5163,7 @@ still hold before relying on them.
 - **Next:** Lab, full preflight, three packs/import/camera/label/cue/typography/
   board and full milestone/installed gates before MS2 PR. Supported packs/pilot 0;
   generic movie exports do not infer human visual/listening acceptance.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — Commit shared native journal and strict async journal2
@@ -5154,7 +5181,7 @@ still hold before relying on them.
   abort RED now GREEN. First build terminal lost, so its log remains qualified.
 - **Next:** Normal authenticated movie/export/upload2 and Lab, full preflight,
   three packs and all owning MS2 gates before its PR; supported packs/pilot 0.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [production plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-11 — Commit normal native2 source routing and async core preview
@@ -5173,7 +5200,7 @@ still hold before relying on them.
 - **Next / limits:** authenticated export2 ledger/closure, Lab consumers and full
   world preflight; whole MS2 families/authoring acceptance remain open. Core preview
   and packet examples are not exports, supported packs, pilot or human acceptance.
-  [Results](./mechanism-shorts-ms2-results.json). No MS2 PR/MS3 yet.
+  [Results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No MS2 PR/MS3 yet.
 
 ### 2026-10-11 — Commit explicit native2 composition catalogue preparation
 
@@ -5191,7 +5218,7 @@ still hold before relying on them.
 - **Next / limits:** normal asset loading/render/export and authenticated observation2
   integration; whole MS2 families/authoring acceptance still open. Core fixture
   preparation does not count as an export, pack, pilot or human acceptance.
-  [Results](./mechanism-shorts-ms2-results.json). No MS2 PR/MS3 yet.
+  [Results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json). No MS2 PR/MS3 yet.
 
 ### 2026-10-11 — Commit full native2 observed-frame sealing and replay
 
@@ -5209,7 +5236,7 @@ still hold before relying on them.
   build4/focused2/browser1 logs lack their root terminal receipt; fresh gates pass.
 - **Next / limits:** versioned composition/export integration and whole MS2
   acceptance remain. Contract example is not authenticated export; no family,
-  pilot, human acceptance or MS2 PR yet. [Results](./mechanism-shorts-ms2-results.json).
+  pilot, human acceptance or MS2 PR yet. [Results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit independent used native2 color-stream evidence
 
@@ -5229,7 +5256,7 @@ still hold before relying on them.
 - **Next / limits:** whole observed-frame2 and versioned composition/export
   integration. Generic fixtures do not count as reusable families, pilot support
   or human visual/listening acceptance; MS2 PR remains pending the whole milestone.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit bounded owned native2 browser worlds
 
@@ -5248,7 +5275,7 @@ still hold before relying on them.
 - **Next / limits:** independent used-GPU bytes/draw groups/landmarks and versioned
   composition/export transport before MS2 packs and authoring/family acceptance.
   Factory pixels are a generic fixture; no pilot, full family or human pass.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit native2 preparation and expected snapshots
 
@@ -5265,7 +5292,7 @@ still hold before relying on them.
 - **Next / limits:** bounded owned changing geometry, actual GPU streams/landmarks,
   versioned composition/export transport and remaining MS2 families/authoring checks.
   This data adapter does not claim independent rendered or pilot acceptance.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit posed parts and closed teaching generators
 
@@ -5282,7 +5309,7 @@ still hold before relying on them.
 - **Next / limits:** async native topology SHA binding, versioned transport and
   actual GPU streams/landmarks before frame publication; then three packs and
   remaining MS2 acceptance. No render, pilot or human acceptance is claimed here.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit deterministic reusable rig tracks
 
@@ -5294,7 +5321,7 @@ still hold before relying on them.
 - **Next / limits:** apply scalars to part poses, sample closed shapes and validate
   their fixed topology; native draw/visibility/observation integration follows.
   Three packs and all remaining MS2 acceptance remain required before its PR.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit scene2 and frame2 contracts
 
@@ -5308,7 +5335,7 @@ still hold before relying on them.
 - **Next / limits:** deterministic full-track rig and closed-shape evaluation;
   native dynamic observations, three packs and remaining MS2 requirements follow.
   No rendering, pilot support or milestone completion is claimed by contracts.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json).
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 ### 2026-10-11 — Commit the reusable rig and teaching-shape contracts
 
@@ -5322,7 +5349,7 @@ still hold before relying on them.
   optional typing; the helper annotation is repaired. Both actual failures remain.
 - **Next / limits:** scene2/frame2 ownership and references, then pure evaluation.
   Reusable packs, dynamic draws, pilot and milestone completion remain unverified.
-- **Records:** [MS2 results](./mechanism-shorts-ms2-results.json),
+- **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
 
 ### 2026-10-10 — Open native PR and begin the separate MS2 branch
@@ -5350,7 +5377,7 @@ still hold before relying on them.
 - **Limits:** all failed/interrupted attempts remain; human review and failed
   cross-driver appearance remain separate. No merge or publication.
 - **Records:** [Native completion](./mechanism-shorts-ms1n-completion.md),
-  [results](./mechanism-shorts-ms1n-results.json), [plan](./mechanism-shorts-production-plan.md).
+  [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json), [plan](./mechanism-shorts-production-plan.md).
 
 ### 2026-10-10 — Native gate continuation reaches63 staged groups
 
@@ -5359,7 +5386,7 @@ still hold before relying on them.
   receipts; the retained original19-group prefix makes63 of77 complete in stages.
 - **Open / next:** cinematic adapter remains live. Finish14 suffix groups,
   176 baselines/36,061 frames and actual benchmark before the native PR and MS2.
-- **Records:** [Native results](./mechanism-shorts-ms1n-results.json) bind the
+- **Records:** [Native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json) bind the
   immutable progress snapshot. Original interruption and earlier failures remain;
   human playback/listening and cross-driver appearance are still unassessed.
 
@@ -5373,7 +5400,7 @@ still hold before relying on them.
 - **Open / next:** Finish the serial suffix,176 baselines/36,061 frames and
   benchmark; then commit evidence/open the native PR before MS2. Human review
   and the retained cross-driver pixel failure remain separate.
-- **Records:** [Native results](./mechanism-shorts-ms1n-results.json); older
+- **Records:** [Native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json); older
   failed and interrupted runs remain retained. No merge or publication.
 
 ### 2026-10-10 — Full gate6 interrupted; qualified prefix retained
@@ -5387,7 +5414,7 @@ still hold before relying on them.
 - **Next:** exact58-group suffix from CLI plus benchmark is planned, not launched.
   Earlier failed aggregates remain; no uninterrupted pass, staged completion,
   milestone/PR or human acceptance is claimed. Original prepare500 cause is unproven.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Test cache ownership repair committed; full gate6 running
 
@@ -5400,7 +5427,7 @@ still hold before relying on them.
 - **Provenance / next:** audit6 matches unchanged archive5 to Gita387. Actual
   package5/consumer6 stay source223; no rebuild/rerender/relabeling. Ordinary
   full6 (root48011) is running;77/176,milestone/PR/human acceptance remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Full gate5 retains capture-prepare integration failure
 
@@ -5413,7 +5440,7 @@ still hold before relying on them.
   scoped diagnostic. Source/inventory remain held. Prior failed attempts, current
   archive/installed passes and historical producer identities stay retained;
   milestone/PR and human acceptance remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Fixture repair committed; unchanged archive qualified
 
@@ -5427,7 +5454,7 @@ still hold before relying on them.
 - **Open / next:** fullgate4 failure stays retained; ordinary full5 is running on
   source893/inventory14 (root81176) after global format. Actual77/176,
   milestone/PR and human acceptance remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Full gate4 retains runtime fixture-map failure
 
@@ -5440,7 +5467,7 @@ still hold before relying on them.
   repairs only172 test bytes; four focused runtime tests pass2.46s. Fast15 is
   running; commit/source audit/full5 remain pending. Current archive/installed
   executions and historical producer identities are preserved.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Current affected installed proof passes
 
@@ -5453,7 +5480,7 @@ still hold before relying on them.
   and all prior failure/method records remain preserved.
 - **Open / next:** ordinary fullgate4 is running on source223/inventory13 (root63814);
   all77/176, milestone/PR and human acceptance await actual completion.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Current installed setup and source phase verified
 
@@ -5467,7 +5494,7 @@ still hold before relying on them.
 - **Open / next:** affected companion4 is running; full77/176 has not started.
   Historical producer identities/failures persist; no new696/all18/shader-parity
   or human acceptance claim. Milestone/PR remains pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Installed setup permission failure retained; fresh setup prepared
 
@@ -5479,7 +5506,7 @@ still hold before relying on them.
 - **Open / next:** fresh setup6 private identifiers/denials are prepared for an
   escalated executor with the same archive/source. Actual setup/affected installed
   refresh and full77/176 remain pending; milestone/PR/human acceptance stay open.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Current repair archive verified after retained offline failure
 
@@ -5492,7 +5519,7 @@ still hold before relying on them.
   and earlier source81/342 executions keep their original identities.
 - **Open / next:** consumer5 setup and actual affected installed refresh, then
   full77/176. Milestone/PR/human acceptance remain pending; no new696 claim.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Sink emission exact; offline package attempt retained
 
@@ -5506,7 +5533,7 @@ still hold before relying on them.
 - **Open / next:** package5 is running without the offline-store override, then
   current installed refresh/full77/176. Archive3/consumer4 remain source06;
   milestone/PR and human acceptance stay pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Node22 Lab loader repair committed after focused and fast checks
 
@@ -5522,7 +5549,7 @@ still hold before relying on them.
 - **Open / next:** archive4/emitted sink-byte comparison, affected
   installed refresh and full77/176. Fast14 uses tsc --noEmit; no emitted-byte pass
   is claimed. Milestone/PR and human acceptance remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Full gate3 stops at Lab config; erasable syntax repair pending
 
@@ -5535,7 +5562,7 @@ still hold before relying on them.
   erasable-syntax repair; current changed-source verification is pending.
 - **Retained / next:** all failed aggregates and passed package/installed evidence
   keep their source identities. Milestone/PR and human acceptance remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Current archive and consumer source phase verified
 
@@ -5554,7 +5581,7 @@ still hold before relying on them.
   MS1N milestone/PR and human acceptance
   remain pending. Historical large renders retain their original execution identities.
   Historical source81/342 executions retain their identities.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Cancellation boundary repair committed; affected archive refresh running
 
@@ -5568,7 +5595,7 @@ still hold before relying on them.
   checks, tiny2-frame actual save/package/move and copied historical696 package
   closures await actual results, then full77/176. Old archivef416/consumer2 stay
   verified source81 evidence. Fullgate1 remains failed; milestone/PR/human pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Expanded public package cancellation repair passes focused and fast gates
 
@@ -5583,7 +5610,7 @@ still hold before relying on them.
 - **Open / next:** reviewed commit/final inventory, fresh archive/current affected
   installed checks and all77/176 remain pending. Milestone/PR and human review
   remain incomplete; no cross-code pixel or latest-archive claim is inferred.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Initial cancellation repair verified; public native writer added to scope
 
@@ -5598,7 +5625,7 @@ still hold before relying on them.
 - **Open / next:** expanded focused3/fast13/current inventory, reviewed repair
   commit, new archive/affected installed checks and full77/176 remain pending.
   Consumer2's18 stages and fullgate1's failure stay retained. Human review is separate.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — First full native gate stops at portable cancellation assertion
 
@@ -5612,7 +5639,7 @@ still hold before relying on them.
 - **Open / next:** root/B investigate the cancellation error-type cause; none is
   assigned yet. Consumer2's all18 installed stages remain passed. Full77/176,
   milestone closure, MS1N PR and human acceptance remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — OS-denied installed native proof passes; full local gate running
 
@@ -5628,7 +5655,7 @@ still hold before relying on them.
   browser-timeout cause or cross-code pixel parity is inferred.
 - **Open / next:** ordinary fullgate1 is running at1949; all77 groups/176 unchanged
   baselines, milestone closure and MS1N PR await its result. Human review is separate.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Exact native archive verified; installed launch failure retained
 
@@ -5643,7 +5670,7 @@ still hold before relying on them.
   The first nested sandbox triage failure also remains retained.
 - **Open / next:** consumer2 setup passed; actual full installed native proof,
   full 77/176 gate and MS1N PR remain pending. Human acceptance is separate.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native delivery closure and clean-consumer typing repair
 
@@ -5658,7 +5685,7 @@ still hold before relying on them.
   metadata-cache miss stay retained. Preview4 timeout cause remains unproven.
 - **Open / next:** commit repair, rebuild/archive source audit, OS-denied installed
   exports, full77/176 gate and MS1N PR; then MS2/MS3 on separate branches.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json),
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json),
   [production plan](./mechanism-shorts-production-plan.md#ms1n-native-3d-composition).
 
 ### 2026-10-10 — Confine native delivery verification to its owned paths
@@ -5673,7 +5700,7 @@ still hold before relying on them.
 - **Retained / next:** package1 and preview4 failures remain explicit. Keep completed
   render proofs attributed to342; run isolated preview5,
   fresh full-E01 packaging/relocation, archive/installed and full77/176 gates.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native comparison/state evidence and retained readiness/package failures
 
@@ -5700,7 +5727,7 @@ still hold before relying on them.
   portable/installed/full77/176 gates and
   encoded/human/owner reviews remain required. Earlier failed full1/full2,
   appearance1 and all other attempts remain unchanged.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native full3 software execution and accepted bodies verified
 
@@ -5716,7 +5743,7 @@ still hold before relying on them.
   input hash versus extended renderer state; no pixel comparison, repair pending.
 - **Open / next:** preview4, appearance, hardware, portable/package/
   installed, all 77 groups/176 unchanged baselines and encoded/human/owner reviews.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native first696 QA pass; private repeat capture repair
 
@@ -5731,7 +5758,7 @@ still hold before relying on them.
 - **Repair / next:** Public unchanged-Blob/real204/awaited-binding capture passes
   review and actual4frame sink-hash check. Source/thresholds stay fixed; fresh
   full3 and remaining current-code/installed/full gates precede the MS1N PR.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native motion-QA and current-recipe guards verified
 
@@ -5746,7 +5773,7 @@ still hold before relying on them.
 - **Next:** commit this slice and hold exact source for fresh full696/repeat/parity,
   hardware/portable-installed/all77 and176 baseline checks; no native PR yet.
 - **Records:** [native design](./mechanism-shorts-ms1n-design.md),
-  [results](./mechanism-shorts-ms1n-results.json).
+  [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — First full native E01 motion-QA failure retained
 
@@ -5761,7 +5788,7 @@ still hold before relying on them.
 - **Rejected / next:** no threshold/timing/source/narration relaxation; retain
   failed full1 and fixture-only proof-test1 missing required clock fields. Verify
   repairs, then run fresh full proof/hardware/installed/all77 and176 baselines.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Actual native composed graph and cancellation gate passes
 
@@ -5775,7 +5802,7 @@ still hold before relying on them.
   environment/fog/physical-shadow reuse while retaining its deferral and CE6-P limits.
 - **Next:** Full native E01 proof1 is running; first PNG/raw orientation passes.
   Hardware, installed consumer, full77groups and176 baselines remain pending.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native composed graph oracle diagnosis and inventory correction
 
@@ -5789,7 +5816,7 @@ still hold before relying on them.
 - **Correction:** Inventories1–5 are selected subsets, since newly committed paths
   and assets were omitted. All bytes/runs remain retained; explicit selection6
   covers2,321 files/117,425,034 bytes and is the basis for remaining proofs.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Composed native graph proof checkpoint and real abort pass
 
@@ -5803,7 +5830,7 @@ still hold before relying on them.
 - **Review / checks:** radians fixture corrected; far plane now has independent
   visible positive/hidden-physical-mesh controls. Focused lint2/full build3 pass.
 - **Next:** execute graph fixtures, then full native696/repeat/hardware/installed
-  and required local gates. [Results](./mechanism-shorts-ms1n-results.json).
+  and required local gates. [Results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Actual native Lab edits and cancellation fixture checkpoint
 
@@ -5817,7 +5844,7 @@ still hold before relying on them.
 - **Next:** real abort/cleanup and composed-graph proofs, then native696 repeat,
   hardware, installed lifecycle and all77 local groups/176 unchanged baselines.
 - **Limits:** Lab fixture is8 frames; no encoded readability/full holds or human
-  visual/listening acceptance inferred. [Results](./mechanism-shorts-ms1n-results.json).
+  visual/listening acceptance inferred. [Results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native preview sequence and Lab fixture correction
 
@@ -5832,7 +5859,7 @@ still hold before relying on them.
   typed-array SHA declarations, second passes after type-only correction.
 - **Next:** real Lab Save/reload rerun, graph depth/clipping/normal/clock fixtures
   and real export abort, then full native696/repeat/hardware/installed/local gates.
-- **Records:** [MS1N results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — Native inspection and actual bridge completion
 
@@ -5846,7 +5873,7 @@ still hold before relying on them.
   unused browser-helper import lint failure repaired; builder fixture normalized.
 - **Next:** actual Lab edit/save/reload, complete native previews and696-frame
   repeat/hardware/installed/full77 gates. Human playback/listening remains pending.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json),
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json),
   [CLI guide](./mechanism-episode-cli.md), [design](./mechanism-shorts-ms1n-design.md).
 
 ### 2026-10-10 — MS1N native Lab controls and current checks
@@ -5862,7 +5889,7 @@ still hold before relying on them.
   actual browser loading before any source repair; no missing stages count as pass.
 - **Open / next:** bounded maintained native Lab UI save/reload, remaining edited
   previews, full696 native/bridge and package/hardware/full77 gate.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — MS1N bare runtime and saved render repairs
 
@@ -5875,7 +5902,7 @@ still hold before relying on them.
   failed before fixture import/ESM repairs. No failed run is counted as a pass.
 - **Open / next:** fresh full bridge696 and native preview/edit/full-export proofs,
   actual hardware and installed package, all77 groups/176 unchanged baselines.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — MS1N publication and provenance repairs
 
@@ -5888,7 +5915,7 @@ still hold before relying on them.
   external verifier failed on an unconsumed generator; private harness repaired.
 - **Open / next:** fresh actual previews/edits, native and bridge696, native hardware,
   portable/installed execution and all77 required groups/176 unchanged baselines.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — MS1N native implementation checkpoint
 
@@ -5901,7 +5928,7 @@ still hold before relying on them.
   container mismatch; production sRGB tagging explains it without pixel changes.
 - **Open / next:** actual E01/native696, full bridge696, installed source and
   complete local gate/176 baselines; human visual/listening acceptance pending.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json).
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 
 ### 2026-10-10 — MS1N implementation and independent depth gate
 
@@ -5919,7 +5946,7 @@ still hold before relying on them.
   lifecycle source/publication checks; commit slice, then native E01, repeat,
   relocation/installed package, memory evidence and complete local gate before PR.
   Human playback/listening acceptance and public source redistribution are pending.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json),
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json),
   [design](./mechanism-shorts-ms1n-design.md).
 
 ### 2026-10-10 — MS1N bounded observation contracts
@@ -5934,7 +5961,7 @@ still hold before relying on them.
   No native pixels, browser, full software gate or human acceptance claimed.
 - **Open / next:** integrate immutable preparation and renderer readiness;
   mixed graphic/mesh depth remains the first pixel gate.
-- **Records:** [native results](./mechanism-shorts-ms1n-results.json),
+- **Records:** [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json),
   [frozen design](./mechanism-shorts-ms1n-design.md).
 
 ### 2026-10-10 — MS1N separate branch and native interface freeze
@@ -5947,7 +5974,7 @@ still hold before relying on them.
   oracle, preserve exact MS1 bridge/source identities, then complete native E01.
   Native verification and human acceptance remain pending; no merged/public release.
 - **Records:** [native design](./mechanism-shorts-ms1n-design.md),
-  [native results](./mechanism-shorts-ms1n-results.json),
+  [native results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json),
   [MS1 PR #52](https://github.com/xxibcill/still-shift/pull/52).
 
 ### 2026-10-10 — MS1 PR opened; native milestone next
@@ -5962,7 +5989,7 @@ still hold before relying on them.
 - **Next:** start separate `codex/mechanism-ms1n` from fresh `main`, carry the exact
   MS1 prerequisite, commit the native design freeze, then implement native 3D.
 - **Records:** [completion](./mechanism-shorts-ms1-completion.md),
-  [results](./mechanism-shorts-ms1-results.json).
+  [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — MS1 required software verification completed in stages
 
@@ -5977,8 +6004,8 @@ still hold before relying on them.
 - **Next:** open MS1 PR, then native branch/interface freeze. Human continuous
   playback/listening/creative review remains pending; E01 semantic status unassessed.
 - **Records:** [completion](./mechanism-shorts-ms1-completion.md),
-  [gate history](./mechanism-shorts-ms1-full-gate-results.json),
-  [group coverage](./mechanism-shorts-ms1-required-groups-coverage.json).
+  [gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-full-gate-results.json),
+  [group coverage](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-required-groups-coverage.json).
 
 ### 2026-10-10 — MS1 fresh final typography packet and 75-group coverage
 
@@ -5991,8 +6018,8 @@ still hold before relying on them.
 - **Open / next:** group76 baseline check/session22389 remains active. Actual
   terminal exit and final log digest are pending; earlier failed aggregate runs
   remain failed. Human continuous playback/listening and MS1 PR remain pending.
-- **Records:** [gate history](./mechanism-shorts-ms1-full-gate-results.json),
-  [fresh typography packet](./mechanism-shorts-ms1-semantic-typography-results.json).
+- **Records:** [gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-full-gate-results.json),
+  [fresh typography packet](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-semantic-typography-results.json).
 
 ### 2026-10-10 — MS1 strict Story and Commerce recovery checkpoint
 
@@ -6005,7 +6032,7 @@ still hold before relying on them.
 - **Open / next:** full cinematic matrix and 12 later groups are still pending.
   Session `22389` remains active. Final exit and log digest are not yet available.
   Failed aggregate attempts remain failed; no uninterrupted full pass is claimed.
-- **Records:** [gate history](./mechanism-shorts-ms1-full-gate-results.json).
+- **Records:** [gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-full-gate-results.json).
 
 ### 2026-10-10 — Canvas timing failure retained; staged completion running
 
@@ -6018,8 +6045,8 @@ still hold before relying on them.
   Keep failed aggregate exits and staged coverage distinct; do not claim a full
   uninterrupted pass. MS1 PR waits for required-group completion; native code has
   not begun. Human continuous playback/listening remains pending.
-- **Records:** [full gate history](./mechanism-shorts-ms1-full-gate-results.json),
-  [MS1 evidence](./mechanism-shorts-ms1-results.json).
+- **Records:** [full gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-full-gate-results.json),
+  [MS1 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Full gate setup failures retained and recovered
 
@@ -6033,7 +6060,7 @@ still hold before relying on them.
   No source/test/archive-input changes; permission-only first focused attempt retained.
 - **Next:** required complete gate attempt3 before MS1 PR/MS1N; earlier failed
   attempts remain evidence, with human continuous review still pending.
-- **Records:** [full gate and setup](./mechanism-shorts-ms1-full-gate-results.json).
+- **Records:** [full gate and setup](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-full-gate-results.json).
 
 ### 2026-10-10 — Encoded semantic and reading packet completed
 
@@ -6049,8 +6076,8 @@ still hold before relying on them.
   Final assertion-only tightening was CPU-replayed; no production pixels changed.
 - **Next:** required full `pnpm check` attempt2 on this committed checkpoint,
   then MS1 PR before native3D implementation; continuous human review remains pending.
-- **Records:** [encoded evidence](./mechanism-shorts-ms1-semantic-typography-results.json),
-  [display-copy repair](./mechanism-shorts-ms1-semantic-display-results.json).
+- **Records:** [encoded evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-semantic-typography-results.json),
+  [display-copy repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-semantic-display-results.json).
 
 ### 2026-10-10 — Current installed E01 acceptance refreshed
 
@@ -6065,8 +6092,8 @@ still hold before relying on them.
   Live-libproc exception, older failed archives and predecessor proof remain explicit.
 - **Next:** finish24-case encoded typography packet and required full local gate;
   human continuous playback/listening remains pending.
-- **Records:** [installed evidence](./mechanism-shorts-ms1-installed-e01-results.json),
-  [package gate](./mechanism-shorts-ms1-package-gate-results.json).
+- **Records:** [installed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-installed-e01-results.json),
+  [package gate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-package-gate-results.json).
 
 ### 2026-10-10 — Refresh the exact installed archive after semantic repair
 
@@ -6077,8 +6104,8 @@ still hold before relying on them.
   both backends and corresponding-source rebuild pass.
 - **Open / next:** finish hermetic packet and current OS-denied E01/text-only exports,
   then complete local software gate. Earlier `ff82eae9` proof remains a predecessor.
-- **Records:** [archive gate](./mechanism-shorts-ms1-package-gate-results.json),
-  [display repair](./mechanism-shorts-ms1-semantic-display-results.json).
+- **Records:** [archive gate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-package-gate-results.json),
+  [display repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-semantic-display-results.json).
 
 ### 2026-10-10 — Verify displayed semantic copy and public report closure
 
@@ -6091,8 +6118,8 @@ still hold before relying on them.
   failures remain retained as separate attempts.
 - **Open / next:**23-case actual historical and hermetic encoded packet, new exact
   archive/OS-denied E01 proof, complete local gate, then MS1 PR and MS1N.
-- **Records:** [display repair](./mechanism-shorts-ms1-semantic-display-results.json),
-  [milestone evidence](./mechanism-shorts-ms1-results.json).
+- **Records:** [display repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-semantic-display-results.json),
+  [milestone evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Complete semantic presentation context
 
@@ -6107,7 +6134,7 @@ still hold before relying on them.
   rerun and refreshed archive/isolated E01 proof before MS1 PR. Prior archive proof
   remains historical; no publication or human acceptance inferred.
 - **Records:** [CLI contracts](./mechanism-episode-cli.md),
-  [MS1 results](./mechanism-shorts-ms1-results.json).
+  [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Full-gate metadata trace timeout
 
@@ -6120,7 +6147,7 @@ still hold before relying on them.
   Independent review passes;10 focused tests pass, first2.729s.
 - **Open / next:** complete missing linked quantity/intact-phrase encoded packet,
   then full-gate rerun. Installed archive/E01 proof remains separately accepted.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Installed archive and isolated final acceptance
 
@@ -6135,8 +6162,8 @@ still hold before relying on them.
   fresh-capture/final-QA and verifier failures remain separate staged attempts.
 - **Open / next:** required full local gate running, then MS1 PR and native MS1N.
   Human continuous playback/listening still pending; no publication.
-- **Records:** [installed consumer](./mechanism-shorts-ms1-installed-e01-results.json),
-  [package checks](./mechanism-shorts-ms1-package-gate-results.json).
+- **Records:** [installed consumer](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-installed-e01-results.json),
+  [package checks](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-package-gate-results.json).
 
 ### 2026-10-10 — Installed browser pixel-check bootstrap
 
@@ -6152,7 +6179,7 @@ still hold before relying on them.
   cancellation fixture's implicit center anchor and misplaced correction fields.
 - **Open / next:** verify rebuilt archive with package gate, complete isolated
   final QA/text-edit proof, then required full local gate and MS1 PR.
-- **Records:** [MS1 evidence](./mechanism-shorts-ms1-results.json).
+- **Records:** [MS1 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Embedded subprocess diagnostic frames
 
@@ -6165,7 +6192,7 @@ still hold before relying on them.
   byte-identical consumer ps with setuid removed is being verified without relaxing
   original source-byte denial. Preserve setup/failure receipts.
 - **Open / next:** replacement archive installed lifecycle, full local gate and MS1 PR.
-- **Records:** [MS1 evidence](./mechanism-shorts-ms1-results.json).
+- **Records:** [MS1 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Portable alias repair and fresh-session overlap proof
 
@@ -6180,8 +6207,8 @@ still hold before relying on them.
   sandbox IPC denied startup. Failures/retries remain in linked evidence.
 - **Open / next:** verify compact render findings, commit/build archive, isolated
   installed lifecycle and full gate before MS1 PR; human motion/listening pending.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json),
-  [fresh repair](./mechanism-shorts-ms1-repair-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json),
+  [fresh repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-repair-results.json).
 
 ### 2026-10-10 — Full baseline provenance migration after mask repair
 
@@ -6194,8 +6221,8 @@ still hold before relying on them.
 - **Open / next:** full local check, scoped repair/cache proof and isolated delivery;
   full-check baseline comparison has not yet run. Native v6 sampled rubric passes;
   continuous human review remains separate.
-- **Records:** [baseline migration](./mechanism-shorts-ms1-baseline-migration.json),
-  [MS1 results](./mechanism-shorts-ms1-results.json).
+- **Records:** [baseline migration](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-baseline-migration.json),
+  [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-10 — Corrected full E01 and supported dependency dry run
 
@@ -6209,8 +6236,8 @@ still hold before relying on them.
 - **Open / next:** full baseline profile migration/local gate, scoped overlap repair,
   label cache proof and isolated installed-package lifecycle. Human continuous
   visual/listening review stays pending; no publication or creative acceptance claimed.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json),
-  [dependency evidence](./mechanism-shorts-ms1-dependency-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json),
+  [dependency evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-dependency-results.json).
 
 ### 2026-10-10 — Native caption repair and portable result closure
 
@@ -6228,9 +6255,9 @@ still hold before relying on them.
 - **Rejected / next:** no visual acceptance of the hidden-caption v4 MP4. Preserve
   failed builds/capture tests, finish runtime identity/dependency dry-run/cancellation,
   then corrected full E01, scoped repair, isolated delivery and full local gate.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json),
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json),
   [episode interface](./mechanism-episode-cli.md),
-  [SS01 transport evidence](./mechanism-shorts-ms1-transport-results.json).
+  [SS01 transport evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-transport-results.json).
 
 ### 2026-10-10 — MS1 CLI lifecycle and native typography checkpoint
 
@@ -6246,9 +6273,9 @@ still hold before relying on them.
   semantics, stale-final association and portable report closure remain in flight.
 - **Open / next:** corrected E01, cache/overlap/fresh-session and installed-package
   acceptance, full baseline provenance migration and local gate before MS1 PR.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json),
-  [CLI guide](./mechanism-episode-cli.md), [API evidence](./mechanism-shorts-ms1-api-results.json),
-  [typography evidence](./mechanism-shorts-ms1-overlay-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json),
+  [CLI guide](./mechanism-episode-cli.md), [API evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-api-results.json),
+  [typography evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-overlay-results.json).
 
 ### 2026-10-10 — MS1 bounded capture and independent mechanics
 
@@ -6262,8 +6289,8 @@ still hold before relying on them.
   crashed pixel lint. Explicit origin and bounded resource delivery repair these.
 - **Open / next:** static contact-hold policy, full E01, portable lifecycle, repair
   acceptance and full gate. Human motion/listening review remains pending.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json),
-  [capture evidence](./mechanism-shorts-ms1-capture-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json),
+  [capture evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-capture-results.json).
 
 ### 2026-10-10 — MS1 shared scene, geometry and font slice
 
@@ -6278,8 +6305,8 @@ still hold before relying on them.
   font/type/fixture and material-slot tests are retained in the records.
 - **Open / next:** First-party capture, portable lifecycle, native overlay proof,
   final-file repair/cache evidence and human review.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json),
-  [font results](./mechanism-shorts-ms1-font-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json),
+  [font results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-font-results.json).
 
 ### 2026-10-10 — MS1 shared diagnostic checkpoint
 
@@ -6293,7 +6320,7 @@ still hold before relying on them.
 - **In flight / next:** shared mechanism contracts/evaluator, geometry and strict
   font preparation are in parallel. Capture/contact-shot and full MS1 gate remain
   pending; no later milestone or human review is complete.
-- **Records:** [MS1 results](./mechanism-shorts-ms1-results.json).
+- **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
 ### 2026-10-09 — Start MS1 supported bridge after MS0 PR
 
@@ -6320,8 +6347,8 @@ still hold before relying on them.
   references, now fixed. No new software gate, episode render or human acceptance;
   historical release remains passed in stages. Tokens/labor savings remain null.
 - **Next:** create MS0 PR, then a separate MS1 branch carrying its exact dependency.
-- **Records:** [results](./mechanism-shorts-ms0-results.json),
-  [inventory](./mechanism-shorts-ms0-inputs.json), [protocol](./mechanism-shorts-ms0-baseline.md).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json),
+  [inventory](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-inputs.json), [protocol](./mechanism-shorts-ms0-baseline.md).
 
 ### 2026-10-09 — Activate ordered mechanism implementation
 
@@ -6370,7 +6397,7 @@ still hold before relying on them.
 - **Repair / next:** prepare the hash-locked audio runtime, document fresh-checkout
   prerequisites and rerun the full gate on the revised committed candidate.
 - **Limits:** no publication or human visual/listening acceptance is inferred.
-- **Records:** [refresh evidence](./usage-docs-refresh-results.json),
+- **Records:** [refresh evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/usage-docs-refresh-results.json),
   [release procedure](./npm-release-plan.md).
 
 ### 2026-10-09 — Adopt release branches and contribution rules
@@ -6503,7 +6530,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   license/soundtrack scope, test a clean external install and run final checks.
   Retired corpus remains outside the release gate; GitHub Actions remain prohibited.
 - **Records:** [audit](./production-release-preparation.md#npm-publication-readiness--2026-10-09),
-  [evidence](./production-release-results.json).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/production-release-results.json).
 
 ### 2026-10-09 — Retire corpus requirement from production release
 
@@ -6517,7 +6544,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   full technical verification and real production review remain pending. No full
   gate run, release activation or GitHub Actions change is claimed.
 - **Records:** [decision](./production-release-preparation.md#retired-corpus-requirement-removed),
-  [verification](./production-release-results.json).
+  [verification](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/production-release-results.json).
 
 ### 2026-10-09 — Local production release preparation
 
@@ -6532,7 +6559,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   gate; request release scope and production inputs rather than revive retired media.
   Full final-candidate gate and human review remain pending; nothing published.
 - **Records:** [release packet](./production-release-preparation.md),
-  [measured results](./production-release-results.json).
+  [measured results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/production-release-results.json).
 
 ### 2026-10-09 — Composition plan readiness verification
 
@@ -6559,7 +6586,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   final suites. Existing baselines/thresholds remain unchanged; Actions are disabled.
 - **Delivery:** one commit for each finding, one final normal push to PR #50;
   owner review/merge next. No full repository gate rerun or claimed.
-- **Records:** [repair evidence](./pr-50-stack-scale-fix-results.json),
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-stack-scale-fix-results.json),
   [CE14 repair plan](./composition-ce14-plan.md#pr-50-small-nonzero-mesh-scale-repair--2026-10-09).
 
 ### 2026-10-09 — PR #50 stacked owner mesh repair
@@ -6572,7 +6599,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** fix small nonzero scales in its own commit; run final affected
   mesh/export and native-effect checks, then push both commits once. No full gate
   rerun or claimed; GitHub Actions remain disabled.
-- **Records:** [repair evidence](./pr-50-stack-scale-fix-results.json),
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-stack-scale-fix-results.json),
   [CE14 repair plan](./composition-ce14-plan.md#pr-50-stacked-owner-mesh-repair--2026-10-09).
 
 ### 2026-10-09 — PR #50 main conflict resolution
@@ -6587,7 +6614,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery:** one merge commit for the existing PR #50 branch; owner review/merge next.
   No full repository gate rerun or claimed; Actions remain disabled.
 - **Records:** [CE14 plan](./composition-ce14-plan.md#pr-50-main-conflict-resolution--2026-10-09),
-  [focused evidence](./pr-50-main-conflict-results.json).
+  [focused evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-main-conflict-results.json).
 
 ### 2026-10-09 — PR #50 collapsed mesh owner repair
 
@@ -6602,7 +6629,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** one finding, one commit and one final normal push to PR #50;
   owner review/merge next. No full repository gate rerun or claimed.
 - **Records:** [plan](./composition-ce14-plan.md#pr-50-collapsed-owner-repair--2026-10-09),
-  [evidence](./pr-50-collapsed-mesh-fix-results.json),
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-collapsed-mesh-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/50#discussion_r4227184424).
 
 ### 2026-10-09 — PR #50 structured mesh diagnostic repair
@@ -6618,7 +6645,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery:** two findings, one commit each and one final push; owner review/merge
   is next. Existing references/thresholds stay frozen; no full gate is claimed.
 - **Records:** [CE14 plan](./composition-ce14-plan.md),
-  [repair evidence](./pr-50-ce14-review-repairs-results.json).
+  [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-ce14-review-repairs-results.json).
 
 ### 2026-10-09 — PR #50 raster degeneracy repair
 
@@ -6632,7 +6659,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** structured diagnostics, final affected browser/export/catalogue
   checks and a single final push; no full repository gate is claimed.
 - **Records:** [CE14 plan](./composition-ce14-plan.md),
-  [repair evidence](./pr-50-ce14-review-repairs-results.json).
+  [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-ce14-review-repairs-results.json).
 
 ### 2026-10-09 — PR #50 descendant mesh capture repair
 
@@ -6647,7 +6674,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   capture-budget failure; a regression now proves these effects stay independent.
 - **Delivery:** one finding/one commit and final push; owner review/merge is next.
 - **Records:** [CE14 plan](./composition-ce14-plan.md),
-  [review evidence](./pr-50-review-fix-results.json).
+  [review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-50-review-fix-results.json).
 
 ### 2026-10-09 — CE14 complete acceptance
 
@@ -6660,7 +6687,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** CE14 acceptance complete; owner review/merge only. CE15 remains
   complete in PR #49. No scheduling, merge or owner-checkout edits.
 - **Records:** [CE14 plan](./composition-ce14-plan.md),
-  [final evidence](./composition-ce14-results.json).
+  [final evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json).
 
 ### 2026-10-09 — CE14 review repairs and focused acceptance
 
@@ -6674,7 +6701,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   browser/Python imports and isolated caches verified.
 - **Next:** final committed-code `pnpm check` (approximately four hours), including
   frozen baselines. No complete gate is claimed yet.
-- **Records:** [CE14 plan](./composition-ce14-plan.md), [focused evidence](./composition-ce14-results.json).
+- **Records:** [CE14 plan](./composition-ce14-plan.md), [focused evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json).
 
 ### 2026-10-09 — CE14 pin-only acting and deterministic exports
 
@@ -6699,7 +6726,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** unsnapped CPU vertices disagree with the pinned four-bit raster
   grid; shared 1/16-pixel delivery removes edge disagreements without wider tolerances.
 - **Next:** pin-only acting demo, constraint/expression integration and final acceptance.
-- **Records:** [CE14 plan](./composition-ce14-plan.md), [results](./composition-ce14-results.json).
+- **Records:** [CE14 plan](./composition-ce14-plan.md), [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json).
 
 ### 2026-10-09 — CE14 alpha-outline topology
 
@@ -6720,7 +6747,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   All 49 rectangular control-grid dimensions are exercised.
 - **Next:** alpha topology and both textured-mesh backends; visual/export and
   complete milestone acceptance remain pending.
-- **Records:** [CE14 plan](./composition-ce14-plan.md), [evidence](./composition-ce14-results.json).
+- **Records:** [CE14 plan](./composition-ce14-plan.md), [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json).
 
 ### 2026-10-09 — CE14 animated point controls
 
@@ -6746,7 +6773,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   mixing laws remain byte-identical.
 - **Scope / next:** Focused PR follow-up; no full gate. All three finding
   commits are ready for one final normal push; owner review/merge follows.
-- **Records:** [second review evidence](./pr-49-second-review-fix-results.json),
+- **Records:** [second review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-second-review-fix-results.json),
   [CE15 plan](./composition-ce15-plan.md#pr-49-second-review-repairs--2026-10-09).
 
 ### 2026-10-09 — PR #49 protected narration boundaries
@@ -6760,7 +6787,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and one-sample overruns remain rejected.
 - **Scope / next:** Focused PR follow-up; no full gate. Record natural PCM
   placement in the third finding commit, then push all three commits once.
-- **Records:** [second review evidence](./pr-49-second-review-fix-results.json),
+- **Records:** [second review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-second-review-fix-results.json),
   [CE15 plan](./composition-ce15-plan.md#pr-49-second-review-repairs--2026-10-09).
 
 ### 2026-10-09 — PR #49 shared tint capacity
@@ -6775,7 +6802,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Scope / next:** Focused PR follow-up; no full gate. Record the protected
   narration fix, then the natural PCM placement fix; push once after the final
   finding commit.
-- **Records:** [second review evidence](./pr-49-second-review-fix-results.json),
+- **Records:** [second review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-second-review-fix-results.json),
   [CE15 plan](./composition-ce15-plan.md#pr-49-second-review-repairs--2026-10-09).
 
 ### 2026-10-09 — PR #49 fractional PCM preview
@@ -6791,7 +6818,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   preflighted `STILL_SHIFT_PYTHON` passes both with zero PCM sample delta.
 - **Scope / next:** build/lint/format/boundaries pass; no full gate. This is the
   second finding commit; deliver both repairs in one final normal push, then owner review.
-- **Records:** [review repair evidence](./pr-49-review-fix-results.json),
+- **Records:** [review repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-review-fix-results.json),
   [CE15 plan](./composition-ce15-plan.md#pr-49-review-repairs--2026-10-09).
 
 ### 2026-10-09 — PR #49 bounded tint fallback
@@ -6804,7 +6831,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   typography fixtures and 1,309 frozen frames pass. Glyph ratio 1.395806× ≤ 1.5.
 - **Scope:** focused follow-up verification, build/lint/boundaries; no full gate.
 - **Next:** fix fractional PCM preview validation in its own commit, then push once.
-- **Records:** [review repair evidence](./pr-49-review-fix-results.json),
+- **Records:** [review repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-review-fix-results.json),
   [CE15 plan](./composition-ce15-plan.md#pr-49-review-repairs--2026-10-09).
 
 ### 2026-10-09 — CE15 completed acceptance
@@ -6814,7 +6841,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   two-minute one/four-worker proof passes at **3.408×** with exact output.
 - **Done:** all CE15 implementation, review repairs and required final acceptance.
 - **Next:** PR #49 remains open; complete CE14 on a separate branch, with meaningful commits and pushes. No merge or scheduling.
-- **Records:** [completion evidence](./composition-ce15-completion-results.json),
+- **Records:** [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json),
   [plan](./composition-ce15-plan.md).
 
 ### 2026-10-09 — CE15 preview recovery test budget
@@ -6825,7 +6852,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** all 17 preview integrations and changed-file lint pass. No
   production code or recovery timing requirement changed.
 - **Next:** complete the full local gate, then continue CE14 on a new branch.
-- **Record:** [completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-09 — CE15 native diagnostic browser regression
 
@@ -6835,7 +6862,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** typecheck, helper lint and complete surface browser suite pass.
   Production code is unchanged after the 3.408× exact-output speed proof.
 - **Next:** complete the required local gate, then CE14 on a separate branch.
-- **Record:** [completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-09 — CE15 native driver text admission repair
 
@@ -6848,7 +6875,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** increasing worker quotas to accommodate theoretical 1–2 GiB
   diagnostic strings; native production and application retention are distinct.
 - **Next:** final CE15 gate/commit/push, then a new CE14 branch, as requested.
-- **Record:** [completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-09 — CE15 native Lab loader compatibility
 
@@ -6861,7 +6888,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   a TSX-only import hides the unsupported-syntax path. No loader workaround used.
 - **Open / next:** repeat speed acceptance and complete the required full local
   gate on the repaired immutable checkpoint. No complete gate claimed yet.
-- **Record:** [completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-09 — CE15 gate frame-rate assertion repair
 
@@ -6871,7 +6898,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Evidence:** final production code passed the 3.437× exact-output speed proof.
   Only this test and records change; production/benchmark code remains unchanged.
 - **Next:** restart complete local `pnpm check` on the corrected checkpoint.
-- **Record:** [completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-09 — CE15 maximum-area and speed acceptance; final reference repairs
 
@@ -6884,7 +6911,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** repeat speed acceptance on this final code checkpoint and run
   the complete pinned local `pnpm check`. No full gate is claimed yet.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [completion evidence](./composition-ce15-completion-results.json).
+  [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-08 — CE15 area, frame-rate and result-transfer checkpoint
 
@@ -6899,7 +6926,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   transport passes. Encoder frame cutoff lost fractional-rate audio; bounded
   input EOF preserves every sample. No pixel/native thresholds were loosened.
 - **Next:** full-area matrix, isolated120-second speed proof, full local gate.
-- **Records:** [Completion evidence](./composition-ce15-completion-results.json).
+- **Records:** [Completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-08 — CE15 production worker memory lifecycle
 
@@ -6915,7 +6942,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   native/source/tint/root/prefix parity cases and all 24 live failures.
 - **Remaining:** complete metadata/Node admission, full-area scheduling and caches,
   authentic speed acceptance and final local gate. No whole-memory or CE15 completion claim.
-- **Record:** [Completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [Completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-08 — CE15 ordinary export statistics
 
@@ -6927,7 +6954,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Installed current frozen-lockfile dependencies after old snapshot lacked clipper2-ts.
 - **Next:** production memory admission, complete caching/area coverage, speed proof
   and final immutable local gate. This is focused evidence, not CE15 acceptance.
-- **Record:** [Completion evidence](./composition-ce15-completion-results.json).
+- **Record:** [Completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
 
 ### 2026-10-08 — PR #49 merge-conflict resolution
 
@@ -6947,7 +6974,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unchanged gradient-table timeout passes in the quiet final unit run; its limit stays intact.
 - **Open / next:** PR #49 remains open for the remaining CE15 milestone work.
   CE15 acceptance remains pending; GitHub Actions stay disabled.
-- **Records:** [conflict-resolution results](./pr-49-conflict-resolution-results.json).
+- **Records:** [conflict-resolution results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-49-conflict-resolution-results.json).
 
 ### 2026-10-08 — CE15 Canvas parent and native image lifetime
 
@@ -6961,7 +6988,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   retained sandbox startup and browser callback-shim failures. Prior tests unchanged.
 - **Next:** gradient/backend/retained-graph and broader admission, aggregate/area/speed
   acceptance, full CE15 gate/PR, then CE14. GitHub push awaits explicit approval.
-- **Records:** [Canvas lifetime evidence](./composition-ce15-color-canvas-lifetime-results.json),
+- **Records:** [Canvas lifetime evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-canvas-lifetime-results.json),
   [plan](./composition-ce15-plan.md).
 
 ### 2026-10-08 — CE15 GPU parent and child lifetime
@@ -6980,7 +7007,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** gradient/Canvas/backend and params/retained-graph lifetime, bootstrap/
   Node/production/aggregate ownership and final gates, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [GPU lifetime evidence](./composition-ce15-color-gpu-lifetime-results.json).
+  [GPU lifetime evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-gpu-lifetime-results.json).
 
 ### 2026-10-08 — CE15 common metadata factory lifetime
 
@@ -6996,7 +7023,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   aliases remain pending; implement callback parent and independent child holds,
   params/retained-graph/bootstrap/Node ownership, production/aggregate/final gates.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [metadata evidence](./composition-ce15-metadata-factory-lifetime-results.json).
+  [metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-metadata-factory-lifetime-results.json).
 
 ### 2026-10-08 — CE15 fixed color-kernel metadata
 
@@ -7014,7 +7041,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** common metadata factory and native dependency holds, key-list/bootstrap/
   Node ownership, production/aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [kernel evidence](./composition-ce15-color-kernel-metadata-results.json).
+  [kernel evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-kernel-metadata-results.json).
 
 ### 2026-10-08 — CE15 allocation identity and registration failures
 
@@ -7032,7 +7059,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** kernel/ownKeys/control/Node preproducer ownership and unsupported
   identity contracts, production/aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [allocation cleanup evidence](./composition-ce15-allocation-failure-results.json).
+  [allocation cleanup evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-allocation-failure-results.json).
 
 ### 2026-10-08 — CE15 common memory and native retirement
 
@@ -7049,7 +7076,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** generic allocate/identity/adopt cleanup, kernel/ownKeys/common/Node
   preproducer ownership, production/aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [retirement evidence](./composition-ce15-memory-retirement-results.json).
+  [retirement evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-memory-retirement-results.json).
 
 ### 2026-10-08 — CE15 selected Canvas color metadata
 
@@ -7066,7 +7093,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** ownKeys capacity, kernel/registry/class/common/Node ownership,
   production/aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [Canvas color evidence](./composition-ce15-color-canvas-metadata-results.json).
+  [Canvas color evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 selected GPU color metadata
 
@@ -7083,7 +7110,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** arbitrary ownKeys capacity, Canvas/kernel/store ownership, common/Node,
   production/aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [GPU color evidence](./composition-ce15-color-gpu-metadata-results.json).
+  [GPU color evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone color-pixel metadata
 
@@ -7102,7 +7129,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** outer color callback/store ownership, arbitrary methods/species/common/
   Node, aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [color pixel evidence](./composition-ce15-color-pixel-metadata-results.json).
+  [color pixel evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-color-pixel-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual gradient-table cache/key/view metadata
 
@@ -7121,7 +7148,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** color callback/store ownership, arbitrary borrowed factories/common/
   Node, aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [gradient table evidence](./composition-ce15-gradient-table-metadata-results.json).
+  [gradient table evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gradient-table-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone gradient-uniform metadata
 
@@ -7139,7 +7166,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** gradient table/cache and color callback ownership, arbitrary borrowed
   factories/common/Node, aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [gradient uniforms evidence](./composition-ce15-gradient-uniforms-metadata-results.json).
+  [gradient uniforms evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gradient-uniforms-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone gradient-control metadata
 
@@ -7158,7 +7185,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** gradient uniforms/tables/cache and color callback ownership, arbitrary
   borrowed factories/common/Node, aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [gradient controls evidence](./composition-ce15-gradient-controls-metadata-results.json).
+  [gradient controls evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gradient-controls-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone native noise-color metadata
 
@@ -7176,7 +7203,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** arbitrary map/species intermediate contracts, other effects/cache/class/
   provider/graph/font/common/registry/ledger/Node, aggregate/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [noise color evidence](./composition-ce15-noise-color-metadata-results.json).
+  [noise color evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-color-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone noise-field metadata
 
@@ -7194,7 +7221,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** color helper, other effects/cache/class/depth sampling/provider/graph/
   font/common/registry/ledger/Node, aggregate memory/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [noise field evidence](./composition-ce15-noise-field-metadata-results.json).
+  [noise field evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-field-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone noise-uniform metadata
 
@@ -7211,7 +7238,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** field/color helpers, other effects/cache/class/depth sampling/provider/
   graph/font/common/registry/ledger/Node, aggregate memory/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [noise uniform evidence](./composition-ce15-noise-uniforms-metadata-results.json).
+  [noise uniform evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-uniforms-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone noise-controls metadata
 
@@ -7229,7 +7256,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   provider/graph/font/common/registry/ledger/Node, aggregate memory/speed/final gate,
   then CE14. Production admission remains pending.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [noise controls evidence](./composition-ce15-noise-controls-metadata-results.json).
+  [noise controls evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-controls-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual noise Canvas callback metadata
 
@@ -7247,7 +7274,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   provider/graph/font/common/registry/ledger/Node, aggregate memory/speed/final gate,
   then CE14. Selected premultiply repair does not complete common allocation cleanup.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [noise Canvas evidence](./composition-ce15-noise-canvas-metadata-results.json).
+  [noise Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual noise GPU callback metadata
 
@@ -7266,7 +7293,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   provider/graph/font/common/registry/ledger/Node, aggregate memory/speed/final gate,
   then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [noise GPU evidence](./composition-ce15-noise-gpu-metadata-results.json).
+  [noise GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-noise-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone chromatic offset result
 
@@ -7284,7 +7311,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** noise/color/transition/cache/class/depth sampling, provider/graph/font/
   common/registry/ledger/Node, aggregate memory/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [offset result evidence](./composition-ce15-stylize-offset-metadata-results.json).
+  [offset result evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-stylize-offset-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual stylize Canvas callback metadata
 
@@ -7303,7 +7330,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   provider/graph/font/common/registry/ledger/Node, aggregate memory/speed/final gate,
   then CE14. Selected premultiply guard does not complete common allocator cleanup.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [stylize Canvas evidence](./composition-ce15-stylize-canvas-metadata-results.json).
+  [stylize Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-stylize-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual stylize GPU callback metadata
 
@@ -7321,7 +7348,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   sampling, provider/graph/font/common/registry/ledger/Node, aggregate memory/speed/
   final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [stylize GPU evidence](./composition-ce15-stylize-gpu-metadata-results.json).
+  [stylize GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-stylize-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual late standalone warp point results
 
@@ -7339,7 +7366,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** stylize/noise/color/transition/cache/class/depth sampling, provider/graph/
   font/common/registry/ledger/Node, aggregate memory/speed/final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [warp point evidence](./composition-ce15-warp-points-metadata-results.json).
+  [warp point evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-points-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone warp mapping result
 
@@ -7356,7 +7383,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** later warp point results, other effects/cache/class/depth sampling,
   provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [warp mapping evidence](./composition-ce15-warp-mapping-metadata-results.json).
+  [warp mapping evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-mapping-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone radial encoded view
 
@@ -7376,7 +7403,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone warp mapping/point, other effects/cache/class/depth sampling,
   provider/graph/font/common/registry/ledger/Node, full CE15/CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [radial encoded-view evidence](./composition-ce15-radial-bytes-metadata-results.json).
+  [radial encoded-view evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-bytes-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone radial control result
 
@@ -7396,7 +7423,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone table/warp mapping, other effects/cache/class/depth sampling,
   provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [radial control evidence](./composition-ce15-radial-controls-metadata-results.json).
+  [radial control evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-controls-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone radial point result
 
@@ -7413,7 +7440,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone radial controls/table and warp mapping/other effects/cache/
   class/depth sampling, provider/graph/font/common/registry/ledger/Node, CE15/CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [radial point evidence](./composition-ce15-radial-point-metadata-results.json).
+  [radial point evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-point-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual radial Canvas factor work
 
@@ -7430,7 +7457,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone controls/point/table helpers/other effects/cache/class/depth
   sampling, provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [radial Canvas evidence](./composition-ce15-radial-canvas-metadata-results.json).
+  [radial Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual radial GPU factor work
 
@@ -7448,7 +7475,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** radial Canvas/standalone helpers/other effects/cache/class/depth sampling,
   provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [radial GPU evidence](./composition-ce15-radial-gpu-metadata-results.json).
+  [radial GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-radial-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual warp Canvas mapping work
 
@@ -7466,7 +7493,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone mapping/helpers/other effects/cache/class/depth sampling,
   provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [warp Canvas evidence](./composition-ce15-warp-canvas-metadata-results.json).
+  [warp Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual warp GPU mapping work
 
@@ -7483,7 +7510,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** Canvas/standalone mapping/helpers/other effects/cache/class/depth
   sampling, provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [warp GPU evidence](./composition-ce15-warp-gpu-metadata-results.json).
+  [warp GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-warp-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone map-channel work
 
@@ -7500,7 +7527,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** other helpers/effects/cache/class/depth sampling, provider/graph/font/
   common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [channel evidence](./composition-ce15-map-channel-metadata-results.json).
+  [channel evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-map-channel-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual map-effect Canvas work
 
@@ -7519,7 +7546,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone helpers/other effects/cache/class/depth sampling, provider/
   graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [map Canvas evidence](./composition-ce15-map-canvas-metadata-results.json).
+  [map Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-map-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual map-effect GPU work
 
@@ -7537,7 +7564,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** map Canvas/helpers/other effects/cache/class/depth sampling, provider/
   graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [map GPU evidence](./composition-ce15-map-gpu-metadata-results.json).
+  [map GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-map-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone transform results
 
@@ -7556,7 +7583,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** other sampling/effect/cache/class/depth sampling, provider/graph/font/
   common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [transform result evidence](./composition-ce15-transform-results-metadata-results.json).
+  [transform result evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-transform-results-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual sampled-blur Canvas work
 
@@ -7574,7 +7601,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** standalone transforms/other sampling/effect/cache/class/depth sampling,
   provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [sampled Canvas evidence](./composition-ce15-sampled-canvas-metadata-results.json).
+  [sampled Canvas evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-sampled-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual sampled-blur GPU work
 
@@ -7592,7 +7619,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** sampled Canvas/standalone transforms/other sampling/effect/cache/class/
   depth sampling, provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [sampled GPU evidence](./composition-ce15-sampled-gpu-metadata-results.json).
+  [sampled GPU evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-sampled-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual default sampler results
 
@@ -7611,7 +7638,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** caller/transform/effect/cache/class/depth sampling factories, provider/
   graph/font/common/registry/ledger/Node, full CE15, then CE14. No full gate yet.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [default sampler evidence](./composition-ce15-sampler-default-metadata-results.json).
+  [default sampler evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-sampler-default-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual standalone shadow helper results
 
@@ -7629,7 +7656,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** default sampler/effect/cache/class/caller/sampling factories, provider/
   graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [standalone shadow evidence](./composition-ce15-shadow-helpers-metadata-results.json).
+  [standalone shadow evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-helpers-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual Canvas shadow working controls
 
@@ -7648,7 +7675,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** helpers/effect/cache/class/caller/sampling factories, provider/graph/font/
   common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [Canvas shadow evidence](./composition-ce15-shadow-canvas-metadata-results.json).
+  [Canvas shadow evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-canvas-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual GPU shadow working controls
 
@@ -7666,7 +7693,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** Canvas shadow/effect/cache/class/caller/sampling factories, provider/
   graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [GPU shadow evidence](./composition-ce15-shadow-gpu-metadata-results.json).
+  [GPU shadow evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-gpu-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual shadow Gaussian kernel containers
 
@@ -7685,7 +7712,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** shadow/effect/cache/class/caller/sampling factories, provider/graph/font/
   common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [shadow kernel evidence](./composition-ce15-shadow-kernel-metadata-results.json).
+  [shadow kernel evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-shadow-kernel-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual GPU/Canvas effect callback controls
 
@@ -7704,7 +7731,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** kernel/cache/class/caller/sampling factories, provider/graph/font/common/
   registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [effect control evidence](./composition-ce15-effect-controls-metadata-results.json).
+  [effect control evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-effect-controls-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual depth initialization and native controls
 
@@ -7723,7 +7750,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** class/caller factories, sampling query payload, effects/provider/graph/
   font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [depth native evidence](./composition-ce15-depth-native-metadata-results.json).
+  [depth native evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-native-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual depth renderer and diagnostic text
 
@@ -7742,7 +7769,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** class/caller/program/shader/native controls, sampling query payload,
   effects/provider/graph/font/common/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [depth text evidence](./composition-ce15-depth-text-metadata-results.json).
+  [depth text evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-text-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual depth draw metadata
 
@@ -7760,7 +7787,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** class/caller, sampling query payload, depth program/shader/renderer text/
   diagnostics, effects/provider/graph/font/common/registry/ledger/Node, CE15, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [depth draw evidence](./composition-ce15-depth-draw-metadata-results.json).
+  [depth draw evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-draw-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual depth uniform cache data
 
@@ -7778,7 +7805,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** sampling query payload, class/caller, depth program/renderer text/draw,
   effects/provider/graph/font/common/registry/ledger/Node, CE15 final gate, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [uniform evidence](./composition-ce15-depth-uniform-metadata-results.json).
+  [uniform evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-uniform-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual retained depth multisample controls
 
@@ -7796,7 +7823,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** sampling query backing/Array.from payload, class/caller, depth program/
   locations/renderer text/draw, effects/provider/graph/font/common/ledger/Node, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [multisample evidence](./composition-ce15-depth-multisample-metadata-results.json).
+  [multisample evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-multisample-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual depth texture cache data
 
@@ -7814,7 +7841,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** class/caller factories, dedicated depth program/locations/renderer
   text/multisample/draw state, effects/provider/graph/font/common/ledger/Node, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [depth texture evidence](./composition-ce15-depth-texture-metadata-results.json).
+  [depth texture evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-texture-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual PNG draw and coordinate data
 
@@ -7832,7 +7859,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** class/caller factories, dedicated depth/controller/cache/state,
   effects/provider/graph/font/common helper/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [PNG draw evidence](./composition-ce15-png-draw-metadata-results.json).
+  [PNG draw evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-png-draw-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual PNG source cache data
 
@@ -7850,7 +7877,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** PNG draw/placement/coordinate controls, dedicated depth/controller/cache/
   state, provider/graph/font/common helper/registry/ledger/Node, full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [PNG source evidence](./composition-ce15-png-source-metadata-results.json).
+  [PNG source evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-png-source-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual depth mesh data
 
@@ -7869,7 +7896,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** dedicated depth program/controller/cache/state, PNG/controllers/plugins/
   provider/graph/font/common helper/registry/ledger/Node, production/full CE15, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [mesh evidence](./composition-ce15-depth-grid-metadata-results.json).
+  [mesh evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-depth-grid-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual built-in effect data
 
@@ -7887,7 +7914,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** plugin/effect controllers/images/depth/provider/graph/font/checksum/
   common helper/registry/ledger/Node, production/full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [built-in evidence](./composition-ce15-builtins-metadata-results.json).
+  [built-in evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-builtins-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual effect paint and replace data
 
@@ -7905,7 +7932,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** caller effects/images/depth/controllers/provider/graph/font/common
   helper/registry/ledger/Node, production/full CE15, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [effect-paint evidence](./composition-ce15-effect-paint-metadata-results.json).
+  [effect-paint evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-effect-paint-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual particle and region data
 
@@ -7923,7 +7950,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** caller CSS/effect data and remaining effects/image/depth/controller/
   provider/graph/font/common helper/registry/ledger/Node, production/full CE15, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [particle evidence](./composition-ce15-particles-metadata-results.json).
+  [particle evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-particles-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual Gaussian fallback data
 
@@ -7941,7 +7968,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining effects/image/depth/controller/provider/graph/font and common
   helper/registry/ledger/Node admission, production/speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [fallback evidence](./composition-ce15-gaussian-fallback-metadata-results.json).
+  [fallback evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gaussian-fallback-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual managed box/shader caches
 
@@ -7961,7 +7988,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** common bootstrap/registry/ledger controls and remaining effect/image/
   depth/controller/provider/graph/font/Node admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [cache evidence](./composition-ce15-box-cache-metadata-results.json).
+  [cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-box-cache-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual box-blur pass data
 
@@ -7980,7 +8007,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** global box-plan/sum-shader caches and remaining effect/image/depth/
   controller/helper/runtime/Node controls, production/speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [box evidence](./composition-ce15-box-metadata-results.json).
+  [box evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-box-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual Gaussian kernel/rescale data
 
@@ -7998,7 +8025,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining box-plan/global shader/effect/image/depth/controller/helper/
   runtime/Node controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [blur evidence](./composition-ce15-blur-metadata-results.json).
+  [blur evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-blur-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual paint batch/input controls
 
@@ -8016,7 +8043,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining effect/other shader/cache/controller/helper/runtime/Node
   controls, production/aggregate admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [paint evidence](./composition-ce15-paint-metadata-results.json).
+  [paint evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-paint-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual device shader/program controls
 
@@ -8035,7 +8062,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining paint/other shader/helper/runtime/Node controls, production/
   aggregate admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [shader/program evidence](./composition-ce15-program-metadata-results.json).
+  [shader/program evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-program-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual frame clip-intersection controls
 
@@ -8053,7 +8080,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining shader/helper/runtime/Node controls, production/aggregate
   admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [clip evidence](./composition-ce15-clip-metadata-results.json).
+  [clip evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-clip-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual cached screen-clear color controls
 
@@ -8071,7 +8098,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining device/shader/helper/runtime/Node controls, production/
   aggregate admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [cached-color evidence](./composition-ce15-solid-metadata-results.json).
+  [cached-color evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-solid-metadata-results.json).
 
 ### 2026-10-08 — CE15 original dirty-screen Set capacity
 
@@ -8089,7 +8116,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining device/shader/helper/runtime/Node controls, production/
   aggregate admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [dirty-set evidence](./composition-ce15-dirty-metadata-results.json).
+  [dirty-set evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-dirty-metadata-results.json).
 
 ### 2026-10-08 — CE15 GPU readback row views and swap tuples
 
@@ -8106,7 +8133,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining device/shader/helper/runtime/Node controls, production/
   aggregate admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [view/swap evidence](./composition-ce15-device-views-metadata-results.json).
+  [view/swap evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-device-views-metadata-results.json).
 
 ### 2026-10-08 — CE15 original GPU pass temporaries
 
@@ -8123,7 +8150,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining device/shader/helper/runtime/Node controls, production/
   aggregate admission, actual speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [pass evidence](./composition-ce15-pass-metadata-results.json).
+  [pass evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-pass-metadata-results.json).
 
 ### 2026-10-08 — CE15 original GPU pool keys and arrays
 
@@ -8140,7 +8167,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** shader/program/dirty/solid/clip/pass/read/swap metadata, helper and
   remaining runtime/Node controls, production/aggregate admission, speed/gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [pool evidence](./composition-ce15-pool-metadata-results.json).
+  [pool evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-pool-metadata-results.json).
 
 ### 2026-10-08 — CE15 WebGL device and native surface controls
 
@@ -8160,7 +8187,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** dynamic pool/shader/dirty/solid/clip/pass/read/swap metadata, helper and
   remaining runtime/Node controls, production/aggregate admission, speed/gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [device evidence](./composition-ce15-device-metadata-results.json).
+  [device evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-device-metadata-results.json).
 
 ### 2026-10-08 — CE15 recording controller and method wrappers
 
@@ -8178,7 +8205,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** query/helper and remaining runtime/Node controls, production/aggregate
   admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [controller evidence](./composition-ce15-recording-controls-metadata-results.json).
+  [controller evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-recording-controls-metadata-results.json).
 
 ### 2026-10-08 — CE15 method call-input admission
 
@@ -8195,7 +8222,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** wrapper/Proxy/controller/helper/query-result and remaining runtime/Node
   controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [call-input evidence](./composition-ce15-call-arguments-metadata-results.json).
+  [call-input evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-call-arguments-metadata-results.json).
 
 ### 2026-10-08 — CE15 recording command/mark/snapshot metadata
 
@@ -8212,7 +8239,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** Proxy/rest-call/wrapper/controller/common helper and remaining runtime/
   Node controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [recording evidence](./composition-ce15-recording-metadata-results.json).
+  [recording evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-recording-metadata-results.json).
 
 ### 2026-10-08 — CE15 recording-group result metadata
 
@@ -8228,7 +8255,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** recording commands/marks/arguments/clones/Proxy/snapshots and remaining
   runtime/Node controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [group evidence](./composition-ce15-groups-metadata-results.json).
+  [group evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-groups-metadata-results.json).
 
 ### 2026-10-08 — CE15 retained paint bounds and replay matrices
 
@@ -8244,7 +8271,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining recording/device/pool/shader/paint/provider/graph/font/helper/
   ledger/Node controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [paint-bound evidence](./composition-ce15-paint-bounds-metadata-results.json).
+  [paint-bound evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-paint-bounds-metadata-results.json).
 
 ### 2026-10-08 — CE15 path geometry metadata and recording setup cleanup
 
@@ -8260,7 +8287,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining recording/device/pool/shader/paint/provider/graph/font/helper/
   ledger/Node controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [path evidence](./composition-ce15-path-metadata-results.json).
+  [path evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-path-metadata-results.json).
 
 ### 2026-10-08 — CE15 readback pending bounds and row metadata
 
@@ -8276,7 +8303,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining recording/device/pool/shader/paint/provider/graph/font/helper/
   ledger/Node controls, production/aggregate admission, speed/full CE15 gate/PR, CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [readback evidence](./composition-ce15-readback-metadata-results.json).
+  [readback evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-readback-metadata-results.json).
 
 ### 2026-10-08 — CE15 framebuffer bounds/color/transform metadata
 
@@ -8292,7 +8319,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** recording/device/pool/shader/paint/provider/graph/font/pixel-view/ledger/
   Node metadata, production/aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [framebuffer metadata evidence](./composition-ce15-webgl-bounds-metadata-results.json).
+  [framebuffer metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-webgl-bounds-metadata-results.json).
 
 ### 2026-10-08 — CE15 vector extent/region geometry ownership
 
@@ -8308,7 +8335,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** recording/replay and other WebGL controls, provider/graph/font/ledger/
   Node metadata, production/aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [geometry metadata evidence](./composition-ce15-vector-geometry-metadata-results.json).
+  [geometry metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-vector-geometry-metadata-results.json).
 
 ### 2026-10-08 — CE15 actual raster parts and paint-call metadata
 
@@ -8324,7 +8351,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** vector extent/region/recording, provider/graph/font/ledger/Node metadata,
   production/aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [raster-part metadata evidence](./composition-ce15-vector-parts-metadata-results.json).
+  [raster-part metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-vector-parts-metadata-results.json).
 
 ### 2026-10-08 — CE15 vector-cache keys and controls
 
@@ -8340,7 +8367,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** vector geometry/parts/recording, provider/graph/font/ledger/Node metadata,
   production/aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [vector key/control evidence](./composition-ce15-vector-key-metadata-results.json).
+  [vector key/control evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-vector-key-metadata-results.json).
 
 ### 2026-10-08 — CE15 WebGL damage metadata and actual clip lifetime
 
@@ -8356,7 +8383,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** vector/provider/graph/font/ledger/Node metadata, production/aggregate
   admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [damage metadata evidence](./composition-ce15-damage-metadata-results.json).
+  [damage metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-damage-metadata-results.json).
 
 ### 2026-10-08 — CE15 retained frame keys and cache control
 
@@ -8373,7 +8400,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** damage/vector/provider/graph/font/ledger/Node metadata, production/
   aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [frame-key metadata evidence](./composition-ce15-frame-key-metadata-results.json).
+  [frame-key metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-frame-key-metadata-results.json).
 
 ### 2026-10-08 — CE15 WebGL definition/isolate metadata and LRU lifetime
 
@@ -8389,7 +8416,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** other frame/damage/vector/provider/graph/font/ledger/Node metadata,
   production/aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [WebGL metadata evidence](./composition-ce15-webgl-key-metadata-results.json).
+  [WebGL metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-webgl-key-metadata-results.json).
 
 ### 2026-10-08 — CE15 native cache pixel checksum metadata
 
@@ -8405,7 +8432,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** other checksum/provider/WebGL/graph/font/ledger/Node metadata, production/
   aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [checksum metadata evidence](./composition-ce15-checksum-metadata-results.json).
+  [checksum metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-checksum-metadata-results.json).
 
 ### 2026-10-08 — CE15 independent-surface metadata and native RPC lifetime
 
@@ -8419,7 +8446,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** provider/WebGL/graph/font/checksum/ledger/Node metadata, production/
   aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [surface metadata evidence](./composition-ce15-surface-metadata-results.json).
+  [surface metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-surface-metadata-results.json).
 
 ### 2026-10-08 — CE15 retained root metadata and RPC lifetime
 
@@ -8433,7 +8460,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** Surface/provider/graph/font/checksum/ledger/Node metadata, production/
   aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [root metadata evidence](./composition-ce15-root-metadata-results.json).
+  [root metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-root-metadata-results.json).
 
 ### 2026-10-08 — CE15 retained source metadata and RPC acknowledgement
 
@@ -8448,7 +8475,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** remaining cache/graph/font/checksum/ledger/Node metadata, actual
   production/aggregate admission, speed/full CE15 gate/PR and all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [source metadata evidence](./composition-ce15-source-metadata-results.json).
+  [source metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-source-metadata-results.json).
 
 ### 2026-10-08 — CE15 retained submission metadata and native RPC lifetime
 
@@ -8464,7 +8491,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   aggregate/area/workers, speed/full CE15 gate/PR and all CE14. No aggregate memory,
   speed or full gate acceptance is claimed.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [submission metadata evidence](./composition-ce15-statistics-memory-results.json).
+  [submission metadata evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-statistics-memory-results.json).
 
 ### 2026-10-08 — CE15 owned metadata serialization foundation
 
@@ -8477,7 +8504,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   allocations are not. Cache/graph/font/Node integration and actual production
   admission, aggregate/area/workers, speed/full CE15 gate/PR and all CE14 remain.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [metadata foundation evidence](./composition-ce15-metadata-foundation-results.json).
+  [metadata foundation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-metadata-foundation-results.json).
 
 ### 2026-10-08 — CE15 native capture/upload ownership checkpoint
 
@@ -8493,7 +8520,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   proof, authentic two-minute speed, CE15 gate/PR and all CE14. Production scope is
   still disabled; no full gate or speed acceptance claimed.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [capture admission evidence](./composition-ce15-capture-memory-results.json).
+  [capture admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-capture-memory-results.json).
 
 ### 2026-10-08 — CE15 verified asset/font/media ownership checkpoint
 
@@ -8509,7 +8536,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   aggregate/area/worker proof, authentic two-minute speed, CE15 gate/PR and all CE14.
   Production admission remains disabled; no full gate or speed acceptance claimed.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [resource admission evidence](./composition-ce15-resource-memory-results.json).
+  [resource admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-resource-memory-results.json).
 
 ### 2026-10-08 — CE15 GPU storage admission checkpoint
 
@@ -8525,7 +8552,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   allocator, aggregate/area/worker proof, two-minute speed, CE15 gate/PR and all CE14.
   Production allocator still disabled; no full gate or speed acceptance claimed.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [GPU admission evidence](./composition-ce15-gpu-memory-results.json).
+  [GPU admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-gpu-memory-results.json).
 
 ### 2026-10-08 — CE15 Canvas storage and bounded receive checkpoint
 
@@ -8541,7 +8568,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   metadata admission are complete. Area/worker, two-minute speed, final CE15 gate/PR
   and all CE14 remain pending. Full gate not run.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [Canvas admission evidence](./composition-ce15-canvas-memory-results.json).
+  [Canvas admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-canvas-memory-results.json).
 
 ### 2026-10-08 — PR #48 third review findings and scoped repairs
 
@@ -8558,7 +8585,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   gain clamp. No pixel threshold, numerical tolerance or frozen reference changed.
 - **Delivery / next:** separate finding commits and one final normal push; owner
   review/merge follows. No full repository gate is run or claimed.
-- **Records:** [third review evidence](./pr-48-third-review-fix-results.json),
+- **Records:** [third review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-third-review-fix-results.json),
   [PR #48](https://github.com/xxibcill/still-shift/pull/48).
 
 ### 2026-10-08 — PR #48 second review findings and scoped repairs
@@ -8578,7 +8605,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   expression in the defensive regression. No tolerance or baseline was changed.
 - **Delivery / next:** two finding commits, one final normal push; owner review/merge.
   No full repository gate is run or claimed; owner CE15 checkout is untouched.
-- **Records:** [second review evidence](./pr-48-second-review-fix-results.json),
+- **Records:** [second review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-second-review-fix-results.json),
   [PR #48](https://github.com/xxibcill/still-shift/pull/48).
 
 ### 2026-10-08 — PR #48 inline findings and scoped repairs
@@ -8596,7 +8623,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   fixture API test files; rerun sequentially after cleanup, never format generated fixtures.
 - **Delivery / next:** one finding per commit, one final normal push; owner review/merge.
   No full `pnpm check` was run or claimed; no verification job remains active.
-- **Records:** [repair evidence](./pr-48-review-fix-results.json),
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-review-fix-results.json),
   [PR #48](https://github.com/xxibcill/still-shift/pull/48).
 
 ### 2026-10-08 — PR #48 conflicts resolved and independently reviewed
@@ -8621,7 +8648,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   delivered through a normal push to PR #48; owner follow-up on the single P2
   capture-lifetime finding. No verification job remains active.
   No full `pnpm check` was run or claimed; owner CE15 checkout is untouched.
-- **Records:** [resolution evidence](./pr-48-conflict-resolution-results.json),
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-conflict-resolution-results.json),
   [PR #48](https://github.com/xxibcill/still-shift/pull/48).
 
 ### 2026-10-08 — PR #47 bitmap repair and follow-up closeout
@@ -8638,7 +8665,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   formatting briefly stopped the final fast check, then formatting and rerun passed.
 - **Open / next:** owner review/merge; CE6-P WebGL timing remains deferred.
   No full `pnpm check` run or complete repository gate is claimed; owner files untouched.
-- **Records:** [evidence](./pr-47-followup-fix-results.json),
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-47-followup-fix-results.json),
   [PR #47](https://github.com/xxibcill/still-shift/pull/47).
 
 ### 2026-10-08 — PR #47 legacy compatibility repair
@@ -8656,7 +8683,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   failed; regressions now pass. Full inventory/export checks preceded the probe-only
   amendment; final focused probes and fast checks verify it. No full `pnpm check` run.
 - **Next:** bitmap repair is complete in the following slice; owner review/merge follows delivery.
-- **Records:** [evidence](./pr-47-followup-fix-results.json).
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-47-followup-fix-results.json).
 
 ### 2026-10-08 — PR #47 follow-up review repairs
 
@@ -8668,7 +8695,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   fixtures pass; boundary playback repeats no preparation and pixels remain exact.
   Other repairs and final focused verification remain in flight.
 - **Next:** finish each repair and focused verification, then push all three commits once.
-- **Records:** [evidence](./pr-47-followup-fix-results.json),
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-47-followup-fix-results.json),
   [inline review](https://github.com/xxibcill/still-shift/pull/47#pullrequestreview-5453536103).
 
 ### 2026-10-08 — PR #47 review repairs
@@ -8685,7 +8712,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected / do not repeat:** initial fast check exposed the expected changed
   batch identity hash; corrected that snapshot only. Frozen visual files are exact.
 - **Open / next:** owner review/merge of PR #47; delivery uses one final normal push.
-- **Records:** [repair evidence](./pr-47-fix-results.json),
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-47-fix-results.json),
   [inline review](https://github.com/xxibcill/still-shift/pull/47#pullrequestreview-5452665143).
 
 ### 2026-10-08 — Resolve PR #47 conflicts with main
@@ -8702,7 +8729,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unchanged Canvas 1.25× policy passes, WebGL timing remains CE6-P deferred.
 - **Next:** owner review/merge. No new full `pnpm check` is claimed; owner CE15
   checkout is untouched and GitHub Actions remain disabled.
-- **Records:** [evidence](./pr-47-conflict-resolution-results.json),
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-47-conflict-resolution-results.json),
   [PR #47](https://github.com/xxibcill/still-shift/pull/47).
 
 ### 2026-10-08 — Resolve PR #46 conflicts with main
@@ -8718,8 +8745,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   no full `pnpm check`, browser/export, frozen render or timing gate was rerun.
 - **Next:** owner review/merge of PR #46. Original CE5-X scope, connector contract,
   A1 baseline and remaining sequence decisions remain open.
-- **Records:** [Resolution](./pr-46-conflict-resolution-results.json),
-  [original audit](./composition-ce5x-results.json), [PR #46](https://github.com/xxibcill/still-shift/pull/46).
+- **Records:** [Resolution](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-46-conflict-resolution-results.json),
+  [original audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json), [PR #46](https://github.com/xxibcill/still-shift/pull/46).
 
 ### 2026-10-08 — PR #45 focus-crossfade repair and final verification
 
@@ -8729,7 +8756,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** three new unit cases and the pixel regression fail on reviewed source (maximum delta 146); all 20 repaired crossfade comparisons are exact and both-backend repeated exports match the projected reference. Final fast checks pass 2,400 units; eight affected integrations, all 46 cinematic diagnostics, camera/WebGL export/exposure checks and all 176 frozen items / 36,061 hashes pass. Reveal checks pass 45 cases per backend; 42 invalid exports publish nothing, 20 valid repeat pairs and ten controls are byte-identical. Final independent Standards/Spec reviews have no findings.
 - **Rejected / do not repeat:** a final edge review caught artificial transparency inside the viewport; corrected neighbor interpolation remains in the first finding's commit. Editing that module interrupted the first frozen run after 34 matches; only the complete 305.68-second rerun on unchanged final source counts. No baseline regeneration, full `pnpm check` or timing matrix.
 - **Open / next:** one final normal push delivers both repair commits together; owner review/merge remain. Actions stay disabled.
-- **Records:** [repair evidence](./pr-45-reveal-focus-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-reveal-focus-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
 
 ### 2026-10-08 — PR #45 rendered semantic reveal-alpha repair
 
@@ -8739,7 +8766,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** three new unit regressions fail on reviewed source; all 58 focused units, TypeScript, focused lint/format and boundaries pass. Both backends pass 45 reveal cases; 42 invalid exports publish nothing, 20 valid repeat pairs and ten independent control exports are byte-identical. In-viewport edge samples pass while offscreen queries fail. Independent Standards and Spec reviews have no remaining findings.
 - **Rejected / do not repeat:** the first smooth-wall shutter fixture used the wrong key interpolation; corrected held-wall red confirms the defect. The temporary export runner’s initial control property was wrong; supplemental exports verify all controls. Keep caches and Python environment isolated.
 - **Open / next:** separate focus-crossfade repair, final scoped browser/export/frozen checks, then one normal push. No full `pnpm check` or timing matrix; Actions remain disabled.
-- **Records:** [repair evidence](./pr-45-reveal-focus-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-reveal-focus-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
 
 ### 2026-10-08 — PR #45 rendered background-alpha repair and final verification
 
@@ -8749,7 +8776,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** final fast checks pass 2,390 units; 46 cinematic diagnostics and 176 frozen items / 36,061 hashes pass unchanged. Valid/retained PNG previews stay exact; 22 invalid opacity/alpha exports publish nothing. Eight affected integrations, camera, WebGL exports and exposure checks pass. Final Standards and Spec audits have no findings.
 - **Rejected / do not repeat:** an early frozen run stopped at a missing browser initializer after 40 matching items while work was in flight; it is not counted as passed. Final module/profile preflight and complete sequential frozen run pass on an unchanged source fingerprint. No baseline regeneration, full `pnpm check` or timing matrix.
 - **Open / next:** final normal push delivers both repairs together; owner review/merge remain. Actions stay disabled.
-- **Records:** [alpha repair evidence](./pr-45-alpha-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
+- **Records:** [alpha repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-alpha-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
 
 ### 2026-10-08 — PR #45 persisted reveal-opacity repair
 
@@ -8759,7 +8786,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** three new regressions fail on reviewed source; 41 focused tests, TypeScript and focused lint pass. Actual decoded-PNG Canvas/WebGL previews and four export attempts reject invalid opacity; valid retained previews stay exact. Independent Standards and Spec reviews have no findings.
 - **Rejected / do not repeat:** group fixtures require `size`; use the isolated worktree's caches and environment, with approved commands for sandbox-restricted startup.
 - **Open / next:** rendered background-alpha repair; then affected browser/export/frozen checks and one final push. No full `pnpm check` is claimed; Actions remain disabled.
-- **Records:** [alpha repair evidence](./pr-45-alpha-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
+- **Records:** [alpha repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-alpha-fix-results.json), [PR #45](https://github.com/xxibcill/still-shift/pull/45).
 
 ### 2026-10-08 — PR #45 shutter coverage repair and final verification
 
@@ -8773,8 +8800,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   suites and all 176 frozen items / 36,061 frames pass. No baselines regenerated.
 - **Rejected / do not repeat:** no new full `pnpm check` or family timing matrix for scoped fixes.
 - **Open / next:** both repairs use one final normal push; owner review/merge remain.
-- **Records:** [repair evidence](./pr-45-fix-results.json),
-  [inline findings and disposition](./pr-45-review-results.json).
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-fix-results.json),
+  [inline findings and disposition](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-review-results.json).
 
 ### 2026-10-08 — PR #45 local primitive-blur repair
 
@@ -8788,7 +8815,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Pinned toolchain/imports, focused formatting and lint pass.
 - **Open / next:** coverage repair, final focused verification and a single final
   push remain. This commit repairs only the first finding. No full gate or Actions.
-- **Records:** [Repair evidence](./pr-45-fix-results.json),
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/45#discussion_r4211449039).
 
 ### 2026-10-08 — PR #45 main conflict integration and independent review
@@ -8806,8 +8833,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Verified merge/evidence are pushed; GitHub confirms mergeable. Owner review/merge
   remain. No full gate or CE6-P
   acceptance is claimed; owner checkout is untouched and Actions remain disabled.
-- **Records:** [Merge evidence](./pr-45-conflict-resolution-results.json),
-  [independent review](./pr-45-review-results.json).
+- **Records:** [Merge evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-conflict-resolution-results.json),
+  [independent review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-review-results.json).
 
 ### 2026-10-08 — PR #44 receiving-toggle focus repair and final verification
 
@@ -8821,7 +8848,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Review / next:** independent Standards and Spec audits report no remaining
   findings. Push both repair commits together after this commit; owner review/merge
   remain. No full repository gate, performance rerun or Actions.
-- **Records:** [Repair evidence](./pr-44-fix-results.json),
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-fix-results.json),
   [finding](https://github.com/xxibcill/still-shift/pull/44#discussion_r4210916490).
 
 ### 2026-10-08 — PR #44 implicit XYZ light dependency repair
@@ -8835,7 +8862,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   cover 192 frames and are byte-identical within each case.
 - **Open / next:** commit this finding, repair keyboard focus in a separate commit,
   finish scoped verification and push both together. No full gate rerun or Actions.
-- **Records:** [Repair evidence](./pr-44-fix-results.json),
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-fix-results.json),
   [finding](https://github.com/xxibcill/still-shift/pull/44#discussion_r4210916475).
 
 ### 2026-10-08 — Resolve and review PR #44 against merged CE8
@@ -8851,8 +8878,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   receiving-toggle focus and implicit XYZ light Z reference dependencies.
   Normal push delivers the conflict resolution; owner repair/merge remain.
   No full `pnpm check` or performance gate rerun; owner checkout is untouched.
-- **Records:** [resolution](./pr-44-conflict-resolution-results.json),
-  [review](./pr-44-review-results.json).
+- **Records:** [resolution](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-conflict-resolution-results.json),
+  [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-review-results.json).
 
 ### 2026-10-08 — PR #43 null-guide repair and final verification
 
@@ -8867,7 +8894,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Review:** independent Standards and Spec reviews have no findings.
 - **Next:** owner review/merge of PR #43; all four repairs use one final normal
   push. CE6-P remains separate and Actions stay disabled.
-- **Records:** [repair evidence](./pr-43-followup-fix-results.json) and
+- **Records:** [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-followup-fix-results.json) and
   [plan follow-up](./composition-engine-plan.md#pr-43-review-follow-up-2026-10-08).
 
 ### 2026-10-07 — CE15 managed allocation foundation checkpoint
@@ -8882,7 +8909,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Complete actual allocation/metadata coverage and full area/worker matrix;
   two-minute speed, final CE15 gates/PR and all CE14 remain pending. Full gate not run.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [memory foundation evidence](./composition-ce15-memory-foundation-results.json).
+  [memory foundation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-memory-foundation-results.json).
 
 ### 2026-10-07 — CE15 runtime glyph tint and broader preparation checkpoint
 
@@ -8898,7 +8925,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** complete aggregate pixel/metadata limits, area/worker matrix, real
   two-minute speed, final CE15 gates/PR and all CE14. Full gate not run.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [tint/source evidence](./composition-ce15-tint-results.json).
+  [tint/source evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-tint-results.json).
 
 ### 2026-10-07 — CE15 complete FFmpeg command CPU checkpoint
 
@@ -8913,7 +8940,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** runtime tints/axes/corrections, aggregate pixel/metadata admission,
   real two-minute speed, final CE15 gates/PR and all CE14. Full gate not run.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [CPU/lifecycle evidence](./composition-ce15-cpu-results.json).
+  [CPU/lifecycle evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-cpu-results.json).
 
 ### 2026-10-07 — CE15 actual submission statistics checkpoint
 
@@ -8929,7 +8956,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** whole FFmpeg process CPU, remaining tints/axes/corrections, complete
   aggregate pixel/metadata limits, real two-minute speed, final CE15 gates/PR and CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [statistics evidence](./composition-ce15-statistics-results.json).
+  [statistics evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-statistics-results.json).
 
 ### 2026-10-07 — CE15 closed native prefix checkpoint
 
@@ -8944,7 +8971,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   per-layer statistics, real two-minute speed proof, whole parallel/final CE15 gate/PR,
   then all CE14. Mixed native batches keep their existing grouping.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [prefix evidence](./composition-ce15-prefix-results.json).
+  [prefix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-prefix-results.json).
 
 ### 2026-10-07 — CE15 original-target root checkpoint
 
@@ -8960,7 +8987,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** closed prefixes/direct/tints, broader source audit, aggregate limits,
   per-layer timing, actual two-minute speed proof, full CE15 gate/PR, then all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [root evidence](./composition-ce15-root-results.json).
+  [root evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-root-results.json).
 
 ### 2026-10-07 — CE15 native preparation source checkpoint
 
@@ -8976,7 +9003,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** root/direct/prefix and tint audit, broader axis/correction coverage, complete
   allocation/timing, actual two-minute speed proof, full CE15 gate/PR, then all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [preparation evidence](./composition-ce15-source-results.json).
+  [preparation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-source-results.json).
 
 ### 2026-10-07 — CE15 production parallel worker checkpoint
 
@@ -8991,7 +9018,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** complete static/preparation paint audit, aggregate limits, per-layer timing,
   actual two-minute speed proof, full CE15 gate/PR, then all CE14. No speed claim yet.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [parallel evidence](./composition-ce15-parallel-results.json).
+  [parallel evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-parallel-results.json).
 
 ### 2026-10-07 — CE15 bounded ordered-pipe foundation
 
@@ -9003,7 +9030,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** production browser/store wiring and scope capture, total memory limits,
   actual parallel parity/statistics/speed proof, full CE15 gate/PR, then CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [parallel evidence](./composition-ce15-parallel-results.json).
+  [parallel evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-parallel-results.json).
 
 ### 2026-10-07 — CE15 independent surface integration
 
@@ -9018,7 +9045,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** bounded ordered workers and production scope capture/statistics;
   complete cache/size/speed proof and final gate, CE15 PR, then all CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [surface evidence](./composition-ce15-surface-results.json).
+  [surface evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-surface-results.json).
 
 ### 2026-10-07 — CE15 bounded surface-store foundation
 
@@ -9033,7 +9060,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   aggregate memory, parallel delivery/statistics and 120-second 3× proof; final gate,
   CE15 PR and CE14. No full milestone acceptance is claimed.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [cache evidence](./composition-ce15-cache-results.json).
+  [cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-cache-results.json).
 
 ### 2026-10-07 — CE15 explicit output profiles checkpoint
 
@@ -9048,7 +9075,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** aggregate memory limits, global static cache, parallel workers,
   statistics and actual 120-second 3× speed proof, then full gate/PR and CE14.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [format evidence](./composition-ce15-format-results.json).
+  [format evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-format-results.json).
 
 ### 2026-10-07 — CE15 transparent renderer checkpoint
 
@@ -9063,7 +9090,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** all first Q4 formats together, then remaining formats, global caching,
   bounded parallel export and final full gate. CE15 remains incomplete; CE14 follows.
 - **Records:** [plan](./composition-ce15-plan.md),
-  [results](./composition-ce15-results.json).
+  [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-results.json).
 
 ### 2026-10-07 — CE4d complete local gate and native-default closeout
 
@@ -9078,7 +9105,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery / next:** [PR #47](https://github.com/xxibcill/still-shift/pull/47) is open and attached;
   CE13 → CE15 → CE14 with CE16 reuse.
   WebGL speed remains CE6-P; CE5-X/Q9 pending. Actions remain disabled.
-- **Records:** [results](./composition-ce4d-results.json),
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json),
   [plan](./composition-engine-plan.md#ce4d-completion-record-2026-10-07).
 
 ### 2026-10-07 — CE4d native golden identity and parity pass
@@ -9090,7 +9117,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   startup/fingerprint, Python imports, format, scoped lint and build pass.
 - **Next:** complete `pnpm check` from the beginning on the new isolated checkpoint;
   preserve both prior failed gates. Then CE4d PR and approved milestone continuation.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d golden renderer metadata migration repair
 
@@ -9101,7 +9128,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Repair:** assert native Lab renderer identity and frozen legacy reference identity
   separately; every stored sample, threshold and transport assertion is unchanged.
 - **Next:** focused golden regression and full gate from the start on a fresh checkpoint.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d repaired Depth Lab acceptance passes
 
@@ -9112,7 +9139,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   suites pass. No motion, pixel or timing threshold changed.
 - **Next:** complete `pnpm check` from the start on a fresh private checkpoint; the first
   failed gate remains recorded. Then CE4d PR/attachment and all remaining approved milestones.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d full gate finds asynchronous Depth Lab handoff
 
@@ -9128,7 +9155,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   assumption in comparison/hold tests; those now wait for committed readiness.
 - **Open / next:** focused Depth Lab/Lab sessions, then a complete local gate rerun and
   milestone PR/attachment. The approved CE13 → CE15 → CE14 order remains unchanged.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d complete public-default focused acceptance passes
 
@@ -9141,7 +9168,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   files remain exact; no threshold or frozen reference changed.
 - **Next:** one complete local `pnpm check` on the final isolated checkpoint, completion
   PR/attachment, then CE13 → CE15 → CE14 with CE16 audit/reuse. CE5-X/Q9 remains pending.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d public defaults pass and cache manifest portability is repaired
 
@@ -9157,7 +9184,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   prior cache identity. Eight focused tests, scoped format/lint and build pass.
 - **Open / next:** relocated-cache CLI/export rerun, remaining 176-item family acceptance and full
   local gate; CE4d PR, then CE13 → CE15 → CE14 with CE16 audit/reuse.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d frozen-oracle dependency is made explicit
 
@@ -9170,7 +9197,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   all versions/integrities are unchanged. Build passes.
 - **Open / next:** rerun actual-default browser acceptance, required family/Lab/export matrices,
   zipper QA and full local gate; then CE4d PR and remaining approved milestones.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d native delivery passes and production defaults are consolidated
 
@@ -9185,7 +9212,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** build/scoped ESLint pass; default-route focused checks and milestone acceptance are pending.
 - **Open / next:** actual-default depth/family/Lab/export checks, zipper QA and complete local gate;
   create/attach CE4d PR, then continue CE13 → CE15 → CE14 with CE16 audit/reuse.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d complete legacy delivery passes after shadow repair
 
@@ -9198,7 +9225,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   coverage exactly. All 23 prepared timelines pass 2,070 exact forward/reverse frozen comparisons.
 - **Open / next:** complete native depth delivery is running serially on the same immutable snapshot;
   defaults and the final complete local gate remain pending. Then PR/CE13 → CE15 → CE14.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d separate shadow/source paint repair checkpoint
 
@@ -9214,7 +9241,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   vector preparation does not fix frame41. A pinned near assertion was too strict for a hardware
   diagnostic; hardware policy remains unchanged. Complete delivery is still pending.
 - **Open / next:** serial legacy/native delivery, default consolidation and final local gate; then PR/CE13.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d overlapping PNG rounding repair checkpoint
 
@@ -9229,7 +9256,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Failed / do not repeat:** the complete 4b99cad legacy gate failed; later depth delivery did not run.
   All 23 prepared depth timelines had passed exact forward/reverse parity before that failure.
 - **Open / next:** focused/full legacy parity, native delivery, defaults and final full gate; then PR/CE13.
-- **Records:** [results](./composition-ce4d-results.json).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d preserved-alpha filtering checkpoint
 
@@ -9242,7 +9269,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and repeat identity; the fringe pixel improves from RGB111,112,0 to143,112,0. Full delivery is running.
 - **Open / next:** focused alpha proof, affected native delivery and legacy delivery, default migration,
   actual-route acceptance, final local gate and CE4d PR; then CE13 → CE15 → CE14.
-- **Records:** [results](./composition-ce4d-results.json), [handoff](./composition-continuation-handoff-2026-10-07.md).
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json), [handoff](./composition-continuation-handoff-2026-10-07.md).
 
 ### 2026-10-07 — Composition work handed to a fresh chat
 
@@ -9255,7 +9282,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** New chat reads the completed proof, fixes alpha,
   closes CE4d, then continues CE13 → CE15 → CE14 and audits/reuses CE16.
 - **Records:** [Saved handoff](./composition-continuation-handoff-2026-10-07.md),
-  [measured evidence](./composition-ce4d-results.json). Owner edits are preserved.
+  [measured evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json). Owner edits are preserved.
 
 ### 2026-10-07 — CE4d hardware depth interpolation checkpoint
 
@@ -9267,7 +9294,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   policy. Three tiny rasters retain full coverage and exact hardware parity.
 - **Next:** Fresh full native delivery, legacy timing/delivery, default switch and
   complete milestone gate. Earlier failed/rejected diagnostics remain recorded.
-- **Records:** [Full measured evidence](./composition-ce4d-results.json).
+- **Records:** [Full measured evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — CE4d complete depth delivery reaches hardware failure
 
@@ -9279,7 +9306,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Full triangle reconstruction, rounded reconstruction and centroid interpolation
   fail frozen software parity. No production shader change retained.
 - **Next:** Verify hardware-only interpolation, then finish migration and full gate.
-- **Records:** [Full costs, failure and diagnostics](./composition-ce4d-results.json).
+- **Records:** [Full costs, failure and diagnostics](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-07 — PR #43 follow-up review repairs
 
@@ -9296,7 +9323,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   controls require visible effect paint. Detailed attempts remain in the evidence.
 - **Next:** finish full local verification and one final normal push. Frozen
   references, thresholds and all 57 required commands remain; Actions stay disabled.
-- **Records:** [review/fix evidence](./pr-43-followup-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-followup-fix-results.json).
 
 ### 2026-10-07 — PR #43 main conflict integration
 
@@ -9311,7 +9338,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   final complete fast checks reran after repairs. No full `pnpm check` is claimed.
 - **Next:** owner review/merge of the updated existing PR branch.
   CE6-P performance stays deferred and Actions disabled.
-- **Records:** [resolution evidence](./pr-43-conflict-resolution-results.json).
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-conflict-resolution-results.json).
 
 ### 2026-10-07 — PR #42 hidden-source echo history repair
 
@@ -9324,7 +9351,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   hardware/export/exposure checks and 176 frozen items / 36,061 frames pass.
   Independent Standards and Spec review have no findings; full gate was not rerun.
 - **Next:** one normal push delivers both finding commits; owner review/merge remain.
-- **Records:** [review/fix evidence](./pr-42-followup-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-42-followup-fix-results.json).
 
 ### 2026-10-07 — PR #42 normalized plugin registration repair
 
@@ -9335,7 +9362,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   focused plugin/input/contract tests, build and focused lint pass.
 - **Next:** the separate echo repair and final evidence are recorded above;
   both finding commits share one final normal push. Owner review/merge remain.
-- **Records:** [review/fix evidence](./pr-42-followup-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-42-followup-fix-results.json).
 
 ### 2026-10-07 — PR #42 main conflict resolution
 
@@ -9350,7 +9377,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   All 196 prior entries and 56 required test commands remain; assets match parents.
 - **Next:** owner review/merge of PR #42. No new full gate or
   CE6-P performance acceptance is claimed. Primary CE15 edits remain untouched.
-- **Records:** [conflict evidence](./pr-42-conflict-resolution-results.json).
+- **Records:** [conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-42-conflict-resolution-results.json).
 
 ### 2026-10-07 — PR #41 immutable benchmark sources repair
 
@@ -9365,7 +9392,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   test type-import lint failure and its repair are retained in the evidence.
 - **Open / next:** two finding commits and one final normal push; owner review/merge.
   No renderer changes, timing measurements, strict audit or full gate; CE6-P stays deferred.
-- **Records:** [review/fix evidence](./pr-41-benchmark-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-41-benchmark-fix-results.json).
 
 ### 2026-10-07 — PR #41 benchmark workload guard repair
 
@@ -9376,7 +9403,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** five tests fail before repair; all 13 focused regressions, lint and build pass.
 - **Open / next:** freeze shared sources for finding two, verify, commit separately and
   perform one final normal push to PR #41. CE6-P timing work remains deferred.
-- **Records:** [review/fix evidence](./pr-41-benchmark-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-41-benchmark-fix-results.json).
 
 ### 2026-10-07 — PR #41 merge conflict resolution
 
@@ -9390,7 +9417,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Initial fast check stopped on merged-log formatting, repaired with Prettier.
 - **Open / next:** owner review/merge on PR #41; CE6-P remains deferred/incomplete.
   No new full repository gate, strict audit or performance acceptance is claimed.
-- **Records:** [conflict-resolution evidence](./pr-41-conflict-resolution-results.json).
+- **Records:** [conflict-resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-41-conflict-resolution-results.json).
 
 ### 2026-10-07 — CE6-P paused and deferred again
 
@@ -9418,7 +9445,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   improve preview throughput without proving the original synchronous timing requirement.
 - **Verification:** reviewed retained evidence; no benchmark or acceptance rerun.
 - **Records:** [native decision](./composition-ce6p-resolution-plan.md#native-owned-output-decision--2026-10-06),
-  [cost evidence](./composition-ce6p-cost-results.json).
+  [cost evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json).
 
 ### 2026-10-07 — CE6-P 0.42.0 reviewed delivery
 
@@ -9433,7 +9460,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and the complete strict 195-case WebGL audit on 0.42.0 remain open. Both timing holds ended.
   No compatible closure mechanism is selected; architecture/acceptance changes need an owner decision.
 - **Records:** [execution and decision](./composition-ce6p-resolution-plan.md#native-owned-output-decision--2026-10-06),
-  [cost evidence](./composition-ce6p-cost-results.json), [echo proof](./composition-ce6p-echo-diagnosis-results.json).
+  [cost evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json), [echo proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-echo-diagnosis-results.json).
 
 ### 2026-10-07 — PR #40 unreachable posterized-state cuts
 
@@ -9448,7 +9475,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected / do not repeat:** Comparing a theoretical prior grid without proving it
   brackets the authored switch loses real cuts under extreme stretch.
 - **Open / next:** Owner review/merge; delivery uses one finding commit and one final normal push.
-- **Records:** [Fix evidence](./pr-40-posterized-cut-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-posterized-cut-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/40#discussion_r4204819931).
 
 ### 2026-10-07 — PR #40 explicit loop overrides and final acceptance
@@ -9465,7 +9492,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   ElevenLabs parameter property; configured Vite loading passes. No unrelated repair.
 - **Open / next:** One finding per commit and one final normal push; owner review/merge remain.
   Full `pnpm check`, Python/depth, serial profiles and strict timing matrices were not rerun.
-- **Records:** [Fix evidence](./pr-40-clock-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-clock-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/40#discussion_r4203762768).
 
 ### 2026-10-07 — PR #40 echo bake content-clock repair
@@ -9477,7 +9504,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   lint and package boundaries pass after it. Compatible echo graphs stay exact.
 - **Open / next:** Fix explicit loop overrides separately, then final focused acceptance
   and one normal push to the existing PR. No full gate or baseline regeneration claimed.
-- **Records:** [Fix evidence](./pr-40-clock-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-clock-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/40#discussion_r4203762759).
 
 ### 2026-10-07 — PR #39 quality-independent radius-zero shadows
@@ -9495,7 +9522,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery:** one finding commit and one final normal push to the existing PR branch.
 - **Open / next:** owner review/merge; full repository/native/export acceptance,
   production precision and owner quality/budget choices remain deferred. Actions stay disabled.
-- **Records:** [fix evidence](./pr-39-zero-radius-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-39-zero-radius-fix-results.json).
 
 ### 2026-10-07 — PR #39 conservative shadow-plane conditioning margin
 
@@ -9511,7 +9538,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery:** one finding commit and one final normal push to the existing PR branch.
 - **Open / next:** owner review/merge; full repository/native/export acceptance,
   production precision and owner quality/budget choices remain deferred. Actions stay disabled.
-- **Records:** [fix evidence](./pr-39-conditioning-margin-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-39-conditioning-margin-fix-results.json).
 
 ### 2026-10-07 — Resolve PR #40 against current CE5
 
@@ -9527,7 +9554,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   parameter properties; 35 existing regressions and the final aggregate pass after repair.
 - **Open / next:** owner review/merge; normal publication targets existing PR #40.
   No full `pnpm check`, new cost profile or full timing-matrix run is claimed. Actions remain disabled.
-- **Records:** [resolution evidence](./pr-40-conflict-resolution-results.json),
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-conflict-resolution-results.json),
   [PR #40](https://github.com/xxibcill/still-shift/pull/40).
 
 ### 2026-10-07 — CE13 complete native media acceptance
@@ -9543,7 +9570,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   loader/readiness diagnostics remain in results; no acceptance waiver.
 - **Delivery / next:** [PR #48](https://github.com/xxibcill/still-shift/pull/48) is open and attached against CE4d;
   continue CE15 → CE14. CE5-X/Q9 and CE6-P pending.
-- **Records:** [results](./composition-ce13-results.json),
+- **Records:** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json),
   [plan](./composition-engine-plan.md#ce13-completion-record-2026-10-07).
 
 ### 2026-10-07 — CE13 synchronous still preview repair
@@ -9559,7 +9586,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   An always-async no-media hook delayed presentation until after synchronous capture.
 - **Next:** fresh immutable complete local gate and CE13 PR, then CE15 → CE14.
   No tolerance, frozen byte, media guard or output version changed.
-- **Records:** [both failed gates and focused repair](./composition-ce13-results.json).
+- **Records:** [both failed gates and focused repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 native-loader repair after first gate
 
@@ -9575,7 +9602,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** focused repair is not complete acceptance; no checks, timeouts,
   frozen visuals, PCM laws or output versions changed.
 - **Next:** fresh immutable full local gate and CE13 PR, then CE15 → CE14.
-- **Records:** [complete failed log and repair proof](./composition-ce13-results.json).
+- **Records:** [complete failed log and repair proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 combined media preview acceptance
 
@@ -9591,7 +9618,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** fixture z-order/easing, WebGL readback and pre-invalidation picture
   assumptions corrected; retained-picture comparison now measures the audio-stop boundary.
 - **Next:** immutable complete local CE13 gate and PR, then CE15 → CE14.
-- **Records:** [decoder policy](./composition-media.md), [evidence](./composition-ce13-results.json).
+- **Records:** [decoder policy](./composition-media.md), [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 complete native passage PCM
 
@@ -9608,7 +9635,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   no renderer/evaluator/mixer law, frozen visual or acceptance tolerance changed.
 - **Next:** combined video/audio preview proof, decoder decision, immutable full CE13
   gate and PR. Continue CE15 → CE14; broad/full gates were not replaced by this slice.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 native passage original bindings
 
@@ -9622,7 +9649,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Source JSON, pixel/sample laws and decoder versions are unchanged.
 - **Next:** whole-passage PCM, matching-audio transaction/production proof and final
   CE13 gate. Broad units/runtime/full gate were not repeated for this path slice.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 verified audio playback and waveform authoring
 
@@ -9638,7 +9665,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** hardcoded saved revision2 (rebuild returned3); test verifies returned
   revision/source now. Callback, temporary-recipe and uv-cache failures are recorded.
 - **Next:** whole-passage native PCM/path routing and remaining/full CE13 acceptance.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 native audio loader and transactional mux
 
@@ -9654,7 +9681,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Versions:** evaluator 53 / audio mixer 2 / export worker 0.6.7; decoder 1.
 - **Next:** verified audio playback/waveform lanes, whole-passage audio/path routing,
   remaining production acceptance and complete final local gate.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 bounded PCM mix and actual waveforms
 
@@ -9669,7 +9696,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   The race fixture now edits bytes in place instead of truncating the source.
 - **Next:** audio loader/preview, waveform lanes, transactional export mux, native
   whole-passage PCM, matching-audio production acceptance and complete final gate.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 streamed native PCM preparation
 
@@ -9684,7 +9711,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   guard plus unconditional lock release. No failed gate or frozen reference change.
 - **Next:** bounded mixing/waveforms, audio loader/preview/export, native passage audio,
   matching-audio production acceptance and the complete final local gate.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 continuous native audio clocks
 
@@ -9699,7 +9726,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   independent calculation proves the intentional 0.66 identity change only.
 - **Next:** actual bounded PCM decode/mix, audio loader/preview/export, waveform lanes,
   native passage audio, then matching-audio and final full acceptance.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 native authoring readiness and drafts
 
@@ -9714,7 +9741,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   existing session, Lab, builder watch and inspector/export browser suites pass.
 - **Repairs:** hold/locator fixture errors and canonical manifest alias failure remain
   in evidence. Native PCM/waveforms, passage audio and final full acceptance are next.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 native production picture export
 
@@ -9727,7 +9754,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   build and static checks pass. Build fixture repairs remain in the evidence.
 - **Next:** Lab/CLI preview and draft integration, continuous PCM/waveforms and native
   passage audio, then full production acceptance and the final local gate.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 bounded native frame readiness
 
@@ -9742,7 +9769,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   hardware and frozen baselines pass. New fixture/build failures remain in evidence.
 - **Next:** source/export/Lab hookup, continuous PCM/waveforms and native passage audio,
   then complete production/full acceptance. No CE13 full gate yet.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 actual color conversion and frame cache
 
@@ -9756,7 +9783,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   sandbox lock-helper denial required the authorized isolated test environment.
 - **Next:** exact exposure/history resource sets, bounded CPU/GPU browser readiness,
   native PCM/waveforms and production/full acceptance. No CE13 full gate yet.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 actual source provenance and CFR probe
 
@@ -9770,7 +9797,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unknown-color rejection stays. Initial test-table build failure is also recorded.
 - **Next:** actual SDR conversion, atomic bounded frame cache and browser readiness,
   then continuous native PCM/waveforms and production acceptance. Full gate pending.
-- **Records:** [media guide](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media guide](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 native media contract and evaluated source clocks
 
@@ -9783,7 +9810,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   pass. Initial optional-default build failure and stale builder expectation remain recorded.
 - **Open / next:** actual FFmpeg/color/cache preparation, continuous nested PCM clocks,
   browser readiness and waveform/export/passage acceptance; full milestone gate pending.
-- **Records:** [media contract](./composition-media.md), [CE13 evidence](./composition-ce13-results.json).
+- **Records:** [media contract](./composition-media.md), [CE13 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### 2026-10-07 — CE13 begins with merged CE16 audit and shared integration
 
@@ -9797,7 +9824,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   failures are retained in the evidence.
 - **Open / next:** commit/push this integrated slice, then implement deterministic native video, sequences, protected audio and real waveforms.
 - **Records:** [CE13](./composition-engine-plan.md#ce13--video-image-sequence-and-audio-layers),
-  [evidence](./composition-ce13-results.json), [CE16 PR #33](https://github.com/xxibcill/still-shift/pull/33).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json), [CE16 PR #33](https://github.com/xxibcill/still-shift/pull/33).
 
 ### 2026-10-06 — CE4d startup and provenance focused acceptance passes
 
@@ -9810,7 +9837,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** retry complete serial depth delivery, then legacy timing/exports,
   actual defaults and final full gate before the CE4d PR. Earlier failed delivery
   remains recorded; its cause is still unconfirmed.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d resumes after timing release
 
@@ -9822,7 +9849,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   failed depth delivery attempt remains incomplete and its cause unconfirmed.
 - **Open / next:** verify focused changes, retry depth/legacy delivery and timing,
   apply default migration, then complete actual routes/full gate and milestone PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d covers HTTP startup failures
 
@@ -9832,7 +9859,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** `git diff --check` passes; all new verification remains held for
   CE6-P. Complete candidate parity stays passed; production defaults stay unchanged.
 - **Open / next:** verify startup regressions and delivery after timing release.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d complete family candidate parity passes
 
@@ -9844,7 +9871,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   regression preserves normal navigation timing while shortening its injected wait.
 - **Open / next:** no root verification remains active. CE6-P timing hold continues;
   startup/depth delivery, actual defaults, timing/export matrices and full gate remain.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d retains delivery failure evidence
 
@@ -9856,7 +9883,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   CE6-P's owner-authorized timing hold; the existing all-176 candidate continues.
 - **Open / next:** after release, verify startup cleanup and complete depth delivery,
   family defaults and the full local gate before the CE4d PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d stages startup diagnostics during a second timing hold
 
@@ -9871,7 +9898,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** valid all-176 family candidate continues on `a843cf9`; no new
   pnpm/Node/test/browser/export work starts during the hold. After release, verify
   staged changes and retry affected delivery work, then finish defaults/full gate/PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d repairs distinct-state image crossfade parity
 
@@ -9889,7 +9916,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** full all-176 candidate parity, depth export/hardware/cost
   acceptance, actual defaults, final gate and CE4d PR; scheduled milestone loop
   continues afterward.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d depth parity and integration repair checkpoint
 
@@ -9905,7 +9932,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected / open:** all-family candidate stopped at supply-ramps frame 36
   (delta 13, near tier unchanged). Defaults remain old; trace and repair this
   mismatch, finish exports/hardware/costs, then migrate and run the full gate.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d resumes parity verification after timing release
 
@@ -9917,7 +9944,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   package boundaries pass. CE6-P explicitly released its quiet timing hold.
 - **Open / next:** capture the separate six-case old-depth extension, verify prepared
   wrappers and all family parity, then switch defaults and run the full CE4d gate.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d quiet-window implementation checkpoint
 
@@ -9932,7 +9959,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   timing window. Previous checkpoint results remain bound to `5e3f517`.
 - **Open / next:** format and run focused checks after release, then independent
   depth/family parity, actual defaults, zipper pixels, full gate and CE4d PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d integrates zipper QA and prepares default wrappers
 
@@ -9948,7 +9975,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** hold heavy runs for CE6-P; then verify parity, production zipper
   WebGL pixel lint, default migration and full gate. Historical QA proof is bound
   to its original versions, not the integrated branch.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d diagnostic preparation and mandatory gate coverage
 
@@ -9961,7 +9988,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   boundaries pass. New browser coverage is implemented but unrun during CE6-P's
   quiet window; default migration and full gate remain pending.
 - **Open / next:** finish required parity, migrate all default entry points and
-  deliver the milestone. [Evidence](./composition-ce4d-results.json).
+  deliver the milestone. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d adapter-owned sampling and depth delivery checks
 
@@ -9975,7 +10002,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   boundaries pass. Production defaults remain unchanged; acceptance runners are
   implemented but unrun while the CE6-P quiet timing window is active.
 - **Open / next:** complete parity verification, migrate defaults, run the full
-  local gate and deliver CE4d. [Evidence](./composition-ce4d-results.json).
+  local gate and deliver CE4d. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d mixed depth and inspector checkpoint
 
@@ -9989,7 +10016,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** 90 image sources exceed the unchanged 32-source limit; use a
   test-only local-raster provider and a bounded 24-source native lighting reference.
 - **Open / next:** run GPU/inspector/export acceptance when released, finish default
-  consolidation and the complete gate. [Evidence](./composition-ce4d-results.json).
+  consolidation and the complete gate. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d extended depth and vocabulary checkpoint
 
@@ -10004,7 +10031,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and complete gate are pending; competing timed PR42 verification remains active.
 - **Open / next:** capture separate extended references when quiet, finish shared
   graph/inspector/export acceptance and switch defaults after parity passes.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d reconciles spatial review fixes
 
@@ -10017,7 +10044,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   remain pending. No upstream owner documentation or worktree is changed.
 - **Open / next:** remaining depth acceptance, independent all-family migration
   proof and default consolidation; new timing waits for PR42's active full gate.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d preparation and independent oracle checkpoint
 
@@ -10031,7 +10058,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unchanged near tier. Full timelines/exports/hardware and the new suite are unrun.
 - **Open / next:** defer timing/browser acceptance while PR42's timed full gate runs;
   finish remaining depth acceptance and default migration before the final gate/PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d legacy adapter checkpoint
 
@@ -10047,7 +10074,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   remove only unchanged hold values. Legacy rejects mismatched follower parents.
 - **Open / next:** legacy pixel/export/hardware acceptance, then default migration
   and remaining depth integration acceptance before the complete gate and PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d flat/depth adapter checkpoint
 
@@ -10061,7 +10088,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   checkpoint recheck follows added budget/cache metadata. No defaults switched yet.
 - **Open / next:** additional depth acceptance, six legacy presets and production
   family renderer consolidation, then complete milestone gate and PR.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d depth pixels exact
 
@@ -10073,7 +10100,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   references changed. The isolated focused browser and build pass.
 - **Open / next:** native flat-image compatibility, preset adapter and full family
   consolidation; exports, hardware, integration/costs and full gate remain pending.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d native depth checkpoint
 
@@ -10086,7 +10113,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   parity, remaining adapters/default consolidation and full acceptance are pending.
 - **Rejected / do not repeat:** JSON signed-zero state mismatch corrected without
   pixel changes; invalid test expression/self-driver payloads corrected.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4d reference capture begins
 
@@ -10099,7 +10126,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   remain pending; the old renderer and frozen CE0 references are unchanged.
 - **Open / next:** capture references before replacing depth drawing, then native
   contract/evaluation/shared WebGL integration and family consolidation.
-- **Records:** [CE4d evidence](./composition-ce4d-results.json).
+- **Records:** [CE4d evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### 2026-10-06 — CE4c complete verification checkpoint
 
@@ -10113,7 +10140,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** create and attach the stacked CE4c PR, then CE4d on its own
   branch. Deferred WebGL speed work remains CE6-P. No source or thresholds changed
   during the final gate. Earlier failed attempts remain recorded.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c complete native acceptance checkpoint
 
@@ -10125,7 +10152,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Hardware minimum PSNR 48.111 / SSIM 0.998063 passes unchanged policy.
 - **Open / next:** complete `pnpm check` is in typography, with frozen-baseline
   closure still pending. No code or reference changes during the gate.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c full family matrix checkpoint
 
@@ -10135,7 +10162,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   pixel and 1.25 timing limits. No source or reference changes during this gate.
 - **Open / next:** full cinematic acceptance, typography and frozen-baseline
   closure remain pending. The complete `pnpm check` is still in progress.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c final gate non-browser checkpoint
 
@@ -10147,7 +10174,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** the full browser chain remains in flight; timed matrices,
   final native cinematic acceptance and frozen-baseline closure are still pending.
   No source, threshold or reference was changed during this gate.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c full correctness diagnostic checkpoint
 
@@ -10159,7 +10186,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** full `pnpm check` includes the required timed 46-case cinematic
   matrix. Timing was omitted only from the private diagnostic; required source
   assertions, frozen references and pixel policy remain unchanged.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c complete focus correctness checkpoint
 
@@ -10171,7 +10198,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** all 46 final-code cases with unchanged timing assertions and
   complete pinned `pnpm check`. Timing was omitted from this diagnostic while
   independent exports/measurements remain active; no milestone completion claim.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c bounded close-focus compatibility checkpoint
 
@@ -10185,7 +10212,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   to required rendered/export/hardware acceptance (46 cases / 5,520 frames).
 - **Open / next:** new-case rendered checks, final native acceptance and pinned
   gate; the ongoing prior-code correctness diagnostic retains its original scope.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c camera and lighting regression checkpoint
 
@@ -10197,7 +10224,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and isolated watch verification now complete.
 - **Open / next:** full native timelines/exports are running as an untimed
   diagnostic; required performance acceptance and complete pinned gate remain.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c hardware and CLI checkpoint
 
@@ -10211,7 +10238,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   an isolated rerun and complete gate remain pending.
 - **Open / next:** full native software/export/timing acceptance, complete gate and
   preview-watch verification. Concurrent independent suites remain active.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c native control fixture checkpoint
 
@@ -10224,7 +10251,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   dedicated CE4c fixture instead of modifying the old every-field document.
 - **Open / next:** full native acceptance and pinned local gate; browser timing
   remains queued behind active independent suites and coordination permission.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c effect ordering and exposure checkpoint
 
@@ -10238,7 +10265,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Repairs retain the schema and pixel policies.
 - **Open / next:** full native acceptance and complete pinned local gate; independent
   reviews are active, so timings remain queued. Coordination permission is pending.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c persisted alpha safety checkpoint
 
@@ -10251,7 +10278,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** native smoke/full matrix and complete local verification.
   Independent review gates are active; timed checks are queued. Automatic review
   rejected a coordination follow-up; explicit user authorization is pending.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c source raster consistency checkpoint
 
@@ -10262,7 +10289,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   timing and independent/repeated/raw exports, but hardware middle-frame SSIM
   is 0.98918. The scoped fix makes that frame exact without changing policy.
 - **Open / next:** persisted asset alpha safety, final full native matrix and local gate.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c affine raster and acceptance checkpoint
 
@@ -10274,7 +10301,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   The first double-resampling pixel failure (delta88) remains recorded.
 - **Open / next:** full forward/reverse pixels, unchanged Canvas timing, streamed
   independent/repeated/raw exports, hardware and complete local gate; no PR yet.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c camera/plane adapter checkpoint
 
@@ -10286,7 +10313,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   failures are recorded. Browser parity harness is authored; acceptance is pending.
 - **Open / next:** rendered pixels/timing, repeats, independent export agreement,
   hardware and complete local gate before CE4c PR delivery.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE4c native framing checkpoint
 
@@ -10297,7 +10324,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Strict xy rejection and the corrected timing fixture are recorded in evidence.
 - **Open / next:** cinematic adapter, focus/coverage/framing and all-frame parity,
   native acceptance and full local gate; no completion or PR claimed yet.
-- **Records:** [CE4c evidence](./composition-ce4c-results.json).
+- **Records:** [CE4c evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json).
 
 ### 2026-10-06 — CE8-L complete local gate
 
@@ -10313,7 +10340,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   are recorded. A complete rerun from the start passes unchanged assertions.
 - **Open / next:** create/attach the milestone PR, then CE4c on a new branch.
   CE6-P and advanced lighting remain separate; no owner decision is pending.
-- **Records:** [Lighting evidence](./composition-ce8-lighting-results.json).
+- **Records:** [Lighting evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L full-gate timing diagnosis
 
@@ -10326,7 +10353,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** do not relax timing, regenerate baselines, skip suites or report the
   failed full gate as passed. No production change is justified by these profiles.
 - **Open / next:** rerun the complete gate from the start; PR remains pending.
-- **Records:** [Failed attempt and profiles](./composition-ce8-lighting-results.json).
+- **Records:** [Failed attempt and profiles](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L native acceptance and serial-cost checkpoint
 
@@ -10340,7 +10367,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   49.5/51.4/52.0 ms at one sample and 224.4/215.2/242.1 ms at four samples.
 - **Open / next:** complete local `pnpm check`, then create and attach the milestone
   PR and continue CE4c on a new branch. No baseline/timing policy is relaxed.
-- **Records:** [Lighting evidence](./composition-ce8-lighting-results.json).
+- **Records:** [Lighting evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L inspector acceptance correction
 
@@ -10354,7 +10381,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   revision3, but source revision changes only on saving. Production was unchanged.
 - **Open / next:** rerun the complete lighting group, record serial costs and then
   run the complete local gate. No legacy baseline or tolerance is changed.
-- **Records:** [Lighting evidence](./composition-ce8-lighting-results.json).
+- **Records:** [Lighting evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L alpha and oracle checkpoint
 
@@ -10369,7 +10396,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   confirmed correct with pinned debug pixels. No baseline or tolerance changed.
 - **Open / next:** execute new RGBA/helper checks, complete native acceptance and
   serial costs, then run the complete local gate before the milestone PR.
-- **Records:** [Lighting evidence](./composition-ce8-lighting-results.json).
+- **Records:** [Lighting evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L authoring and native acceptance checkpoint
 
@@ -10380,7 +10407,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   tests and all 132 contract/reference tests pass. Integration requires a permitted
   isolated rerun after sandbox listen/browser EPERM; no full pass is claimed.
 - **Next:** all-frame/export/hardware/inspector acceptance, serial costs, full gate.
-- **Records:** [CE8-L evidence](./composition-ce8-lighting-results.json).
+- **Records:** [CE8-L evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L GPU graph and backend checkpoint
 
@@ -10390,7 +10417,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** build and 55 focused tests pass. New fixture-draft contract errors
   were repaired before acceptance; pinned GPU pixel/export checks remain pending.
 - **Next:** native fixtures, independent pixel references, authoring and inspector.
-- **Records:** [CE8-L evidence](./composition-ce8-lighting-results.json).
+- **Records:** [CE8-L evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8-L contract and pure model checkpoint
 
@@ -10401,7 +10428,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   correcting a floating-point oracle assertion. Empty-light identity stays exact.
 - **Next:** WebGL shading before effects, cache identity and Canvas preflight;
   native acceptance, full local verification and the milestone PR follow.
-- **Records:** [CE8-L evidence](./composition-ce8-lighting-results.json).
+- **Records:** [CE8-L evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### 2026-10-06 — CE8 camera milestone complete
 
@@ -10415,7 +10442,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Limits:** Canvas affine-only; flat precomps and 2D constraints; CPU raster
   boundaries and non-real-time high-plane costs documented. CE6-P remains separate.
 - **Next:** [PR #43](https://github.com/xxibcill/still-shift/pull/43) is open and attached; CE8-L and remaining approved milestones follow.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 ordinary-scope hot-path checkpoint
 
@@ -10428,7 +10455,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Focused result:** pinned isolated calibration passes at 1.227×, delta one;
   146 focused units and build pass. Timing variability remains documented.
 - **Next:** repeat complete gate on committed code; milestone PR remains pending.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 final-gate example inventory repair
 
@@ -10440,7 +10467,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   programs compile and validate pinned assets in the focused integration test.
   Runtime code and complete native acceptance/cost evidence are unchanged.
 - **Next:** complete final-code gate repeat; no incomplete pass claimed.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 native acceptance checkpoint
 
@@ -10453,7 +10480,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Limits:** costs range 12.3 ms (one plane / one sample) to 2,556.3 ms (64 / four),
   without a real-time claim. CE6-P remains separate; no frozen regeneration.
 - **Next:** full pinned final-code local gate, milestone PR, then CE8-L.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 native baseline and cost fixture checkpoint
 
@@ -10465,7 +10492,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   checks pass. Optional cost phase then rejected samples=1; failure retained.
   No complete command or final gate pass is claimed yet.
 - **Next:** complete native profile repeat, final gate, milestone PR then CE8-L.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 hardware raster checkpoint
 
@@ -10478,7 +10505,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Canvas affine PSNR 39.84 against unchanged 40. Repaired hardware: all 36
   comparisons pass, maximum channel delta one.
 - **Next:** committed-source native repeat/cost, full gate, CE8 PR then CE8-L.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 focused verification checkpoint
 
@@ -10493,7 +10520,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** initial build/unit/inventory and raster/precision failures retained
   in evidence. Initial all-unit run: 1,839 pass / one inventory failure, repaired.
 - **Next:** repaired all-unit run; native hardware/exports/cost; full final gate and PR.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 camera basis checkpoint and verification release
 
@@ -10504,7 +10531,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   01:24 UTC after its timing/audit/export/provenance workload became terminal.
 - **Verification:** no CE8 check run yet; pinned isolated focused checks start now.
 - **Next:** repair focused findings, native acceptance, full gate and milestone PR.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 derived optics source review checkpoint
 
@@ -10516,7 +10543,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   typing and camera-switch fixture field names corrected by source review.
 - **Verification:** unexecuted; coordinated CE6-P quiet window remains active.
 - **Next:** focused checks, native acceptance and the complete local gate.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 builder and inspector source checkpoint
 
@@ -10528,7 +10555,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Verification:** unexecuted during CE6-P quiet window; schema/reference/skill
   generation remains pending. Lighting availability remains CE8-L.
 - **Next:** focused repair, native acceptance and complete local gate after release.
-- **Records:** [CE8 evidence](./composition-ce8-results.json),
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json),
   [camera example](../examples/composition/10-native-camera.ts).
 
 ### 2026-10-06 — CE8 native acceptance source checkpoint
@@ -10541,7 +10568,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Verification:** none run, no baseline generated; CE6-P quiet window remains
   active. Source fixtures and test code do not constitute acceptance evidence.
 - **Next:** focused repair, real inspector flow, native acceptance and full gate.
-- **Records:** [CE8 evidence](./composition-ce8-results.json),
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json),
   [native scene guide](../benchmarks/fixtures/composition/ce8/README.md).
 
 ### 2026-10-06 — CE8 projected group mask checkpoint
@@ -10554,7 +10581,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   background auto packing at the previous commit; process inspection at 00:57 UTC
   found none remaining. Further Git calls disable automatic packing per command.
 - **Next:** independent native acceptance and focused/full checks after release.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 mirror and typed integration review checkpoint
 
@@ -10566,7 +10593,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Verification:** source review only; no formatter/build/test/matrix/export ran.
   The CE6-P quiet window remains active.
 - **Next:** projective group masks and independent native acceptance after release.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 projected inspection and focus overscan checkpoint
 
@@ -10579,7 +10606,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Verification:** analytic/track/allocation cases are authored but unexecuted.
   The CE6-P quiet window still holds builds, formatters, tests, matrices and exports.
 - **Next:** focused checks after release, then independent native acceptance/full gate.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 native activation and coverage checkpoint
 
@@ -10593,7 +10620,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   target/reference ancestry; light availability remains CE8-L.
 - **Verification:** no formatter/build/test/matrix/export ran; CE6-P holds the lane.
 - **Next:** genuine projective inspector/quality geometry, focused checks after release.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 projective rendering checkpoint
 
@@ -10606,7 +10633,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Verification:** analytic and transactional cases are authored but unexecuted.
   Builds, formatters, tests, matrices and exports remain held for CE6-P.
 - **Next:** native validation, genuine camera/plane inspection and coverage acceptance.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 stable 3D order checkpoint
 
@@ -10616,7 +10643,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Verification:** ordering regressions are authored but unexecuted. No formatter,
   build, test, browser matrix or export ran during the active CE6-P quiet window.
 - **Next:** billboard orientation and projective rendering, coverage and inspection.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 scoped camera/projection checkpoint
 
@@ -10630,7 +10657,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   the CE6-P quiet window remains active. Native availability is still gated.
 - **Next:** billboard orientation, ordered projective graph/backend, real camera
   inspection and coverage; focused verification after release before acceptance.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 evaluated spatial state checkpoint
 
@@ -10643,7 +10670,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   the CE6-P reservation still holds builds, formatters, tests, matrices and exports.
 - **Next:** scope camera projection and shared graph/backend integration, followed
   by focused checks after release before claiming any slice verified.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 shared camera sampling checkpoint
 
@@ -10655,7 +10682,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   builds, formatters, tests, browser matrices and exports remain held for CE6-P.
 - **Next:** evaluated state/parent matrices/scope cameras, then shared projective
   rendering; verify all authored slices when the release arrives.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 spatial expression/path checkpoint
 
@@ -10667,7 +10694,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   but unexecuted; the CE6-P quiet window still holds all verification workloads.
 - **Next:** connect evaluated spatial/camera values, parent world matrices and
   scope camera selection; verify authored slices after the release message.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 xyz sampling checkpoint
 
@@ -10679,7 +10706,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   no test, formatter or build ran during the coordinated CE6-P quiet window.
 - **Next:** focused verification after release; integrate xyz property reads,
   expressions/baking and scope camera evaluation before projective rendering.
-- **Records:** [CE8 evidence](./composition-ce8-results.json).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### 2026-10-06 — CE8 camera contract and analytic geometry checkpoint
 
@@ -10691,7 +10718,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   machine reservation until its release. No runtime availability is claimed.
 - **Next:** verify this slice after release, then xyz sampling/property paths and
   evaluator/graph/backend integration. CE8-L follows CE8 as approved.
-- **Records:** [CE8 evidence](./composition-ce8-results.json), [CE6 PR #42](https://github.com/xxibcill/still-shift/pull/42).
+- **Records:** [CE8 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json), [CE6 PR #42](https://github.com/xxibcill/still-shift/pull/42).
 
 ### 2026-10-06 — CE6 complete local verification
 
@@ -10707,7 +10734,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   remain deferred to CE6-P, with no threshold or frozen-baseline changes.
 - **Next:** [PR #42](https://github.com/xxibcill/still-shift/pull/42) is open and attached; begin CE8 and the remaining approved sequence.
   Further verification waits for the coordinated CE6-P quiet-window release.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 blur-alias contract expectation repair
 
@@ -10718,7 +10745,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Repaired / verified:** update that contract assertion; all 1,712 unit tests
   in 165 files pass. No renderer, threshold or frozen baseline changed.
 - **Next:** the complete full gate on the repaired checkpoint, CE6 PR and CE8.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 full-gate formatting repair
 
@@ -10728,7 +10755,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   renderer semantics, thresholds and frozen baselines are unchanged.
 - **Next:** complete-snapshot format preflight and the full command on the repaired
   checkpoint, then CE6 PR and CE8. Native/export/hardware/cost proof remains valid.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 native catalogue acceptance checkpoint
 
@@ -10743,7 +10770,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Costs:** 78 serial 1080p backend rows record cold/warm costs; SwiftShader warm
   medians range 12.5–180.6 ms. CE6-P speed acceptance stays deferred.
 - **Next:** final complete `pnpm check`, CE6 PR, CE8 branch and remaining milestones.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 GPU Gaussian and feather checkpoint
 
@@ -10758,7 +10785,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   raster rescale parity; removed. No threshold or frozen baseline changed.
 - **Next:** native hardware/hash/export/serial-cost acceptance, complete CE6 gate/
   PR, then remaining milestones in plan order. This is not a full `pnpm check`.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 captured history and path audit checkpoint
 
@@ -10771,7 +10798,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   pass. No threshold or frozen baseline changed; this is not a full `pnpm check`.
 - **Next:** GPU high-sigma/feather repair, final hardware/hash/export/serial-cost
   proof, complete CE6 gate/PR, then remaining milestones in plan order.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 optional linear-light checkpoint
 
@@ -10786,7 +10813,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   no threshold or frozen baseline changed. This is not a complete `pnpm check`.
 - **Next:** final feature/fallback/source-history audit, hardware/hash/export/
   serial costs and complete CE6 full gate/PR, then CE8.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 adjustment backdrop history checkpoint
 
@@ -10800,7 +10827,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   input before filtering (delta 21), repaired with finite GPU capture padding.
   No threshold or frozen baseline changed.
 - **Next:** linear-light, broader affine regressions and complete CE6 acceptance/PR.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 native map/wipe checkpoint
 
@@ -10815,7 +10842,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   fixed projection precision collapsed long gradients. Adaptive precision fixes
   both, with no threshold or frozen baseline changes.
 - **Next:** adjustment history, linear-light and complete CE6 acceptance/PR.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 scoped layer input checkpoint
 
@@ -10829,7 +10856,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   by lint and included in the final native run. No threshold/baseline changed.
 - **Next:** map/wipe kernels, adjustment history, linear-light, complete
   hardware/hash/export/cost/full-gate acceptance and CE6 PR.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 drop and inner shadow checkpoint
 
@@ -10841,7 +10868,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   24 frames / 28 seeks; independent translucent-pixel oracles are exact.
 - **Next:** scoped inputs/displacement map/gradient wipe, adjustment history,
   linear-light, complete hardware/hash/export/cost/full-gate acceptance, CE6 PR.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 bulge and ripple checkpoint
 
@@ -10853,7 +10880,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   coordinate oracles pass at 65,536 and 131,072 points, respectively.
 - **Next:** shadows, scoped inputs/history and linear-light, then complete
   hardware/hash/export/cost/full-gate acceptance and CE6 PR.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 vignette and chromatic checkpoint
 
@@ -10867,7 +10894,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   generated reference refreshed. Pixel tolerances/frozen baselines unchanged.
 - **Next:** remaining distortion/shadows/scoped inputs/history/linear-light,
   then complete hardware/hash/export/cost/full-gate acceptance and CE6 PR.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 seeded native fields checkpoint
 
@@ -10881,7 +10908,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Complete milestone gate remains pending; no pixel threshold changed.
 - **Next:** remaining distortion/stylize/shadows and scoped inputs/history,
   then linear-light and complete hardware/hash/export/cost/full-gate acceptance.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json),
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json),
   [field conventions](./composition-effect-plugins.md#seeded-native-fields).
 
 ### 2026-10-06 — CE6 transform and corner-pin checkpoint
@@ -10896,7 +10923,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   exact 1080p and native pixel oracles now exercise the documented arithmetic.
 - **Next:** remaining distortion/stylize/shadows and scoped inputs, then
   linear-light and complete hardware/hash/export/cost/full-gate acceptance.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json),
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json),
   [warp conventions](./composition-effect-plugins.md#native-geometric-warps).
 
 ### 2026-10-06 — CE6 sampled blur checkpoint
@@ -10910,7 +10937,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** spatial and remaining catalogue effects, scoped inputs/gradient
   wipe, linear-light and complete hardware/hash/export/cost/full-gate acceptance.
   CE8 supplies focus-driven lens controls later.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json),
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json),
   [sampling conventions](./composition-effect-plugins.md#native-sampled-blur).
 
 ### 2026-10-06 — CE6 native transition checkpoint
@@ -10925,7 +10952,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   oracle now uses explicit black background. Radial center/full turns are defined.
 - **Next:** spatial and remaining catalogue effects, scoped inputs/gradient
   wipe, linear-light and complete hardware/hash/export/cost/full-gate acceptance.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json),
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json),
   [transition conventions](./composition-effect-plugins.md#native-transitions).
 
 ### 2026-10-06 — CE6 animated curves checkpoint
@@ -10942,7 +10969,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   layers without expressions; initial type/caller failures are retained.
 - **Next:** remaining catalogue/dependencies and linear-light composition,
   then complete hardware/hash/export/cost/full-gate acceptance.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json),
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json),
   [effect conventions](./composition-effect-plugins.md).
 
 ### 2026-10-06 — CE6 native color correction checkpoint
@@ -10959,7 +10986,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   round-even hypotheses and shader/test-helper failures remain recorded.
 - **Next:** curves and remaining effects/dependencies, then linear-light and
   complete native/hardware/export/cost/full-gate acceptance.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json),
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json),
   [plugin and color conventions](./composition-effect-plugins.md).
 
 ### 2026-10-06 — CE6 paired render callback checkpoint
@@ -10973,7 +11000,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Repaired:** standalone browser helper package alias; initial failure retained.
 - **Next:** remaining built-in catalogue, layer dependencies and linear-light
   composition, then complete native/hardware/export/cost/full-gate acceptance.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE6 effect contract checkpoint
 
@@ -10986,7 +11013,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   split-point default loss; regressions now cover all three. Initial failed
   fixtures/build attempts remain recorded.
 - **Next:** paired GPU/Canvas runtime callbacks and remaining CE6 effect features.
-- **Records:** [CE6 evidence](./composition-ce6-completion-results.json).
+- **Records:** [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### 2026-10-06 — CE7 milestone verification complete
 
@@ -10998,7 +11025,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   baselines / 36,061 frames without regeneration. Current Canvas matrices retain
   their pixel/timing assertions; new native hashes and both-backend exports pass.
 - **PR / next:** [PR #40](https://github.com/xxibcill/still-shift/pull/40) is open and attached; start CE6 on its own branch.
-- **Records:** [CE7 evidence](./composition-ce7-results.json), including initial
+- **Records:** [CE7 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json), including initial
   focused failures, assertion repair, actual hardware and serial cost evidence.
 
 ### 2026-10-06 — CE6-P resumed; echo correction and measured cost gate
@@ -11014,7 +11041,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** native 2×, original 117/all strict family misses; no compatible closure mechanism
   selected. Both quiet slices released. Contract or acceptance changes require an owner decision.
   Source research resolves CPU Skia / possible Graphite; prepared bytes remain unverified.
-- **Records:** [costs](./composition-ce6p-cost-results.json), [echo](./composition-ce6p-echo-diagnosis-results.json),
+- **Records:** [costs](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json), [echo](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-echo-diagnosis-results.json),
   [execution](./composition-ce6p-resolution-plan.md#quiet-window-cost-decisions--2026-10-06),
   [source research](./composition-ce6p-owned-output-research.md).
 
@@ -11035,7 +11062,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Owner requested detail; current host contention was revalidated. No approval
   or goal-resume instruction was received during that explanation.
 - **Records:** [execution record](./composition-ce6p-resolution-plan.md#active-completion-goal-and-gpu-operation-coverage),
-  [operation evidence](./composition-ce6p-route-map-results.json).
+  [operation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-route-map-results.json).
 
 ### 2026-10-06 — CE6-P echo cause isolated; acceptance work remains blocked
 
@@ -11053,8 +11080,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   workloads continue. Complete native attribution and particle A/B, then unchanged
   strict audits and full local gate if the budget evidence supports proceeding.
 - **Records:** [execution plan](./composition-ce6p-resolution-plan.md#echo-diagnosis-and-concrete-proposal),
-  [echo evidence](./composition-ce6p-echo-diagnosis-results.json),
-  [routing evidence](./composition-ce6p-route-map-results.json).
+  [echo evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-echo-diagnosis-results.json),
+  [routing evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-route-map-results.json).
 
 ### 2026-10-06 — CE6-P disjoint particle candidate verified for correctness
 
@@ -11071,7 +11098,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** quiet-window messaging approval, count-one attribution, valid
   A/B and strict/full gates; 119 timing misses/four echo gaps remain unclosed.
 - **Records:** [execution plan](./composition-ce6p-resolution-plan.md#execution-record-2026-10-06),
-  [raw progress evidence](./composition-ce6p-disjoint-paints-results.json).
+  [raw progress evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-disjoint-paints-results.json).
 
 ### 2026-10-06 — CE6-P research before further experiments
 
@@ -11101,8 +11128,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery:** measured candidate retained; existing full gate/reviews remain valid.
   Main quiet window released at 01:24:27 UTC; Actions verified disabled.
   PR #41 is available for review; original performance targets and inherited gaps remain open.
-- **Records:** [family audit and diagnostic source](./composition-ce6p-family-audit.json),
-  [brackets](./composition-ce6p-exposure-brackets.json), [plan](./composition-ce6p-plan.md).
+- **Records:** [family audit and diagnostic source](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-family-audit.json),
+  [brackets](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json), [plan](./composition-ce6p-plan.md).
 
 ### 2026-10-06 — CE6-P measured candidate retained
 
@@ -11116,8 +11143,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   then preserved-CE7 comparison of four echo-related pixel failures, final PR
   evidence and machine release. Provenance is pending. All six invalid attempts remain;
   original 117 cases and native/family acceptance targets stay open.
-- **Records:** [raw brackets/analysis](./composition-ce6p-exposure-brackets.json),
-  [evidence](./composition-ce6p-performance-results.json), [plan](./composition-ce6p-plan.md).
+- **Records:** [raw brackets/analysis](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json),
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-performance-results.json), [plan](./composition-ce6p-plan.md).
 
 ### 2026-10-06 — CE6-P quiet-window coordination authorized
 
@@ -11130,7 +11157,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   pinned/hardware brackets and strict family audits serially, then release machine.
   Existing renderer checks remain passed; PR #41 and CE6-P targets stay open.
 - **Records:** [plan](./composition-ce6p-plan.md),
-  [evidence](./composition-ce6p-performance-results.json).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-performance-results.json).
 
 ### 2026-10-06 — CE6-P remaining performance verification blocked
 
@@ -11145,7 +11172,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   data; complete bounded pinned/hardware brackets and strict family audits with exports.
   PR #41 stays draft; all original 117 failures and targets remain open.
 - **Records:** [plan](./composition-ce6p-plan.md),
-  [evidence and blocker audit](./composition-ce6p-performance-results.json).
+  [evidence and blocker audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-performance-results.json).
 
 ### 2026-10-06 — CE6-P first valid independent timing bracket
 
@@ -11159,8 +11186,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   comparisons and strict WebGL family audits after a reserved quiet window.
   Session `9449` is now terminal with a sixth invalid bracket.
   Draft PR #41 stays draft; original 117 failures and targets remain open.
-- **Records:** [raw bracket and analysis](./composition-ce6p-exposure-brackets.json),
-  [evidence](./composition-ce6p-performance-results.json), [plan](./composition-ce6p-plan.md).
+- **Records:** [raw bracket and analysis](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json),
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-performance-results.json), [plan](./composition-ce6p-plan.md).
 
 ### 2026-10-06 — CE6-P draft review delivery
 
@@ -11176,7 +11203,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   strict WebGL family audits and measured candidate selection precede PR readiness.
   All original 117 failures and existing performance targets remain open.
 - **Records:** [plan](./composition-ce6p-plan.md),
-  [evidence](./composition-ce6p-performance-results.json).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-performance-results.json).
 
 ### 2026-10-06 — CE6-P exposure fusion candidate checkpoint
 
@@ -11203,7 +11230,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   strict WebGL family matrices and measured candidate selection follow;
   draft PR #41 is now published.
 - **Records:** [slice plan](./composition-ce6p-plan.md),
-  [retained evidence](./composition-ce6p-performance-results.json).
+  [retained evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-performance-results.json).
 
 ### 2026-10-06 — PR #40 reachable outgoing-state visibility correction
 
@@ -11218,7 +11245,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   timeouts on the first gate; warmed imports fixed the environment. The complete
   retry passed with unchanged default timeouts, thresholds and baselines.
 - **Open / next:** owner review/merge. GitHub Actions remain disabled.
-- **Records:** [fix evidence](./pr-40-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-fix-results.json).
 
 ### 2026-10-06 — PR #40 posterized cut boundary correction
 
@@ -11230,7 +11257,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   with separate optimizer caches and a copied Python environment.
 - **Open / next:** fix outgoing-state suppression in its own commit, then run final
   affected verification and push both commits together. No full gate claimed yet.
-- **Records:** [fix evidence](./pr-40-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-fix-results.json),
   [PR review](https://github.com/xxibcill/still-shift/pull/40#pullrequestreview-5423806559).
 
 ### 2026-10-06 — PR #39 float32 Gram conditioning fix
@@ -11247,7 +11274,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   boundaries; reverted it rather than changing the oracle or frozen references.
 - **Open / next:** full repository/native/real-export acceptance was not run;
   CE8/CE8-L integration and owner policy/budget decisions remain pending.
-- **Records:** [fix evidence](./pr-39-gram-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-39-gram-fix-results.json).
 
 ### 2026-10-06 — PR #39 receiver self-entry preflight fix
 
@@ -11263,7 +11290,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Limits:** full repository/native/real-export gate not run for this isolated
   prototype correction; production integration remains pending. Actions stay disabled.
 - **Delivery:** one focused fix commit for PR #39; no merge.
-- **Records:** [review-fix evidence](./pr-39-self-entry-fix-results.json).
+- **Records:** [review-fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-39-self-entry-fix-results.json).
 
 ### 2026-10-06 — CE8-L-F bounded cast-shadow preparation
 
@@ -11279,7 +11306,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery:** [draft PR #39](https://github.com/xxibcill/still-shift/pull/39) is open
   and attached; primary checkout untouched. No merge performed.
 - **Records:** [specification](./composition-ce8lf-cast-shadow-spec.md),
-  [evidence](./composition-ce8lf-results.json), [gallery](./composition-ce8lf-gallery.png).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8lf-results.json), [gallery](./composition-ce8lf-gallery.png).
 
 ### 2026-10-06 — Repair PR #38 scaled follow-path contours
 
@@ -11293,7 +11320,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** one finding commit and one final normal push to PR #38; owner review/merge
   remain. No full gate/CE0 rerun, baseline regeneration or tolerance change. No blocker.
   Owner checkout changes are preserved; GitHub Actions remain disabled.
-- **Records:** [Fix evidence](./pr-38-follow-path-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-38-follow-path-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/38#discussion_r4193023747).
 
 ### 2026-10-06 — Resolve PR #38 against main
@@ -11309,7 +11336,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** normal push to existing PR #38; owner review/merge remain. Full gate
   and frozen CE0 were not rerun; no baseline/tolerance changes. Actions stay disabled.
   Owner checkout edits remain untouched; isolated verification evidence is preserved.
-- **Records:** [Main conflict evidence](./pr-38-main-conflict-resolution-results.json).
+- **Records:** [Main conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-38-main-conflict-resolution-results.json).
 
 ### 2026-10-06 — Repair PR #38 square-cap bounds and close both findings
 
@@ -11327,7 +11354,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** deliver both finding commits with one normal push to PR #38; owner
   review/merge remain. No full `pnpm check` rerun or additional baseline regeneration.
   Primary checkout changes are untouched; GitHub Actions remain disabled.
-- **Records:** [Fix evidence](./pr-38-fix-results.json), [inline review](https://github.com/xxibcill/still-shift/pull/38#pullrequestreview-5424533811).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-38-fix-results.json), [inline review](https://github.com/xxibcill/still-shift/pull/38#pullrequestreview-5424533811).
 
 ### 2026-10-06 — Repair PR #38 smooth zig-zag sampling
 
@@ -11342,7 +11369,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   probes outside the disposable verification snapshot. Production code was unaffected.
 - **Next:** finish square-cap bounds in its own commit, then push both commits once.
   Full `pnpm check` was not rerun; GitHub Actions remain disabled.
-- **Records:** [Fix evidence](./pr-38-fix-results.json), [inline review](https://github.com/xxibcill/still-shift/pull/38#pullrequestreview-5424533811).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-38-fix-results.json), [inline review](https://github.com/xxibcill/still-shift/pull/38#pullrequestreview-5424533811).
 
 ### 2026-10-06 — Resolve CE5 PR #38 against the advancing CE11 base
 
@@ -11357,8 +11384,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   were narrowed. A temporary unrelated constructor probe was reverted. No full
   `pnpm check` rerun or baseline regeneration is claimed; Actions remain disabled.
 - **Next:** owner review and merge of the existing PR; delivery uses a normal push.
-- **Records:** [Resolution evidence](./pr-38-conflict-resolution-results.json),
-  [CE5 acceptance](./composition-ce5-results.json), [CE11/CE10 merge evidence](./pr-37-merge-results.json).
+- **Records:** [Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-38-conflict-resolution-results.json),
+  [CE5 acceptance](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json), [CE11/CE10 merge evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-merge-results.json).
 
 ### 2026-10-06 — PR #37 R15: Separate top-level and precomp scope identity
 
@@ -11373,7 +11400,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   CLI dependency links. Independent standards/spec review found no new issues.
 - **Next:** one normal final push delivers all three finding commits. Owner
   review/merge remain; full gate/depth/baselines were not rerun. No Actions.
-- **Records:** [Repair evidence](./pr-37-inspector-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-inspector-fix-results.json).
 
 ### 2026-10-06 — PR #37 R14: Respect focus moved during Bezier edits
 
@@ -11384,7 +11411,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   afterward; R13 focus checks remain passing. Build and affected lint pass.
 - **Next:** R15 scope identity in its own commit, affected final checks, one push.
   Full gate/depth/baselines were not rerun. Owner checkout untouched; no Actions.
-- **Records:** [Repair evidence](./pr-37-inspector-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-inspector-fix-results.json).
 
 ### 2026-10-06 — PR #37 R13: Preserve numeric Apply keyboard focus
 
@@ -11396,7 +11423,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   guards pass. Build, affected lint and pinned toolchain preflight pass.
 - **Next:** R14 and R15 in separate commits, affected final checks, one final push.
   Full gate/depth/baselines were not rerun. Owner checkout untouched; no Actions.
-- **Records:** [Repair evidence](./pr-37-inspector-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-inspector-fix-results.json).
 
 ### 2026-10-06 — Resolve PR #37 against main
 
@@ -11410,7 +11437,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   runtime are repaired; unchanged soundtrack retry passes exact PCM and passage mux.
 - **Next:** normal push to PR #37; owner review/merge remain. Full gate and frozen
   baselines were not rerun or regenerated; Actions remain disabled. Owner checkout untouched.
-- **Records:** [Conflict evidence](./pr-37-main-conflict-resolution-results.json).
+- **Records:** [Conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-main-conflict-resolution-results.json).
 
 ### 2026-10-06 — PR #37 R12: Retain dirty-draft asset snapshots
 
@@ -11427,7 +11454,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   `515dfe0`; integrating its new base conflicts is separate pending work. Owner
   review/merge remain. Full gate/depth/baselines not rerun; owner checkout untouched.
   No Actions.
-- **Records:** [Repair evidence](./pr-37-retained-draft-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-retained-draft-fix-results.json).
 
 ### 2026-10-06 — PR #37 R11: Retain layer-control keyboard focus
 
@@ -11438,7 +11465,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   inspector desktop/phone/watch/save/MP4 acceptance pass with the new focus checks.
 - **Next:** R12 in a separate commit, affected final checks, then one normal push.
   Owner checkout remains untouched; full gate/baselines were not rerun. No Actions.
-- **Records:** [Repair evidence](./pr-37-retained-draft-fix-results.json).
+- **Records:** [Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-retained-draft-fix-results.json).
 
 ### 2026-10-06 — Resolve PR #37 against current CE10
 
@@ -11452,8 +11479,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Full `pnpm check` and frozen baselines were not rerun; no aggregate pass is claimed.
 - **Delivery:** recheck current base/head, then commit and normally push only
   PR #37; GitHub mergeability is checked after delivery. Review/merge remain owner decisions.
-- **Records:** [Merge evidence](./pr-37-merge-results.json),
-  [CE11 acceptance](./composition-ce11-results.json).
+- **Records:** [Merge evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-merge-results.json),
+  [CE11 acceptance](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-06 — Repair PR #36 current-head review findings
 
@@ -11468,7 +11495,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   are corrected. Watch verification uses unchanged assertions with an available port.
 - **Open / next:** three finding commits, one final push; review/merge remain owner
   decisions. Full gate and unrelated baseline matrices not rerun; Actions disabled.
-- **Records:** [fix evidence](./pr-36-current-head-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-current-head-fix-results.json),
   [PR #36](https://github.com/xxibcill/still-shift/pull/36).
 
 ### 2026-10-06 — Resolve PR #36 against the refreshed CE4a base
@@ -11488,7 +11515,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   temporary copy with an available port; earlier failed attempts remain recorded.
   Normal push targets only the existing PR head; owner review/merge remain pending.
   GitHub Actions remain disabled; owner's checkout and other heads are untouched.
-- **Records:** [resolution evidence](./pr-36-conflict-resolution-results.json),
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-conflict-resolution-results.json),
   [PR #36](https://github.com/xxibcill/still-shift/pull/36).
 
 ### 2026-10-06 — Verify PR #36 initial CE4a base merge
@@ -11505,7 +11532,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   copy with an explicit available port passes. Full `pnpm check` was not rerun.
 - **Next:** final fetch found base `ddaf9d2`; integrate it and rerun affected checks
   before pushing. Owner review/merge remain pending; Actions remain disabled.
-- **Records:** [resolution evidence](./pr-36-conflict-resolution-results.json).
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-conflict-resolution-results.json).
 
 ### 2026-10-06 — Resolve PR #35 against current CE12
 
@@ -11521,7 +11548,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Delivery / next:** one merge commit to the existing head after checking both
   remote branches; verify GitHub mergeability after push. Owner review/merge
   remains pending; other checkouts are untouched.
-- **Records:** [resolution evidence](./pr-35-conflict-resolution-results.json),
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-conflict-resolution-results.json),
   [PR #35](https://github.com/xxibcill/still-shift/pull/35).
 
 ### 2026-10-06 — Fix PR #35 current-head review findings
@@ -11538,7 +11565,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** Node 24.16 runs fail one unrelated `comp bake` test on the
   unmodified head; verification uses the pinned toolchain.
 - **Open / next:** owner review and merge; full gate and baseline matrices not rerun.
-- **Records:** [fix evidence](./pr-35-current-head-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-current-head-fix-results.json),
   [review](https://github.com/xxibcill/still-shift/pull/35#pullrequestreview-5418458083).
 
 ### 2026-10-06 — PR #42 premultiplied transition coverage
@@ -11555,7 +11582,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Canvas oracle. Earlier stopped/failed gates and original/fixed timing controls are
   recorded; the successful gate's calibration-pan ratio is 1.0998 against 1.25.
 - **Next:** owner review and merge. Final evidence belongs to this third finding commit.
-- **Records:** [PR #42 fix evidence](./pr-42-fix-results.json).
+- **Records:** [PR #42 fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-42-fix-results.json).
 
 ### 2026-10-06 — PR #42 nested input failure cleanup
 
@@ -11565,7 +11592,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** 38 focused unit tests and build/lint pass; six repeated failures leave
   zero live surfaces. Initial test placement was offscreen and is repaired in the fixture.
 - **Next:** transition coverage in its own commit, final verification, then one push.
-- **Records:** [PR #42 fix evidence](./pr-42-fix-results.json).
+- **Records:** [PR #42 fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-42-fix-results.json).
 
 ### 2026-10-06 — PR #42 hidden animated text input fix
 
@@ -11576,7 +11603,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   hidden text/group/remapped precomp inputs exactly match visible source controls.
 - **Next:** one commit each for nested failure cleanup and transition coverage;
   complete final local verification, then push the three commits together.
-- **Records:** [PR #42 fix evidence](./pr-42-fix-results.json).
+- **Records:** [PR #42 fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-42-fix-results.json).
 
 ### 2026-10-06 — PR #43 ancestor-group coverage fix
 
@@ -11591,7 +11618,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   a copied Python CLI's stale shebang; isolated environment repair and full rerun pass.
 - **Open / next:** owner review/merge of PR #43. One finding per commit;
   push after the final commit. Baselines unchanged; GitHub Actions verified disabled.
-- **Records:** [Fix evidence](./pr-43-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/43#discussion_r4192759936).
 
 ### 2026-10-06 — PR #43 XY spatial tangent fix
@@ -11603,7 +11630,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   flows pass; build and changed-file lint pass. Original key values stay XY.
 - **Open / next:** ancestor-group required coverage, final local verification and
   one push remain. GitHub Actions stay disabled.
-- **Records:** [Fix evidence](./pr-43-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/43#discussion_r4192759928).
 
 ### 2026-10-06 — PR #43 inherited projected blur fix
@@ -11616,7 +11643,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   pinned toolchain/imports, build and changed-file lint pass. Baselines unchanged.
 - **Open / next:** fix XY tangent editing and ancestor-group coverage separately;
   final local verification and one push remain. GitHub Actions stay disabled.
-- **Records:** [Fix evidence](./pr-43-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/43#discussion_r4192759920).
 
 ### 2026-10-06 — CE5-X prerequisites and provider audit stop
@@ -11636,7 +11663,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Resolve scope/contract first. A1 and remaining sequence decisions stay open.
 - **PR:** [Draft #46](https://github.com/xxibcill/still-shift/pull/46) targets CE4c;
   audit checkpoint `f793fc0`, no auto-merge. Active CE4d checkout remains untouched.
-- **Records:** [CE5-X audit](./composition-ce5x-results.json), [plan](./composition-engine-plan.md#ce5-x--shape-fidelity-connectors-and-expressive-strokes).
+- **Records:** [CE5-X audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json), [plan](./composition-engine-plan.md#ce5-x--shape-fidelity-connectors-and-expressive-strokes).
 
 ### 2026-10-05 — CE7 native acceptance and serial sample costs
 
@@ -11649,7 +11676,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Serial 1080p costs for 1/2/4/8/16/32/64 samples are recorded for both backends.
   Build/lint/schema/boundaries pass; initial cache-report assertion repair retained.
 - **Next:** complete local `pnpm check`/frozen CE0, then milestone PR and CE6 branch.
-- **Records:** [CE7 evidence](./composition-ce7-results.json).
+- **Records:** [CE7 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json).
 
 ### 2026-10-05 — CE7 adaptive sampling and controlled exposure cuts
 
@@ -11661,7 +11688,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   blur extents, phase, nesting, seek order, opt-outs and named instances pass.
 - **Next:** native browser/hardware/export acceptance, serial sample costs, then
   complete local gate and milestone PR. No full CE7 completion is claimed.
-- **Records:** [CE7 evidence](./composition-ce7-results.json).
+- **Records:** [CE7 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json).
 
 ### 2026-10-05 — CE7 local clocks and precomp loops
 
@@ -11673,7 +11700,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   schema checks pass. No full gate or CE7 completion is claimed.
 - **Next:** integrate exposure cuts/adaptive sampling, then native acceptance,
   serial cost measurements, complete local gate and stacked PR.
-- **Records:** [CE7 evidence](./composition-ce7-results.json).
+- **Records:** [CE7 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json).
 
 ### 2026-10-05 — Complete CE5 native shapes and full local acceptance
 
@@ -11688,7 +11715,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and inspector acceptance pass. Initial failures/repairs remain recorded.
 - **PR / next:** [PR #38](https://github.com/xxibcill/still-shift/pull/38) is open and attached; create CE7’s branch. No owner decision
   is pending. Existing CE0 baselines were not regenerated; Actions remain disabled.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Remove unused CE5 shape-budget allocation
 
@@ -11702,7 +11729,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   1.25094× over 1.25×, with exact pixels; unchanged focused rerun passed 1.22145×.
   No threshold, baseline, output arithmetic or output version changed.
 - **Next:** checkpoint the measured guard and restart the complete local gate.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Repair CE5 hardware native paint preparation
 
@@ -11716,7 +11743,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** hardware Canvas animation/95 had PSNR 39.82 dB before repair;
   retained failure and superseded isolated full-gate logs. No baseline rewritten.
 - **Next:** restart complete local gate, frozen CE0 verification and CE5 PR.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Repair CE5 full-gate example inventory
 
@@ -11726,7 +11753,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** initial full gate passes static checks, 1,569 unit, 46 runtime and
   138 integration tests; the inventory assertion is its sole failure. Targeted
   example validation passes. Full gate must restart from this checkpoint.
-- **Records:** [CE5 evidence](./composition-ce5-results.json); initial log retained.
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json); initial log retained.
 
 ### 2026-10-05 — Verify CE5 native reference, connector and export acceptance
 
@@ -11741,7 +11768,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** initial module-load timeout and failed comparison/test inputs are
   retained. Only new CE5 baselines were written; frozen CE0 baselines unchanged.
 - **Next:** full local `pnpm check`, milestone closeout/PR, then CE7 branch.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Complete CE5 native authoring checkpoint
 
@@ -11754,7 +11781,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   survive component authoring. Five native authoring regressions pass.
 - **Next:** complete reference fixtures/baselines, animated sequences, independent
   MP4/inspector acceptance and full local gate. CE5 remains in progress.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Connect CE5 native shape evaluation and rendering
 
@@ -11769,7 +11796,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   rounding. Measurements retained; no exact parity repair or full-gate pass claimed.
 - **Next:** bake/builder/inspector, complete reference/baselines and MP4 acceptance,
   then full local gate and CE5 PR. Existing CE0 baselines have not been regenerated.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Add CE5 typed sampling and paint compilation
 
@@ -11781,7 +11808,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   lint, boundaries and owned formatting pass. Empty-copy/reference work is bounded.
 - **Next:** native evaluator/session budget, both backends and authoring integration;
   shape availability remains gated and full browser/export acceptance is pending.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Add CE5 bounded shape operators
 
@@ -11794,7 +11821,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   multi-operand XOR are explicit native semantics; AE pixel parity is not claimed.
 - **Next:** paint compiler, evaluator/global work budget and native rendering;
   browser/export and full milestone gate have not run for this checkpoint.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Add CE5 cubic geometry and morph correspondence
 
@@ -11806,7 +11833,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   11 analytic geometry/morph checks. Native evaluator/renderer versions updated.
 - **Next:** operators, paint compilation and native frame-budget/render integration,
   then authoring and milestone browser/baseline/export acceptance.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Start CE5 with native shape contracts
 
@@ -11818,7 +11845,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   generated JSON schema updated. Initial diagnostic expectations/lint repairs retained.
 - **Next:** native geometry and rendering, authoring integration and full acceptance.
   Runtime shape layers remain unavailable until the native renderer is connected.
-- **Records:** [CE5 evidence](./composition-ce5-results.json).
+- **Records:** [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json).
 
 ### 2026-10-05 — Complete CE11 inspector and full local acceptance
 
@@ -11832,7 +11859,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   exports pass. Initial failures and repairs remain recorded; no baseline regeneration.
 - **PR / next:** [PR #37](https://github.com/xxibcill/still-shift/pull/37) is open and attached; create CE5's branch. Camera frusta and
   waveforms follow native CE8/CE13; runtime motion lowering remains parity-gated.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Retain inspector view visibility across motion edits
 
@@ -11845,7 +11872,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Build/lint pass. The prior full gate is stopped (143) at the superseded source.
 - **Next:** checkpoint this repair and rerun the full isolated local gate before
   publishing CE11. Existing source-ownership and explicit reset/save rules remain.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Preserve JSON source permissions on native save
 
@@ -11857,7 +11884,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** the isolated full check at `35ea938` was stopped during integration
   (exit 143) after reproducing this defect. Restart at the repaired checkpoint;
   no full-check success is claimed. Owner's running Lab remains untouched.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — CE11 inspector guidance and verification isolation
 
@@ -11870,7 +11897,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected / next:** no successful full-check claim. Snapshot Vite caches were
   shared with the primary checkout; isolate them for the next full check. Their
   involvement is unconfirmed. Preserve both failure and recheck evidence.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Repair native imports in the CE11 Vite configuration
 
@@ -11883,7 +11910,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   recheck; a sound transition timeout passes its isolated trace. Timeouts unchanged.
 - **Next:** all 25 affected integration tests pass; repeat the full local gate before
   the CE11 PR. The primary Python environment and owner changes are preserved.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Verify copied builder keys and resolved inspector motion
 
@@ -11897,7 +11924,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   MP4 downloads equal CLI bytes; screenshots and media evidence are retained.
 - **Next:** full local CE11 milestone gates, then its stacked PR before CE5.
   Native audio and camera frusta remain with CE13/CE8; route selection is bounded.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Connect native inspector edits, overlays and MP4 export
 
@@ -11913,7 +11940,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   lock inspector edits; codec-threshold and loading-race repairs are retained.
 - **Next:** final inspector/builder-copy review, full local gates, then the milestone
   PR before CE5. Camera frusta/audio remain tracked with native CE8/CE13 integration.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Add lossless native edit history and fixed-source saves
 
@@ -11926,7 +11953,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   no-op bytes, untouched fields, permissions and competing-save conflicts are checked.
 - **Next:** connect the inspector and accepted edit lifecycle; native draft export
   and desktop/phone preview/save/export acceptance remain.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Move composition preview into the shared session
 
@@ -11939,7 +11966,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   to 7, backend switching keeps the frame and source/JSON exports remain identical.
 - **Next:** native lossless document history, layer/key/graph editing, overlays and
   save/export acceptance. Fixed-input JSON source bytes still need save API support.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Start CE11 shared-session renderer support
 
@@ -11954,7 +11981,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Next:** move the composition page to this session; implement native document
   history, layers, graph editing, overlays and lossless save/export acceptance.
   Real camera-frustum/audio waveform follow-through belongs to CE8/CE13 availability.
-- **Records:** [CE11 evidence](./composition-ce11-results.json).
+- **Records:** [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
 
 ### 2026-10-05 — Complete CE10 typed authoring and CLI
 
@@ -11973,8 +12000,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   stay recorded. Owner local changes preserved; Actions remain disabled.
 - **PR / next:** [PR #36](https://github.com/xxibcill/still-shift/pull/36) is open and
   attached, stacked on CE4a. Start CE11 on its own branch; no PRs were merged.
-- **Evidence:** [CE10 results](./composition-ce10-results.json),
-  [skill trials](./composition-ce10-skill-trials.json).
+- **Evidence:** [CE10 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json),
+  [skill trials](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-skill-trials.json).
 
 ### 2026-10-05 — Preserve CE10 missing-asset watch identity
 
@@ -11986,7 +12013,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   changing the logical-directory repair for existing files.
 - **Results:** all 134 integration tests, build and changed-file lint pass.
   Complete local verification remains before the milestone PR.
-- **Records:** [CE10 evidence](./composition-ce10-results.json).
+- **Records:** [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 
 ### 2026-10-05 — Repair CE10 logical asset directories
 
@@ -12000,7 +12027,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   output. Directory-symlink regressions cover validation, export, watch and bad fonts.
 - **Results:** ten focused CLI/preview tests, build, changed-file lint and package
   boundaries pass. The full repair-checkpoint check remains; do not mark CE10 done.
-- **Records:** [CE10 evidence](./composition-ce10-results.json).
+- **Records:** [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 
 ### 2026-10-05 — Inspect the unchanged fresh CE10 skill trial
 
@@ -12011,8 +12038,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and readable heading, and frame 94 confirms the title faded before the end.
 - **Next:** the clean repair checkpoint `c44032b` is running the full local check;
   publish CE10's PR when it passes, then create the CE11 branch.
-- **Evidence:** [trial record](./composition-ce10-skill-trials.json),
-  [milestone results](./composition-ce10-results.json).
+- **Evidence:** [trial record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-skill-trials.json),
+  [milestone results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 
 ### 2026-10-05 — Restore CE10 render failure exit codes
 
@@ -12024,7 +12051,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   four focused CLI tests pass. Update the user guide for TypeScript authoring.
 - **Next:** repeat the complete local check on the repair checkpoint, inspect the
   fresh skill trial render, then publish the milestone PR before CE11.
-- **Evidence:** [CE10 results](./composition-ce10-results.json). Failed trial sources
+- **Evidence:** [CE10 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json). Failed trial sources
   stay as ignored `.ts.txt` artifacts so the repository compiler excludes them.
 
 ### 2026-10-05 — Verify CE10 skill-only authoring and repair guidance
@@ -12039,8 +12066,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Limits:** deliberate reading holds retain the default frozen-run lint findings.
   Full local checks run on the clean tracked runtime checkpoint; final guidance changes
   are verified separately. Fresh render inspection follows the browser gates.
-- **Records:** [trial evidence](./composition-ce10-skill-trials.json),
-  [CE10 evidence](./composition-ce10-results.json).
+- **Records:** [trial evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-skill-trials.json),
+  [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 
 ### 2026-10-05 — Generate CE10 authoring reference and skill
 
@@ -12053,7 +12080,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   write/check/drift regression pass. Generated checks do not overwrite stale files.
 - **Open / next:** isolated skill trial is running in a temporary directory; complete
   full local milestone gates and create the CE10 PR before starting CE11.
-- **Records:** [CE10 evidence](./composition-ce10-results.json),
+- **Records:** [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json),
   [authoring skill](../skills/compose-with-still-shift/SKILL.md).
 
 ### 2026-10-05 — Port CE10 native intent presets
@@ -12068,7 +12095,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected / repaired:** the legacy text bridge's 16 px minimum wrongly rejected
   native 12 px text; use the native size contract. Zod refined objects require safeExtend.
 - **Open / next:** generated reference/skill, isolated agent trial, full local gates/PR.
-- **Records:** [CE10 evidence](./composition-ce10-results.json).
+- **Records:** [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 
 ### 2026-10-05 — Prove CE10 builder examples and Unequal Margins parity
 
@@ -12082,7 +12109,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   to the renderer's public readPixels method. No tier was relaxed.
 - **Open / next:** story presets, generated reference/skill, isolated authoring trial,
   full local gates and milestone PR.
-- **Records:** [CE10 evidence](./composition-ce10-results.json).
+- **Records:** [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 
 ### 2026-10-05 — Deliver CE10 watch preview checkpoint
 
@@ -12094,7 +12121,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   switches backend and exports byte-identical TypeScript/JSON MP4s (8 frames / 24 fps).
 - **Open / next:** presets, generated references/skill, eight examples, Unequal Margins
   pixel/export acceptance, isolated skill trial and full milestone gates/PR.
-- **Records:** [CE10 evidence](./composition-ce10-results.json),
+- **Records:** [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json),
   [plan](./composition-engine-plan.md#ce10--typescript-builder-api-and-cli).
 
 ### 2026-10-05 — Start CE10 typed authoring API
@@ -12106,7 +12133,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Fresh-process CLI loading handles helpers/assets and portable exports; 1,491 unit
   tests and 26 CLI regressions pass. Canonical filesystem aliases fix portable paths.
 - **Results:** focused builder tests, TypeScript build, lint and package boundaries
-  are recorded in [CE10 evidence](./composition-ce10-results.json).
+  are recorded in [CE10 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 - **Open / next:** remaining source metadata and timeline error locations, presets,
   watch preview, generated reference/examples and milestone acceptance.
 - **Records:** [CE10](./composition-engine-plan.md#ce10--typescript-builder-api-and-cli).
@@ -12127,7 +12154,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** CE10 branch; 51 WebGL timing overruns remain
   CE6-P, broader CE7 stays open. Prior owner documentation changes are retained.
 - **Records:** [CE4a completion](./composition-engine-plan.md#ce4a-completion-record-2026-10-05),
-  [verification](./composition-ce4a-completion-results.json).
+  [verification](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4a-completion-results.json).
 
 ### 2026-10-05 — Complete CE12 motion linting
 
@@ -12143,8 +12170,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** owner review/merge; CE9 PR #32 is the parent. CE4a gates CE10;
   CE6-P and CE9-F1 remain deferred.
 - **Records:** [Completion](./composition-engine-plan.md#ce12-completion-record-2026-10-05),
-  [verification](./composition-ce12-verification-results.json),
-  [corpus](./composition-ce12-lint-results.json), [stillness](./composition-ce12-stillness-results.json).
+  [verification](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce12-verification-results.json),
+  [corpus](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce12-lint-results.json), [stillness](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce12-stillness-results.json).
 
 ### 2026-10-05 — CE6-P parallel optimization lane resumed
 
@@ -12167,7 +12194,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   1,534 unit and 46 runtime tests pass with static gates and all four selected browser
   groups. Both review axes found no new defects; the test import lint error is repaired.
 - **Next:** one normal push after this third finding commit; owner review/merge remain.
-- **Records:** [follow-up evidence](./pr-37-followup-fix-results.json).
+- **Records:** [follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-followup-fix-results.json).
 
 ### 2026-10-05 — PR #37 R9: Preserve neighboring Bézier motion
 
@@ -12177,7 +12204,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** 20 new scalar/vector/color/spatial/signal regressions fail before
   the fix; all 35 curve/history tests, TypeScript and inspector acceptance pass.
 - **Next:** R10 in its own commit, then final local checks and one push.
-- **Records:** [follow-up evidence](./pr-37-followup-fix-results.json).
+- **Records:** [follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-followup-fix-results.json).
 
 ### 2026-10-05 — PR #37 R8: Preserve graph-selector focus
 
@@ -12187,7 +12214,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** new focus regression fails before the fix; full inspector browser
   acceptance passes after it, including repeated selections and existing MP4 parity.
 - **Next:** R9 and R10 in separate commits, then final local checks and one push.
-- **Records:** [follow-up evidence](./pr-37-followup-fix-results.json).
+- **Records:** [follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-followup-fix-results.json).
 
 ### 2026-10-05 — PR #37 R7: Share curve sampling and speed calculation
 
@@ -12195,7 +12222,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Share uniform curve sampling and clipped finite-difference speed calculation across authored and resolved graphs while retaining each callers sampling bounds.
 - **Results:** All 15 focused curve/history tests pass, including exact authored/resolved agreement, linear boundary speeds, zero-duration ranges and the 512 sample cap. Final check:fast passes 1514 unit tests; 18 focused integration and 46 runtime tests pass; all four selected browser groups pass.
 - **Next:** One final push; owner review and merge remain.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168177).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168177).
 
 ### 2026-10-05 — PR #37 R6: Discover separated constraint-reference channels
 
@@ -12203,7 +12230,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Discover separated x/y channels through one native vector-track path, including constraintReference, with scalar lanes, resolved graphs, edits and code copies.
 - **Results:** Red: valid separated constraintReference returned no tracks. Green: all 10 key tests and inspector acceptance pass, including native reference path sampling, handle edits, code copy and history. TypeScript build passes.
 - **Next:** R7.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168168).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168168).
 
 ### 2026-10-05 — PR #37 R5: Clear stale copied code when selecting path keys
 
@@ -12211,7 +12238,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Reset copy state on every graph selection, populate native path-key snippets before the numeric-graph early return, and disable copying when the source has no tracks.
 - **Results:** Red: selecting masks[cutout].path retained transform.position code. Green: inspector acceptance passes path snippet selection and empty-source copy disabling alongside editing, watch, phone and MP4 parity checks.
 - **Next:** R6, R7.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168163).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168163).
 
 ### 2026-10-05 — PR #37 R4: Preserve the opposite side when editing a handle
 
@@ -12219,7 +12246,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Keep shared smooth settings when replacing one temporal handle so the opposite segment retains its native motion.
 - **Results:** Red: both smooth encodings changed untouched incoming values (frame 5: 2.5 to 5). Green: 13 curve/history tests pass with exact incoming/outgoing preservation, edited-side changes and undo/redo round trips.
 - **Next:** R5, R6, R7.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168155).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168155).
 
 ### 2026-10-05 — PR #37 R3: Preserve structured validation diagnostics
 
@@ -12227,7 +12254,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Retain native validation and font diagnostics through the shared passage-diagnostics error model; save and both export APIs return JSON envelopes, and the Lab displays their property paths.
 - **Results:** Red: save flattened two native range errors into one generic filename diagnostic. Green: all 7 save/API tests pass; invalid documents return the exact native diagnostics from save and both export endpoints. TypeScript build passes.
 - **Next:** R4, R5, R6, R7.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168142).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168142).
 
 ### 2026-10-05 — PR #37 R2: Restore focus after keyboard handle edits
 
@@ -12235,7 +12262,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Restore the selected SVG handle focus after accepted keyboard edits; pointer edits retain their existing behavior.
 - **Results:** Red: the repeated-keyboard browser test lost focus after its first adjustment. Green: inspector acceptance passes with consecutive horizontal and Shift vertical edits, undo, save, phone layout and native MP4 parity.
 - **Next:** R3, R4, R5, R6, R7.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168138).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168138).
 
 ### 2026-10-05 — PR #37 R1: Serialize saves across preview sessions
 
@@ -12243,7 +12270,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** Guard canonical JSON sources with the existing cross-process artifact lock across conflict checks and atomic replacement.
 - **Results:** Red: helper saves both succeeded and independent preview returned 422. Green: all 6 save tests pass, including independent previews, repeated helper races and separate Node processes.
 - **Next:** R2, R3, R4, R5, R6, R7.
-- **Records:** [Fix evidence](./pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168129).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/37#discussion_r4183168129).
 
 ### 2026-10-05 — Integrate CE12 base and verify PR #35 follow-up fixes
 
@@ -12256,7 +12283,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   native loading passes. Full browser aggregate/timing matrices were not rerun.
 - **Delivery:** all three finding commits remain separate, followed by this base
   merge and one final push; owner review/merge remains pending.
-- **Records:** [fix evidence](./pr-35-followup-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-followup-fix-results.json).
 
 ### 2026-10-05 — Initialize PR #35 native inspection after preview installation
 
@@ -12269,7 +12296,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** both new cases first reproduced surrogate layer options; browser
   interaction was corrected to open the collapsed inspector before selecting.
 - **Open / next:** integrate the CE12 base log, run final checks and push all fixes.
-- **Records:** [fix evidence](./pr-35-followup-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-followup-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/35#discussion_r4183968018).
 
 ### 2026-10-05 — Validate PR #35 native handoff subjects and boundary visibility
@@ -12284,7 +12311,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** all five new tests failed against the prior missing-subject or
   unknown-mapping behavior before implementation.
 - **Open / next:** repair initial/reinstalled native inspection, then final gates/push.
-- **Records:** [fix evidence](./pr-35-followup-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-followup-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/35#discussion_r4183968013).
 
 ### 2026-10-05 — Preserve PR #35 Lab native diagnostics end to end
@@ -12298,7 +12325,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Rejected:** the initial foreign-constructor test reproduced generic diagnostic
   fallback; approval-service capacity failures executed no setup changes.
 - **Open / next:** native handoff targets and initial inspection; one final push.
-- **Records:** [fix evidence](./pr-35-followup-fix-results.json),
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-followup-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/35#discussion_r4183968004).
 
 ### 2026-10-05 — Fix PR #35 WebGL passage context budget
@@ -12314,7 +12341,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unchanged targeted rerun; helper TypeScript inference was repaired. See evidence.
 - **Delivery:** one finding per commit; push all three together after this final
   finding commit. Owner review and merge remain pending.
-- **Records:** [fix evidence](./pr-35-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-fix-results.json).
 
 ### 2026-10-05 — Fix PR #35 native evidence text alternatives
 
@@ -12326,7 +12353,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   targeted lint and formatting pass. Initial nested test-fixture repair is recorded.
 - **Open / next:** bound WebGL passage contexts, finish local verification and
   push all three finding commits together. Owner merge remains pending.
-- **Records:** [fix evidence](./pr-35-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-fix-results.json).
 
 ### 2026-10-05 — Fix PR #35 native composition diagnostics
 
@@ -12337,7 +12364,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unit/integration checks, build, targeted lint and formatting pass.
 - **Open / next:** evidence text-state validation and bounded WebGL previews;
   commit each finding separately, then push all three together. Owner merge remains.
-- **Records:** [fix evidence](./pr-35-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-fix-results.json).
 
 ### 2026-10-05 — PR #36 re-review fix 3: recover watched invalid assets
 
@@ -12352,7 +12379,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unrelated integration/browser, depth and frozen-baseline suites were not rerun.
 - **Open / next:** Three findings fixed and verified; owner review/merge remain.
   GitHub Actions remain disabled; original checkout and local work retained.
-- **Records:** [Evidence](./pr-36-rereview-fix-results.json),
+- **Records:** [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-rereview-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183933402).
 
 ### 2026-10-05 — PR #36 re-review fix 2: attribute joined outgoing key fields
@@ -12364,7 +12391,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Existing six-field metadata and bounded root-layer coverage remain valid.
 - **Open / next:** Repair asset-schema watch recovery, then verify and push once.
   GitHub Actions remain disabled; review and merge remain owner decisions.
-- **Records:** [Evidence](./pr-36-rereview-fix-results.json),
+- **Records:** [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-rereview-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183933400).
 
 ### 2026-10-05 — PR #36 re-review fix 1: retain static state before delayed from
@@ -12377,7 +12404,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   retain a hold only when the authored static value differs from the segment start.
 - **Open / next:** Fix joined-key field attribution and invalid-asset watch recovery
   in separate commits, then run final checks and push once. Actions remain disabled.
-- **Records:** [Evidence](./pr-36-rereview-fix-results.json),
+- **Records:** [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-rereview-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183933394).
 
 ### 2026-10-05 — PR #36 fix 6: trace CommonJS program dependencies
@@ -12394,42 +12421,42 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   another local session uses 5173. Full unrelated browser/baseline suites were not rerun.
 - **Open / next:** Six findings fixed in six commits, followed by one final push.
   Owner review/merge remains pending; GitHub Actions remain disabled.
-- **Records:** [Fix evidence](./pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180673).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180673).
 
 ### 2026-10-05 — PR #36 fix 5: watch missing TypeScript import candidates
 
 - **Agent / branch:** Codex on `codex/composition-ce10`, from `afb4045`.
 - **Done:** Watch missing typescript import candidates; focused regressions fail before repair and pass afterward.
 - **Open / next:** 5/6 findings fixed; remaining repairs and final checks precede one final push. Owner review/merge remains pending.
-- **Records:** [Fix evidence](./pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180672).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180672).
 
 ### 2026-10-05 — PR #36 fix 4: resolve symbolic precomp anchors
 
 - **Agent / branch:** Codex on `codex/composition-ce10`, from `afb4045`.
 - **Done:** Resolve symbolic precomp anchors; focused regressions fail before repair and pass afterward.
 - **Open / next:** 4/6 findings fixed; remaining repairs and final checks precede one final push. Owner review/merge remains pending.
-- **Records:** [Fix evidence](./pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180668).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180668).
 
 ### 2026-10-05 — PR #36 fix 3: reject repeated auto-ID layer objects
 
 - **Agent / branch:** Codex on `codex/composition-ce10`, from `afb4045`.
 - **Done:** Reject repeated auto-id layer objects; focused regressions fail before repair and pass afterward.
 - **Open / next:** 3/6 findings fixed; remaining repairs and final checks precede one final push. Owner review/merge remains pending.
-- **Records:** [Fix evidence](./pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180666).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180666).
 
 ### 2026-10-05 — PR #36 fix 2: preserve joined animation handles
 
 - **Agent / branch:** Codex on `codex/composition-ce10`, from `afb4045`.
 - **Done:** Preserve joined animation handles; focused regressions fail before repair and pass afterward.
 - **Open / next:** 2/6 findings fixed; remaining repairs and final checks precede one final push. Owner review/merge remains pending.
-- **Records:** [Fix evidence](./pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180658).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180658).
 
 ### 2026-10-05 — PR #36 fix 1: attribute text preset failures to the correct source
 
 - **Agent / branch:** Codex on `codex/composition-ce10`, from `afb4045`.
 - **Done:** Attribute text preset failures to the correct source; focused regressions fail before repair and pass afterward.
 - **Open / next:** 1/6 findings fixed; remaining repairs and final checks precede one final push. Owner review/merge remains pending.
-- **Records:** [Fix evidence](./pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180652).
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-36-fix-results.json), [inline finding](https://github.com/xxibcill/still-shift/pull/36#discussion_r4183180652).
 
 ### 2026-10-05 — Resolve PR #34 against main
 
@@ -12446,7 +12473,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Limits / next:** full `pnpm check`, unrelated browser matrices and frozen CE0
   were not rerun. One merge push resolves PR conflicts; owner review/merge remains.
   Original working checkouts retained; GitHub Actions remains disabled.
-- **Records:** [Conflict evidence](./pr-34-conflict-resolution-results.json),
+- **Records:** [Conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-conflict-resolution-results.json),
   [PR #34](https://github.com/xxibcill/still-shift/pull/34).
 
 ### 2026-10-05 — PR #34 unavailable nested coverage and final verification
@@ -12456,7 +12483,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Results:** six coverage regressions failed before repair. Final fast checks (1,544 unit), 46 runtime, 16 CLI and native browser checks pass; corpus lint covers 176 items / 36,061 frames with zero unexpected failures. Group paint removes false state freezes in two fixtures; frozen pixels and baseline checksum are unchanged.
 - **Rejected / do not repeat:** sandboxed runtime checks cannot run `ps`; outside-sandbox reruns pass. Concurrent corpus/browser checks hit one browser startup timeout; isolated corpus rerun passes. No harness or pixel threshold changes.
 - **Open / next:** owner review/merge and the existing base-branch `docs/dev-log.md` conflict. Full `pnpm check` render/export groups were not rerun.
-- **Records:** [Additional repair evidence](./pr-34-additional-fix-results.json); [CE12 repair record](./composition-engine-plan.md#ce12-pr-34-additional-lint-repairs-2026-10-05).
+- **Records:** [Additional repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-additional-fix-results.json); [CE12 repair record](./composition-engine-plan.md#ce12-pr-34-additional-lint-repairs-2026-10-05).
 
 ### 2026-10-05 — PR #34 evaluated track motion
 
@@ -12464,7 +12491,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** timing lint compares each final evaluated property, so overridden rotation/effect keys cannot borrow unrelated motion.
 - **Results:** two regressions failed before repair with identical visible state across 90 frames; 127 focused quality/CLI tests, build and changed-file ESLint pass. A moving vector component remains counted.
 - **Open / next:** nested coverage, final checks and one final push.
-- **Records:** [Additional repair evidence](./pr-34-additional-fix-results.json).
+- **Records:** [Additional repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-additional-fix-results.json).
 
 ### 2026-10-05 — PR #34 easing weights
 
@@ -12472,7 +12499,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** each moving property contributes one easing vote, split across its distinct profiles. Redundant keys do not skew the share.
 - **Results:** two regressions failed before repair; 124 focused quality/CLI tests, build and changed-file ESLint pass. Minority key density no longer hides a genuine property majority.
 - **Open / next:** overridden tracks, nested coverage and final verification; one final push.
-- **Records:** [Additional repair evidence](./pr-34-additional-fix-results.json).
+- **Records:** [Additional repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-additional-fix-results.json).
 
 ### 2026-10-05 — PR #34 signed scale pops
 
@@ -12480,7 +12507,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** signed scale survives null-parent and precomp inheritance, so abrupt reflections produce scale-pop findings.
 - **Results:** five regressions failed before repair; 121 focused quality/CLI tests, build and changed-file ESLint pass. Rotations, declared cuts and canceled reflections stay exempt. Final review found rotated-axis cancellation; an effective linear-matrix guard and eighth scale regression correct it in the same finding commit.
 - **Open / next:** easing weights, overridden tracks, nested coverage and final verification; one final push.
-- **Records:** [Additional repair evidence](./pr-34-additional-fix-results.json).
+- **Records:** [Additional repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-additional-fix-results.json).
 
 ### 2026-10-05 — PR #34 group paint modifiers
 
@@ -12488,7 +12515,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Done:** posted five inline findings; group effects now contribute to state, timing and velocity when their descendants paint.
 - **Results:** two new regressions failed before repair; 114 focused quality/CLI tests, build, changed-file ESLint and browser quality pass. Hidden/offscreen/empty groups and collapsed surfaces remain excluded.
 - **Open / next:** four remaining finding commits, final checks and one push. The existing base-branch documentation conflict remains pending.
-- **Records:** [Additional repair evidence](./pr-34-additional-fix-results.json).
+- **Records:** [Additional repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-additional-fix-results.json).
 
 ### 2026-10-05 — PR #34 review fixes: velocity samples, join cost, Lab, framing
 
@@ -12507,7 +12534,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   the bisection bracket fails for reversed clocks.
 - **Open / next:** resolve the `docs/dev-log.md` conflict with the moved CE9 base;
   speed changes inside held (baked) motion are not measured by velocity lint.
-- **Records:** [Review evidence](./pr-34-review-fix-results.json), review on PR #34.
+- **Records:** [Review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-review-fix-results.json), review on PR #34.
 
 ### 2026-10-05 — PR #34 structured lint limits and final verification
 
@@ -12520,7 +12547,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   caught reading-time errors, other diagnostics and reference checksum unchanged.
 - **Open / next:** one final push after this third commit; owner review/merge.
   Original checkout retained; no renderer/version or baseline changes.
-- **Records:** [Follow-up evidence](./pr-34-followup-fix-results.json).
+- **Records:** [Follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-followup-fix-results.json).
 
 ### 2026-10-05 — PR #34 collapsed precomp sampling
 
@@ -12531,7 +12558,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   tests, rendered browser checks, TypeScript and ESLint pass. Invalid test interval
   corrected; hidden, clipped, nested and empty content controls pass.
 - **Open / next:** structured lint limits, final verification and one final push.
-- **Records:** [Follow-up evidence](./pr-34-followup-fix-results.json).
+- **Records:** [Follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-followup-fix-results.json).
 
 ### 2026-10-05 — PR #34 provider reading reveal
 
@@ -12541,7 +12568,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   tests, rendered browser checks, TypeScript and ESLint pass.
 - **Open / next:** collapsed precomp traversal, structured lint limits and final
   verification; one final push after all three finding commits.
-- **Records:** [Follow-up evidence](./pr-34-followup-fix-results.json).
+- **Records:** [Follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-followup-fix-results.json).
 
 ### 2026-10-05 — PR #34 clipped viewport coverage
 
@@ -12551,7 +12578,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   output/version or frozen-baseline changes.
 - **Open / next:** all five repairs and final local verification complete;
   delivery uses one final push, followed by owner review/merge.
-- **Records:** [Re-review fix evidence](./pr-34-rereview-fix-results.json).
+- **Records:** [Re-review fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-rereview-fix-results.json).
 
 ### 2026-10-05 — PR #34 one-frame scale and opacity pulses
 
@@ -12561,7 +12588,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   output/version or frozen-baseline changes.
 - **Open / next:** 1 finding repairs, final verification and one final push;
   owner review/merge remains pending.
-- **Records:** [Re-review fix evidence](./pr-34-rereview-fix-results.json).
+- **Records:** [Re-review fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-rereview-fix-results.json).
 
 ### 2026-10-05 — PR #34 contributing matte motion
 
@@ -12571,7 +12598,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   output/version or frozen-baseline changes.
 - **Open / next:** 2 finding repairs, final verification and one final push;
   owner review/merge remains pending.
-- **Records:** [Re-review fix evidence](./pr-34-rereview-fix-results.json).
+- **Records:** [Re-review fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-rereview-fix-results.json).
 
 ### 2026-10-05 — PR #34 active effect tracks
 
@@ -12581,7 +12608,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   output/version or frozen-baseline changes.
 - **Open / next:** 3 finding repairs, final verification and one final push;
   owner review/merge remains pending.
-- **Records:** [Re-review fix evidence](./pr-34-rereview-fix-results.json).
+- **Records:** [Re-review fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-rereview-fix-results.json).
 
 ### 2026-10-05 — PR #34 pixel-mode diagnostics
 
@@ -12591,7 +12618,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   output/version or frozen-baseline changes.
 - **Open / next:** 4 finding repairs, final verification and one final push;
   owner review/merge remains pending.
-- **Records:** [Re-review fix evidence](./pr-34-rereview-fix-results.json).
+- **Records:** [Re-review fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-rereview-fix-results.json).
 
 ### 2026-10-05 — PR #34 parent-driven timing and final verification
 
@@ -12605,7 +12632,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   unexpected failure. Source checksums are recorded; renderer/baselines unchanged.
 - **Open / next:** one final push delivers all three finding commits; owner review
   and merge remain pending. A sandbox Vite-temp write failure passed on retry.
-- **Records:** [Fix evidence](./pr-34-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-fix-results.json),
   [CE12 plan](./composition-engine-plan.md#ce12--motion-linting).
 
 ### 2026-10-05 — PR #34 inactive-effect motion evidence
@@ -12617,7 +12644,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   build, changed-file ESLint and the CE12 browser group now pass, including rendered
   static content with disabled animated effects.
 - **Open / next:** parent-driven timing is the final finding; verify then push once.
-- **Records:** [Fix evidence](./pr-34-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-fix-results.json),
   [CE12 plan](./composition-engine-plan.md#ce12--motion-linting).
 
 ### 2026-10-05 — PR #34 structured policy diagnostics
@@ -12629,7 +12656,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   and changed-file ESLint pass on Node 22.23.1 / pnpm 10.29.3.
 - **Open / next:** fix inactive-effect motion and parent-driven timing, one finding
   per commit, then verify and push once. Original local work retained.
-- **Records:** [Fix evidence](./pr-34-fix-results.json),
+- **Records:** [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-fix-results.json),
   [CE12 plan](./composition-engine-plan.md#ce12--motion-linting).
 
 ### 2026-10-05 — PR #33 master limiter, browser check and owner decisions
@@ -12868,7 +12895,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   editable-package binding restored to the primary checkout after verification.
 - **Delivery:** second finding commit, then push both fixes together to PR #33.
   GitHub Actions remain prohibited; owner review/merge remains pending.
-- **Records:** [fix evidence and inline comments](./pr-33-followup-fix-results.json).
+- **Records:** [fix evidence and inline comments](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-33-followup-fix-results.json).
 
 ### 2026-10-05 — PR #33 ducking hold fix
 
@@ -12879,7 +12906,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   all 22 soundtrack lifecycle tests pass after repair. Browser/listening not run.
 - **Next:** fix stem case collisions in the second finding commit, verify locally,
   then push both commits together. GitHub Actions remain prohibited.
-- **Records:** [fix evidence](./pr-33-followup-fix-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-33-followup-fix-results.json).
 
 ### 2026-10-05 — Resolve PR #33 against merged CE9
 
@@ -12892,7 +12919,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   All 48 branch entry titles retained; Actions disabled. Browser/baseline groups
   were not rerun. Formatting and whitespace checks pass.
 - **Delivery / next:** merge pushed to PR #33; owner review/merge pending.
-- **Records:** [conflict-resolution evidence](./pr-33-conflict-resolution-results.json).
+- **Records:** [conflict-resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-33-conflict-resolution-results.json).
 
 ### 2026-10-05 — Preserve PR #33 exact backend sample counts
 
@@ -12908,7 +12935,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   together after the final checks. No Actions, source-media changes or GUI checks.
 - **Open / limits:** owner review/merge pending; full browser/baseline matrix and
   creative listening/AV QA not rerun. Earlier completion records remain historical.
-- **Records:** [review/fix evidence](./pr-33-review-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-33-review-fix-results.json).
 
 ### 2026-10-05 — Coordinate PR #33 preview publication
 
@@ -12923,7 +12950,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   TypeScript build and focused lint pass.
 - **Open / next:** repair backend duration rounding, run final local checks and
   push the three finding commits together. No browser checks or Actions.
-- **Records:** [review/fix evidence](./pr-33-review-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-33-review-fix-results.json).
 
 ### 2026-10-05 — Bound PR #33 saved project bytes
 
@@ -12935,7 +12962,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   pass after it, including reload, undo/redo, relocation, cancellation and PCM checks.
 - **Open / next:** fix concurrent preview pruning and backend duration rounding,
   then run the final local gate and push the three finding commits together.
-- **Records:** [review/fix evidence](./pr-33-review-fix-results.json).
+- **Records:** [review/fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-33-review-fix-results.json).
 
 ### 2026-10-05 — PR #33 review: SFX edit transactions, decode reuse, Lab pruning
 
@@ -13022,7 +13049,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   period and report a clear error above the 512,001-point bound.
 - **Delivery:** four finding commits and one final push to PR #32. Owner
   review/merge remains pending; deferred performance/runtime work stays deferred.
-- **Records:** [Second follow-up evidence](./pr-32-second-followup-fix-results.json).
+- **Records:** [Second follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-second-followup-fix-results.json).
 
 ### 2026-10-05 — Fix PR #32 periodic reference dependencies
 
@@ -13036,7 +13063,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   cover periodic windows, temporal readers and required-axis conflicts.
 - **Open / next:** combined correctness checks, the separate-axis roving finding
   commit and one final push after all four commits.
-- **Records:** [Second follow-up evidence](./pr-32-second-followup-fix-results.json).
+- **Records:** [Second follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-second-followup-fix-results.json).
 
 ### 2026-10-05 — Fix PR #32 normalized AST bounds
 
@@ -13048,7 +13075,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   for 40/250 terms revalidates and evaluates correctly. Independent review passes.
 - **Open / next:** periodic reference writers and separate-axis roving, combined
   local correctness gates and one final push after all four finding commits.
-- **Records:** [evidence](./pr-32-second-followup-fix-results.json),
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-second-followup-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/32#discussion_r4181734013).
 
 ### 2026-10-05 — Fix PR #32 timed primitive-blur history
@@ -13060,7 +13087,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   including forward/reversed covering-window cases that must still bake exactly.
 - **Open / next:** normalized AST bounds, periodic references and separate-axis
   roving; combined local correctness checks, then one final push after four commits.
-- **Records:** [evidence](./pr-32-second-followup-fix-results.json),
+- **Records:** [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-second-followup-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/32#discussion_r4181734002).
 
 ### 2026-10-05 — Fix PR #32 nested echo bake clocks
@@ -13077,7 +13104,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   collecting overridden group blur also over-rejected. Regressions cover each.
 - **Delivery / next:** two finding commits, one final push to PR #32, then owner
   review/merge. Full test pipeline and strict hardware matrices were not run.
-- **Records:** [follow-up fix evidence](./pr-32-followup-fix-results.json),
+- **Records:** [follow-up fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-followup-fix-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/32#discussion_r4181138611).
 
 ### 2026-10-05 — Fix PR #32 implicit anchor/reference dependencies
@@ -13091,7 +13118,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   failed the existing schema and was corrected to two keys before rerunning.
 - **Open / next:** nested echo bake parity, then combined browser/runtime/baseline
   correctness checks and one final push. CE6-P and CE9-F1 remain deferred.
-- **Records:** [follow-up fix evidence](./pr-32-followup-fix-results.json),
+- **Records:** [follow-up fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-followup-fix-results.json),
   [inline review](https://github.com/xxibcill/still-shift/pull/32#pullrequestreview-5410494179).
 
 ### 2026-10-04 — Fix the remaining PR #32 printer finding
@@ -13106,8 +13133,8 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   parity pass; no baselines regenerated or performance experiments performed.
 - **Delivery:** one finding per commit; one final push follows the completed fix.
   Owner review/merge remains pending; CE6-P and CE9-F1 remain deferred.
-- **Records:** [printer fix evidence](./pr-32-printer-fix-results.json),
-  [re-review evidence](./pr-32-rereview-results.json),
+- **Records:** [printer fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-printer-fix-results.json),
+  [re-review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-rereview-results.json),
   [inline finding](https://github.com/xxibcill/still-shift/pull/32#discussion_r4174572779).
 
 ### 2026-10-04 — Fix PR #32 auto-orient bake parity
@@ -13125,7 +13152,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   `e693334`; all are delivered together by the authorized final push to PR #32.
   Main `5a6705c` is integrated. Full runtime/integration and hardware checks
   were not rerun; CE6-P and CE9-F1 remain deferred.
-- **Records:** [fix evidence](./pr-32-fix-results.json), [review](./pr-32-review-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-fix-results.json), [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-review-results.json).
 
 ### 2026-10-04 — Fix PR #32 distance dimensions
 
@@ -13136,7 +13163,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   expression evaluator suites pass afterward (112 tests).
 - **Open / next:** auto-orient bake parity remains; final checks and one push
   follow the third finding commit. No interim push.
-- **Records:** [fix evidence](./pr-32-fix-results.json), [review](./pr-32-review-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-fix-results.json), [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-review-results.json).
 
 ### 2026-10-04 — Fix PR #32 lazy conditional
 
@@ -13147,7 +13174,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   Both branch directions skip invalid reads; selected invalid reads still fail.
 - **Open / next:** distance dimensions and auto-orient bake parity remain; final
   verification and push follow the third fix. No interim push.
-- **Records:** [fix evidence](./pr-32-fix-results.json), [review](./pr-32-review-results.json).
+- **Records:** [fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-fix-results.json), [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-review-results.json).
 
 ### 2026-10-04 — Integrate main before PR #32 review fixes
 
@@ -13158,7 +13185,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   source changes in this integration slice. Local review checks remain recorded.
 - **Open / next:** fix each finding in its own commit and push once at the end.
   CE6-P and CE9-F1 remain deferred; Actions disabled.
-- **Records:** [review evidence](./pr-32-review-results.json),
+- **Records:** [review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-review-results.json),
   [inline review](https://github.com/xxibcill/still-shift/pull/32#pullrequestreview-5402128438).
 
 ### 2026-10-04 — Resolve PR #32 merge conflicts
@@ -13173,7 +13200,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** GitHub confirms `MERGEABLE` / `CLEAN`; review/merge remains separate.
   Full runtime/integration and strict WebGL family matrices were not rerun.
   Local audit `205f413` remains separate; CE6-P stays deferred; Actions disabled.
-- **Records:** [resolution evidence](./pr-32-conflict-resolution-results.json),
+- **Records:** [resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-conflict-resolution-results.json),
   [PR #32](https://github.com/xxibcill/still-shift/pull/32).
 
 ### 2026-10-04 — CE9 closeout and local commits
@@ -13194,7 +13221,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   opening a PR; CE9-F1 remains a reasoned follow-up. CE12 is ready next. Strict
   0.36 WebGL family audits remain separate CE6 work; CE6-P timing is deferred.
 - **Records:** [CE9 completion record](./composition-engine-plan.md#ce9--expressions-and-motion-behaviours),
-  [verification results](./composition-ce9-verification-results.json).
+  [verification results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce9-verification-results.json).
 
 ### 2026-10-04 — Resolve PR #31 against main
 
@@ -13208,7 +13235,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** publish the merge to PR #31. Full family matrices, hardware
   and frozen CE0 checks were not rerun; CE6-P remains deferred. Local audit
   commit `205f413` remains separate.
-- **Records:** [conflict-resolution evidence](./pr-31-conflict-resolution-results.json),
+- **Records:** [conflict-resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-31-conflict-resolution-results.json),
   [PR #31](https://github.com/xxibcill/still-shift/pull/31).
 
 ### 2026-10-04 — Verify CE16 under the owner’s one-time browser exception
@@ -13330,7 +13357,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** PR #31 awaits the 0.36 full family correctness evidence;
   deferred performance targets are not claimed passing.
 - **Records:** [CE6-P](./composition-engine-plan.md#ce6-p--deferred-webgl-performance-acceptance),
-  [performance evidence](./composition-ce6-performance-results.json),
+  [performance evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json),
   [PR #31](https://github.com/xxibcill/still-shift/pull/31),
   [merged CE4b PR #30](https://github.com/xxibcill/still-shift/pull/30).
 
@@ -13418,7 +13445,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   surfaces, canvas upload variants; the earlier readback scratch-buffer reuse
   (rejected before this branch).
 - **Records:** [CE6 slice 1](./composition-engine-plan.md#ce6-performance-slice-1-exact-effect-work-2026-10-03),
-  [evidence](./composition-ce6-performance-results.json).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json).
 
 ### 2026-10-02 – 2026-10-03 — CE4b verification and composition performance (backfilled)
 
@@ -13443,7 +13470,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open:** current enhanced producer/installed/final gates and whole reviews.
   Native review package underway in isolation; no original identities relabelled.
   Repeat success does not establish original first-pass or savings targets.
-- **Records:** [Terminal lifecycle and complete audits](./mechanism-shorts-ms3-first-ten-portable-lifecycle-results.json).
+- **Records:** [Terminal lifecycle and complete audits](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-portable-lifecycle-results.json).
 
 ### 2026-10-15 — Relocated first-ten lifecycle and isolated review repairs
 
@@ -13458,7 +13485,7 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   passes and018c2540 is committed/pushed. Source integration waits for frozen lifecycle terminal.
 - **Open:** current full gates/installed handoff/whole reviews; accepted0/10,
   tokens null. No new spend, publish, merge or Actions.
-- **Records:** [Portable lifecycle and partial audits](./mechanism-shorts-ms3-first-ten-portable-lifecycle-results.json).
+- **Records:** [Portable lifecycle and partial audits](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-portable-lifecycle-results.json).
 
 ### 2026-10-15 — Preserve current run failure and restore exact dependencies
 
@@ -13473,4 +13500,4 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
 - **Open / next:** qualified native coverage source repair in isolated branch,
   bounded9-row retry; full report/resume/handoff/receiving/installed/software gates,
   real intersection/mount/physical-label fault proof and whole reviews.
-- **Records:** [current lifecycle/failure](./mechanism-shorts-ms3-current-first-ten-lifecycle-results.json).
+- **Records:** [current lifecycle/failure](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-lifecycle-results.json).

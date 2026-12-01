@@ -65,8 +65,8 @@ weight envelope; end states and backward evaluation pass the focused pose tests.
 
 The schema is available through `episode schema --kind text-weight-treatments`
 and [the generated JSON schema](./schemas/mechanism/text-weight-treatments.schema.json).
-[Slice45 evidence](./mechanism-shorts-ms2-text-weight-results.json) records the
-initial API checks. [Slice46 native rendering evidence](./mechanism-shorts-ms2-text-weight-render-results.json)
+[Slice45 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-results.json) records the
+initial API checks. [Slice46 native rendering evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-render-results.json)
 now verifies both production WebGL2 and Canvas2D using native text layers and exact
 MS1 Noto/Plex bytes. Run `pnpm test:browser:mechanism-text-weight` for the retained
 historical/current/explicit corpus.

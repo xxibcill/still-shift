@@ -6,7 +6,7 @@
 
 This audit starts the owner-requested MS0 → MS1 → MS1N → MS2 → MS3 sequence.
 The [production plan](./mechanism-shorts-production-plan.md) owns the acceptance
-matrix; the [MS0 results](./mechanism-shorts-ms0-results.json) bind this audit to
+matrix; the [MS0 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json) bind this audit to
 source, input, toolchain and verification identities. Inventory records contain
 hashes and metadata; original customer media stays outside Git.
 

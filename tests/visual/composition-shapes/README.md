@@ -19,7 +19,7 @@ On 2026-10-06, PR #38's smooth zig-zag repair updated only the reference sheet's
 zig-zag cell (cell 13), its frame hashes and three sampled PNGs. Forward/reverse
 comparisons reproduced every previous corner-mode hash and confined all corrected
 pixel changes to that cell. Fixture sources, animation/core hashes and PNGs, and
-frozen CE0 baselines stayed unchanged. See [repair evidence](../../../docs/pr-38-fix-results.json).
+frozen CE0 baselines stayed unchanged. See [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-38-fix-results.json).
 
 ![Reference sheet](./reference-sheet-24.png)
 
