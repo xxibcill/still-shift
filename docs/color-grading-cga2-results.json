@@ -906,9 +906,31 @@
       "The temporal guards measure sampled frames, and the automatic neutral estimate depends on usable source pixels. An outlier can reduce adaptive strength throughout the clip.",
       "Cut-dense or high-resolution sources can exceed the existing media or composition budgets."
     ],
+    "reviewFollowUp": {
+      "date": "2026-12-01",
+      "review": "https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6123709336",
+      "originalHead": "81652794f762e35d62530b08b3f2afc186302a41",
+      "verifiedSource": "15a9d40c01c96e0057153f0883944203b675f5ea",
+      "codeCommits": {
+        "legacyLookAlignment": "bd933c1d",
+        "fallbackDecisions": "ad3ddd49",
+        "sharedStageOrder": "15a9d40c"
+      },
+      "verification": {
+        "checkFast": "Passed 5,099 unit tests in 488 files and the schema, boundary, formatting, lint, build, and declaration checks.",
+        "checkRuntime": "Passed the pinned toolchain check, 376 runtime tests in 63 files, 433 integration tests in 67 files, 14 Python tests, and the browser smoke checks. The integration total includes all 53 color and CLI tests.",
+        "cga2Browser": "All 10 CGA2 fixtures matched exact pixel predictions on Canvas and WebGL2.",
+        "logs": "/private/tmp/still-shift-pr88-fix.nqzefn/logs"
+      },
+      "retainedRuns": [
+        "The original PR verification deferred the full runtime tier. The review follow-up ran it against the repaired source.",
+        "The flat-proxy look-fit fixture initially failed alignment. The zero-strength fixture initially reported exposure and contrast as applied. Both passed with their fixes.",
+        "The first fast run stopped during lint while the legacy detector's optional threshold and minimum-length arguments were being restored. The full rerun passed on the verified source."
+      ]
+    },
     "notRun": [
       "Owner visual review (A6)",
-      "Full runtime, render-matrix and release tiers"
+      "Full render-matrix and release tiers"
     ]
   }
 }

@@ -75,8 +75,11 @@ still hold before relying on them.
   `comp auto-color --engine grade --per-shot true` writes held per-shot grades
   with safeguards for cut mismatch and neutral drift. Both render backends
   matched the two-shot prediction exactly. Single-shot A5 matched
-  A4's composition and pixels exactly. A6 remains the default switch and
-  owner visual review.
+  A4's composition and pixels exactly. The review fixes preserve legacy
+  look alignment, report skipped corrections at zero strength, and share
+  the solver's effect order. Fast checks, the full runtime tier, and CGA2
+  browser parity passed on `15a9d40c`. A6 remains the default switch and owner
+  visual review.
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
   - **ET6b:** the opt-in `editorial-title` lint profile (`--profile editorial-title` or a saved `readingPolicy.profile`). D-read reading motion (≤ 1 letter-height/s, ≤ 2 of travel, one direction). Treated-edge contrast credits outlines, halos, shadows and hollow outlines; text layers stacked above are left out. Size split: small text keeps 4.5:1, display text (≥ 24 px at 360 px) is measured at the median edge. All 16 ET7a candidates pass with no waivers; proof T1–T3 holds now count as reading time; default lint byte-identical to `main`.
@@ -178,6 +181,17 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Address the PR #88 review
+
+- Posted four [inline findings](https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6123709336).
+- `bd933c1d` restored legacy look alignment and detector options, `ad3ddd49`
+  corrected fallback decisions, and `15a9d40c` shared adaptive stage order.
+- Fast checks passed 5,099 unit tests. Full runtime passed 376 runtime, 433
+  integration, and 14 Python tests plus browser smoke. All 10 CGA2 fixtures
+  matched the predictions exactly on both backends.
+- The initial failing regressions and the interrupted fast run are recorded
+  with the passing reruns. [CGA2 results](./color-grading-cga2-results.json).
 
 ### 2026-12-01 — Open the CGA2 A5 pull request
 
