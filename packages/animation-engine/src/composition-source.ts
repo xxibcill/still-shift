@@ -67,6 +67,8 @@ export type CompositionSource = {
   nativeAppearanceCodeIdentity?: NativeAppearanceCodeIdentity;
   nativeAppearanceCodeSha256?: string;
   mediaSourcePaths?: CompositionMediaPreparation["sourceAssetPaths"];
+  /** CG8: video assets whose source carries alpha (direct-path eligibility). */
+  mediaAlphaSources?: CompositionMediaPreparation["alphaSources"];
   sourcePath: string;
   sourceChecksum: string;
 };
@@ -160,6 +162,9 @@ export async function readCompositionSource(
       ...(media
         ? {
             preparedMedia: media.preparedMedia,
+            ...(media.alphaSources.length
+              ? { mediaAlphaSources: media.alphaSources }
+              : {}),
           }
         : {}),
       ...(audio ? { preparedAudio: audio.preparedAudio } : {}),

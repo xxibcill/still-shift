@@ -132,11 +132,17 @@ export function outputPrecision(
   composition: Composition,
   format: ExportRequest["format"],
   transport: ExportRequest["transport"],
+  /** Video assets whose source carries alpha (`mediaAlphaSources`). */
+  alphaSources: readonly string[] = [],
 ): { directOutput: boolean; warning?: CompositionDiagnostic } {
   if (format === undefined) return { directOutput: false };
   const profile = compositionOutputProfile(format);
   if (profile.bitDepth <= 8) return { directOutput: false };
-  const eligibility = directOutputEligibility(composition);
+  const eligibility = directOutputEligibility(
+    composition,
+    {},
+    new Set(alphaSources),
+  );
   const reason = !eligibility.eligible
     ? `${eligibility.reason}${eligibility.frame === undefined ? "" : ` (frame ${eligibility.frame})`}`
     : transport !== undefined && transport !== "raw_rgba"
@@ -303,6 +309,7 @@ export async function renderComposition(request: {
       loaded.composition,
       request.format,
       request.transport,
+      loaded.mediaAlphaSources,
     );
     const nativeObservation = await createNativeObservationRequestVersions(
       loaded,

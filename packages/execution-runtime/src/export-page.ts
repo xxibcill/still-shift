@@ -397,7 +397,17 @@ function directCapture(
           rgba.length * 2,
           () => new Uint16Array(rgba.length),
         );
-        for (let i = 0; i < rgba.length; i++) samples[i] = rgba[i]! * 257;
+        for (let i = 0; i < rgba.length; i++) {
+          // Node refuses sources that carry alpha; a transparent pixel here
+          // would be exported opaque, so fail rather than drop it.
+          if ((i & 3) === 3 && rgba[i] !== 255) {
+            releaseRenderPixels(samples);
+            throw Error(
+              "Direct high-bit capture found a transparent source pixel; the direct path cannot carry alpha",
+            );
+          }
+          samples[i] = rgba[i]! * 257;
+        }
         return samples;
       } finally {
         releaseRenderPixels(rgba);

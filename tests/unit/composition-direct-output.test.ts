@@ -17,6 +17,7 @@ import {
   createCompositionOutputConversion,
 } from "../../packages/execution-runtime/src/composition-output.ts";
 import { outputPrecision } from "../../packages/animation-engine/src/composition-render.ts";
+import { compositionPixelFormatHasAlpha } from "../../packages/animation-engine/src/composition-media-probe.ts";
 import {
   floatGradeBytes,
   floatGradeOp,
@@ -162,6 +163,49 @@ describe("direct output eligibility", () => {
       if (result.eligible) return;
       expect(result.reason).toMatch(reason);
     });
+
+  it("refuses a legacy source that carries alpha, but not a scene source", () => {
+    const legacy = clip();
+    const id = legacy.assets.find((a) => a.type === "video")!.id;
+    const refused = directOutputEligibility(legacy, {}, new Set([id]));
+    expect(refused.eligible).toBe(false);
+    if (refused.eligible) return;
+    expect(refused.reason).toBe(`source "${id}" carries alpha`);
+    expect(refused.frame).toBe(0);
+    // A color-managed clip decodes opaque planes on both paths.
+    const managed = clip((d) => {
+      d.colorManagement = {};
+    });
+    expect(directOutputEligibility(managed, {}, new Set([id])).eligible).toBe(
+      true,
+    );
+  });
+
+  it("knows which FFmpeg pixel formats carry alpha", () => {
+    for (const format of [
+      "yuva444p10le",
+      "yuva420p",
+      "gbrap12le",
+      "rgba",
+      "rgba64le",
+      "bgra",
+      "argb",
+      "ya8",
+      "ayuv64le",
+      "pal8",
+    ])
+      expect(compositionPixelFormatHasAlpha(format), format).toBe(true);
+    for (const format of [
+      "yuv420p",
+      "yuv422p10le",
+      "yuv444p12le",
+      "gbrp10le",
+      "rgb24",
+      "rgb48le",
+      "gray",
+    ])
+      expect(compositionPixelFormatHasAlpha(format), format).toBe(false);
+  });
 });
 
 describe("16-bit source stage output", () => {
@@ -288,6 +332,12 @@ describe("comp-output-precision", () => {
       outputPrecision(scaled, "png16", undefined).warning!.message,
     ).toMatch(
       /does not apply: layer "clip" is moved, scaled or rotated \(frame 0\)/,
+    );
+    const id = eligible.assets.find((a) => a.type === "video")!.id;
+    const alpha = outputPrecision(eligible, "prores4444", undefined, [id]);
+    expect(alpha.directOutput).toBe(false);
+    expect(alpha.warning!.message).toMatch(
+      new RegExp(`does not apply: source "${id}" carries alpha \\(frame 0\\)`),
     );
   });
 });

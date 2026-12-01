@@ -77,6 +77,7 @@ function singleDraw(
 function frameStage(
   comp: Composition,
   ops: readonly RenderOp[],
+  alphaSources: ReadonlySet<string>,
 ): DirectFrame | string {
   const single = singleDraw(ops);
   if (typeof single === "string") return single;
@@ -111,6 +112,10 @@ function frameStage(
   if (remaining.length)
     return `layer "${draw.layer}" has effect "${remaining[0]!.effect}", which is not a pointwise grade`;
   const scene = media.scene;
+  // A legacy decode keeps the source's alpha, which the 16-bit stage (always
+  // opaque) would drop; a scene stage decodes opaque planes on both paths.
+  if (!scene && alphaSources.has(asset.id))
+    return `source "${asset.id}" carries alpha`;
   const stage: SourceStage = scene
     ? { ...scene, effects: [...scene.effects, ...taken] }
     : legacyStage(asset.color, taken);
@@ -136,6 +141,8 @@ export function directOutputEligibility(
   comp: Composition,
   /** Graph options; the export page passes its prepared LUTs. */
   options: RenderGraphOptions = {},
+  /** Video assets whose source carries alpha (probed when media is prepared). */
+  alphaSources: ReadonlySet<string> = new Set(),
 ): DirectOutputEligibility {
   const visual = comp.layers.filter((layer) => layer.type !== "audio");
   if (visual.length !== 1)
@@ -161,7 +168,7 @@ export function directOutputEligibility(
         ? "the frame is spatial"
         : graph.root.colorSpace === "linear-srgb"
           ? "the composition blends in linear light"
-          : frameStage(comp, graph.root.ops);
+          : frameStage(comp, graph.root.ops, alphaSources);
     } catch (error) {
       result = `the frame could not be analysed (${error instanceof Error ? error.message : String(error)})`;
     }

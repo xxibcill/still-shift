@@ -194,7 +194,8 @@ grade runs after the draw always use the colorimetric exit.
 A high-bit profile (`hevc10`, `prores422hq`, `prores4444`, `png16`) gets real
 16-bit pixels only on the direct path: one opaque video layer drawn at
 identity over the whole frame, its source the composition's size, one source
-frame per output frame, and only pointwise `grade.*` effects, exported with
+frame per output frame, only pointwise `grade.*` effects and (without
+`colorManagement`) no alpha in the source, exported with
 `--transport raw_rgba` or no `--transport`. Its frames come from the float64
 source stage, rounded once at 16 bits. Every other high-bit export carries the
 8-bit composite and warns `comp-output-precision` with the reason. Extra

@@ -149,7 +149,10 @@ effect is a pointwise `grade.*` effect that the source stage takes (in a
 legacy composition: the leading pointwise run, computed by the float64
 reference from the 8-bit decode). Time remapping and frame blending are
 allowed only if the same frame sampler picks one source frame per output
-frame.
+frame. A legacy source whose probed pixel format carries alpha
+(`yuva*`, `gbrap*`, `rgba*`, …) is not eligible: the legacy decode keeps
+its alpha, and the 16-bit stage is opaque (review of PR #92, 2026-12-02).
+Color-managed sources decode to opaque planes on both paths.
 
 **Path.** For an eligible composition and a profile above 8 bits, frames are
 computed by the same float64 source stage and quantized once to **16 bits**
