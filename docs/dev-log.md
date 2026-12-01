@@ -191,7 +191,12 @@ still hold before relying on them.
   a neutral in every shot, and the cut guard accepted neutralizing a colored
   patch. Per-shot sampling stops before decoding past the larger of
   `--frames` and 96 samples; many false cuts previously decoded nearly every
-  frame at full resolution.
+  frame at full resolution. Held tracks group operators by effect type as well
+  as curve point counts, so two types on one stage never share a track.
+- **Results:** on Node 22.23.1, `check:fast` passed 5,102 unit tests in 488
+  files and the two color integration files passed 53 tests. The new
+  track-type test failed on the unfixed code. Browser parity and the full
+  runtime tier were not rerun; fixture compositions are unchanged.
 
 ### 2026-12-01 — Address the PR #88 review
 

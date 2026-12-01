@@ -195,6 +195,49 @@ it("keeps each curve topology exact and clears an absent curve at the cut", () =
   }
 });
 
+it("keeps operators of different types on separate tracks", () => {
+  // Same stage and parameter names, different scales (kelvin vs ±100).
+  const corrections: ColorCorrectionEffect[][] = [
+    [
+      {
+        id: "auto-white-balance",
+        effect: "grade.white-balance",
+        params: { temperature: 5200, tint: 4 },
+      },
+    ],
+    [
+      {
+        id: "auto-white-balance",
+        effect: "color.white-balance",
+        params: { temperature: 20, tint: -6 },
+      },
+    ],
+  ];
+  const effects = temporalColorTracks(
+    [
+      [0, 3],
+      [3, 6],
+    ],
+    corrections.map(solution),
+  );
+  expect(effects.map(({ id, effect }) => [id, effect])).toEqual([
+    ["auto-white-balance-1", "grade.white-balance"],
+    ["auto-white-balance-2", "color.white-balance"],
+  ]);
+  const video = { id: "clip", type: "video", asset: "clip", effects } as const;
+  const sample = Uint8Array.of(170, 120, 90, 255);
+  for (const frame of [0, 2, 3, 5]) {
+    const evaluated = sampleEffects(
+      video,
+      frame,
+      24,
+    ) as ColorCorrectionEffect[];
+    expect(applyColorEffects(evaluated, sample)).toEqual(
+      applyColorEffects(corrections[Math.floor(frame / 3)]!, sample),
+    );
+  }
+});
+
 describe("per-shot sampling", () => {
   const shots = (count: number, length: number) =>
     Array.from(

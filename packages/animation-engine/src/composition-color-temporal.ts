@@ -323,12 +323,14 @@ function parameterTrack(starts: readonly number[], values: readonly Param[]) {
   return keys.length === 1 ? keys[0]!.value : { keys };
 }
 
+/** Operators share a held track only with the same type and curve point counts. */
 function topology(effect: ColorCorrectionEffect): string {
-  return JSON.stringify(
+  return JSON.stringify([
+    effect.effect,
     Object.entries(effect.params)
       .filter(([, value]) => Array.isArray(value))
       .map(([name, value]) => [name, (value as number[][]).length]),
-  );
+  ]);
 }
 
 type ShotEffectGroup = {
@@ -336,8 +338,9 @@ type ShotEffectGroup = {
   byShot: Map<number, ColorCorrectionEffect>;
 };
 
-/** Different curve point counts use separate tracks with identity values
- * elsewhere, preserving the exact active spline and its editable points.
+/** Different operator types or curve point counts use separate tracks with
+ * identity values elsewhere, preserving the exact active spline and its
+ * editable points.
  * Missing scalar operators use registry defaults. A neutral skin key leaves
  * the following segment unkeyed.
  */
