@@ -245,9 +245,9 @@ still hold before relying on them.
 - **Results:** `check:fast` passed 5,102 tests in 488 files on Node 22.23.1.
   The first run failed at Prettier because the agent had moved
   `benchmarks/g0/` aside during that run to compare `corpus:check`. The rerun
-  had the files in place. `corpus:check` fails with or without the G0 files,
-  because `benchmarks/corpus-manifest.json` has never been frozen; that check
-  is not part of `check:fast`.
+  had the files in place. That comparison could not differ: `corpus:check`
+  reads only `benchmarks/corpus-manifest.json`, which has never been frozen,
+  so its failure is unrelated to the G0 files. It is not part of `check:fast`.
 - **Not done:** the primary checkout is unchanged and still on the stale
   branch. Switching it to `main` waits for the owner.
 
