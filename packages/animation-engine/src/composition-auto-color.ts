@@ -77,7 +77,7 @@ import {
 
 import {
   colorLumaProxies,
-  detectColorShots,
+  detectAdaptiveColorShots,
 } from "./composition-color-shots.ts";
 import {
   groupColorShotFrames,
@@ -661,14 +661,14 @@ export async function compareClipAudio(
 }
 
 async function findColorShots(clip: ColorClip, signal?: AbortSignal) {
-  const proxies = await colorLumaProxies(clip, signal);
+  const proxies = await colorLumaProxies(clip, signal, "per-shot");
   if (proxies.length !== clip.probe.frameCount)
     passageError(
       "comp-auto-color-per-shot",
       `Expected ${clip.probe.frameCount} source frames for cut detection, decoded ${proxies.length}`,
       { path: "per-shot" },
     );
-  return detectColorShots(proxies);
+  return detectAdaptiveColorShots(proxies);
 }
 
 function predictColorFrames(

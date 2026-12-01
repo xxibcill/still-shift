@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { sampleEffects } from "../../packages/renderer-core/src/composition/evaluate/effects.ts";
-import { detectColorShots } from "../../packages/animation-engine/src/composition-color-shots.ts";
+import {
+  detectAdaptiveColorShots,
+  detectColorShots,
+} from "../../packages/animation-engine/src/composition-color-shots.ts";
 import { measureColorFrames } from "../../packages/animation-engine/src/composition-color-measure.ts";
 import {
   solveTemporalColor,
@@ -32,13 +35,28 @@ const cdl = (params: Record<string, number>): ColorCorrectionEffect => ({
   params,
 });
 
-describe("per-shot color safeguards", () => {
-  it("does not invent hard cuts between identical flat luma proxies", () => {
-    expect(
-      detectColorShots(Array.from({ length: 12 }, () => new Float64Array(8))),
-    ).toEqual([[0, 12]]);
+describe("color shot detection", () => {
+  it("honors the look-fit detector's custom threshold and minimum length", () => {
+    const first = Float64Array.of(1, 0);
+    const second = Float64Array.of(0, 1);
+    const proxies = [first, first, second];
+    expect(detectColorShots(proxies, 0.9, 2)).toEqual([
+      [0, 2],
+      [2, 3],
+    ]);
+    expect(detectColorShots(proxies, 0, 2)).toEqual([[0, 3]]);
   });
 
+  it("does not invent hard cuts between identical flat luma proxies", () => {
+    expect(
+      detectAdaptiveColorShots(
+        Array.from({ length: 12 }, () => new Float64Array(8)),
+      ),
+    ).toEqual([[0, 12]]);
+  });
+});
+
+describe("per-shot color safeguards", () => {
   it("reduces strength when one correction adds a luma jump at a cut", () => {
     const color = solveTemporalColor(
       [[gray(0, 80), gray(1, 80)], [gray(2, 80)]],

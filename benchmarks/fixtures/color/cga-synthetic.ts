@@ -284,9 +284,16 @@ export function cgaDegrade(
 export async function writeCgaClip(
   path: string,
   frames: readonly Uint8Array[],
-  options: { audio?: boolean; frameRate?: string } = {},
+  options: {
+    audio?: boolean;
+    frameRate?: string;
+    size?: readonly [width: number, height: number];
+  } = {},
 ) {
-  const { width, height } = CGA_SYNTHETIC;
+  const [width, height] = options.size ?? [
+    CGA_SYNTHETIC.width,
+    CGA_SYNTHETIC.height,
+  ];
   const fps = options.frameRate ?? String(CGA_SYNTHETIC.fps);
   const raw = `${path}.rgba`;
   await writeFile(
