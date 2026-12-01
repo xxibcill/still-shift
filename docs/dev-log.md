@@ -223,54 +223,26 @@ still hold before relying on them.
 
 ## Entries
 
-### 2026-12-01 — Start CG8: ACES 2.0 output transform and the direct high-bit path
+### 2026-12-01 — CG8: ACES 2.0 output transform and the direct high-bit path
 
 - **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from `main`
-  `dfbb69d1`), worktree `.claude/worktrees/color-grading-cg8`.
-- **Scope:** CG8 (output transforms and high-bit delivery). Owner decisions:
-  "Direct path" (real high-bit pixels only for single-clip grading
-  compositions; others warn; float compositor deferred) and ACES 2.0 tone
-  mapping. Recorded in the [CG8 decisions](./color-grading-cg8-decisions.md).
-- **Done:** `98c89ec1` ACES 2.0 SDR 100-nit Rec.709 and RGC 1.3 ported in
-  float64 from OpenColorIO v2.4.2 (BSD-3-Clause), with OpenColorIO vectors
-  (`pnpm color:cg8-vectors`); `bdaf5f6b` `colorManagement.outputTransform`
-  and `gamutCompression`, applied at the source stage of scene-referred video
-  only; `4c21aa6b` direct-path eligibility from every frame's render graph,
-  16-bit stage output, and the `comp-output-precision` warning on every
-  high-bit export; `6ddf32d3` appearance closure regenerated.
-- **Results:** port vs OpenColorIO on 346 samples: encoded sRGB within
-  1.37e-5 (0.014 of a 10-bit code), XYZ within 1.9e-5, RGC within 7.9e-7
-  relative. S-Log3 through ACEScct: 18% grey renders 68 (clip 96), 90% white
-  193 (clip 255). Absent fields leave CG7 stages and cache keys unchanged.
-  The pinned Chromium has float16 2D canvases (probe only).
-- **Finding:** 10-bit export only adds levels where the source has them (log,
-  PQ, HLG, 10-bit). 8-bit Flow clips gain nothing visible from it.
-- **Rejected / do not repeat:** asserting that 16-bit output re-rounded to 8
-  bits equals the 8-bit render: double rounding moves values near a code
-  boundary by one. The guard compares the 8-bit stage output instead.
-- **Failed runs:** the first `check:fast` ran under Node 24.16.0 and failed
-  on the stale appearance closure; rerun under 22.23.1 after regenerating:
-  pass, 491 files / 5,133 tests.
-- **Direct path wired (same session):** `comp render` takes it for eligible
-  high-bit exports (raw transport); the page captures 16-bit frames from the
-  source stage and the worker passes `rgba64le` to the encoder. New group
-  `pnpm test:browser:color-grading-cg8` on the S-Log3 ramp: prores422hq 82
-  luma levels vs 69 and mean error vs png16 0.28 vs 0.75 10-bit codes;
-  hevc10 1.13 vs 1.27 (x265 loss dominates); png16 within the bound;
-  legacy png16 = png8 × 257 exactly. Tags match pixels.
-- **Preview `--view` (2026-12-02):** `comp preview --view clip |
-aces-2.0-sdr-100nit-rec709 | none` overrides the output transform on
-  scene-referred video in the preview only (`none` shows working values).
-  `comp render` rejects it; the export path never sets it. Live preview of
-  the S-Log3 ramp: `clip` reaches 255 at 75%, ACES 2.0 218, `none` 162.
-- **check:runtime (2026-12-02, Node 22.23.1, `a8a98079`):** runtime 376,
-  depth 14, browser smoke pass. Integration first failed 39/436 on the
-  fresh worktree's environment (no local soundtrack runtime; cold `.venv`
-  depth timeouts); with the main checkout's runtime linked into the ignored
-  path, a full rerun passed 436/436. Run group by group, not one pass.
-- **Open / next:** the PR. Visual acceptance on real log footage needs
-  authorized footage (plan decision 7).
-  [Results](./color-grading-cg8-results.json).
+  `dfbb69d1`). Owner decisions: "Direct path" (real high-bit pixels only for
+  single-clip grading compositions; float compositor deferred) and ACES 2.0.
+- **Done:** ACES 2.0 SDR Rec.709 + RGC 1.3 ported from OpenColorIO v2.4.2
+  (`98c89ec1`); `colorManagement.outputTransform` / `gamutCompression` on
+  scene-referred video (`bdaf5f6b`); per-frame eligibility and
+  `comp-output-precision` (`4c21aa6b`); direct 16-bit export (`e232d962`);
+  preview `--view` (`a8a98079`).
+- **Results:** port within 1.37e-5 of OpenColorIO (346 samples); prores422hq
+  82 luma levels vs 69 on the 8-bit path; legacy png16 = png8 × 257. Absent
+  fields leave CG7 stages and cache keys unchanged. Full numbers in the
+  [results](./color-grading-cg8-results.json).
+- **Do not repeat:** asserting 16-bit output re-rounded to 8 bits equals the
+  8-bit render (double rounding moves boundary values by one code).
+- **Failed runs:** `check:fast` under Node 24 (stale appearance closure);
+  integration 39/436 on a fresh worktree without the soundtrack runtime. Both
+  rerun to pass; details in the results.
+- **Open:** visual acceptance on real log footage needs authorized footage.
 
 ### 2026-12-01 — Review and fix PR #91
 
