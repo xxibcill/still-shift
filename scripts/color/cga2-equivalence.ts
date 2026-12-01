@@ -8,7 +8,9 @@
  *     [--output dist/cga2] [--baseline <earlier equivalence.json>]
  *
  * For every clip: the adaptive correction (auto) and, with --look, the look
- * at the default 60% (look). Both engines solve the same sampled frames
+ * at the default 60% (look). The look is a look-1 file or a look-2 file that
+ * solver 1 can apply (one encoded `grade.rgb-mixer`; others are refused with
+ * `comp-look-engine`), read as `look apply` reads it. Both engines solve the same sampled frames
  * (12 per clip, the media path's pixels); their exact Canvas predictions are
  * compared at full resolution against the bound stated in A0; a row outside
  * the bound also records diagnostics of its cause. Writes <output>/equivalence.json. Software measurements only.
@@ -24,17 +26,19 @@ import {
   engineEffects,
   colorLookApplyEffects,
   colorLookEffect,
+  colorLookLegacyParams,
   colorSampleOrdinals,
   colorSolverFrames,
   measureColorFrames,
+  loadColorLook,
   openColorClip,
-  parseColorLook,
+  parseAnyColorLook,
   readColorFrames,
   solverEquivalence,
   type ColorCorrectionEffect,
   type ColorDifference,
   type ColorFrameSet,
-  type ColorLook,
+  type LoadedColorLook,
 } from "@still-shift/animation-engine";
 import {
   CGA_FLAT_COMBINED,
@@ -89,13 +93,19 @@ const rows: Row[] = [];
 function compare(
   clip: string,
   frames: ColorFrameSet,
-  look: ColorLook | undefined,
+  loaded: LoadedColorLook | undefined,
 ) {
+  const look = loaded?.look;
   const solve = colorSolverFrames(
     frames.frames.map((frame) => ({ ...frame, width: frames.width })),
   );
   const prefix: ColorCorrectionEffect[] = look
-    ? [colorLookEffect(look, AUTO_COLOR_LOOK_STRENGTH)]
+    ? [
+        colorLookEffect(
+          { params: colorLookLegacyParams(look) },
+          AUTO_COLOR_LOOK_STRENGTH,
+        ),
+      ]
     : [];
   const modes: [Row["mode"], boolean][] = look
     ? [
@@ -105,8 +115,8 @@ function compare(
     : [["auto", true]];
   for (const [mode, adaptive] of modes) {
     // The grade engine applies the look as `look apply` and `auto-color` do.
-    const gradePrefix = look
-      ? colorLookApplyEffects(look, AUTO_COLOR_LOOK_STRENGTH, {
+    const gradePrefix = loaded
+      ? colorLookApplyEffects(loaded, AUTO_COLOR_LOOK_STRENGTH, {
           closed: adaptive,
         })
       : [];
@@ -198,9 +208,15 @@ for (const [name, changes] of synthetic) {
   );
 }
 
-const look = args.get("look")
-  ? parseColorLook(JSON.parse(await readFile(args.get("look")!, "utf8")))
+const lookPath = args.get("look");
+const look = lookPath
+  ? await loadColorLook(
+      parseAnyColorLook(JSON.parse(await readFile(lookPath, "utf8"))),
+      lookPath,
+    )
   : undefined;
+// Solver 1 must be able to apply it: refuse other looks before measuring.
+if (look) colorLookLegacyParams(look.look);
 const folder = args.get("clips");
 if (folder)
   for (const name of (await readdir(folder))
