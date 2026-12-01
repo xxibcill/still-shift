@@ -1,4 +1,7 @@
 import { allocateRenderMetadata } from "../../renderer-core/src/managed-metadata.ts";
+import { directOutputEligibility } from "../../renderer-core/src/composition/render/direct-output.ts";
+import { sourceStagePixels } from "../../renderer-core/src/composition/render/float-grade.ts";
+import { compositionMediaFrameId } from "@still-shift/scene-contract";
 import {
   NATIVE3D_OBSERVATION_LIMITS,
   type NativeObservedSampleV3,
@@ -6,7 +9,10 @@ import {
 import { uploadNativeObservationPacketVersions } from "./native-observation-upload.ts";
 import { assertCompositionEffectVersions } from "@still-shift/renderer-core";
 import {
+  allocateRenderPixels,
   createRenderCanvas,
+  readRenderImageData,
+  releaseRenderPixels,
   type ManagedMemory,
   createCompositionPreview,
   createCompositionPreviewAsync,
@@ -76,6 +82,12 @@ export type BrowserFrameWork = {
 export type BrowserCompositionOutput = {
   preserveAlpha: boolean;
   canonicalCapture: boolean;
+  /**
+   * CG8: capture each frame from the float64 source stage at 16 bits
+   * (rgba64le, raw transport) instead of the 8-bit canvas. Node decided the
+   * composition is eligible; the page re-decides and refuses a mismatch.
+   */
+  direct?: true;
   work?: BrowserFrameWork;
   nativeObservation?: {
     exportId: string;
@@ -316,9 +328,11 @@ const exportComposition = async (
     gl,
     transport,
     `${renderer} ${preview.rendererVersion}`,
-    output?.canonicalCapture && transport === "raw_rgba"
-      ? () => Promise.resolve(preview.readPixels().buffer as ArrayBuffer)
-      : undefined,
+    output?.direct
+      ? directCapture(scene, resources, transport)
+      : output?.canonicalCapture && transport === "raw_rgba"
+        ? () => Promise.resolve(preview.readPixels().buffer as ArrayBuffer)
+        : undefined,
     output?.work,
     output?.nativeObservation,
   );
@@ -341,6 +355,78 @@ const exportComposition = async (
   return result;
 };
 
+/**
+ * CG8 direct high-bit capture: the frame's decoded source (resident after the
+ * normal render prepared it) through the float64 source stage, rounded once
+ * to 16 bits, as little-endian RGBA64. Eligibility is re-decided here from
+ * the same graph code, with the page's prepared LUTs.
+ */
+function directCapture(
+  scene: CompositionScene,
+  resources: Awaited<ReturnType<typeof loadCompositionResources>>,
+  transport: FrameTransport,
+) {
+  if (transport !== "raw_rgba")
+    throw Error("Direct high-bit capture requires raw_rgba transport");
+  if (new Uint8Array(new Uint16Array([1]).buffer)[0] !== 1)
+    throw Error("Direct high-bit capture requires a little-endian host");
+  const comp = scene.composition;
+  const direct = directOutputEligibility(
+    comp,
+    resources.luts ? { luts: resources.luts } : {},
+  );
+  if (!direct.eligible)
+    throw Error(
+      `Direct high-bit output was requested but the page finds it ineligible: ${direct.reason}`,
+    );
+  const { width, height } = comp;
+  let scratch: CanvasRenderingContext2D | undefined;
+  const legacySamples = (source: CanvasImageSource) => {
+    if (!scratch) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      scratch = canvas.getContext("2d", { willReadFrequently: true })!;
+    }
+    scratch.clearRect(0, 0, width, height);
+    scratch.drawImage(source, 0, 0);
+    const rgba = readRenderImageData(scratch, 0, 0, width, height).data;
+    try {
+      const samples = new Uint16Array(rgba.length);
+      for (let i = 0; i < rgba.length; i++) samples[i] = rgba[i]! * 257;
+      return samples;
+    } finally {
+      releaseRenderPixels(rgba);
+    }
+  };
+  return async (frame: number): Promise<ArrayBuffer> => {
+    const target = direct.frames[frame];
+    if (!target) throw Error(`Direct high-bit frame ${frame} is missing`);
+    const id = compositionMediaFrameId(target.asset, target.sourceFrame);
+    const scene16 = resources.sceneFrames?.get(id);
+    const samples =
+      target.stage.working === "legacy-srgb"
+        ? (() => {
+            const image = resources.images.get(id);
+            if (!image)
+              throw Error(`Direct high-bit frame ${id} is not resident`);
+            return legacySamples(image);
+          })()
+        : scene16?.samples;
+    if (!samples) throw Error(`Direct high-bit frame ${id} is not resident`);
+    const size = width * height * 8;
+    const bytes = allocateRenderPixels(size, () => new Uint8Array(size));
+    sourceStagePixels(
+      samples,
+      width,
+      height,
+      target.stage,
+      new Uint16Array(bytes.buffer, bytes.byteOffset, width * height * 4),
+    );
+    return bytes.buffer as ArrayBuffer;
+  };
+}
+
 const renderFrames = async (
   frameCount: number,
   renderFrame: (
@@ -354,7 +440,7 @@ const renderFrames = async (
   gl: WebGL2RenderingContext | null,
   transport: FrameTransport,
   gpuRenderer: string,
-  capture?: () => Promise<ArrayBuffer | Blob>,
+  capture?: (frame: number) => Promise<ArrayBuffer | Blob>,
   work?: BrowserFrameWork,
   nativeObservation?: BrowserCompositionOutput["nativeObservation"],
 ): Promise<BrowserExportResult> => {
@@ -437,7 +523,7 @@ const renderFrames = async (
           );
         }
         const frameBytes = await (capture
-          ? capture()
+          ? capture(frameIndex)
           : captureFrame(canvas, gl, transport));
         timings.push(performance.now() - frameStart);
         const uploadStart = performance.now();

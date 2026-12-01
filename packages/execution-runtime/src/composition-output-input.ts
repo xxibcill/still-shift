@@ -15,10 +15,15 @@ export class CompositionOutputInput extends Transform {
 
   private readonly expectedBytes: number;
 
-  constructor(profile: CompositionOutputProfile, expectedBytes: number) {
+  constructor(
+    profile: CompositionOutputProfile,
+    expectedBytes: number,
+    /** CG8: frames are already rgba64le from the direct high-bit path. */
+    direct = false,
+  ) {
     super({ readableHighWaterMark: 65536, writableHighWaterMark: 65536 });
     this.expectedBytes = expectedBytes;
-    this.conversion = createCompositionOutputConversion(profile);
+    this.conversion = createCompositionOutputConversion(profile, direct);
   }
 
   override _transform(
@@ -68,10 +73,14 @@ export function compositionOutputInput(
   frameCount: number,
   encoderInput: Writable,
   signal?: AbortSignal,
+  direct = false,
 ) {
+  if (direct && transport !== "raw_rgba")
+    throw Error("Direct high-bit frames require raw_rgba transport");
   const converter = new CompositionOutputInput(
     profile,
     frameBytes * frameCount,
+    direct,
   );
   const decoder =
     transport === "png_pipe"

@@ -171,11 +171,32 @@ precision, as today, with the warning `comp-output-precision` naming the
 first reason and frame (for example `layer "clip" is moved, scaled or
 rotated (frame 0)`). Output bytes are unchanged.
 
-**Status (2026-12-01).** Eligibility (`directOutputEligibility`, from the
-render graph of every frame) and the stage's 16-bit output are built and
-tested; the encoder wiring is not. Until it lands, every high-bit export
-warns, and an eligible composition's warning says it qualifies but the path
-is not wired yet.
+**Wiring (2026-12-01).** `comp render` takes the direct path for an
+eligible composition on a high-bit profile when `--transport` is omitted or
+`raw_rgba` (it forces raw transport, since PNG transport carries 8-bit
+frames). The page re-decides eligibility with its prepared LUTs and refuses a
+mismatch. It still renders each frame normally, which keeps media residency,
+statistics and memory accounting unchanged. It then captures from the
+resident decoded frame through the 16-bit stage and uploads `rgba64le`. The
+worker expects 8 bytes per pixel and passes them to the encoder unchanged
+(its high-bit input was already `rgba64le`). The scene manifest's
+`outputProfile` and the export metrics record `direct: true` /
+`directOutput: true`.
+
+**Measured on real exports** (S-Log3 10-bit ramp, ACEScct, ACES 2.0, one
+grade; Canvas and WebGL2 identical, since the stage runs on the CPU for
+both; `research/color-grading-cg8/browser-results.json`):
+
+| Export                             | Direct                    | 8-bit path            |
+| ---------------------------------- | ------------------------- | --------------------- |
+| png16 vs png8, worst               | 0.001938 (bound 0.001968) | —                     |
+| png16 distinct green levels        | 97                        | 69 (png8)             |
+| prores422hq luma levels            | 82                        | 69                    |
+| prores422hq vs png16, 10-bit codes | mean 0.28, worst 0.61     | mean 0.75, worst 2.53 |
+| hevc10 vs png16, 10-bit codes      | mean 1.13, worst 6.34     | mean 1.27, worst 6.98 |
+
+x265 at CRF 18 dominates hevc10's error, so its luma level count (329 against 328) proves nothing; the check compares mean error instead. Legacy clip
+without effects: png16 equals png8 × 257 exactly.
 
 ## 5. Preview view transform
 

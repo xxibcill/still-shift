@@ -72,10 +72,10 @@ still hold before relying on them.
 
 - **CG8 in progress (2026-12-01):** on `codex/color-grading-cg8` from
   `main` `dfbb69d1`, not pushed. ACES 2.0 output transform, RGC 1.3, the
-  composition fields and direct-path eligibility are committed and unit
-  tested; the encoder wiring, decoded-pixel tag checks, `--view` and the
-  runtime tier remain. Every high-bit export now warns
-  `comp-output-precision`. [Decisions](./color-grading-cg8-decisions.md),
+  composition fields and the direct high-bit path (eligible single clips
+  export real 16-bit pixels) are committed and tested; other high-bit
+  exports warn `comp-output-precision`. Remaining: preview `--view`,
+  `check:runtime`, PR. [Decisions](./color-grading-cg8-decisions.md),
   [results](./color-grading-cg8-results.json).
 
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
@@ -223,7 +223,7 @@ still hold before relying on them.
 
 ## Entries
 
-### 2026-12-01 — Start CG8: ACES 2.0 output transform and direct-path groundwork
+### 2026-12-01 — Start CG8: ACES 2.0 output transform and the direct high-bit path
 
 - **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from `main`
   `dfbb69d1`), worktree `.claude/worktrees/color-grading-cg8`.
@@ -251,10 +251,15 @@ still hold before relying on them.
 - **Failed runs:** the first `check:fast` ran under Node 24.16.0 and failed
   on the stale appearance closure; rerun under 22.23.1 after regenerating:
   pass, 491 files / 5,133 tests.
-- **Open / next:** wire the direct path into the export worker (rgba64le to
-  the encoder), decoded-pixel tag checks per profile, the preview `--view`
-  transform, `check:runtime`, then the PR. Not run yet: runtime and browser
-  groups. [Results](./color-grading-cg8-results.json).
+- **Direct path wired (same session):** `comp render` takes it for eligible
+  high-bit exports (raw transport); the page captures 16-bit frames from the
+  source stage and the worker passes `rgba64le` to the encoder. New group
+  `pnpm test:browser:color-grading-cg8` on the S-Log3 ramp: prores422hq 82
+  luma levels vs 69 and mean error vs png16 0.28 vs 0.75 10-bit codes;
+  hevc10 1.13 vs 1.27 (x265 loss dominates); png16 within the bound;
+  legacy png16 = png8 × 257 exactly. Tags match pixels.
+- **Open / next:** the preview `--view` transform, `check:runtime`, then the
+  PR. [Results](./color-grading-cg8-results.json).
 
 ### 2026-12-01 — Review and fix PR #91
 

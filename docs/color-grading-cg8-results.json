@@ -46,6 +46,10 @@
     {
       "commit": "6ddf32d3",
       "what": "Native appearance closure regenerated for the new modules (as in CG4–CG7)."
+    },
+    {
+      "commit": "(this slice)",
+      "what": "Direct path wired: comp render chooses it for eligible high-bit exports over raw transport; the page captures 16-bit frames from the source stage; the worker passes rgba64le to the encoder; manifest and metrics record it. CG8 browser group (pnpm test:browser:color-grading-cg8)."
     }
   ],
   "checks": {
@@ -92,7 +96,52 @@
     },
     "cg7StageUnchanged": "Stages without the new fields, or with clip/none, have exactly the CG7 keys (working, encoding, effects); unit test.",
     "directEligibility": "Accepts one identity full-frame clip with pointwise grades (legacy and managed); refuses a second visual layer, scale, move, partial opacity, a neighbourhood effect and frame blending, naming the first reason and frame.",
-    "sixteenBitStage": "16-bit output within 0.5/255 + 0.5/65535 of the same stage's 8-bit output on a 10-bit S-Log3 ramp, with more distinct levels; legacy 8-bit stage output equals the float run's CPU reference."
+    "sixteenBitStage": "16-bit output within 0.5/255 + 0.5/65535 of the same stage's 8-bit output on a 10-bit S-Log3 ramp, with more distinct levels; legacy 8-bit stage output equals the float run's CPU reference.",
+    "directExports": {
+      "fixture": "CG0 sony-slog3-10bit ramp (1024x16), ACEScct, ACES 2.0 output, one grade.primary; Canvas and WebGL2 identical",
+      "png16VsPng8Worst": 0.001938,
+      "png16Bound": 0.001968,
+      "png16GreenLevels": {
+        "direct": 97,
+        "png8": 69
+      },
+      "prores422hq": {
+        "lumaLevels": {
+          "direct": 82,
+          "eightBitPath": 69
+        },
+        "vsPng16In10BitCodes": {
+          "direct": {
+            "mean": 0.283,
+            "worst": 0.609
+          },
+          "eightBitPath": {
+            "mean": 0.75,
+            "worst": 2.529
+          }
+        }
+      },
+      "hevc10": {
+        "lumaLevels": {
+          "direct": 329,
+          "eightBitPath": 328
+        },
+        "vsPng16In10BitCodes": {
+          "direct": {
+            "mean": 1.129,
+            "worst": 6.338
+          },
+          "eightBitPath": {
+            "mean": 1.272,
+            "worst": 6.978
+          }
+        },
+        "note": "x265 CRF 18 loss dominates; level count not meaningful, mean error compared instead"
+      },
+      "tags": "hevc10 yuv420p10le tv bt709/bt709/bt709; prores422hq yuv422p10le bt709/bt709/bt709 with no range tag (limited by definition; the output validator already accepts it)",
+      "legacyNoEffects": "png16 equals png8 x 257 exactly on both backends",
+      "result": "pass"
+    }
   },
   "failedRunsAndReruns": [
     {
@@ -112,6 +161,18 @@
       "result": "1 fail",
       "cause": "Test fixture used an RGBA array for a solid layer's color; the schema takes a color string.",
       "action": "Fixed the fixture."
+    },
+    {
+      "run": "pnpm test:browser:color-grading-cg8 (first)",
+      "result": "fail",
+      "cause": "Test expected color_range tv on prores422hq; FFmpeg does not tag ProRes range (limited by definition), as composition-output-artifacts already allows.",
+      "action": "Expect the range tag on hevc10 only."
+    },
+    {
+      "run": "pnpm test:browser:color-grading-cg8 (second)",
+      "result": "pass, but a weak check",
+      "cause": "hevc10 luma level count 329 vs 328: x265 loss creates levels, so the count proves nothing.",
+      "action": "Compare mean error against png16 (direct 1.13 vs 1.27 10-bit codes) and keep level counts for prores and png16 only."
     }
   ],
   "verification": {
@@ -122,19 +183,28 @@
       "testFiles": 491,
       "tests": 5133,
       "note": "Second run; the first (Node 24.16.0) failed as recorded in failedRunsAndReruns."
+    },
+    "browserGroups": {
+      "node": "22.23.1",
+      "result": "pass",
+      "groups": {
+        "color-grading-cg8": "pass",
+        "composition-output": "pass (28 exports)",
+        "composition-colour-accuracy": "pass",
+        "color-grading-cg7": "pass",
+        "color-grading-cg7-memory": "pass"
+      },
+      "note": "Run after wiring the direct path; check:runtime (all groups) not run yet."
     }
   },
   "notRun": [
-    "Encoder wiring of the direct path (comp render still captures RGBA8 for every profile).",
-    "Decoded-pixel checks of export tags on every profile, and the 10-bit ramp level count through a real export.",
+    "Decoded-pixel tag checks on prores4444 (alpha) and png16 tags beyond the ramp; png8/h264/vp9alpha are unchanged 8-bit paths.",
     "Preview view transform (--view).",
     "Runtime and browser groups (check:runtime), including the CG7 browser groups, after the source-stage change.",
     "Performance of ACES 2.0 in the source stage on the 4K fixture."
   ],
   "next": [
-    "Wire the direct path into the export worker: compute eligible frames with the 16-bit stage and feed rgba64le to the encoder; equality guard on both backends.",
-    "Decoded-pixel tag checks per profile and the 10-bit ramp level count.",
     "Preview-only --view transform; export hashes unchanged with and without it.",
-    "check:runtime, then the PR."
+    "check:runtime (full runtime and browser tiers), then the PR."
   ]
 }

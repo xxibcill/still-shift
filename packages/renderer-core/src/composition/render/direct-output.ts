@@ -24,6 +24,7 @@ import {
   type DrawOp,
   type ImageContent,
   type RenderEffect,
+  type RenderGraphOptions,
   type RenderOp,
   type SceneStage,
 } from "./graph.ts";
@@ -137,6 +138,8 @@ function legacyStage(
  */
 export function directOutputEligibility(
   comp: Composition,
+  /** Graph options; the export page passes its prepared LUTs. */
+  options: RenderGraphOptions = {},
 ): DirectOutputEligibility {
   const visual = comp.layers.filter((layer) => layer.type !== "audio");
   if (visual.length !== 1)
@@ -153,7 +156,11 @@ export function directOutputEligibility(
   for (let frame = 0; frame < comp.frameCount; frame++) {
     let result: DirectFrame | string;
     try {
-      const graph = buildRenderGraph(comp, evaluateComp(comp, frame));
+      const graph = buildRenderGraph(
+        comp,
+        evaluateComp(comp, frame, options),
+        options,
+      );
       result = graph.spatial
         ? "the frame is spatial"
         : graph.root.colorSpace === "linear-srgb"

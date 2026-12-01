@@ -219,16 +219,22 @@ export function validateCompositionOutput(
 /**
  * Prepare straight RGBA8 for the encoder: sRGB samples pass unchanged (D-colour,
  * "Match players"); 16-bit profiles expand each byte exactly (x 257).
+ * CG8 `direct`: the capture is already rgba64le from the 16-bit source stage
+ * and passes unchanged (high-bit profiles only).
  */
 export function createCompositionOutputConversion(
   profile: CompositionOutputProfile,
+  direct = false,
 ) {
   const highPrecision = profile.bitDepth > 8;
+  if (direct && !highPrecision)
+    throw Error("Direct high-bit frames need a high-bit output profile");
   return {
     pixelFormat: highPrecision ? ("rgba64le" as const) : ("rgba" as const),
     convert(pixels: Uint8Array): Uint8Array {
       if (pixels.length % 4)
         throw Error("Composition capture must contain complete RGBA pixels");
+      if (direct) return pixels.slice();
       if (!highPrecision) return pixels.slice();
       const output = new Uint8Array(pixels.length * 2);
       for (let offset = 0; offset < pixels.length; offset++) {

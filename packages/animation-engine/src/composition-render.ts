@@ -121,27 +121,36 @@ export type CompositionRenderResult = {
 };
 
 /**
- * CG8: a high-bit delivery profile receives the 8-bit composite unless the
- * direct high-bit path applies (docs/color-grading-cg8-decisions.md § 4).
- * The direct path is not wired to the encoder yet, so every high-bit export
- * warns; the message says whether the composition would qualify.
+ * CG8: how a high-bit delivery profile gets its pixels. An eligible
+ * composition (one full-frame clip with pointwise grades) over raw transport
+ * takes the direct path: 16-bit frames from the float64 source stage. Any
+ * other high-bit export carries the 8-bit composite and warns
+ * `comp-output-precision` with the reason
+ * (docs/color-grading-cg8-decisions.md § 4).
  */
-export function outputPrecisionWarning(
+export function outputPrecision(
   composition: Composition,
   format: ExportRequest["format"],
-): CompositionDiagnostic | undefined {
-  if (format === undefined) return undefined;
+  transport: ExportRequest["transport"],
+): { direct: boolean; warning?: CompositionDiagnostic } {
+  if (format === undefined) return { direct: false };
   const profile = compositionOutputProfile(format);
-  if (profile.bitDepth <= 8) return undefined;
-  const direct = directOutputEligibility(composition);
-  const why = direct.eligible
-    ? "the composition qualifies for the direct high-bit path, which is not wired to the encoder yet"
-    : `the direct high-bit path does not apply: ${direct.reason}${direct.frame === undefined ? "" : ` (frame ${direct.frame})`}`;
+  if (profile.bitDepth <= 8) return { direct: false };
+  const eligibility = directOutputEligibility(composition);
+  const reason = !eligibility.eligible
+    ? `${eligibility.reason}${eligibility.frame === undefined ? "" : ` (frame ${eligibility.frame})`}`
+    : transport !== undefined && transport !== "raw_rgba"
+      ? `--transport ${transport} carries 8-bit frames; use raw_rgba or omit it`
+      : undefined;
+  if (reason === undefined) return { direct: true };
   return {
-    code: "comp-output-precision",
-    severity: "warning",
-    message: `${format} is a ${profile.bitDepth}-bit profile but this export carries 8-bit precision; ${why}`,
-    path: "format",
+    direct: false,
+    warning: {
+      code: "comp-output-precision",
+      severity: "warning",
+      message: `${format} is a ${profile.bitDepth}-bit profile but this export carries 8-bit precision; the direct high-bit path does not apply: ${reason}`,
+      path: "format",
+    },
   };
 }
 
@@ -290,9 +299,10 @@ export async function renderComposition(request: {
         `A grade.key matte view is for preview and comp grade key, not export: set view to 0 at ${views.join(", ")}`,
       );
     const { width, height } = loaded.scene.canvas;
-    const precision = outputPrecisionWarning(
+    const precision = outputPrecision(
       loaded.composition,
       request.format,
+      request.transport,
     );
     const nativeObservation = await createNativeObservationRequestVersions(
       loaded,
@@ -353,6 +363,7 @@ export async function renderComposition(request: {
               outputProfile: {
                 version: COMPOSITION_OUTPUT_VERSION,
                 format: request.format,
+                ...(precision.direct ? { direct: true } : {}),
               },
             }
           : {}),
@@ -382,7 +393,10 @@ export async function renderComposition(request: {
         : {}),
       outputPath,
       sceneManifestContents: manifestBytes,
-      transport: request.transport ?? "png_pipe",
+      transport: precision.direct
+        ? "raw_rgba"
+        : (request.transport ?? "png_pipe"),
+      ...(precision.direct ? { directOutput: true as const } : {}),
       ...(request.workers === undefined ? {} : { workers: request.workers }),
       ...(request.cacheStatic === undefined
         ? {}
@@ -441,8 +455,8 @@ export async function renderComposition(request: {
           durationMs: loaded.scene.timeline.durationMs,
           outputPath,
           sceneManifestPath,
-          warnings: precision
-            ? [...loaded.warnings, precision]
+          warnings: precision.warning
+            ? [...loaded.warnings, precision.warning]
             : loaded.warnings,
           systemFontLayers: loaded.systemFontLayers,
           ...(reportsFontCoverage(loaded)

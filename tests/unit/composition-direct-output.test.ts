@@ -12,7 +12,11 @@ import {
   type CompositionAsset,
 } from "@still-shift/scene-contract";
 import { directOutputEligibility } from "../../packages/renderer-core/src/composition/render/direct-output.ts";
-import { outputPrecisionWarning } from "../../packages/animation-engine/src/composition-render.ts";
+import {
+  compositionOutputProfile,
+  createCompositionOutputConversion,
+} from "../../packages/execution-runtime/src/composition-output.ts";
+import { outputPrecision } from "../../packages/animation-engine/src/composition-render.ts";
 import {
   floatGradeBytes,
   floatGradeOp,
@@ -249,29 +253,61 @@ describe("comp-output-precision", () => {
     ];
   });
   it("is silent for 8-bit profiles and legacy MP4", () => {
-    expect(outputPrecisionWarning(eligible, undefined)).toBeUndefined();
-    expect(outputPrecisionWarning(eligible, "h264")).toBeUndefined();
-    expect(outputPrecisionWarning(eligible, "png8")).toBeUndefined();
+    for (const format of [undefined, "h264", "png8"] as const)
+      expect(outputPrecision(eligible, format, undefined)).toEqual({
+        direct: false,
+      });
   });
-  it("warns on every high-bit profile and says why", () => {
+  it("takes the direct path for an eligible clip on every high-bit profile", () => {
     for (const format of [
       "hevc10",
       "prores422hq",
       "prores4444",
       "png16",
     ] as const) {
-      const warning = outputPrecisionWarning(eligible, format)!;
-      expect(warning.code).toBe("comp-output-precision");
-      expect(warning.severity).toBe("warning");
-      expect(warning.message).toMatch(/carries 8-bit precision/);
-      expect(warning.message).toMatch(/qualifies for the direct high-bit path/);
+      expect(outputPrecision(eligible, format, undefined)).toEqual({
+        direct: true,
+      });
+      expect(outputPrecision(eligible, format, "raw_rgba")).toEqual({
+        direct: true,
+      });
     }
+  });
+  it("warns with the reason otherwise", () => {
+    const png = outputPrecision(eligible, "hevc10", "png_pipe");
+    expect(png.direct).toBe(false);
+    expect(png.warning!.code).toBe("comp-output-precision");
+    expect(png.warning!.message).toMatch(
+      /carries 8-bit precision.*--transport png_pipe/,
+    );
     const scaled = clip((d) => {
       d.layers = d.layers.filter((l: { type: string }) => l.type === "video");
       d.layers[0].transform = { position: [80, 40], scale: [50, 50] };
     });
-    expect(outputPrecisionWarning(scaled, "hevc10")!.message).toMatch(
+    expect(
+      outputPrecision(scaled, "png16", undefined).warning!.message,
+    ).toMatch(
       /does not apply: layer "clip" is moved, scaled or rotated \(frame 0\)/,
     );
+  });
+});
+
+describe("direct frames into the encoder", () => {
+  it("pass rgba64le through unchanged on high-bit profiles only", () => {
+    const frame = new Uint8Array([1, 2, 3, 4, 250, 251, 252, 253]);
+    const direct = createCompositionOutputConversion(
+      compositionOutputProfile("hevc10"),
+      true,
+    );
+    expect(direct.pixelFormat).toBe("rgba64le");
+    expect([...direct.convert(frame)]).toEqual([...frame]);
+    // The 8-bit capture path still widens each byte × 257.
+    const widened = createCompositionOutputConversion(
+      compositionOutputProfile("hevc10"),
+    ).convert(new Uint8Array([1, 2, 3, 4]));
+    expect([...widened]).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
+    expect(() =>
+      createCompositionOutputConversion(compositionOutputProfile("h264"), true),
+    ).toThrow(/high-bit output profile/);
   });
 });
