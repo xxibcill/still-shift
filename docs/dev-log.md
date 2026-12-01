@@ -80,8 +80,9 @@ still hold before relying on them.
   the solver's effect order. Fast checks, the full runtime tier, and CGA2
   browser parity passed on `15a9d40c`. The second review's fixes reject
   `--neutral-region` with `--per-shot` and cap per-shot samples.
-  **A6 software verified** on `codex/cga2-a6`. Solver 2 and Look 2 are the
-  defaults. Explicit legacy retains the original CGA output. The local
+  **A6 in review** as [PR #89](https://github.com/xxibcill/still-shift/pull/89)
+  on `codex/cga2-a6`. Solver 2 and Look 2 are the defaults. Explicit legacy
+  retains the original CGA output. The local
   12-clip review index is `dist/cga2-a6-owner/index.html` in the A6 worktree.
   Owner visual acceptance and the highlight-knee decision are pending.
 
@@ -197,7 +198,8 @@ still hold before relying on them.
   The replay matched six legacy reports, six legacy compositions and a legacy
   MP4 byte for byte. The first focused run exposed three tests that still
   relied on the implicit legacy default. They now select it explicitly.
-- **Open:** the owner can review 12 hash-verified clips in the local
+- **Open:** [PR #89](https://github.com/xxibcill/still-shift/pull/89) targets
+  `main`. The owner can review 12 hash-verified clips in the local
   `dist/cga2-a6-owner/index.html`. Visual acceptance is pending.
   [A6 plan](./color-grading-cga2-plan.md#a6-switch-docs-and-owner-review-1-day),
   [CGA2 results](./color-grading-cga2-results.json).
