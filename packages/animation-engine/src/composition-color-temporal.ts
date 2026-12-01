@@ -18,6 +18,7 @@ import {
 import { roundTo } from "./composition-color-round.ts";
 import {
   applyColorEffects,
+  AUTO_COLOR_STAGE_IDS,
   type ColorCorrectionEffect,
   type ColorSolution,
 } from "./composition-color-solve.ts";
@@ -285,18 +286,6 @@ export function solveTemporalColor(
 type EffectInstance = NonNullable<CompositionLayer["effects"]>[number];
 type Param = ColorCorrectionEffect["params"][string];
 
-/** Evaluation order of A4's optional stages, including key delimiters. */
-const CORRECTION_ORDER = [
-  "auto-white-balance",
-  "auto-levels",
-  "auto-zone-exposure",
-  "auto-contrast-curve",
-  "auto-vibrance-skin",
-  "auto-vibrance",
-  "auto-highlight-key-end",
-  "auto-highlight-roll-off",
-];
-
 function parameterTrack(starts: readonly number[], values: readonly Param[]) {
   const keys = [];
   let previous: string | undefined;
@@ -339,7 +328,10 @@ export function temporalColorTracks(
 ): EffectInstance[] {
   const starts = shots.map(([start]) => start);
   const stages = new Map(
-    CORRECTION_ORDER.map((id) => [id, new Map<string, ShotEffectGroup>()]),
+    Object.values(AUTO_COLOR_STAGE_IDS).map((id) => [
+      id,
+      new Map<string, ShotEffectGroup>(),
+    ]),
   );
   for (const [index, { effects }] of solutions.entries())
     for (const effect of effects) {

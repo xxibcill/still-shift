@@ -176,6 +176,8 @@ export function skinProtectionKey(protect: number) {
   };
 }
 
+export const gradeSkinEffectId = (effectId: string) => `${effectId}-skin`;
+
 /** One CGA correction (or look) as the grade engine's operators. */
 export function gradeEngineEffects(
   effect: ColorCorrectionEffect,
@@ -234,7 +236,13 @@ export function gradeEngineEffects(
       const boost = round((p.vibrance ?? 0) / 100, 4);
       const key = boost !== 0 ? skinProtectionKey(p.protectSkin ?? 0.7) : null;
       const skin: ColorCorrectionEffect[] = key
-        ? [{ id: `${effect.id}-skin`, effect: "grade.key", params: key }]
+        ? [
+            {
+              id: gradeSkinEffectId(effect.id),
+              effect: "grade.key",
+              params: key,
+            },
+          ]
         : [];
       return [
         ...skin,

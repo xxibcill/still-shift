@@ -27,6 +27,7 @@ import {
   applyGradeRun,
   paramsWithDefaults,
   engineEffects,
+  gradeSkinEffectId,
   gradeIlluminant,
   gradeIlluminantForGains,
   piecewiseCurve,
@@ -68,6 +69,33 @@ export type ColorCorrectionEffect = {
   /** A look's `grade.lut` asset slot (CGA2 A3). */
   assets?: Record<string, string>;
 };
+
+const VIBRANCE_STAGE_ID = "auto-vibrance";
+/** The solver and held tracks evaluate adaptive effects in this order. */
+export const AUTO_COLOR_STAGE_IDS = {
+  whiteBalance: "auto-white-balance",
+  levels: "auto-levels",
+  zoneExposure: "auto-zone-exposure",
+  contrastCurve: "auto-contrast-curve",
+  vibranceSkin: gradeSkinEffectId(VIBRANCE_STAGE_ID),
+  vibrance: VIBRANCE_STAGE_ID,
+  highlightKeyEnd: "auto-highlight-key-end",
+  highlightRollOff: "auto-highlight-roll-off",
+} as const;
+
+function orderAutoColorEffects(effects: readonly ColorCorrectionEffect[]) {
+  const byId = new Map(effects.map((effect) => [effect.id, effect]));
+  const ordered = Object.values(AUTO_COLOR_STAGE_IDS).flatMap((id) => {
+    const effect = byId.get(id);
+    return effect ? [effect] : [];
+  });
+  if (ordered.length !== effects.length)
+    throw Error(
+      "Automatic color effects must have distinct, registered stages",
+    );
+  return ordered;
+}
+
 export type ColorSolveToggles = {
   exposure: boolean;
   contrast: boolean;
@@ -256,7 +284,7 @@ function solveAdaptation(
     applied
       ? [
           {
-            id: "auto-white-balance",
+            id: AUTO_COLOR_STAGE_IDS.whiteBalance,
             effect: "grade.white-balance",
             params: { temperature, tint },
           },
@@ -334,7 +362,7 @@ function solveWhiteBalance(
     applied
       ? [
           {
-            id: "auto-white-balance",
+            id: AUTO_COLOR_STAGE_IDS.whiteBalance,
             effect: "color.white-balance",
             params: { temperature, tint },
           },
@@ -465,7 +493,7 @@ function solveTone(
       const { midExposure } = params;
       if (Math.abs(midExposure) >= 0.01) {
         zone = {
-          id: "auto-zone-exposure",
+          id: AUTO_COLOR_STAGE_IDS.zoneExposure,
           effect: "grade.tonal",
           params,
         };
@@ -505,7 +533,7 @@ function solveTone(
   const effects: ColorCorrectionEffect[] = [];
   if (black > 0.0005 || white < 0.9995 || gamma !== 1)
     effects.push({
-      id: "auto-levels",
+      id: AUTO_COLOR_STAGE_IDS.levels,
       effect: "color.levels",
       params: {
         inputBlack: round(black),
@@ -534,12 +562,12 @@ function solveTone(
     effects.push(
       modes.lumaContrast
         ? {
-            id: "auto-contrast-curve",
+            id: AUTO_COLOR_STAGE_IDS.contrastCurve,
             effect: "grade.curves",
             params: { master: piecewiseCurve(points), lumaMix: 1 },
           }
         : {
-            id: "auto-contrast-curve",
+            id: AUTO_COLOR_STAGE_IDS.contrastCurve,
             effect: "color.curves",
             params: { curve: points },
           },
@@ -588,7 +616,7 @@ function solveSaturation(
     applied
       ? [
           {
-            id: "auto-vibrance",
+            id: AUTO_COLOR_STAGE_IDS.vibrance,
             effect: "color.vibrance",
             params: { vibrance, saturation: 0, protectSkin: 0.7 },
           },
@@ -675,12 +703,12 @@ function withHighlightRollOff(
   const protectedEffects = [...effects];
   if (effects.some(hasKey) || prefix.some(hasKey))
     protectedEffects.push({
-      id: "auto-highlight-key-end",
+      id: AUTO_COLOR_STAGE_IDS.highlightKeyEnd,
       effect: "grade.key",
       params: {},
     });
   protectedEffects.push({
-    id: "auto-highlight-roll-off",
+    id: AUTO_COLOR_STAGE_IDS.highlightRollOff,
     effect: "grade.tonal",
     params: { softClipHigh: COLOR_SOLVER_LIMITS.highlightKnee },
   });
@@ -749,7 +777,7 @@ export function solveColorCorrection(
       (options.neutralSample ? "adaptation" : "gains")) === "adaptation";
   const toneModes = engine === "grade" ? options : {};
   const forEngine = (effects: readonly ColorCorrectionEffect[]) =>
-    engineEffects(engine, effects);
+    orderAutoColorEffects(engineEffects(engine, effects));
   const measureEffects = (effects: readonly ColorCorrectionEffect[]) =>
     measureColorFrames(
       {
@@ -795,7 +823,9 @@ export function solveColorCorrection(
     let added = predicted.clippedFraction - source.clippedFraction;
     const budget = COLOR_SOLVER_LIMITS.clippedBudget;
     if (protectHighlights && added > budget && effects.length) {
-      const protectedEffects = withHighlightRollOff(effects, prefix);
+      const protectedEffects = orderAutoColorEffects(
+        withHighlightRollOff(effects, prefix),
+      );
       const protectedResult = measureEffects(protectedEffects);
       const protectedAdded =
         protectedResult.clippedFraction - source.clippedFraction;
