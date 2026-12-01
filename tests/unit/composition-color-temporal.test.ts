@@ -12,6 +12,7 @@ import {
 import {
   applyColorEffects,
   COLOR_SOLVER_2_VERSION,
+  solveColorCorrection,
   type ColorCorrectionEffect,
   type ColorSolution,
 } from "../../packages/animation-engine/src/composition-color-solve.ts";
@@ -115,9 +116,14 @@ describe("per-shot color safeguards", () => {
   it("falls back to the fixed look if no tested adaptive strength fits", () => {
     const color = solveTemporalColor([[gray(0, 80)], [gray(1, 80)]], [], {
       solve: (frames, scale) => {
+        if (scale === 0)
+          return solveColorCorrection(
+            { frames, width: 1 },
+            { engine: "grade", strength: 0 },
+          );
         const offset = 0.2 * scale;
         return solution(
-          scale && frames[0]!.ordinal === 0
+          frames[0]!.ordinal === 0
             ? [cdl({ offsetR: offset, offsetG: offset, offsetB: offset })]
             : [],
         );
@@ -128,6 +134,16 @@ describe("per-shot color safeguards", () => {
       1, 0.5, 0.25,
     ]);
     expect(color.solutions.every(({ effects }) => !effects.length)).toBe(true);
+    for (const { decisions } of color.solutions) {
+      expect(decisions).toContainEqual(
+        expect.objectContaining({
+          correction: "exposure",
+          applied: false,
+          reason: expect.stringContaining("temporal safeguards"),
+        }),
+      );
+      expect(decisions.every(({ applied }) => !applied)).toBe(true);
+    }
   });
 });
 

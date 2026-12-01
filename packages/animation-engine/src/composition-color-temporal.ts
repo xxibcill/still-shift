@@ -267,7 +267,19 @@ export function solveTemporalColor(
     if (!issues.length) return { solutions, strengthScale, rejected };
     rejected.push({ strengthScale, issues });
   }
-  return { solutions: solve(0), strengthScale: 0, rejected };
+  const solutions = solve(0).map((solution) => ({
+    ...solution,
+    decisions: solution.decisions.map((decision) =>
+      decision.applied
+        ? {
+            correction: decision.correction,
+            applied: false,
+            reason: "adaptive correction disabled by the temporal safeguards",
+          }
+        : decision,
+    ),
+  }));
+  return { solutions, strengthScale: 0, rejected };
 }
 
 type EffectInstance = NonNullable<CompositionLayer["effects"]>[number];
