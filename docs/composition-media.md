@@ -180,6 +180,33 @@ stay sRGB RGBA8. In the page, each frame passes through the source stage
 display) before the layer draws it. Design and compositing rule:
 [CG7 decisions](./color-grading-cg7-decisions.md).
 
+### Output transforms and high-bit delivery (CG8)
+
+`colorManagement.outputTransform` sets how scene-referred video (a declared
+camera `encoding`, PQ or HLG) leaves the working space: `clip` (the default,
+the CG7 colorimetric display transform) or `aces-2.0-sdr-100nit-rec709` (the
+ACES 2.0 SDR output transform: tone mapping and gamut mapping to Rec.709,
+encoded sRGB as every export). `colorManagement.gamutCompression:
+"aces-rgc-1.3"` applies the ACES 1.3 Reference Gamut Compression to those
+sources right after their input transform. Display-referred sources and
+grade runs after the draw always use the colorimetric exit.
+
+A high-bit profile (`hevc10`, `prores422hq`, `prores4444`, `png16`) gets real
+16-bit pixels only on the direct path: one opaque video layer drawn at
+identity over the whole frame, its source the composition's size, one source
+frame per output frame, and only pointwise `grade.*` effects, exported with
+`--transport raw_rgba` or no `--transport`. Its frames come from the float64
+source stage, rounded once at 16 bits. Every other high-bit export carries the
+8-bit composite and warns `comp-output-precision` with the reason. Extra
+levels exist only where the source has them: an 8-bit clip gains nothing
+visible.
+
+`comp preview --view clip|aces-2.0-sdr-100nit-rec709|none` previews
+scene-referred video through another output transform, or none (`none` shows
+the working-space values, for checking log footage). It is preview only:
+`comp render` does not accept it, and a composition never stores it. Design:
+[CG8 decisions](./color-grading-cg8-decisions.md).
+
 Sequence PNGs follow [PNG Third Edition color priority](https://www.w3.org/TR/png-3/):
 cICP, ICC, sRGB, then legacy gamma/chromaticities. Supported authoritative cICP is
 `[1, 13, 0, 1]` (or `[1, 1, 0, 1]` for a sequence described with BT.709

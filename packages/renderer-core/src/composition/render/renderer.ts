@@ -25,7 +25,7 @@ import {
   COMPOSITION_WEBGL_RENDERER_VERSION,
 } from "./webgl2.ts";
 import type { RenderBackend, Surface } from "./backend.ts";
-import type { RenderGraphOptions } from "./graph.ts";
+import type { RenderGraphOptions, ViewTransform } from "./graph.ts";
 import { prepareLut, type PreparedLut } from "./luts.ts";
 import {
   lutAssetProblem,
@@ -469,6 +469,11 @@ type CompositionPreviewOptions = {
   prepareSourcePixels?: (prepare: () => void | Promise<void>) => Promise<void>;
   collectStatistics?: boolean;
   collectNativeObservations?: boolean;
+  /**
+   * CG8: preview-only view of scene-referred sources (replaces the output
+   * transform for this preview). Export never sets it.
+   */
+  viewTransform?: ViewTransform;
 };
 
 /** Prepared local content and coverage, reusable without retaining a backend's surfaces. */
@@ -687,6 +692,7 @@ function prepareCompositionPreviewOnCanvas(
   }
   const renderingOptions: RenderGraphOptions = {
     ...evaluationOptions,
+    ...(options.viewTransform ? { viewTransform: options.viewTransform } : {}),
     ...(resources.luts ? { luts: resources.luts } : {}),
     nativeArtworkBounds: text.nativeContentBounds,
   };

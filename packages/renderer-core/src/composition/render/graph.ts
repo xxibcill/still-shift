@@ -213,6 +213,7 @@ function sourceStaged(
 function sceneStageFor(
   comp: Composition,
   color: CompositionMediaColor,
+  view?: ViewTransform,
 ): SceneStage {
   const encoding = sourceEncodingOf(color);
   const stage: SceneStage = {
@@ -224,7 +225,7 @@ function sceneStageFor(
     effects: [],
   };
   if (!isSceneReferred(encoding)) return stage;
-  const output = compositionOutputTransform(comp);
+  const output = view ?? compositionOutputTransform(comp);
   const compression = compositionGamutCompression(comp);
   if (output !== "clip") stage.output = output;
   if (compression !== "none") stage.gamutCompression = compression;
@@ -238,9 +239,10 @@ export type SceneStage = {
   /**
    * CG8: the composition's output transform, present only when it is not
    * `clip` and the source is scene-referred (so CG7 stages, and their cache
-   * keys, are unchanged).
+   * keys, are unchanged). `none` exists only under a preview view
+   * transform: working values shown as they are, clipped to 0–1.
    */
-  output?: Exclude<CompositionOutputTransform, "clip">;
+  output?: Exclude<CompositionOutputTransform, "clip"> | "none";
   /** CG8: gamut compression after the input transform (scene-referred only). */
   gamutCompression?: Exclude<CompositionGamutCompression, "none">;
 };
@@ -438,7 +440,22 @@ export type RenderGraph = {
   /** Association discovery omits local rasters and can never be executed. */
   nativePassDiscovery?: true;
 };
+/**
+ * CG8: a preview-only view of scene-referred sources. It replaces the
+ * composition's output transform in the graph it is given to; `none` shows
+ * working-space values unconverted (for checking log footage). Export never
+ * passes it, so it cannot alter exported pixels.
+ */
+export const VIEW_TRANSFORMS = [
+  "clip",
+  "aces-2.0-sdr-100nit-rec709",
+  "none",
+] as const;
+export type ViewTransform = (typeof VIEW_TRANSFORMS)[number];
+
 export type RenderGraphOptions = EvaluationOptions & {
+  /** CG8: preview-only output override (see `ViewTransform`). */
+  viewTransform?: ViewTransform;
   /** Preparation must discover offscreen glyph samples before final bounds exist. */
   cull?: boolean;
   /** Actual prepared glyph bounds, including every positively drawn copy/correction. */
@@ -1408,7 +1425,11 @@ class GraphBuilder {
             ...(asset.type === "video" &&
             compositionWorkingSpace(this.comp) !== "legacy-srgb"
               ? {
-                  scene: sceneStageFor(this.comp, asset.color),
+                  scene: sceneStageFor(
+                    this.comp,
+                    asset.color,
+                    this.options.viewTransform,
+                  ),
                 }
               : {}),
           },

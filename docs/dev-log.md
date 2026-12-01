@@ -74,8 +74,8 @@ still hold before relying on them.
   `main` `dfbb69d1`, not pushed. ACES 2.0 output transform, RGC 1.3, the
   composition fields and the direct high-bit path (eligible single clips
   export real 16-bit pixels) are committed and tested; other high-bit
-  exports warn `comp-output-precision`. Remaining: preview `--view`,
-  `check:runtime`, PR. [Decisions](./color-grading-cg8-decisions.md),
+  exports warn `comp-output-precision`; preview `--view` is in.
+  Remaining: `check:runtime`, PR. [Decisions](./color-grading-cg8-decisions.md),
   [results](./color-grading-cg8-results.json).
 
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
@@ -258,8 +258,14 @@ still hold before relying on them.
   luma levels vs 69 and mean error vs png16 0.28 vs 0.75 10-bit codes;
   hevc10 1.13 vs 1.27 (x265 loss dominates); png16 within the bound;
   legacy png16 = png8 × 257 exactly. Tags match pixels.
-- **Open / next:** the preview `--view` transform, `check:runtime`, then the
-  PR. [Results](./color-grading-cg8-results.json).
+- **Preview `--view` (2026-12-02):** `comp preview --view clip |
+aces-2.0-sdr-100nit-rec709 | none` overrides the output transform on
+  scene-referred video in the preview only (`none` shows working values).
+  `comp render` rejects it; the export path never sets it. Live preview of
+  the S-Log3 ramp: `clip` reaches 255 at 75%, ACES 2.0 218, `none` 162.
+- **Open / next:** `check:runtime`, then the PR. Visual acceptance on real
+  log footage needs authorized footage (plan decision 7).
+  [Results](./color-grading-cg8-results.json).
 
 ### 2026-12-01 — Review and fix PR #91
 

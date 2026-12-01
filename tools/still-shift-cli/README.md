@@ -70,6 +70,11 @@ pnpm --silent still-shift comp bake --input composition.json --output baked.json
 pnpm --silent still-shift comp render --input composition.json --output clip.mp4 --backend webgl2
 ```
 
+With color-managed log or HDR footage, add `--view none` to see the
+working-space values, or `--view clip` / `--view aces-2.0-sdr-100nit-rec709`
+to compare output transforms. The view is preview only; `comp render` never
+takes it.
+
 `export-json --scene` accepts supported story, commerce, cinematic and legacy
 illustrated inputs. It prepares family content and rebases the saved asset paths.
 `normalize` retains expression source and adds canonical AST data while preserving

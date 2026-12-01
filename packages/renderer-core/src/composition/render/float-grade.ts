@@ -894,11 +894,14 @@ export function sourceStagePixels(
     : sourceTransform(stage.encoding, stage.working);
   // CG8: scene-referred sources may leave through an output transform and
   // enter through gamut compression; absent, the CG7 path is unchanged.
-  const display: { apply(v: Rgb): Rgb } | null = stage.output
-    ? { apply: workingToOutput(stage.working, stage.output) }
-    : legacy
-      ? null
-      : conversionOp(workingEncoding(stage.working), "srgb");
+  const display: { apply(v: Rgb): Rgb } | null =
+    stage.output === "none"
+      ? null // CG8 preview view: working values as they are
+      : stage.output
+        ? { apply: workingToOutput(stage.working, stage.output) }
+        : legacy
+          ? null
+          : conversionOp(workingEncoding(stage.working), "srgb");
   const compress = stage.gamutCompression
     ? workingGamutCompression(stage.working, stage.gamutCompression)
     : null;

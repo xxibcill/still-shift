@@ -200,12 +200,21 @@ without effects: png16 equals png8 × 257 exactly.
 
 ## 5. Preview view transform
 
-A preview-only override of the output transform (`--view clip |
-aces-2.0-sdr-100nit-rec709 | none`, `none` showing the working-space values
-encoded, for checking log footage) on preview and still commands. `comp
-render` does not accept it, and a composition never stores it, so it cannot
-alter exported pixels. The check renders a fixture with and without `--view`
-and requires identical export hashes.
+`comp preview --view clip | aces-2.0-sdr-100nit-rec709 | none` puts `view=`
+on the preview URL; the lab page passes it to `createCompositionPreview` as
+`viewTransform`, which reaches the render graph as an option. There it
+replaces the composition's output transform on scene-referred sources only;
+`none` shows working values unconverted, clipped to 0–1. Display-referred
+sources are never affected.
+
+**It cannot alter exported pixels**, by construction rather than by a hash
+comparison: `comp render` rejects `--view` as an unknown option, the export
+page never sets `viewTransform`, the preview's own export request carries
+only the document and backend, and a composition cannot store a view (the
+schema has no field for it). Checked by unit tests (graph and stage), the
+CLI integration test, and a live preview of the S-Log3 ramp (green across
+the ramp: default and `aces-2.0…` 0, 3, 85, 218, 253; `clip` 0, 26, 113,
+255, 255; `none` 19, 45, 104, 162, 218).
 
 ## 6. Checks and fixtures
 
@@ -223,6 +232,6 @@ and requires identical export hashes.
   quantization equals the ordinary render.
 - **Precision warning.** A non-eligible composition on a high-bit profile
   warns `comp-output-precision`; on an 8-bit profile it does not.
-- **View transform.** Export hashes are identical with and without `--view`.
+- **View transform.** The view changes the preview and cannot reach export (see § 5).
 - **Release scope.** `pnpm release:check`'s installed-package verification
   covers any new profile behaviour (no new profile is planned).

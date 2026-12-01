@@ -219,3 +219,67 @@ describe("the source stage exit", () => {
     );
   });
 });
+
+describe("preview view transform", () => {
+  const scene = (view?: "clip" | "aces-2.0-sdr-100nit-rec709" | "none") => {
+    const doc = fixture();
+    doc.colorManagement = { outputTransform: "aces-2.0-sdr-100nit-rec709" };
+    (doc.assets[0] as Video).color = SLOG3;
+    const found: SceneStage[] = [];
+    const walk = (ops: readonly RenderOp[]) => {
+      for (const op of ops) {
+        if (op.kind === "isolate") walk(op.ops);
+        if (op.kind === "draw" && op.content.type === "image")
+          if (op.content.media?.scene) found.push(op.content.media.scene);
+      }
+    };
+    walk(
+      buildRenderGraph(
+        doc,
+        evaluateComp(doc, 0),
+        view ? { viewTransform: view } : {},
+      ).root.ops,
+    );
+    return found[0]!;
+  };
+
+  it("replaces the output transform of a scene-referred source", () => {
+    expect(scene().output).toBe("aces-2.0-sdr-100nit-rec709");
+    expect(scene("clip").output).toBeUndefined();
+    expect(scene("none").output).toBe("none");
+    expect(scene("aces-2.0-sdr-100nit-rec709").output).toBe(
+      "aces-2.0-sdr-100nit-rec709",
+    );
+  });
+
+  it("never touches a display-referred source", () => {
+    const doc = fixture();
+    doc.colorManagement = {};
+    const graph = buildRenderGraph(doc, evaluateComp(doc, 0), {
+      viewTransform: "none",
+    });
+    expect(JSON.stringify(graph)).not.toContain('"output"');
+  });
+
+  it("none shows working values unconverted, clipped to 0–1", () => {
+    const samples = new Uint16Array([
+      ...[420, 420, 420].map((c) => (c << 6) | (c >> 4)),
+      65535,
+    ]);
+    const out = new Uint8ClampedArray(4);
+    const encoding: SourceEncoding = {
+      kind: "camera",
+      id: "sony-slog3-sgamut3",
+    };
+    sourceStagePixels(
+      samples,
+      1,
+      1,
+      { working: "acescct", encoding, effects: [], output: "none" },
+      out,
+    );
+    const s = compositionSceneSample(samples[0]!);
+    const working = sourceTransform(encoding, "acescct").toWorking([s, s, s]);
+    expect([...out]).toEqual([...working.map(quantizeGrade), 255]);
+  });
+});

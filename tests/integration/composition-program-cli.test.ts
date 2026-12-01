@@ -365,3 +365,32 @@ it("validates explicit lint backend selection before reading a source", async ()
     ],
   });
 });
+
+it("validates comp preview --view and refuses --view on comp render", async () => {
+  const preview = await run([
+    "preview",
+    "--input",
+    "unused.json",
+    "--view",
+    "filmic",
+  ]);
+  // Preview reports option errors with exit 1 (only render maps them to 2).
+  expect(preview.code).toBe(1);
+  expect(JSON.parse(preview.stderr)).toMatchObject({
+    status: "failed",
+    diagnostics: [{ code: "comp-program-option", path: "view" }],
+  });
+  // A view is preview-only: export does not take the option at all.
+  const render = await run([
+    "render",
+    "--input",
+    "unused.json",
+    "--output",
+    "unused.mp4",
+    "--view",
+    "none",
+  ]);
+  expect(render.code).toBe(2);
+  expect(render.stdout).toBe("");
+  expect(render.stderr).toMatch(/Unknown or duplicate CLI option: --view/);
+});
