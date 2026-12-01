@@ -1,0 +1,343 @@
+{
+  "schemaVersion": "g0-still-design-1",
+  "createdAt": "2026-11-29",
+  "generator": {
+    "provider": "ElevenLabs creative",
+    "model": "bytedance-seedream-5.5",
+    "defaults": "aspect_ratio 16:9, resolution 2K",
+    "variantsPerPrompt": 4
+  },
+  "selectionRule": "Take the first variant in returned order that meets the row's placement and depth spec, has no unrequested text, watermark or border, and no obvious anatomy or object defect. Record rejected variants and reasons.",
+  "stills": [
+    {
+      "id": "g0-pp-01",
+      "category": "portrait_person",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "subject right third, mid-size",
+      "depth": "moderate 3-band",
+      "moveClass": "push",
+      "testIntent": "Clear subject with fine hand and net detail over a separable midground.",
+      "prompt": "Documentary photograph of an elderly fisherman mending a fishing net while seated on a weathered wooden dock at dawn. He sits in the right third of the frame, body turned toward the left. Small moored boats in the harbor behind him, calm water, soft golden side light. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-pp-02",
+      "category": "portrait_person",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "subject center-left, close-up",
+      "depth": "shallow, baked bokeh",
+      "moveClass": "lateral",
+      "testIntent": "Baked lens blur behind a close subject, flyaway hair against a soft background.",
+      "prompt": "Close-up portrait photograph of a young female scientist in a laboratory looking at a test tube she holds up, loose strands of hair catching the light. She is positioned slightly left of center. The lab benches and glassware behind her are strongly out of focus with creamy bokeh. 16:9 widescreen full-frame composition, sharp subject. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-pp-03",
+      "category": "portrait_person",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "small subject lower-left",
+      "depth": "deep, wide",
+      "moveClass": "float",
+      "testIntent": "Tiny subject against a vast deep scene; depth range is large.",
+      "prompt": "Wide landscape photograph of a lone hiker with a red jacket standing on a rocky ridge in the lower left of the frame, looking out over a vast green valley with layered mountain ridges fading into haze toward the horizon. Late afternoon light. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-pp-04",
+      "category": "portrait_person",
+      "style": "illustrated flat vector",
+      "photoreal": false,
+      "placement": "two subjects centered",
+      "depth": "flat",
+      "moveClass": "push",
+      "testIntent": "Two subjects and furniture in flat colour shading with no tonal depth cues.",
+      "prompt": "Flat vector editorial illustration of two business people shaking hands across a desk in a bright office, a potted plant and a window behind them. Clean geometric shapes, limited palette of teal, coral and cream, no gradients, no outlines. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-pp-05",
+      "category": "portrait_person",
+      "style": "illustrated painterly",
+      "photoreal": false,
+      "placement": "subject left third",
+      "depth": "moderate, candlelit",
+      "moveClass": "lateral",
+      "testIntent": "Painted texture; depth implied only by light falloff.",
+      "prompt": "Gouache painting of a medieval scribe writing with a quill at a wooden desk lit by a single candle, seated in the left third of the frame. Shelves of scrolls fade into warm darkness behind him. Visible brush texture, rich ochre and umber palette. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-le-01",
+      "category": "landscape_environment",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "no single subject; foreground frame left",
+      "depth": "strong 3-band",
+      "moveClass": "float",
+      "testIntent": "Classic parallax layout: near trees, mid lake, far peaks.",
+      "prompt": "Landscape photograph of a still alpine lake with tall dark pine trees close to the camera on the left edge, a rocky shoreline in the middle distance and snow-capped peaks reflected in the water far behind. Clear morning light. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-le-02",
+      "category": "landscape_environment",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "path vanishing at center",
+      "depth": "continuous gradient",
+      "moveClass": "push",
+      "testIntent": "Continuous slanted ground plane; layer cuts must not slice the path.",
+      "prompt": "Photograph of a narrow dirt path winding through a misty tropical rainforest, the path receding to a vanishing point at the center of the frame. Large ferns and moss-covered roots line both sides close to the camera, tall trunks fade into mist behind. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-le-03",
+      "category": "landscape_environment",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "no subject; high viewpoint",
+      "depth": "low separation",
+      "moveClass": "lateral",
+      "testIntent": "Aerial-like view with little depth separation; large parallax would look wrong.",
+      "prompt": "High viewpoint photograph looking down into a red sandstone desert canyon with a turquoise river making a wide bend far below. Layered rock strata, harsh midday sun, no people. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-le-04",
+      "category": "landscape_environment",
+      "style": "illustrated anime background",
+      "photoreal": false,
+      "placement": "windmill right third",
+      "depth": "sky-dominant",
+      "moveClass": "float",
+      "testIntent": "Large sky area with big clouds over a shallow land band.",
+      "prompt": "Anime background painting of rolling green farmland under an enormous blue summer sky full of towering white cumulus clouds, a small wooden windmill on a hill in the right third of the frame. Bright, saturated, hand-painted cel background style. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-le-05",
+      "category": "landscape_environment",
+      "style": "illustrated watercolor",
+      "photoreal": false,
+      "placement": "many medium objects",
+      "depth": "moderate, cluttered",
+      "moveClass": "push",
+      "testIntent": "Many mid-size objects (ships, buildings) competing for depth layers.",
+      "prompt": "Watercolor painting of an ancient Mediterranean port city at sunset, wooden sailing ships with furled sails crowding the harbor in the foreground, terracotta buildings climbing a hillside behind, a lighthouse on the far point. Loose washes, visible paper texture. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ai-01",
+      "category": "architecture_interior",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "symmetric, columns foreground",
+      "depth": "deep, repeated verticals",
+      "moveClass": "lateral",
+      "testIntent": "Repeated foreground columns occluding receding shelves.",
+      "prompt": "Photograph of a grand old library hall with two rows of tall wooden bookshelves receding into the distance, ornate stone columns close to the camera on both sides, warm light from tall arched windows. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ai-02",
+      "category": "architecture_interior",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "window right, counter left",
+      "depth": "planar, straight lines",
+      "moveClass": "float",
+      "testIntent": "Straight lines and flat surfaces that reveal any warping.",
+      "prompt": "Interior photograph of a modern minimalist kitchen with a long white marble island in the foreground, matte grey cabinets, and a large window on the right letting in soft daylight. Clean straight architectural lines, wide-angle view. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ai-03",
+      "category": "architecture_interior",
+      "style": "illustrated painted",
+      "photoreal": false,
+      "placement": "street vanishing center-right",
+      "depth": "deep, arches",
+      "moveClass": "push",
+      "testIntent": "Arched openings revealing deeper space behind them.",
+      "prompt": "Digital painting of a sunny ancient Roman street lined with stone arches and colonnades, a few small townspeople walking in the middle distance, the street leading to a temple in the distance right of center. Warm stone tones, painterly detail. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ai-04",
+      "category": "architecture_interior",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "machinery center",
+      "depth": "deep, cluttered, thin rails",
+      "moveClass": "lateral",
+      "testIntent": "Industrial clutter with thin catwalk rails and hanging chains.",
+      "prompt": "Photograph of an old industrial factory hall with large iron machines in the center, steel catwalks with thin railings along the walls, hanging chains in the foreground, beams of light through dusty high windows. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-po-01",
+      "category": "product_object",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "object left of center",
+      "depth": "shallow, baked bokeh",
+      "moveClass": "float",
+      "testIntent": "Small product with baked background blur and a reflective screen.",
+      "prompt": "Product photograph of a smartphone lying on a walnut wooden desk next to a ceramic coffee mug, phone slightly left of center, a blurred bright office window behind. Soft natural light, shallow depth of field. 16:9 widescreen full-frame composition, sharp subject. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-po-02",
+      "category": "product_object",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "top-down centered",
+      "depth": "flat",
+      "moveClass": "push",
+      "testIntent": "Top-down flat lay with almost no depth; 2D motion should be preferred.",
+      "prompt": "Top-down flat lay photograph of an antique brass pocket watch with its lid open resting on an old hand-drawn sea map, a magnifying glass and a compass nearby. Even soft lighting, everything in focus. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-po-03",
+      "category": "product_object",
+      "style": "illustrated 3D clay",
+      "photoreal": false,
+      "placement": "object center",
+      "depth": "shallow studio",
+      "moveClass": "lateral",
+      "testIntent": "Stylized 3D render with a seamless studio background.",
+      "prompt": "Soft 3D clay-style render of a pink piggy bank standing beside tall stacks of gold coins on a pastel blue seamless studio background, rounded shapes, gentle soft shadows, centered composition. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-po-04",
+      "category": "product_object",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "object right third",
+      "depth": "shallow, transparent object",
+      "moveClass": "float",
+      "testIntent": "Transparent glass with refraction; depth estimation through glass is unreliable.",
+      "prompt": "Product photograph of a clear glass bottle of golden olive oil with a bowl of green olives beside it, placed in the right third of a rustic stone kitchen counter, warm sunlight shining through the glass from behind. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ia-01",
+      "category": "illustration_anime",
+      "style": "anime",
+      "photoreal": false,
+      "placement": "subject right third, back view",
+      "depth": "moderate, cityscape",
+      "moveClass": "push",
+      "testIntent": "Anime character over a detailed city background.",
+      "prompt": "Anime illustration of a girl with short dark hair sitting on a rooftop ledge in the right third of the frame, seen from behind, looking over a dense city skyline at sunset, power lines and water towers nearby. Detailed cel-shaded style. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ia-02",
+      "category": "illustration_anime",
+      "style": "flat vector",
+      "photoreal": false,
+      "placement": "row of objects across frame",
+      "depth": "flat layered",
+      "moveClass": "lateral",
+      "testIntent": "Flat vector layers with no shading depth cues.",
+      "prompt": "Flat vector illustration of a city street scene with a row of colorful buildings, small cars and round trees along the sidewalk, a hot-air balloon in the sky. Simple shapes, no gradients, no shadows. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ia-03",
+      "category": "illustration_anime",
+      "style": "comic ink",
+      "photoreal": false,
+      "placement": "subject center",
+      "depth": "moderate, rainy alley",
+      "moveClass": "float",
+      "testIntent": "Heavy ink lines and halftone; rain streaks across the frame.",
+      "prompt": "Black and white comic book panel in heavy ink with halftone shading: a detective in a trench coat and hat standing in the center of a narrow rainy alley at night, a single street lamp, rain streaks, puddle reflections. No speech balloons. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-ia-04",
+      "category": "illustration_anime",
+      "style": "childrens book",
+      "photoreal": false,
+      "placement": "subject left of center",
+      "depth": "moderate forest",
+      "moveClass": "push",
+      "testIntent": "Soft textured children's-book art with foreground leaves.",
+      "prompt": "Children's picture book illustration of a small red fox sitting among fallen leaves in an autumn forest, slightly left of center, orange and gold trees behind, a few leaves close to the camera at the edges. Soft colored-pencil and gouache texture. 16:9 widescreen full-frame composition. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-td-01",
+      "category": "text_heavy_diagram",
+      "style": "infographic",
+      "photoreal": false,
+      "placement": "full-frame diagram",
+      "depth": "flat",
+      "moveClass": "lateral",
+      "testIntent": "Labels and arrows that must stay legible and undistorted.",
+      "prompt": "Clean educational infographic diagram of the water cycle on a white background: ocean, clouds, mountains and a river connected by curved arrows, with clear English labels \"Evaporation\", \"Condensation\", \"Precipitation\" and \"Collection\". Flat style, 16:9 widescreen, no watermark."
+    },
+    {
+      "id": "g0-td-02",
+      "category": "text_heavy_diagram",
+      "style": "photoreal document",
+      "photoreal": true,
+      "placement": "angled document",
+      "depth": "shallow tabletop",
+      "moveClass": "float",
+      "testIntent": "Printed text on an angled plane; warp shows as bending text.",
+      "prompt": "Photograph of a folded vintage newspaper lying at an angle on a wooden table beside reading glasses, the headline \"CITY OPENS NEW BRIDGE\" and columns of small body text visible, soft window light. 16:9 widescreen, no watermark."
+    },
+    {
+      "id": "g0-td-03",
+      "category": "text_heavy_diagram",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "board fills frame",
+      "depth": "flat with near desk",
+      "moveClass": "push",
+      "testIntent": "Handwritten equations filling a flat board.",
+      "prompt": "Photograph of a classroom chalkboard covered in handwritten physics equations and a sketched graph, a wooden teacher's desk with chalk and a closed book in the lower foreground. 16:9 widescreen, no watermark."
+    },
+    {
+      "id": "g0-td-04",
+      "category": "text_heavy_diagram",
+      "style": "flat slide",
+      "photoreal": false,
+      "placement": "timeline across frame",
+      "depth": "flat",
+      "moveClass": "lateral",
+      "testIntent": "Explainer slide with dates and short labels along a timeline.",
+      "prompt": "Flat explainer slide showing a horizontal timeline of the printing press with four milestones labeled \"1440 Gutenberg press\", \"1600 Newspapers\", \"1800 Steam press\" and \"1900 Offset printing\", simple icons above each date, cream background, navy and orange accents. 16:9 widescreen, no watermark."
+    },
+    {
+      "id": "g0-de-01",
+      "category": "difficult_edges",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "subject center-right",
+      "depth": "moderate, busy background",
+      "moveClass": "float",
+      "testIntent": "Wind-blown curly hair over a busy street background.",
+      "prompt": "Street portrait photograph of a woman with voluminous curly hair blowing in the wind, standing center-right on a busy city sidewalk, colorful shop fronts, pedestrians and traffic behind her in mild focus. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-de-02",
+      "category": "difficult_edges",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "fence full foreground",
+      "depth": "two planes through mesh",
+      "moveClass": "push",
+      "testIntent": "Chain-link mesh across the whole foreground over a deeper scene.",
+      "prompt": "Photograph taken through a chain-link fence that fills the entire foreground, an outdoor basketball court with a hoop and two players behind it, apartment buildings in the background, evening light. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-de-03",
+      "category": "difficult_edges",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "silhouette across frame",
+      "depth": "thin structures on sky",
+      "moveClass": "lateral",
+      "testIntent": "Thin branches and power lines silhouetted against sky.",
+      "prompt": "Photograph of bare winter tree branches and sagging power lines silhouetted against a vivid orange and purple sunset sky, a utility pole on the left, rooftops low along the bottom edge. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    },
+    {
+      "id": "g0-de-04",
+      "category": "difficult_edges",
+      "style": "photoreal",
+      "photoreal": true,
+      "placement": "subject left of center",
+      "depth": "fur in grass",
+      "moveClass": "float",
+      "testIntent": "Fluffy fur merging with tall grass in front and behind.",
+      "prompt": "Photograph of a fluffy golden retriever sitting in a field of tall wild grass and seed heads, slightly left of center, grass blades in front of and behind the dog, soft backlit evening sun. 16:9 widescreen full-frame composition, sharp detail. No text, captions, watermarks, logos or borders."
+    }
+  ]
+}

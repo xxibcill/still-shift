@@ -43,11 +43,31 @@ still hold before relying on them.
 
 ## Current state
 
-- **Evidence cleanup (2026-12-01):** 443 historical `docs/*.json` records
-  (about 370 MB) removed on `codex/evidence-index`; one-line summaries and
-  fixed-commit links are in the [evidence index](./evidence-index.md). Not yet
-  committed or reviewed. New milestone records still land in `docs/`; whether
-  bulky raw output should stay out of git is an open owner decision.
+- **Repository cleanup (2026-12-01):** PR #90 merged as `5023ae0d`. It
+  removed 443 historical `docs/*.json` records (about 370 MB); the
+  [evidence index](./evidence-index.md) lists them. Phase 0 is on
+  `codex/primary-checkout-rescue`: it brings the primary checkout's unique
+  work onto `main` (G0 files, two research notes and 53 dev log entries). The
+  primary checkout itself is still on the stale
+  `codex/roadmap-reconciliation` branch with its edits intact. Pending owner
+  decisions:
+  - whether bulky raw output should stay out of git;
+  - switching the primary checkout to `main` after its local backup.
+
+- **G0.2 done; calibration levels and G0 decisions pending (2026-11-30):**
+  the owner approved the 30-still set (manifest review recorded). Both external
+  tools are installed outside the repo, reviewed, smoke-tested and calibrated
+  against Still Shift `standard` on six non-set images. Still Shift fell back
+  to 2D on 4 of the 6. Before G0.3, the owner must:
+  - approve calibration levels (all-references recommendation versus
+    depth-only);
+  - accept synthetic provenance;
+  - approve the § 6 thresholds;
+  - confirm the reviewer and the ceiling-subset choice;
+  - set priority against MS0.
+
+  [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
+  [calibration record](./g0-calibration-results-2026-11-30.json).
 
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
   A0–A1 merged to `main` as [PR #80](https://github.com/xxibcill/still-shift/pull/80) (1d52bc5e) and A2 as
@@ -194,6 +214,43 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-01 — Bring the primary checkout's unique work onto main
+
+- **Agent / branch:** Claude Code on `codex/primary-checkout-rescue` (from
+  `5023ae0d`).
+- **Scope:** cleanup phase 0. The primary checkout sat on
+  `codex/roadmap-reconciliation`, 866 commits behind `main`. It held 132
+  uncommitted paths and a dev log that had forked from `main`'s.
+- **Done:**
+  - Classified every path against `main`. 24 already matched `main`. The 23
+    edited tracked files are earlier drafts of release, roadmap and plan
+    changes that later reached `main` by other branches. The 9 divergent
+    untracked files are older drafts of documents `main` has since updated.
+  - Added the G0 still-baseline plan, its calibration record and the four
+    `benchmarks/g0/` set files, plus the market-gap research and the
+    Animated Drawings study.
+  - Merged the 53 dev log entries that only the primary checkout had, in date
+    order. Within them, 13 links to records removed by PR #90 now use
+    `3852ba5b` permalinks; 56 links to records never committed, and
+    home-directory paths, became plain text. Restored the G0 current-state
+    item.
+  - Left out, and kept only in a local backup: October PR, storage and
+    showcase evidence; one-off storage scripts; the showcase plans, which
+    belong to `codex/showcase-prototypes`; the Veymelo study and an editorial
+    handoff prompt, which cite machine-local paths.
+- **Backup:** the owner's machine holds a full copy of the primary checkout's
+  dirty state, outside the repository: the untracked files, the edited tracked
+  files and a binary patch. All 132 files matched their recorded SHA-256 after
+  extraction, and the patch reverses cleanly.
+- **Results:** `check:fast` passed 5,102 tests in 488 files on Node 22.23.1.
+  The first run failed at Prettier because the agent had moved
+  `benchmarks/g0/` aside during that run to compare `corpus:check`. The rerun
+  had the files in place. `corpus:check` fails with or without the G0 files,
+  because `benchmarks/corpus-manifest.json` has never been frozen; that check
+  is not part of `check:fast`.
+- **Not done:** the primary checkout is unchanged and still on the stale
+  branch. Switching it to `main` waits for the owner.
+
 ### 2026-12-01 — Remove historical evidence records
 
 - **Agent / branch:** Claude Code on `codex/evidence-index` (from `3852ba5b`).
@@ -301,6 +358,56 @@ still hold before relying on them.
 - **Records:** [A5 plan](./color-grading-cga2-plan.md#a5-per-shot-and-temporal-correction-optional-23-days)
   and [CGA2 results](./color-grading-cga2-results.json).
 
+### 2026-12-01 — Push PR #88 review fixes
+
+- Posted four inline findings, then repaired each in its own commit. One
+  fast-forward push advanced `codex/cga2-a5` from `81652794` to `0bb3e793`.
+  GitHub confirms that exact PR head. [Review](https://github.com/xxibcill/still-shift/pull/88#pullrequestreview-6123709336).
+- `check:fast` passed 5,099 tests. `check:runtime` passed 376 runtime, 433
+  integration, and 14 Python tests plus browser smoke. All ten CGA2 fixtures
+  matched their predictions on Canvas and WebGL2.
+  [Verification record](https://github.com/xxibcill/still-shift/blob/0bb3e793/docs/color-grading-cga2-results.json).
+
+### 2026-12-01 — Review CGA2 A5 per-shot color correction
+
+- Reviewed `81652794` against `f30e352f`. A 12-frame patterned FFV1 fixture
+  with flat downsampled luma proxies fitted a legacy look with zero residual
+  on the pre-A5 code and failed alignment on the PR head.
+- A six-frame two-shot probe fell back to zero adaptive strength. Both shots
+  reported applied exposure and contrast despite empty effects and zero
+  measured change.
+- All 6 new unit tests and 52 color integration tests passed. The CGA2
+  browser suite matched its predictions exactly on Canvas and WebGL2.
+  The initial sandboxed CLI run hit a `ps` permission error in the media
+  lock helper. The successful rerun had process inspection available.
+- The full runtime tier remains outstanding. [PR #88](https://github.com/xxibcill/still-shift/pull/88).
+
+### 2026-11-30 — G0 set approved; G0.2 tool setup and calibration
+
+- **Agent / branch:** Claude Code on `codex/roadmap-reconciliation`
+- **Scope:** the owner approved the G0 still set and asked to start G0.2 tool
+  setup.
+- **Done:**
+  - Recorded the owner's approval in the manifest review.
+  - Cloned Parallax Anything at `ba4646d` and installed DepthFlow 1.0.1, each
+    in its own uv environment under `~/still-shift-g0-tools/`. Reviewed their
+    network, subprocess and file access.
+  - Wrote the DepthFlow runner around its upstream example presets.
+  - Made shared 16:9 inputs and smoke-tested all three tools.
+  - Ran calibration: about 300 clips over six non-set images, measured with
+    optical flow.
+- **Results:**
+  - All three tools produce 1920×1080, 30 fps, 150-frame H.264 output.
+  - Still Shift fell back to 2D on 4 of 6 calibration images and clamped
+    motion on the other 2.
+  - Recommended levels: Parallax Anything 0.375 / 0.5 / 0.5 and DepthFlow
+    0.15 / 0.375 / 0.75 for push / lateral / float. Per-image ratios vary
+    widely, so the amplitude match is approximate.
+- **Not done:** no G0 set render, no rating, nothing committed. Calibration
+  levels and the § 8 decisions await the owner.
+- **Records:** [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
+  [calibration record](./g0-calibration-results-2026-11-30.json).
+
 ### 2026-11-29 — Address the PR #87 review
 
 - **Agent / branch:** Claude Code on `codex/cga2-a4` (from `3d2da084`).
@@ -348,6 +455,38 @@ still hold before relying on them.
   [CGA2 results](./color-grading-cga2-results.json).
 - **Open / next:** Bradford white balance and remaining A4 checks on owner
   footage, then A6 review. [A4 plan](./color-grading-cga2-plan.md#a4-engine-only-solver-improvements).
+
+### 2026-11-29 — G0 still set designed and generated
+
+- **Agent / branch:** Claude Code on `codex/roadmap-reconciliation`
+- **Scope:** owner asked to design and generate new stills for the G0 plan.
+- **Done:**
+  - Designed 30 rows (7 categories, 18 photoreal and 12 illustrated, moves
+    rotated across categories).
+  - Generated 4 Seedream 5.5 variants per row (120 generations, 11,760
+    credits, no failures).
+  - Selected one variant per row by a first-compliant rule; two rows used a
+    later variant.
+  - Downloaded the 30 PNGs at 2720×1536 (untracked), hashed them and wrote a
+    manifest that passes `CorpusManifestSchema`.
+- **Not done:** no render, no rating, no owner review, nothing committed. The
+  schema forces provenance kind `real_explainer_project`, so the synthetic
+  origin is flagged in `projectRef` and in `outstandingRequirements`.
+- **Records:** [G0 plan § 2.1](./g0-still-baseline-plan.md#21-generated-set-2026-11-29).
+  Data files are `benchmarks/g0/still-design.json`, `generation-log.json`,
+  `selections.json` and `g0-still-baseline.corpus.json`.
+
+### 2026-11-28 — Check the color grading implementation plan
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`.
+- **Scope:** Verified GitHub `main` at `2ec6f6a0` and checked the merged plans,
+  renderer, encoder conversion and recorded results. No renders or test reruns.
+- **Results:** CG8's existing high-bit encoder profiles widen RGBA8 capture.
+  Scope the precision path and verify it through decoded export pixels. For
+  A4, use the known skin reference on restoration fixtures and define the
+  comparison for owner footage. Keep the fit's mean and worst-shot residuals
+  explicit at A6. [CG8](https://github.com/xxibcill/still-shift/blob/2ec6f6a0/docs/color-grading-engine-plan.md#cg8--output-transforms-and-10-bit-delivery),
+  [A4–A6](https://github.com/xxibcill/still-shift/blob/2ec6f6a0/docs/color-grading-cga2-plan.md#a4-engine-only-solver-improvements).
 
 ### 2026-11-24 — Color grading status reconciled with `main`
 
@@ -403,6 +542,33 @@ still hold before relying on them.
 - **Review ([F1–F3](https://github.com/xxibcill/still-shift/pull/81#pullrequestreview-6026744395), [F4](https://github.com/xxibcill/still-shift/pull/81#pullrequestreview-6026766246)), all fixed:** F1 the source stage rendered disabled `grade.*` effects (a disabled offset turned mid-grey 111 into 255); `takeSourceStage` now returns only enabled effects. F4 gradient keys ran in the source stage on source-frame pixels while their placement maps composition pixels; the stage now ends before a gradient key, so it is strictly per pixel. F2 the source stage held a whole-frame float64 copy (about 190 MiB at 4K) outside every budget; it now runs in row strips of at most 64 Ki pixels, with the same bytes. F3 CGA2's prediction silently modeled `legacy-srgb`; it now refuses effects that carry another working space.
 - **Results:** Node 22.23.1: `check:fast` 485 files / 5,069 tests (after the merge, a first run failed on Prettier for the resolved line, fixed); `test:browser:color-grading-cg7`, `-cg7-memory`, `-cga2` and `composition-grade-effects` pass. The memory group's output SHA-256 is 888d9e1a… with and without the fixes and on the pre-merge commit 1c2d7e46; the recorded f2f81758… was already stale, so [memory results](../research/color-grading-cg7/memory-results.json) are refreshed. Not run: `pnpm check`, full `pnpm test`, runtime/depth tiers.
 - **Open / next:** owner review of PR #81.
+
+### 2026-11-24 — Open-source landscape and market-gap research
+
+- **Agent / branch:** Claude Code on `codex/roadmap-reconciliation`
+- **Scope:** owner asked for similar open-source projects, then for an unmet
+  market need that fits the Still Shift engine.
+- **Done:** web and GitHub research only. Uncommitted; no source changed,
+  nothing rendered, no baseline comparison run.
+- **Results:** recommended an automatic shot director for flat stills (slices
+  G0–G4). It would prepare layered planes, select among the existing cinematic
+  moves and enforce variation across a video. Signals: YouTube's
+  inauthentic-content policy, OpenMontage #202, faceless pipelines limited to
+  Ken Burns, and existing cinematic moves that need hand-prepared planes.
+  Scheduling against MS0–MS3 awaits an owner decision.
+  [Research](./market-gap-research-2026-11-24.md).
+- **G0 plan:** owner chose to plan G0 first. Checked both external tools'
+  current docs:
+  - DepthFlow 1.0.0 removed the CLI preset system that 0.8.0 had. The same
+    motions ship as upstream example classes (`examples/presets.py`), and G0
+    uses them unchanged through a thin runner.
+  - Parallax Anything fills backgrounds with OpenCV Telea inpainting and uses
+    Depth Anything V2 Small, the same depth model as Still Shift.
+
+  The plan reuses the corpus schema, the `RATING_FIELDS` and the evaluation
+  baseline/gallery scripts, adding blind labels and a perceived-depth rating.
+  Estimate: about 3.5 active days plus about 1.5 h of owner review.
+  [G0 plan](./g0-still-baseline-plan.md).
 
 ### 2026-11-23 — CGA2 A2 PR #82 review and fixes
 
@@ -982,6 +1148,40 @@ still hold before relying on them.
 - **Open / next:** owner: D-align (guard vs versioned centring), review the T2 before/after sheet; open the PR when asked.
 - **Records:** [ET5a results](./editorial-typography-et5a-results.json), [plan](./editorial-typography-improvement-plan.md#et5a--framing-and-decoration-guards), [T2 sheet](./review/editorial-typography-et5-2026-11-16/t2-pass1-bar-main-vs-fade-with-text.jpg).
 
+### 2026-11-16 — Color grading engine port and upgrade plan
+
+- **Agent / branch:** Claude Code on `codex/roadmap-reconciliation` (from `e6eb7b06`)
+- **Scope:** owner asked to merge chroma-node for video color grading, then to plan
+  the port and an upgrade toward frontier-level grading for AI and human use.
+- **Done:** read-only audit of chroma-node (`b804dc0`) and this checkout's effect,
+  media and output paths; wrote the proposed plan. Uncommitted; no package source
+  changed; no render or verification tier run (prettier check on the plan only).
+- **Results:** port the engine (`colorEngine.ts`, `.cube` parsing, scope analysis,
+  frame statistics, translation tracker), leave the application shell. Sixteen
+  milestones CG0–CG15; first video grading after CG2, measurement for AI after CG3.
+- **Rejected / do not repeat:** merging the whole chroma-node repository — two
+  export pipelines and project schemas, an Electron/npm toolchain, and a GitHub
+  Actions workflow that is prohibited here. Do not port its camera-log profiles as
+  supported: all but Apple Log are a generic placeholder.
+- **Open / next:** owner approval and the nine decisions in the plan. Start CG0 on
+  a new `codex/` branch from `main`; this branch carries unrelated edits. ET2
+  (video pixel lint) is a shared dependency for grade lint on video.
+- **Rescoped same session:** owner's minimum need is automatic exposure, contrast
+  and saturation for flat Google Flow clips. Added CGA: measure, solve, apply
+  through existing `color.*` effects plus a new `color.vibrance`, and a one-command
+  `comp auto-color`. It needs none of the float, color-management or license
+  decisions. Known entry risk: the video probe rejects sources without explicit
+  SDR color metadata; no Flow sample was available to test.
+- **Measured owner footage same session:** twelve raw Flow clips versus the
+  owner's 22.4 s grade; all eleven shots matched pixel-aligned. Findings and
+  numbers are in the plan's evidence section. A generic auto-levels or
+  mid-gray exposure solver is **rejected** for this footage (high-key, median
+  luma 0.72 kept at 0.69). Local-only proof stills and one FFmpeg-rendered clip
+  are under git-ignored `dist/cga-proof/`; analysis scripts were temporary and
+  are not in the repository. FFmpeg `colorchannelmixer` truncates (about −1.5
+  code values per channel); do not treat it as a reference implementation.
+- **Records:** [plan](./color-grading-engine-plan.md).
+
 ### 2026-11-15 — Editorial titles plan direction review
 
 - **Agent / branch:** Claude Code (Fable 5.2) on `codex/editorial-titles-plan-review`
@@ -1136,6 +1336,140 @@ still hold before relying on them.
 - **Results:** `et0-baseline.ts --check` reproduced every hash and measurement on a second run; `pnpm check:fast` passes (457 files, 4,622 tests). Two failed baseline-script runs and one re-recorded P1 criterion retained in the results file.
 - **Open / next:** owner review of ET0 and the committed clip; ET1 = wire the existing gate into `comp validate`/`render` (re-estimate). Not run: WebGL2, human visual acceptance.
 - **Records:** [ET0 results](./editorial-typography-et0-results.json), [fixture baseline](../benchmarks/fixtures/editorial-titles/et0-baseline.json), [proof](./editorial-typography-proof-2026-11-15.md).
+
+### 2026-11-15 — Editorial typography improvement plan
+
+- **Agent / branch:** Claude Code (Opus 5.5) on `codex/roadmap-reconciliation`
+  (from `e6eb7b06`); no package source changed, not committed.
+- **Scope:** turn the proof findings into milestones with acceptance checks.
+- **Done:** [plan](./editorial-typography-improvement-plan.md): ET0 tracked
+  synthetic-clip fixtures, ET1 coverage gate (= typography MS1, implemented once),
+  ET2 video pixel lint, ET3 text-over-video contrast, ET4 rest/ink layout anchors,
+  ET5 guards and Thai probes, ET6 measurement API and title lint profile, ET7
+  external orchestration pilot, ET8 real-input aesthetic proof.
+- **Open / next:** owner approves the plan and first milestone (recommended ET0
+  then ET1), the synthetic fixture, align contract, reading rule, ET7 location
+  and ET8 inputs. Status of every milestone: proposed.
+
+### 2026-11-15 — Editorial typography proof over video
+
+- **Agent / branch:** Claude Code (Opus 5.5) on `codex/roadmap-reconciliation`
+  (from `e6eb7b06`); unrelated working-tree edits preserved.
+- **Scope:** bounded proof from the [handoff](./editorial-typography-assessment-handoff-2026-11-15.md):
+  three treatments (serif stack, condensed Thai poster, minimal centred line)
+  over `ci-09-layered-parallax.mp4` cropped to 1080×1920, plus controls/probes.
+- **Done:** new `research/editorial-typography-proof/` programs, cmap probe and
+  review script; pass-1 JSON exports; review JPEGs; report and results JSON.
+  Only `docs/dev-log.md` was edited among existing files. Not committed.
+- **Results:** Node 22.23.1 toolchain check passes; each treatment renders in
+  ~18 s. Observed O1–O5 (attach bounds, origin centring, decoration fade,
+  video pixel lint 6/6 failures, silent Thai fallback); thai mark cohesion and
+  axis animation pass for one word. Lint flags reading-time on deliberate hold
+  drift. WebGL2, Thai finer units and repository test suites not run.
+- **Rejected / do not repeat:** hold `wght` delta in T2 (validation worst case
+  −20); `attach` for label spacing (see O1); centred text at x = 70 (see O2).
+- **Open / next:** owner picks coverage gate vs video lint/contrast; supplies
+  authorized fashion footage and licensed display/italic/script/Thai fonts.
+- **Records:** [report](./editorial-typography-proof-2026-11-15.md),
+  [results](./editorial-typography-proof-2026-11-15-results.json),
+  [review images](./review/editorial-typography-proof-2026-11-15/).
+
+### 2026-11-15 — Prepare editorial typography handoff
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` (from `e6eb7b06`).
+- **Scope:** Summarize the title-overlay discussion and prepare a continuation prompt for Opus 5.5.
+- **Results:** Recorded existing capabilities, limitations, uncertainty, proposed proof and repository constraints; no implementation, render or tests run.
+- **Records:** [Assessment](./editorial-typography-assessment-handoff-2026-11-15.md), Opus prompt.
+
+### 2026-11-15 — Clarify typography layout gaps
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` (from `e6eb7b06`).
+- **Scope:** Explain existing typography layout and potential improvements for editorial video titles.
+- **Results:** Reviewed text layout, diagnostics and documented font/Thai risks; proposed a measured design workflow. No implementation, rendering or tests run.
+- **Records:** [Typography guide](./typography-engine.md), [typography plan](./typography-motion-engine-plan.md).
+
+### 2026-11-14 — Assess AI typography overlay capability
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` (from `e6eb7b06`).
+- **Scope:** Compare the shared editorial-title generator concept with the current checkout.
+- **Results:** Native text, video layers, animation and quality diagnostics provide a rendering foundation; AI design generation, subject-aware analysis, visual ranking and preference learning remain separate work. Thai fine-unit animation has documented limits. Read-only assessment; no render or tests run.
+- **Open / next:** A representative title-over-video proof would establish visual quality before productizing the workflow.
+- **Records:** [Typography](./typography-engine.md), [user guide](./user-guide.md), [typography plan](./typography-motion-engine-plan.md).
+
+### 2026-10-17 — Execute the safe download-cache batch
+
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; owner
+  explicitly approved the six cache groups. Unrelated working-tree edits kept.
+- **Done:** cleared 49 idle npx installations, 111 Homebrew cache entries, pip,
+  nvm installer and CocoaPods downloads. uv prune found no unused entries.
+- **Results:** cache allocation falls 7.42 GB; physical free space rises 6.99 GB
+  from 274.25 to 281.24 GB during execution. All 3,244 protected files and
+  130,808 installed-tree files verify; 98 Homebrew inventory rows are unchanged.
+- **Retained stop / narrowing:** new npx handles stopped cleanup after 40 entries;
+  kept the entire affected 1.14 GB installation and resumed only remaining idle
+  entries. Homebrew's installed versions/runtimes and automatic removal were
+  excluded. Sandbox process-query and missing venv pip probes remain recorded;
+  existing Homebrew pip was used without installation or upgrade.
+- **Next:** production caches, pnpm/Yarn, temporary dependencies, release/recovery
+  evidence and app data remain intact. No source build or release gate rerun.
+- **Records:** results,
+  report and detailed ledgers.
+
+### 2026-10-17 — Recheck System Data and identify further cache candidates
+
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; all
+  unrelated edits preserved. Read-only follow-up; no additional deletion.
+- **Results:** Storage settings finishes recalculating at 164.15 GB System Data
+  and 313.16 GB available; filesystem free space is about 283 GB. No Data-volume
+  snapshots exist. The previous cleanup's reduction is sustained.
+- **Candidates:** 50 npx tool caches occupy 6.29 GB (two GitNexus copies 2.31 GB);
+  Homebrew dry run identifies 669 MB. Pip/uv and optional Node/CocoaPods downloads
+  bring the upper candidate pool to 10.23 GB. The 8.50 GB pnpm store, 4.16 GB
+  attributed temporary dependencies and 6.58 GB app caches require further checks.
+- **Limits / next:** present allocations are not guaranteed physical recovery.
+  Retained the initial sandbox pip-query failure and successful read-only rerun;
+  Homebrew's skipped-formula warnings remain in evidence. No current cached-tool
+  commands or relevant npx/uv/pnpm handles were found; recheck before execution.
+- **Records:** report and evidence.
+
+### 2026-10-17 — Prune completed Still Shift development caches
+
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; owner
+  confirms `0.2.0` is finished and explicitly requests workspace/cache pruning.
+- **Done:** removed exact manifested intermediate frames and idle caches; replaced
+  102 raw pixel-test files with verified gzip archives and cleared npm downloads.
+  Kept source, inputs, installed dependencies, final media, QA/review evidence,
+  2,810 sequence samples, release archives and other workspaces' production caches.
+- **Results:** 141,104 selected file names removed, 202,001 protected files and
+  all archives verify; observed free space increases 151.55 GB to 283.19 GB.
+  The 180.31 GB allocated-file selection is not equal to physical recovery.
+- **Retained failure / rerun:** initial post-verification stopped on allocated
+  block-count changes in new archives. All affected compressed/decompressed
+  hashes matched; the rerun records allocation changes separately and passes
+  strict identity/content checks. Deletion guards were unchanged.
+- **Next:** keep the restoration index with the durable archives. Recreate full
+  generated frame caches before future full-frame verification. No source build,
+  release gate, publication, system pruning or paid generation was performed.
+- **Records:** results,
+  cleanup report.
+
+### 2026-10-17 — Investigate machine System Data and plan safe pruning
+
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; unrelated
+  working-tree edits preserved. This session changed no package source.
+- **Done:** read-only disk, snapshot, directory-allocation and open-file audit;
+  saved a staged plan, file-type evidence and an exact 102-file RGB manifest.
+  Follow-up refreshed both temp-root totals and expanded the report with grouped
+  contents, PNG counts, product caches and a measured raw-video size example.
+- **Results:** Storage settings reports 319.77 GB System Data; about 264 GB is
+  allocated under the two measured temp roots. Proposed compression and selected
+  download-cache cleanup could recover about 44–47 GB; no cleanup was executed.
+- **Limits / next:** initial sandbox disk queries failed, then read-only queries
+  succeeded outside it. Protected directories remain partly unmeasured; backup
+  verification failed and Docker's daemon was unavailable. Large PNG runs have
+  evidence references, so blanket temp/cache deletion was rejected. Revalidate
+  activity, identities, archival hashes and exact scope before approved removal.
+- **Records:** local report and evidence.
 
 ### 2026-10-16 — Publish and verify 0.2.0
 
@@ -1477,6 +1811,82 @@ still hold before relying on them.
   copy and independent all10/6181/EU008 repair lifecycle; whole review still open.
 - **Records:** [actual terminal125](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-full125-terminal-results.json),
   [run119](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final119-full-gate-results.json).
+
+### 2026-10-16 — Plan 0.2.0 after PR #58 merge
+
+- **Agent / branch:** Codex planning in `codex/roadmap-reconciliation`; unrelated
+  edits preserved. Candidate execution must use an isolated merged-source checkout.
+- **Done:** verified merged #58/main `9c94101d`, production `73c01fa7`, npm latest
+  `0.1.1`, version availability and disabled Actions; recorded the ordered `0.2.0`
+  preparation, exact-source local gates, archive binding, review/promotion and
+  separately authorized publication plan.
+- **Results:** edited-document Prettier checks and `git diff --check` pass.
+- **Limits / next:** no candidate build or release gate in this planning session.
+  Historical full/package proofs retain their bindings; MS3 first-pass 10%, null
+  token savings and accepted 0/10 require explicit release-scope treatment. Shell
+  DNS denial and Python certificate failure during read-only checks were followed
+  by successful `gh`/TLS-verified `curl` reads; no settings or credentials changed.
+- **Records:** [release plan](./npm-release-plan.md#next-release-proposed-020--2026-10-16),
+  [PR #58](https://github.com/xxibcill/still-shift/pull/58).
+
+### 2026-10-16 — PR #58 review fixes delivered
+
+- **Agent / branch:** Codex on isolated `codex/pr-58-review-fixes` from `3c001a0c`;
+  primary `codex/roadmap-reconciliation` edits preserved.
+- **Done:** posted both findings inline, committed identifiers as `a155109f` and
+  FPS as `120c8dc3`, then made one final fast-forward push to PR #58.
+  Both threads have fix-linked replies and are resolved; exact remote heads match.
+- **Results:** fast 4,622 units; staged runtime 376/runtime, 327 distinct
+  integration, Python 14 and smoke pass. Initial failures, fixture correction,
+  missing soundtrack environment and three protocol timeouts remain retained.
+  Independent repair reviews find 0/0; all 3,452 held inputs match after commit.
+- **Open / next:** owner merge; separate release and human production acceptance.
+- **Records:** [Fix and delivery evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-fix-results.json),
+  [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-review-results.json), [PR #58](https://github.com/xxibcill/still-shift/pull/58).
+
+### 2026-10-16 — PR #58 independent review
+
+- **Agent / branch:** Codex review of `codex/mechanism-ms3` at `3c001a0c`;
+  primary `codex/roadmap-reconciliation` edits preserved.
+- **Scope:** Standards and Spec review of 376 changed files against `cfe2bc3f`,
+  using an isolated committed snapshot.
+- **Results:** Standards 0; Spec 2 P2 findings: generated identifier compatibility
+  and unsupported native episode FPS. Both reproduce through public contracts.
+  Focused 171 units, 48 runtime tests, TypeScript and diff whitespace pass;
+  3,450 tracked snapshot blobs match. Initial sandbox `ps` denial is retained.
+- **Open / next:** findings require source fixes and focused regression coverage.
+  No new full render/release gate, whole-video review or human acceptance.
+- **Records:** [Review findings and verification](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-58-review-results.json).
+
+### 2026-10-16 — Comment, fix and push PR #57 family lifecycle finding
+
+- **Agent / branch:** Codex on isolated `codex/pr57-third-review-fix`, from `57a2246a`.
+- **Done:** posted the P2 finding inline, then committed its command guard,
+  four regressions, documentation and evidence together as `72d9100f`.
+  One final normal push; remote/GitHub match. Repair reply posted/thread resolved.
+- **Results:** fast 4,395 units/429 files and 42 runtime tests across five affected
+  suites pass. All 2,621 verified inputs match; repair worktree is clean.
+- **Retained:** four original failing regressions and sandbox DNS failure; no
+  weakened assertions. Full release/package/human acceptance were not rerun.
+- **Open / next:** owner merge; unrelated primary edits remain preserved.
+- **Records:** [Fix/delivery evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-third-review-fix-results.json),
+  review.
+
+### 2026-10-16 — Review PR #57 after main conflict resolution
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; isolated exact
+  `e7433203...57a2246a` snapshot, preserving unrelated primary edits.
+- **Findings:** Standards 0 / Spec 1 P2: family authoring falsely accepts lifecycle
+  commands and returns inspection-only success. Both independent and root probes
+  reproduce all four commands; ordinary inspection remains the control.
+- **Results:** 683 focused units, 90 runtime tests and three real source3 Lab/HTTP
+  cases pass. All 3,159 tracked snapshot files match; diff whitespace passes.
+- **Retained / rejected:** offline-store setup failures and initial sandbox `ps`
+  failures; complete permitted rerun passes. Annotation optional-field retention
+  is explicitly documented and is not a defect. Prior five repairs remain fixed.
+- **Open / next:** fix the CLI dispatch before merge. No PR source edits, GitHub
+  review submission, commits/push/merge, full release/package or human acceptance.
+- **Records:** Findings and evidence.
 
 ### 2026-10-15 — Fix PR #57 source3 Lab dispatch and verify all three repairs
 
@@ -2221,6 +2631,145 @@ still hold before relying on them.
 - **Open / next:** PR #56 owner review/merge and human
   acceptance remain pending. Full E01/release verification was not refreshed.
 - **Records:** [Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-conflict-resolution-results.json),
+  [PR #56](https://github.com/xxibcill/still-shift/pull/56).
+
+### 2026-10-15 — Comment and fix all three PR #56 second-review findings
+
+- **Agent / branch:** Codex on isolated `codex/pr56-second-review-fixes`, from `796375b7`.
+- **Done:** posted all findings inline first. One commit each: collapsed native
+  scopes `c04f4652`, controller mattes `d9644040`, observation files `0bda0b62`.
+  One final push; remote/GitHub heads match. All threads have repair replies and are resolved.
+- **Results:** fast 3,947/381; staged runtime 197, distinct integration 321,
+  Python 14 and smoke; native depth 14, composition 5, cancellation and six RGBA
+  controls. Independent Standards 0 / Spec 0; 2,776 verified inputs unchanged.
+- **Retained failures:** original regressions, fixture syntax/type errors and
+  three unproven 5-second protocol timeouts. The unchanged five-case rerun passes.
+- **Open / next:** owner merge; no fresh release/E01 gate or human acceptance.
+  Unrelated primary edits and the clean managed repair worktree are preserved.
+- **Records:** [Repair/delivery receipt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-56-second-review-fix-results.json),
+  original review,
+  [PR #56](https://github.com/xxibcill/still-shift/pull/56).
+
+### 2026-10-15 — Second re-review of PR #56
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`, reviewing the exact
+  `b3765142...796375b7` snapshot; unrelated checkout edits preserved.
+- **Findings:** Standards 3 P2 / Spec 0: collapsed native precomps ignore outer
+  placement, native controller alpha mattes render empty, and manifest/shard FIFO
+  reads remain pending after abort while retaining 8,912,896 bytes.
+- **Results:** 306 focused units and 25 runtime tests pass. Six actual WebGL
+  controls verify both rendering defects; regular/FIFO controls verify blocking
+  and cleanup. All 2,776 tracked snapshot inputs match before/after testing.
+- **Open / next:** repair three findings before merge. Prior two fixes remain
+  resolved. No PR source edits, GitHub review submission, commit/push/merge,
+  refreshed release/E01 gate or human acceptance.
+- **Records:** Review and retained evidence.
+
+### 2026-10-15 — Comment and fix all three PR #57 re-review findings
+
+- **Agent / branch:** Codex on isolated `codex/pr57-rereview-fixes`, from `56fb5168`.
+- **Done:** posted all three inline findings before repair; committed one per
+  finding as `dec445f6`, `e9b4caea`, `36fc04ea`; pushed them together once.
+  Remote/GitHub head is `36fc04ea`; commit-linked replies are posted and all three
+  threads are resolved. No unrelated primary-checkout edits were included.
+- **Results:** independent reviews 0/0; fast 4,383 units, runtime 276, distinct
+  integration 325, Python 14 and smoke pass in stages. Repeated native2/native3
+  exports, existing Lab inspector 20, depth 14/composition 6 and real export
+  cancellation pass. All 2,609 committed verification inputs match.
+- **Retained:** original FIFO/HTTP/Lab failing regressions; three unproven original
+  5s depth-protocol timeouts and unchanged five-case passing rerun. No assertions
+  or timeouts relaxed; full release/package qualification was not refreshed.
+- **Open / next:** owner merge and human production acceptance remain separate.
+- **Records:** [Repair/delivery receipt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-rereview-fix-results.json).
+
+### 2026-10-15 — Re-review PR #57 and reproduce three contract defects
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; frozen PR snapshot
+  `b3765142...56fb5168` (573 files/125 commits), preserving unrelated local edits.
+- **Findings:** Standards 3 P2 / Spec 0. Observation-journal FIFO manifest/shard
+  reads remain pending after abort with 8,912,896 bytes reserved. Actual Lab
+  sessions confirm PBR binary 404 and untextured source3 async-dispatch failure.
+- **Results:** 663 focused units, 78 runtime tests, native depth 14/composition 6
+  and real export cancellation pass. All 3,152 tracked snapshot files match.
+- **Retained:** sandbox process/helper failures, complete permitted runtime rerun,
+  masked first Lab probe and independent untextured reproduction. Earlier camera
+  and cue-snapshot repairs remain fixed; prior full/package bindings are unchanged.
+- **Open / next:** fix all three before merge; no PR source changes, GitHub review
+  submission, commits/push/merge, release gate refresh or human acceptance.
+- **Records:** Re-review findings and evidence.
+
+### 2026-10-15 — Comment and fix both PR #57 findings, then push together
+
+- **Agent / branch:** Codex on isolated `codex/pr57-review-fixes`, from `8b7374ed`.
+- **Done:** posted both inline findings before repair; committed each separately
+  as `ccd976ee` and `56fb5168`, then made one final fast-forward push. GitHub and
+  remote heads match; commit-linked replies are posted and both threads resolved.
+- **Results:** final independent reviews 0/0; fast 4,383, runtime 274, distinct
+  integration 322, Python 14, smoke and affected narrated/cache export proofs pass
+  in stages. All 2,615 verified source inputs match; primary edits are preserved.
+- **Retained:** setup failures, unproven protocol timeouts, regression monitor
+  corrections and shared-temp cache failure; owning/isolated reruns pass without
+  weakening limits. No fresh full release or installed-package qualification.
+- **Open / next:** owner merge and human production acceptance remain separate.
+- **Records:** [Fix evidence and delivery receipt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-57-fix-results.json).
+
+### 2026-10-15 — Review reusable mechanism PR #57
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; reviewed frozen
+  `8b7374ed` against `b3765142` in a temporary snapshot.
+- **Done:** independent Standards/Spec reviews and root reproductions identify two
+  P2 defects: dropped camera roll and uncancellable FIFO snapshot reads.
+- **Results:** 661 focused units and 43 distinct runtime tests pass in recorded
+  stages. All 3,150 tracked snapshot files match; whitespace check passes. Initial
+  temporary dependency/class-identity failures and corrected reruns are retained.
+- **Open / next:** fix both findings before merge. No PR source changes, comments,
+  commits or merge; no fresh full render/release gate or human acceptance.
+- **Records:** Review evidence and reproductions.
+
+### 2026-10-15 — Re-review PR #56 after both repairs
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; reviewed exact
+  remote head `796375b7` against `main` `b3765142` in a temporary archive copy.
+- **Findings:** Standards 0; Spec 0. Prior mask precision and located source
+  diagnostics repairs remain fixed; GitHub threads are resolved.
+- **Results:** 306 focused units, 25 targeted runtime tests, 14 native depth
+  cases, five composition integration cases and actual export cancellation pass.
+  All 2,776 tracked files retain their reviewed Git blobs after testing.
+- **Retained:** incomplete dependency-copy and sandbox failures; successful
+  corrected reruns, including a final pinned-Python runtime refresh.
+- **Open / next:** owner merge and human acceptance; no new source changes or
+  GitHub comments, full E01 encode, broader aggregate gate or paid generation.
+- **Records:** Re-review evidence,
+  [PR #56](https://github.com/xxibcill/still-shift/pull/56).
+
+### 2026-10-15 — Post both PR #56 findings and confirm existing fixes
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; clean PR checkout
+  fast-forwarded from `c1582058` to remote `796375b7`.
+- **Done:** posted each original finding inline, independently verified the
+  already-pushed fixes (`42397d3f`, `2b7a4f20`), replied with evidence and resolved
+  both threads. One existing source commit per finding is preserved.
+- **Results:** all 25 focused tests, three CPU mask cases, two source IO cases and
+  three actual native render controls pass. Prior source/test bytes match `40330672`.
+  Final push reports up to date; local/remote heads match. No new source commit.
+- **Open / next:** owner merge and human acceptance. Earlier broad gate receipts
+  retain their source bindings; no fresh full E01/release gate or paid generation.
+- **Records:** Inline comments, commits and verification.
+
+### 2026-10-15 — Review the complete native 3D PR #56
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; clean restored
+  PR snapshot `c1582058`, base `b3765142` (172 files/21 commits).
+- **Scope:** independent Standards and Spec reviews of the full PR.
+- **Findings:** Standards 0; Spec 2 P2 defects: Float32 mask visibility and
+  lost native source-validation locations. Both are reproduced on unchanged code.
+- **Verification:** three real 128x128 native render controls, two source IO
+  negatives, 13 focused unit tests and PR whitespace checks pass as recorded.
+- **Retained:** initial probe Node-only helper/missing controller fields and
+  Vitest cache sandbox failure; corrected temporary fixtures/permission rerun.
+- **Open / next:** fix both findings before merge. No source fixes, GitHub
+  review/comments/push, paid generation, full E01/release gate or human acceptance.
+- **Records:** Review evidence,
   [PR #56](https://github.com/xxibcill/still-shift/pull/56).
 
 ### 2026-10-14 — Fix all-shot rig and part preflight in PR #52's final slice
@@ -3413,6 +3962,58 @@ still hold before relying on them.
 - **Records:** [Recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json),
   [pilot brief](./mechanism-shorts-ms3-pilot-brief.md).
 
+### 2026-10-14 — Comment, fix and push both PR #52 re-review findings
+
+- **Agent / branch:** Codex on managed `codex/pr52-clipping-preflight-fixes`
+  from reviewed head `15c4bd53`; unrelated primary checkout edits preserved.
+- **Done:** posted each finding inline; committed camera clipping as `b1ebafa4`
+  and all-shot rig/part preflight as `6dae12cd`, then pushed both once. Both
+  threads link their fix commits and verification; remote/PR head is `6dae12cd`.
+- **Results:** fast gate passes 3,785 units; runtime gate passes 156 runtime,
+  318 integration, 14 Python tests and browser smoke. Independent fix reviews
+  have no actionable defects; final committed inputs match verified hashes.
+- **Retained:** two clipping and three preflight baseline assertion failures;
+  initial offline Python setup failure and successful isolated clone/sync recovery.
+- **Open / next:** owner merge and human acceptance; no fresh full E01 encode,
+  release gate, publication or paid generation. Fix worktree is clean.
+- **Records:** [review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-rereview-results.json),
+  [fixes and verified delivery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-rereview-fix-results.json).
+
+### 2026-10-14 — Re-review current PR #52 after its three fixes
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; exact temporary
+  snapshot of `15c4bd53` against `main` `57967fa6`.
+- **Scope:** independent Standards and Spec review of the complete current diff.
+- **Findings:** Standards 0; Spec 2 P2 defects. Identical clipped/hidden blocker
+  PNGs produce different anchor visibility; invalid final-shot rig/part IDs pass
+  preflight and can defer failure until after 603 earlier frame captures.
+- **Verification:** fresh fast gate passes 3,785 units; 66 mechanism runtime tests,
+  both reproductions and PR whitespace checks pass. Initial temporary dependency
+  setup failures and corrected reruns retained; final GitHub head/base unchanged.
+- **Open / next:** repair both findings before merge; no source fixes, GitHub
+  review, full E01 encode, full release gate or human visual/listening acceptance.
+- **Records:** [re-review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-rereview-results.json),
+  [PR #52](https://github.com/xxibcill/still-shift/pull/52).
+
+### 2026-10-14 — Review and fix the MS1 bridge in PR #52
+
+- **Agent / branch:** Codex reviewed `a204cde0` against `main` `57967fa6`; fixes
+  made in the managed `codex/pr-52-review-fixes` worktree.
+- **Done:** posted three inline findings, committed one fix per finding
+  (`1925af45`, `1f9efb37`, `15c4bd53`), then pushed once to PR #52 and verified
+  remote/GitHub heads. Each thread links its fix commit and validation.
+- **Results:** fast gate passes 3,785 units; runtime tier completes in stages
+  (151 runtime, 318 integration, 14 depth, browser smoke). Fresh 66 mechanism
+  tests, 24 encoded typography cases and 696 retained E01 layout frames pass.
+- **Retained failures:** original review formatting/environment failures and
+  fix-run soundtrack setup failure remain recorded; corrected reruns pass.
+- **Open / next:** owner merge decision and human acceptance; no fresh full E01
+  encode, release gate, merge, publication or paid generation. Unrelated primary
+  checkout edits preserved; fix worktree is clean.
+- **Records:** review,
+  [fixes and delivery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-52-fix-results.json),
+  [PR #52](https://github.com/xxibcill/still-shift/pull/52).
+
 ### 2026-10-13 — Complete real bounded MS1 bridge recovery and fresh handoff
 
 - **Agent / branch:** Codex on `codex/mechanism-ms3`, implementationbf302e91.
@@ -4184,6 +4785,27 @@ still hold before relying on them.
 - **Limits:** historical world61 producer terminal remains unverified; fresh owning evidence cannot invent it. Human/factual/listening/whole glyph/physical-memory/material/hardware/portrait review stays separate; no paid generation, merge or publication.
 - **Records:** [full gate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-full-gate-results.json), [acceptance](./mechanism-shorts-ms2-acceptance.md), [all evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
+### 2026-10-13 — Prune duplicate benchmark outputs and superseded showcase MOVs
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` from `e6eb7b06`;
+  unrelated checkout edits preserved; no engine changes or commit.
+- **Done:** removed 94 generated names here and the explicitly approved 35
+  superseded/partial MOV names in the showcase worktree. Retained three cache-only
+  clips, all cache metadata, final masters, report media, original inputs and
+  recovery archives. SS2 and runtime/depth caches remain untouched.
+- **Results:** 31.00 → 19.30 GiB benchmark allocation; 14.78 GB selected exclusive
+  inode allocation; 14.70 GB observed disk recovery. Exact-file open-handle checks,
+  456 protected content/identity checks, 13,015 other file-state checks and all
+  15 review players / 67 media links pass. Scoped Prettier under pinned Node and
+  whitespace checks pass. No new render, runtime gate or human visual/listening
+  acceptance.
+- **Retained failures:** initial read-only summary used an obsolete manifest field;
+  corrected audit passed. First deletion guard stopped after 39 files at root
+  Finder metadata; preflight bounds were corrected and the remaining selections
+  completed in recorded reruns.
+- **Records:** verified selection,
+  execution and postchecks.
+
 ### 2026-10-12 — Resolve MS0 PR #51 conflicts
 
 - **Agent / branch:** Codex resolving `codex/mechanism-ms0` in an isolated worktree;
@@ -4602,6 +5224,24 @@ still hold before relying on them.
   MS2/resource/full/final/owner review remain pending. Packs/pilot still 0.
 - [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-render-results.json),
   [API](./mechanism-text-weight-treatments.md), [plan](./mechanism-shorts-production-plan.md).
+
+### 2026-10-12 — Review the MS0 audit in PR #51
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; reviewed an exact
+  temporary snapshot of PR head `7f246979` against `main` `3fab0162`.
+- **Scope:** independent Standards and Spec reviews of all twelve documentation
+  and evidence files; no actionable findings on either axis.
+- **Verification:** all 97 source/input/archive/font/release-log hash/size checks
+  and 100 added local references pass. Original nine-shot ranges, seventeen
+  caption cues, 696 travel rows, 370 contact rows and exact Plex cut/copy agree.
+  Scoped Prettier under pinned Node and PR whitespace checks pass.
+- **Limits:** no runtime/full gate, new render, playback/listening or human
+  acceptance. Corrected ZIP-prefix and checkout-path errors in review tooling;
+  successful reruns retained in the review record. No GitHub review posted.
+- **Open / next:** PR remains open and its head was rechecked unchanged; owner
+  merge decision pending. Unrelated checkout edits preserved.
+- **Records:** review results,
+  [PR #51](https://github.com/xxibcill/still-shift/pull/51).
 
 ### 2026-10-11 — MS2 slice45: explicit weight and outline treatment API
 
@@ -5351,6 +5991,107 @@ still hold before relying on them.
   Reusable packs, dynamic draws, pilot and milestone completion remain unverified.
 - **Records:** [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json),
   [owning plan](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).
+
+### 2026-10-11 — Verify and remove the original T1 temporary bundle selection
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; unrelated edits preserved.
+- **Scope:** owner requested T1 safety checks, cleanup and HTML update. Only the 28 original T1 candidates were eligible; all passed and were removed. Shared caches, test environments, other/new bundles, worktrees and SS2/SS3 were outside this deletion.
+- **Verification:** 10,433 copied public-media files match 373 retained originals by SHA-256. All candidate layouts, identities, sizes, mtimes and single-link file counts stayed unchanged; generated Remotion layouts contained no symlinks/unusual inputs. Editable episode src/scripts/package configuration contains no candidate path references. Four fresh global process/cwd/open-file checks completed without candidate references or unresolved render ownership. Removal used verified directory file descriptors and no-follow unlink operations.
+- **Results:** removed 28 bundles / 49.09 GB selected allocation; volume free space rose from 85.24 GB to 134.30 GB (49.06 GB observed gain). Postchecks preserve 373 original media hashes, 116 editable episode source/configuration hashes and 456 protected showcase content hashes/identities. All fifteen report players remain; all 38 excluded bundle inventories remain unchanged (8.70 GB allocated). No removal/postverification failures or job interruption.
+- **Report:** HTML records both completed batches, exact removed T1 paths, retained exclusions, live-use/content evidence and separate free-space snapshots. Original plan and SS1 evidence remain historical and unchanged. No paid generation, rendering, production-source edit or cache-setting change. Helper syntax, evidence hashes and all seventeen local HTML links pass. Browser shows the T1 totals without warnings/errors or document overflow; preview saved.
+- **Open / next:** SS2/SS3 and excluded temporary groups need fresh review and separately approved scope. Showcase motion/listening acceptance remains pending; inputs and review evidence are retained.
+- **Records:** updated HTML, T1 outcome, T1 content/identity verification.
+
+### 2026-10-11 — Remove owner-approved SS1 redundant assemblies
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; unrelated source edits preserved.
+- **Scope:** owner requested removal immediately after the SS1 explanation. Unlinked only the 30 named SS1 MOV paths (29 unique inodes / 33.58 GB allocated), leaving directories and sidecars in place. No temporary-build, cache, test-environment, other-batch or worktree deletion.
+- **Verification before removal:** all candidate identities and known aliases match; eleven picture/master video-payload SHA-256 pairs and nine chapter picture/master pairs match. The chapter video concatenation matches the final tour's complete 34,315-frame video. Checked 67 native JSON inputs, hashed retained sources/media, and fresh exact-file lsof returned no open handles or warnings. Retained final tour keeps its chapter-F audio repair.
+- **Results:** all 30 selected names absent; 456 protected paths preserve content hashes and identities, and 5,038 other output paths preserve identity, size, mtime and link count. All eleven selected MP4s match production hashes, eleven caption pairs and all fifteen report players remain. Volume free space rose from 60.11 GB to 93.70 GB (33.59 GB observed gain; concurrent volume activity/APFS sharing can affect the delta). No deletion or postverification failures.
+- **Report:** HTML marks SS1 completed, lists the exact removed paths and leaves T1/SS2/SS3 pending. Builder preserves the original selection snapshot and renders the completed outcome rather than rescanning missing pictures. No paid generation, production rerender, engine change or job interruption. Helper syntax, evidence hashes and all thirteen local report links pass; browser shows the completed outcome without warnings/errors or document overflow, with a saved preview.
+- **Open / next:** remaining batches require refreshed inventories, their stated checks and separate approval. Full showcase motion/listening acceptance remains pending; its sources and review evidence are retained.
+- **Records:** updated HTML, removal result, payload and preservation evidence.
+
+### 2026-10-11 — Plan verified storage recovery batches
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; source edits preserved.
+- **Scope:** read-only refreshed candidate inventory and HTML cleanup plan; no deletion or job interruption.
+- **Results:** first-pass allocation pool 82.66 GB (T1 49.09 GB / 28 older source-size-compatible bundles; SS1 33.58 GB / picture and chapter copies). Later SS2/SS3 pool 39.59 GB; total screened allocation 122.25 GB, not guaranteed recovery.
+- **Preserved / held:** 11 final masters and MP4s, 4 linked prototypes, originals, editable sources and evidence; 6 source-mismatched bundles, 2 recent bundles, partial builds, shared caches and worktrees excluded. Active project cwd entries observed; lsof snapshot is partial and proves no inactivity.
+- **Verification:** protected-file exclusion, known hard-link aliases, allocation sums, helper syntax and local HTML links pass; browser shows all plan sections, no warnings/errors or document overflow at its normal viewport. Audit report links to the plan.
+- **Open / next:** content hashes, video-payload/chapter verification, live dependency checks and concrete deletion-batch approval; pending showcase listening/motion evidence retained. No paid generation or production-source change.
+- **Records:** HTML plan, candidate manifest, process snapshot.
+
+### 2026-10-11 — Investigate production and temporary storage
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; unrelated edits preserved.
+- **Scope / results:** read-only inventory of showcase worktree, original checkout and two temporary roots; 219.73 GB inode union. Distinguish logical sizes, hard-link aliases, retained masters, intermediates and other episode build material.
+- **Findings:** 385 MOV names / 89.65 GB allocated in showcase output; selected 11 masters 15.00 GB and MP4s 189.4 MB. Unselected MOV pool 74.65 GB, including 13.15 GB with checkout aliases. Remotion follow-up: 66 webpack bundles / 57.78 GB; two empty asset directories excluded from the bundle count.
+- **Limits:** 42 protected macOS temporary paths unreadable, one disappearing file, moving inventory and APFS extent-sharing limits recorded. Earlier separately approved cleanup is historical evidence, not an action of this audit.
+- **Verification:** evidence sums and helper syntax pass; browser report renders, search and GB/GiB conversion work, no page errors or horizontal overflow at its normal viewport. No production rerender, paid generation, cleanup or engine change.
+- **Records:** HTML report, measurement JSON, core scanner.
+
+### 2026-10-11 — Recheck rapid storage growth
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; source edits preserved.
+- **Results:** physical free space fell to about 10.74 GB during the scan;
+  repeated Remotion media copies and active showcase MOV/intermediate output
+  dominate the identified growth. uv/pnpm caches remain comparatively small.
+- **Scope:** measurements followed by explicit owner-approved cleanup. Removed
+  48 inactive bundles and 26 consumers without deletion errors; about 62 GB net
+  recovered and about 79 GB free afterward. All nondependency package-test files
+  were retained with SHA-256 verification (about 1.25 GB). No paid generation,
+  source-code fix, worktree deletion or job interruption.
+- **Open:** prevent recurring bundles/test workspace accumulation. A new 1.75 GB
+  bundle appeared during cleanup; recent/changed-source folders remain protected.
+- **Cleanup record:** verified outcome.
+- **Records:** growth evidence.
+
+### 2026-10-11 — Produce the full narrated YouTube showcase collection
+
+- **Agent / branch:** Codex on `codex/showcase-prototypes`, from `origin/main 3fab0162`; original checkout edits preserved.
+- **Done:** all 11 review copies, 25:53 total; native 4K type, vectors and motion; 19:04 tour with 153 feature timecodes; HTML players, feature lists and 50 native source/sound downloads.
+- **Results:** every final MP4 fully decodes and matches its hash/frame count; native audio sample counts, SRT/WebVTT text/timing and local report links pass. Forty helpers pass lint/format; ten Python helpers parse. No engine source changed.
+- **Repairs / retained failures:** initial full audit found a 240 ms overlapping narration edit; shift the intact phrase by 340 ms and rerender `S10-F/r03` audio plus `S10/r02` delivery. Correct WebVTT punctuation; format two flagged helpers and rerun checks. Source-clock, gate, story, contact and resource-limit experiments remain retained. Matched shutter-preview comparison replaces an unsuitable mixed color-path comparison.
+- **Rejected / do not repeat:** automatic approval review rejected broad source-bundle copying into the original checkout because it could overwrite unrelated edits; assets stay in the pinned production worktree. Do not bypass this or ElevenLabs batch spending approval.
+- **Open / next:** continuous normal-speed motion, complete listening and owner acceptance. All later paid ElevenLabs batches need explicit project/model/voice/take/credit approval; completion used existing recordings.
+- **Records:** HTML report, deliveries/features, quality/failures, sampling, timing repair, generation lineage.
+
+### 2026-10-11 — Full narrated showcase production in progress
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; production in
+  attached `codex/showcase-prototypes` worktree from `3fab0162`.
+- **Done:** four complete narrated deliveries; 19 native soundtrack renders;
+  actual Lab edit/Undo, seven profile exports, worker/cache measurement and
+  relocated font hashes. Picture exports and the remaining films continue.
+- **Results:** encoded completed mixes around −14 LUFS with peaks below −1.7
+  dBTP; source resolution retained, including native 4K text/vector pictures.
+- **Rejected:** early typography overlap, backward wipe, wrong Node launcher,
+  excessive concurrent exports and waiting-gate overlap retained as revisions.
+  Broad temporary-directory preview access rejected by auto-review; exact
+  prepared asset folders now used. Baking retains native color quantization.
+- **Open:** finish all 11 films, full tour assembly, HTML feature evidence,
+  source verification and continuous motion/listening review. No acceptance
+  inferred from automated checks; no upload or publication requested.
+- **Records:** Full production,
+  HTML report.
+
+### 2026-10-11 — Render the first three YouTube showcase prototypes
+
+- **Agent / branch:** Codex on `codex/showcase-prototypes` from main `3fab0162`;
+  original checkout edits preserved.
+- **Done:** 8/10/12-second picture proofs, native 4K type/vector probe, editable
+  sources, ProRes/MP4 delivery, feature report and English creator-demo drafts.
+- **Verification:** all 1,260 encoded frames decode; selected master frames,
+  P01 exposure/overlap checks, schema/state lint, TS/build and responsive report
+  checks pass. Final quiet unit tier: 3,666 tests / 346 files / 42.73 s.
+- **Retained:** two earlier default-timeout unit failures; native cache/quota
+  failures and interrupted runs. P01 uses handled native PNG ranges; 4K cache
+  is off. Product detail/hand-edge/opening and typography halo repairs recorded.
+- **Open / next:** all eleven full films, natural recorded narration, licensed
+  sound, continuous playback/listening and owner acceptance remain in production.
+- **Records:** report,
+  production evidence.
 
 ### 2026-10-10 — Open native PR and begin the separate MS2 branch
 
@@ -6322,6 +7063,134 @@ still hold before relying on them.
   pending; no later milestone or human review is complete.
 - **Records:** [MS1 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-results.json).
 
+### 2026-10-10 — Showcase feature audit and HTML report
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` (from `e6eb7b06`).
+- **Scope:** recheck the full showcase plan and report each video's feature use.
+- **Done:** expanded named coverage to 54 inventories / 385 entries; assigned
+  expressions, constraints, type controls, all five actions, legacy presets,
+  passage joins and audio processors; corrected broad creative-film attribution.
+  The 12-minute tour brings 11 planned films to 21:30. Saved an offline HTML
+  report with per-film briefs, shot plans, search/filter index and print view.
+- **Results:** 54 live source comparisons, 15 family mappings and 68 intervals
+  pass. HTML search, filters, deep links, print/no-JS access and 320–1440px layout
+  pass in pinned Chromium; desktop/mobile/print inspected. Formatting and diff
+  checks pass. No video render, audio generation or playback/listening acceptance.
+- **Retained attempts:** helper schema-extraction failures and initial sandbox
+  browser-launch failure are recorded with corrections; final checks pass.
+- **Open / next:** select production baseline/inputs and make the three picture
+  prototypes. Preserve roadmap priorities and existing unrelated edits.
+- **Records:** HTML report,
+  audit evidence,
+  production plan.
+
+### 2026-10-10 — Plan the complete Still Shift YouTube showcase
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` (`e6eb7b06`).
+- **Scope:** plan a showcase of the strongest delivered capabilities and quality.
+- **Done:** 11-film collection, 68 provisional shot/chapter intervals, creative
+  direction, assets, narration/mix, master/Shorts delivery and production order.
+  Source-backed coverage assigns 15 families and 174 named inventory items,
+  including every one of the 41 native effects. Three candidate artworks inspected.
+- **Owner decisions:** YouTube only; visual reel plus narrated demonstrations.
+- **Results:** Prettier and `git diff --check` pass. Inventory, interval,
+  release-identity and all 12 local plan-link checks pass; no media
+  generation, render, playback/listening acceptance or publication performed.
+- **Open / next:** reconcile the selected runtime with the recorded `0.1.1`
+  checkpoint, audit final inputs and build cinematic, product and type/diagram
+  prototypes. Solid 3D/mechanism/cast-shadow follow-ups retain their roadmap scope.
+- **Records:** showcase plan,
+  coverage.
+
+### 2026-10-10 — Verify 0.1.1 archive and attempt authorized publication
+
+- **Agent / branch:** Codex; frozen candidate `73c01fa7` on
+  `codex/docs-patch-0-1-1`; original checkout edits preserved.
+- **Done:** remaining 25 commands pass in 12,696.679 seconds, completing the
+  interrupted full release gate in stages. All 27 online installed checks pass,
+  including feature guides/skills, both renderers, runtime setup and source rebuild.
+- **Evidence:** zero known production audit vulnerabilities; frozen baselines
+  pass 176 items / 36,061 frames; all 733 shipped source files match the commit.
+  Verified archive is `dist/releases/still-shift-0.1.1.tgz` (3,751,111 bytes).
+- **Publication:** owner authorized upload; dry run passes. Actual npm upload
+  fails with PUT `E404`; current authentication returns `E401`. Registry still
+  lists `0.1.0` as latest. No release tag or production promotion yet.
+- **Retain:** first setup failure and interrupted rerun; existing WebGL timing
+  deferrals and separate human visual/listening acceptance are unchanged.
+- **Open / next:** owner signs in as a package maintainer; publish this exact
+  archive and verify downloaded registry bytes. [PR #53](https://github.com/xxibcill/still-shift/pull/53).
+- **Records:** [release results](./npm-release-results.json),
+  [continuation](../benchmarks/results/npm-patch-0.1.1-20261010/continuation.json),
+  [package verification](../benchmarks/results/npm-patch-0.1.1-20261010/package-verification.json).
+
+### 2026-10-10 — Investigate machine storage and plan cleanup
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` (`e6eb7b06`).
+- **Scope:** read-only macOS storage assessment; no source or release changes.
+- **Results:** Storage settings reports 293.13 GB System Data; identified build,
+  dependency and temporary-job candidates. No cleanup or app restart performed.
+- **Plan refined:** first reclaim target is 50 GB, measured after each batch;
+  build/package caches precede completed temporary jobs and optional simulators.
+  Target is conditional, not guaranteed; stateful app data stays outside the first pass.
+- **Root cause confirmed:** 60 Remotion directories total 34.837 GB; 22 package
+  consumers total 10.117 GB. Sampled History Offstage bundles copy all public
+  media and callers omit directory cleanup. Package verification retains full
+  dependency/depth/audio/rebuild workspaces on success and failure. No source fix,
+  new render/test run or deletion; completion of every leftover job is unverified.
+- **Evidence:** temporary-storage root causes.
+- **Owner cleanup measured:** after reported uv/pnpm pruning, free space is
+  190.98 GB (+14.99 GB net since baseline). pnpm store is 8.27 GB and cache
+  0.28 GB; configured uv cache is absent. Exact command attribution is unknown.
+  Post-prune measurements.
+- **Open / next:** execute only a subsequently requested cleanup; current jobs,
+  release evidence, history and stateful app data need retention checks.
+- **Records:** local plan,
+  measurements and limitations.
+
+### 2026-10-10 — Prepare isolated 0.1.1 documentation patch
+
+- **Agent / branch:** Codex; candidate `73c01fa7` on `codex/docs-patch-0-1-1` from
+  `main` `e6eb7b06`; original checkout and unrelated edits preserved.
+- **Done:** 0.1.1 public metadata and release-lock identity, full usage/skill/package
+  refresh and one narrow correction marking the Three.js bridge as planned.
+- **Verification:** cached frozen install reuses 178 dependencies without downloads;
+  cached Python setup and pinned toolchain pass. First gate passed 3,666 units
+  and 85 runtime checks, then failed 38 audio-runtime integration cases; 280 passed.
+  Locked runtime setup and its documentation are repaired. Rerun passes all
+  318 integrations, depth, golden parity and browser groups through native camera.
+  User interruption stopped the gate during native lighting; retain exit 143.
+- **Retain:** initial root toolchain probe was blocked by sandbox uv-cache access;
+  the isolated permitted probe passes. Prior refresh failures/reruns remain recorded.
+- **Resumed:** owner requests npm publication. Remaining 25 gate commands run on
+  unchanged `73c01fa7`; npm returned `E401`, so owner sign-in is pending.
+- **Open:** finish verification, record archive/source and publish the exact archive.
+  No release promotion, tag or npm publication is performed.
+- **Records:** [release results](./npm-release-results.json),
+  [usage refresh evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/usage-docs-refresh-results.json).
+
+### 2026-10-10 — Audit and refresh complete feature usage guidance
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation`; preserve existing edits.
+- **Done:** after the audit, owner requested full feature coverage. Refresh the
+  outcome chooser/map, consumer setup, native camera/type/media/puppet/effect and
+  delivery/soundtrack workflows, both skills, npm/CLI guides and generated reference.
+  Package text guides/skills/examples with valid installed README links; preserve
+  large fixture/review assets and historical release archives.
+- **Review:** all 21 core deliveries are represented; links/anchors and old-release
+  skill routing pass. Fix omitted Dolly Zoom, passage mode/map semantics and stale
+  story exposure claims from independent review.
+- **Verification:** final fast check passes 3,666 units; isolated package passes all
+  26 offline checks. Both skill validators, 389 local link/anchor targets and camera/
+  puppet example validation pass. Retain initial sandbox `ps`/IPC failures, the
+  unchanged-limit timeout, package setup failures and successful reruns.
+- **Rejected:** the passing 30.9 MB archive included historical measurement dumps;
+  a revised guide filter passes verification with a 3.8 MB archive.
+- **Next:** publish only after a fresh approved versioned archive and full release
+  gate. No publication, tag/version change or human production acceptance; the
+  published archive is unchanged. Final log/evidence reconciliation follows the snapshot.
+- **Records:** [user guide](./user-guide.md), [npm guide](./npm-package-readme.md),
+  [ask skill](../skills/ask-still-shift/SKILL.md), [refresh results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/usage-docs-refresh-results.json).
+
 ### 2026-10-09 — Start MS1 supported bridge after MS0 PR
 
 - **Agent / branch:** Codex on `codex/mechanism-ms1`, created from `main` and
@@ -6912,6 +7781,80 @@ still-shift --json` returns `[]`. The verified local archive hash still matches.
   the complete pinned local `pnpm check`. No full gate is claimed yet.
 - **Records:** [plan](./composition-ce15-plan.md),
   [completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json).
+
+### 2026-10-09 — Restore approved roadmap decisions and supporting plans
+
+- **Agent / branch:** Codex on `codex/roadmap-reconciliation` from `e6eb7b06`.
+- **Scope / done:** owner-requested reconciliation following the 225-chat audit;
+  restore required MS1N, all nine customer checks and typography phase placement.
+  Recover mechanism/coverage documents, the typography appendix, conditional
+  deformation scope and Veymelo reports; replace missing-record references.
+- **Limits:** historical statuses and hashes retain their source binding;
+  implementation and human production acceptance remain pending. Advanced 3D
+  benchmark, character actions and cleanup are conditional proposals. One separate
+  Veymelo source-notes file is unrecovered; reports retain their own source record.
+- **Verification:** pinned Prettier and whitespace checks; all local document
+  references/anchors resolve. No software tests or production renders for this
+  documentation change; unrelated local edits are preserved.
+- **Next / records:** resolve E01 inputs and historical CE15 findings in MS0.
+  [Roadmap](../ROADMAP.md), recovery and checks,
+  [mechanism coverage](./mechanism-shorts-feedback-coverage-audit-2026-10-07.md).
+
+### 2026-10-09 — Review current roadmap status
+
+- **Agent / branch:** Codex on `main` at `e6eb7b06`, preserving local research.
+- **Result:** confirm 21 completed core deliverables, the published release and
+  fixed release checkpoint; distinguish these from pending production acceptance.
+  Typography TY1–TY8, merged fixes and native text integration are delivered.
+  The owner then requested prior-chat review: recovered the 2026-10-08 research
+  dispositions accepting font coverage/identity, explicit weight/outline semantics,
+  quantity/phrase contracts, reading holds, export diagnostics and scoped probes.
+  This corrects the earlier repository-only statement that no upgrade was planned.
+- **Open / next:** restore the mechanism-production and authoring-study records
+  and identify E01 inputs before the portable-project proof. CE5-X/Q9 remains
+  blocked; CE6-P, CE8-L-F and CE9-F1 retain their recorded follow-up status.
+  Recover/reconcile the missing typography planning appendix; the chat's acceptance
+  and deferrals survive as planning evidence, not current-head completion evidence.
+- **Expanded chat audit:** 225 distinct local chats screened; 37 relevant planning
+  discussions examined. Reconcile required MS1N from **Review and streamline roadmap**
+  (`01a116a1-b8c1-78a3-8c73-8bc6e7dea5f1`) and nine customer checks from
+  **Check Three.js compatibility** (`01a11500-cd46-7982-8ba6-180a2c61f1f7`).
+  Recover the deformation scope and Veymelo supporting reports; retain superseding
+  deferrals and separate unscheduled recommendations. Historical base-plan backups
+  and A1–A9 diffs exist; recovery is not a verified final plan or implementation.
+- **Verification / limits:** local document/ref review and log formatting checks;
+  no software rerun, registry recheck, implementation or roadmap scope change.
+- **Records:** [roadmap](../ROADMAP.md), [tracker](./composition-engine-plan.md#milestone-tracker),
+  [release evidence](./npm-release-results.json), [missing inputs](./production-release-preparation.md#missing-production-proof-records).
+  [Typography scope](./typography-motion-engine-plan.md#milestone-tracker),
+  [delivered authoring tools](./typography-engine.md),
+  chat-audit evidence.
+
+### 2026-10-09 — Map Animated Drawings ideas to delivered puppet tools
+
+- **Agent / branch:** Codex on `main` at `bd0197cd`, preserving release edits.
+- **Scope / result:** compare upstream rig/motion separation with current CE14;
+  reusable semantic rigs and cue-timed pin actions are the strongest next application.
+- **Evidence:** inspect current contracts, solver, story actions, authoring guide
+  and arm/house/prop examples. CE14 uses rigid MLS; upstream uses ARAP.
+  Scoped documentation formatting checks pass on the pinned Node/pnpm toolchain.
+- **Limits / next:** recommendation only; no code changes, renders or suite reruns.
+  A named production shot should justify any new rig/action or BVH importer scope.
+- **Records:** [application study](./animated-drawings-application-study.md),
+  [existing CE14 evidence](./composition-ce14-plan.md).
+
+### 2026-10-09 — Assess codebase cleanup urgency
+
+- **Agent / branch:** Codex on `main` at `bd0197cd`, preserving release edits.
+- **Scope / result:** inspect renderer, engine/contracts, runtime, Lab/CLI and
+  verification; moderate localized debt, no broad emergency refactor recommended.
+- **Priorities:** verify Passage history failure handling; consolidate duplicated
+  capture/color lifecycles; reduce shared orchestration context and stale docs.
+- **Checks:** schema, package boundaries and TypeScript pass on Node 22.23.1.
+  Existing test evidence reviewed; no suites rerun or correctness fix claimed.
+- **Open / next:** targeted maintenance before expanding these areas; release
+  continuation and owner decisions remain separate and unchanged.
+- **Records:** assessment and verification limits.
 
 ### 2026-10-08 — CE15 area, frame-rate and result-transfer checkpoint
 
