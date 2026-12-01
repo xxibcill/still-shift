@@ -41,6 +41,8 @@ import {
   sourceTransform,
   spaceConversion,
   workingEncoding,
+  workingGamutCompression,
+  workingToOutput,
   type SourceEncoding,
   COLOR_SPACE_TRANSFORM_SPACES,
   type Rgb,
@@ -815,6 +817,16 @@ export function sourceEncodingOf(color: CompositionMediaColor): SourceEncoding {
 }
 
 /**
+ * CG8: a source whose values are scene-referred (a declared camera encoding,
+ * PQ or HLG) leaves the working space through the composition's output
+ * transform; display-referred sources keep the colorimetric exit.
+ */
+export const isSceneReferred = (encoding: SourceEncoding) =>
+  encoding.kind === "camera" ||
+  encoding.transfer === "pq" ||
+  encoding.transfer === "hlg";
+
+/**
  * Take the run the source stage can run off the front of a stack (`effects`,
  * edited in place): enabled `grade.*` effects without an effect window, up to
  * the first `grade.key` that is not pointwise: one that reads neighbours or
@@ -865,7 +877,14 @@ export function sourceStagePixels(
   stripPixels = SOURCE_STAGE_STRIP_PIXELS,
 ): void {
   const input = sourceTransform(stage.encoding, stage.working);
-  const display = conversionOp(workingEncoding(stage.working), "srgb");
+  // CG8: scene-referred sources may leave through an output transform and
+  // enter through gamut compression; absent, the CG7 path is unchanged.
+  const display: { apply(v: Rgb): Rgb } | null = stage.output
+    ? { apply: workingToOutput(stage.working, stage.output) }
+    : conversionOp(workingEncoding(stage.working), "srgb");
+  const compress = stage.gamutCompression
+    ? workingGamutCompression(stage.working, stage.gamutCompression)
+    : null;
   const segments = floatGradeSegments(
     stage.effects as unknown as RunMember[],
     false,
@@ -906,6 +925,7 @@ export function sourceStagePixels(
           compositionSceneSample(g),
           compositionSceneSample(b),
         ]);
+        if (compress) last = compress(last);
         lastKey = key;
       }
       value[i * 3] = last[0];
