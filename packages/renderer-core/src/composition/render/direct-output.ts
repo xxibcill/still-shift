@@ -157,21 +157,19 @@ export function directOutputEligibility(
     };
   const frames: DirectFrame[] = [];
   for (let frame = 0; frame < comp.frameCount; frame++) {
-    let result: DirectFrame | string;
-    try {
-      const graph = buildRenderGraph(
-        comp,
-        evaluateComp(comp, frame, options),
-        options,
-      );
-      result = graph.spatial
-        ? "the frame is spatial"
-        : graph.root.colorSpace === "linear-srgb"
-          ? "the composition blends in linear light"
-          : frameStage(comp, graph.root.ops, alphaSources);
-    } catch (error) {
-      result = `the frame could not be analysed (${error instanceof Error ? error.message : String(error)})`;
-    }
+    // Errors propagate: the composition is one video layer here, so a graph
+    // that cannot be built is a frame the renderer cannot draw either, not a
+    // reason to export at 8 bits.
+    const graph = buildRenderGraph(
+      comp,
+      evaluateComp(comp, frame, options),
+      options,
+    );
+    const result: DirectFrame | string = graph.spatial
+      ? "the frame is spatial"
+      : graph.root.colorSpace === "linear-srgb"
+        ? "the composition blends in linear light"
+        : frameStage(comp, graph.root.ops, alphaSources);
     if (typeof result === "string")
       return { eligible: false, reason: result, frame };
     frames.push(result);

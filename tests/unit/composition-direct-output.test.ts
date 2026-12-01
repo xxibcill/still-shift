@@ -213,6 +213,15 @@ describe("direct output eligibility", () => {
       expect(result.frame).toBe(frame);
     });
 
+  it("lets a frame the renderer cannot draw throw, not warn", () => {
+    const doc = clip((d) => {
+      d.layers = d.layers.filter((l: { type: string }) => l.type === "video");
+    });
+    // Corrupted after validation: the graph cannot be built for any frame.
+    (doc.layers[0] as { asset: string }).asset = "missing";
+    expect(() => directOutputEligibility(doc)).toThrow(/no asset "missing"/);
+  });
+
   it("refuses a legacy source that carries alpha, but not a scene source", () => {
     const legacy = clip();
     const id = legacy.assets.find((a) => a.type === "video")!.id;
