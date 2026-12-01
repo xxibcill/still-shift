@@ -132,19 +132,19 @@ export function outputPrecision(
   composition: Composition,
   format: ExportRequest["format"],
   transport: ExportRequest["transport"],
-): { direct: boolean; warning?: CompositionDiagnostic } {
-  if (format === undefined) return { direct: false };
+): { directOutput: boolean; warning?: CompositionDiagnostic } {
+  if (format === undefined) return { directOutput: false };
   const profile = compositionOutputProfile(format);
-  if (profile.bitDepth <= 8) return { direct: false };
+  if (profile.bitDepth <= 8) return { directOutput: false };
   const eligibility = directOutputEligibility(composition);
   const reason = !eligibility.eligible
     ? `${eligibility.reason}${eligibility.frame === undefined ? "" : ` (frame ${eligibility.frame})`}`
     : transport !== undefined && transport !== "raw_rgba"
       ? `--transport ${transport} carries 8-bit frames; use raw_rgba or omit it`
       : undefined;
-  if (reason === undefined) return { direct: true };
+  if (reason === undefined) return { directOutput: true };
   return {
-    direct: false,
+    directOutput: false,
     warning: {
       code: "comp-output-precision",
       severity: "warning",
@@ -363,7 +363,7 @@ export async function renderComposition(request: {
               outputProfile: {
                 version: COMPOSITION_OUTPUT_VERSION,
                 format: request.format,
-                ...(precision.direct ? { direct: true } : {}),
+                ...(precision.directOutput ? { directOutput: true } : {}),
               },
             }
           : {}),
@@ -393,10 +393,10 @@ export async function renderComposition(request: {
         : {}),
       outputPath,
       sceneManifestContents: manifestBytes,
-      transport: precision.direct
+      transport: precision.directOutput
         ? "raw_rgba"
         : (request.transport ?? "png_pipe"),
-      ...(precision.direct ? { directOutput: true as const } : {}),
+      ...(precision.directOutput ? { directOutput: true as const } : {}),
       ...(request.workers === undefined ? {} : { workers: request.workers }),
       ...(request.cacheStatic === undefined
         ? {}

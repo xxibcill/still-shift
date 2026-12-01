@@ -87,7 +87,7 @@ export type BrowserCompositionOutput = {
    * (rgba64le, raw transport) instead of the 8-bit canvas. Node decided the
    * composition is eligible; the page re-decides and refuses a mismatch.
    */
-  direct?: true;
+  directOutput?: true;
   work?: BrowserFrameWork;
   nativeObservation?: {
     exportId: string;
@@ -328,7 +328,7 @@ const exportComposition = async (
     gl,
     transport,
     `${renderer} ${preview.rendererVersion}`,
-    output?.direct
+    output?.directOutput
       ? directCapture(scene, resources, transport)
       : output?.canonicalCapture && transport === "raw_rgba"
         ? () => Promise.resolve(preview.readPixels().buffer as ArrayBuffer)

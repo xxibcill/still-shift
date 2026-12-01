@@ -52,6 +52,7 @@ import { assertNever, type FrameTransport } from "./transport.ts";
 import { publishArtifacts } from "./artifact-publication.ts";
 import { runProcess } from "./subprocess.ts";
 import {
+  assertDirectOutput,
   compositionOutputProfile,
   compositionOutputArguments,
   compositionOutputCodecArguments,
@@ -930,12 +931,9 @@ export const exportScene = async (
       transport,
     );
   }
-  const direct = request.directOutput === true;
-  if (direct && (!profile || profile.bitDepth <= 8 || transport !== "raw_rgba"))
-    throw Error(
-      "Direct high-bit output requires a high-bit composition profile and raw_rgba transport",
-    );
-  const pixelBytes = direct ? 8 : 4;
+  const directOutput = request.directOutput === true;
+  if (directOutput) assertDirectOutput(profile, transport);
+  const pixelBytes = directOutput ? 8 : 4;
   const capturedSourceChecksum =
     profile || workOptions || request.nativeObservation
       ? await fileChecksum(request.sourcePath, request.signal)
@@ -1125,7 +1123,7 @@ export const exportScene = async (
         scene.timeline.frameCount,
         encoder.stdin!,
         request.signal,
-        direct,
+        directOutput,
       )
     : undefined;
   const expectedBytes =
@@ -1436,7 +1434,7 @@ export const exportScene = async (
                 output: {
                   preserveAlpha: profile?.alpha ?? false,
                   canonicalCapture: profile !== undefined || !!nativeSink,
-                  ...(direct ? { direct: true as const } : {}),
+                  ...(directOutput ? { directOutput: true as const } : {}),
                   ...(nativeSink
                     ? {
                         nativeObservation: {
@@ -1546,7 +1544,7 @@ export const exportScene = async (
               output: {
                 preserveAlpha: profile?.alpha ?? false,
                 canonicalCapture: true,
-                ...(direct ? { direct: true as const } : {}),
+                ...(directOutput ? { directOutput: true as const } : {}),
                 ...(nativeSink
                   ? {
                       nativeObservation: {
@@ -1723,7 +1721,7 @@ export const exportScene = async (
     const sceneChecksum = contentChecksum(serializedScene);
     await writeFile(temporaryScenePath, serializedScene, { flag: "wx" });
     const metrics: ExportMetrics = {
-      ...(direct ? { directOutput: true as const } : {}),
+      ...(directOutput ? { directOutput: true as const } : {}),
       ...(nativeObservations ? { nativeObservations } : {}),
       version: workOptions
         ? COMPOSITION_PARALLEL_EXPORT_WORKER_VERSION

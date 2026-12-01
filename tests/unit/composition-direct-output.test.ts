@@ -255,7 +255,7 @@ describe("comp-output-precision", () => {
   it("is silent for 8-bit profiles and legacy MP4", () => {
     for (const format of [undefined, "h264", "png8"] as const)
       expect(outputPrecision(eligible, format, undefined)).toEqual({
-        direct: false,
+        directOutput: false,
       });
   });
   it("takes the direct path for an eligible clip on every high-bit profile", () => {
@@ -266,16 +266,16 @@ describe("comp-output-precision", () => {
       "png16",
     ] as const) {
       expect(outputPrecision(eligible, format, undefined)).toEqual({
-        direct: true,
+        directOutput: true,
       });
       expect(outputPrecision(eligible, format, "raw_rgba")).toEqual({
-        direct: true,
+        directOutput: true,
       });
     }
   });
   it("warns with the reason otherwise", () => {
     const png = outputPrecision(eligible, "hevc10", "png_pipe");
-    expect(png.direct).toBe(false);
+    expect(png.directOutput).toBe(false);
     expect(png.warning!.code).toBe("comp-output-precision");
     expect(png.warning!.message).toMatch(
       /carries 8-bit precision.*--transport png_pipe/,
@@ -308,6 +308,6 @@ describe("direct frames into the encoder", () => {
     expect([...widened]).toEqual([1, 1, 2, 2, 3, 3, 4, 4]);
     expect(() =>
       createCompositionOutputConversion(compositionOutputProfile("h264"), true),
-    ).toThrow(/high-bit output profile/);
+    ).toThrow(/high-bit composition profile/);
   });
 });

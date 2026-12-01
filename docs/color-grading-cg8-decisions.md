@@ -180,8 +180,7 @@ statistics and memory accounting unchanged. It then captures from the
 resident decoded frame through the 16-bit stage and uploads `rgba64le`. The
 worker expects 8 bytes per pixel and passes them to the encoder unchanged
 (its high-bit input was already `rgba64le`). The scene manifest's
-`outputProfile` and the export metrics record `direct: true` /
-`directOutput: true`.
+`outputProfile` and the export metrics both record `directOutput: true`.
 
 **Measured on real exports** (S-Log3 10-bit ramp, ACEScct, ACES 2.0, one
 grade; Canvas and WebGL2 identical, since the stage runs on the CPU for
