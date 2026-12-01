@@ -127,7 +127,9 @@ with the half-up rule above; alpha is preserved.
   coefficients are named output-then-input (`rr`, `rg`, … `bb`, −4…4) and offsets
   `ro`/`go`/`bo` (−1…1, normalized code values). The effective coefficients are
   quantized to 1/4096 and offsets to 1/4096 code value, then each channel is
-  `clamp((Σ + 2048) >> 12)`. Look files apply through this effect.
+  `clamp((Σ + 2048) >> 12)`. With `--engine legacy`, Look 1 files apply
+  through this effect. The default grade engine applies them as one
+  `grade.rgb-mixer`.
 - `color.white-balance` multiplies linear light by channel gains: temperature
   ±100 is a one-stop red/blue ratio (positive amber), tint ±100 moves green by
   half a stop (positive magenta), and the gains are normalized so a neutral
