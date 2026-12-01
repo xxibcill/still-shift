@@ -85,6 +85,7 @@ still hold before relying on them.
   retains the original CGA output. The local
   12-clip review index is `dist/cga2-a6-owner/index.html` in the A6 worktree.
   Owner visual acceptance and the highlight-knee decision are pending.
+  Both review findings are fixed (`0e910dab`, `68edc725`).
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
   - **ET6b:** the opt-in `editorial-title` lint profile (`--profile editorial-title` or a saved `readingPolicy.profile`). D-read reading motion (≤ 1 letter-height/s, ≤ 2 of travel, one direction). Treated-edge contrast credits outlines, halos, shadows and hollow outlines; text layers stacked above are left out. Size split: small text keeps 4.5:1, display text (≥ 24 px at 360 px) is measured at the median edge. All 16 ET7a candidates pass with no waivers; proof T1–T3 holds now count as reading time; default lint byte-identical to `main`.
@@ -186,6 +187,26 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Address the PR #89 review
+
+- **Agent / branch:** Claude Code on `codex/cga2-a6` (from `aa2352e7`).
+- **Scope:** two review findings, one
+  [inline](https://github.com/xxibcill/still-shift/pull/89#pullrequestreview-6129473990)
+  and one [PR comment](https://github.com/xxibcill/still-shift/pull/89#issuecomment-7308337283),
+  one commit each.
+- **Done:** `0e910dab` scopes the `color.matrix` look sentence in the effect
+  plugin docs to `--engine legacy`; the default grade engine applies Look 1
+  as one `grade.rgb-mixer`. `68edc725` moves the single-shot browser
+  comparison to the CGA flat clip. The tungsten clip has no pixels the
+  automatic near-neutral mask trusts, so its automatic run skipped white
+  balance and the comparison never covered Bradford. The baseline now must
+  hold `grade.white-balance` and the zone exposure.
+- **Results:** the new assertion failed on the tungsten baseline. With the
+  flat clip, `pnpm test:browser:color-grading-cga2` matched every pixel on
+  Canvas and WebGL2 in all fixtures, including the single-shot pair.
+  `schema:check`, Prettier and ESLint on the changed files passed.
+  `check:fast` and the other browser groups were not rerun.
 
 ### 2026-12-01 — Default automatic grading to solver 2
 
