@@ -48,7 +48,7 @@
       "what": "Native appearance closure regenerated for the new modules (as in CG4–CG7)."
     },
     {
-      "commit": "(this slice)",
+      "commit": "e232d962",
       "what": "Direct path wired: comp render chooses it for eligible high-bit exports over raw transport; the page captures 16-bit frames from the source stage; the worker passes rgba64le to the encoder; manifest and metrics record it. CG8 browser group (pnpm test:browser:color-grading-cg8)."
     }
   ],
