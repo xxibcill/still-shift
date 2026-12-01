@@ -28,7 +28,7 @@ monotonic second-tooth/stop gaps, sampled tooth/stop-plane nonpenetration, indep
 web ends, hard-stop saturation, admitted dimensions and uniform mounts. Those
 checks establish the declared geometric model. Native used-stream evidence,
 continuous collision, source/design fidelity and whole episode reviews have
-separate gates in the [results record](./mechanism-shorts-ms3-load-asset-results.json).
+separate gates in the [results record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-asset-results.json).
 
 Patent [3,872,547](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/3872547),
 Figures10/11 and printed column8 support the qualitative normal-lock to ultimate-
@@ -37,7 +37,7 @@ join under further loading while hinge deformation permits bounded shifting.
 The original frozen E06 question remains unchanged.
 
 The earlier `ae70d735` candidate retains its 126-frame native evidence in the
-[historical asset record](./mechanism-shorts-ms3-load-asset-results.json). It exposed
+[historical asset record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-asset-results.json). It exposed
 an upper-left hinge-placement mismatch. The current repair attaches the web to
 the rear pawl underside and the stop-bearing frame ledge; both end tangents follow
 their seats. It checks shortening through seating and web clearance against the
@@ -46,4 +46,4 @@ attachment proof. A first audit rejected tiny packed-coordinate contact at the
 intended attachment; the corrected audit verifies terminal-only Float32 normal/
 lateral envelopes and keeps the strict overlap gate elsewhere. Current tiers and
 the remaining episode reviews are tracked in the
-[alignment record](./mechanism-shorts-ms3-load-alignment-results.json).
+[alignment record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-load-alignment-results.json).

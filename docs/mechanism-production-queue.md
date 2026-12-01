@@ -7,7 +7,7 @@ snapshots every current source/media dependency and actual code/profile identity
 The production CLI exposes queue creation, execution/resume, targeted retry,
 reporting and compact handoffs; see the commands below and the
 [report guide](./mechanism-production-report-command.md). Generic fixtures prove scheduling mechanics;
-[the native proof](./mechanism-shorts-ms3-native-executor-results.json) separately
+[the native proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-executor-results.json) separately
 retains actual three-family capture, cache reuse, caption revision and full decode.
 These engineering inputs supply no fact, human review or pilot acceptance.
 
@@ -29,7 +29,7 @@ mechanism invariant error. It preserves the original code/path/frame, available
 rig/parts/relationship/interval and pack reference through typed error wrappers.
 The journal, fresh episode report and restart keep that finding alongside the
 legacy diagnostic string. Old attempts without the optional field remain valid.
-[Located failure proof](./mechanism-shorts-ms3-located-failure-results.json)
+[Located failure proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-located-failure-results.json)
 separates expected-state admission errors from rendered-frame observations.
 
 Produced paths remain inside the owned output directory. Dependencies, artifact
@@ -50,10 +50,10 @@ controller. Three-native compilation receipts retain authenticated absolute
 locators: reporting a moved product marks it stale, and `production run` can
 perform bounded recovery with fresh validation and retained history. Recovery
 preserves old receipts and validates a current product. The
-[real CLI recovery proof](./mechanism-shorts-ms3-native-recovery-results.json)
+[real CLI recovery proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-recovery-results.json)
 records that route. The original generic SIGKILL fixture kills a queue owner
 blocked in filesystem execution; it does not establish native encoder recovery.
-[Queue evidence](./mechanism-shorts-ms3-queue-results.json) retains its scope.
+[Queue evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-queue-results.json) retains its scope.
 [MS3 acceptance](./mechanism-shorts-ms3-acceptance.md) follows the owner's actual
 EU-001–EU-010 selection; the earlier questions/five-asset/two-behavior cohort
 remains historical engineering evidence.
@@ -146,7 +146,7 @@ unknown targets, corrupt history and exhausted budgets reject before replacement
 An interrupted running row must first be resumed so the runner can recover its
 sealed completion or retain its interruption receipt.
 
-Current [rendered visual QA evidence](./mechanism-shorts-ms3-visual-qa-results.json)
+Current [rendered visual QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-visual-qa-results.json)
 adds authenticated cached-preview pixels/glyphs, exact speech-cue metadata and
 zero-new-native submission counters to bound production artifacts. Its five
 engineering products/300 frames and retained fault controls keep whole reviews

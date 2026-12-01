@@ -127,7 +127,7 @@ unchanged32MiB per-frame ceiling and60s decoder timeout stay fixed. Source recor
 identity is checked separately from lossy AAC repeat parity. Scoped decoded samples
 reveal hidden contact labels and subtle hook travel, so this is not portrait,
 all-frame encoded glyph, listening, supported-pack or pilot acceptance. Run serially
-with browser/export groups. [Genuine evidence](./mechanism-shorts-ms2-genuine-spoken-cue-results.json)
+with browser/export groups. [Genuine evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-genuine-spoken-cue-results.json)
 retains failed and unverified stages and the ordinary fast-tier result.
 
 Add `--presentation` to the private spoken-input command to revise the same saved
@@ -142,7 +142,7 @@ touching surfaces under its original policy; its visible cloth/caption remain
 required. Its jaw contact callout is allowed to hide while initially closed, then
 must be visible by the completed opening. Natural-speed playback and illustrative
 spring force limits remain separate. This mode is also opt-in and excluded from the portable full102 matrix.
-[Presentation evidence](./mechanism-shorts-ms2-spoken-presentation-results.json)
+[Presentation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-presentation-results.json)
 records actual revised native and decoded inspection scope; a pure visibility
 preflight does not establish encoded glyph or normal-speed audiovisual acceptance.
 

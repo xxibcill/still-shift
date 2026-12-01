@@ -125,7 +125,7 @@ contract, with no mandatory Blender npm dependency. All-ten editing, relocation,
 source/cache identity and installed-runtime proof obligations remain; a cached
 picture-only replay does not establish arbitrary model editing. Preserve complete
 existing narration at 1×, the selected output format and all review requirements.
-The [owner decision record](./mechanism-shorts-ms3-owner-decisions120-results.json)
+The [owner decision record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-owner-decisions120-results.json)
 retains the exact response and scope.
 
 Narration is supplied audio with timing. This plan includes no synthesis, paid
@@ -204,7 +204,7 @@ manufacturing dimension.
 
 **Resolved in MS0 (2026-10-09):** the original E01 project supplies selected take-2
 narration, original final WAV mix, captions/transcription, cues, font and scene
-sources. Their hashes and nine-shot map are in the [input inventory](./mechanism-shorts-ms0-inputs.json).
+sources. Their hashes and nine-shot map are in the [input inventory](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-inputs.json).
 Outside measurement/pull selects `hook.innerFace`, `q=0`; inside measurement/push
 selects `hook.outerFace`, `q=h`. INSIDE/OUTSIDE describe hook faces in the historical
 labels, not measurement mode. Original Arial/GPU identity and human review limits
@@ -461,16 +461,16 @@ MS0 audit is complete under the owner's implementation request on 2026-10-09. MS
 MS1. MS4B remains conditional for explanation views and further native extensions,
 with its decision recorded after the pilot. Audit/code completion and product review remain separate evidence.
 
-| ID   | Deliverable                                              | Depends on                                    | Status                                                                | Completion record                                                                            |
-| ---- | -------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| MS0  | Completed-composition audit and E01 baseline             | Composition completion gate                   | `[x]`                                                                 | [MS0 evidence](./mechanism-shorts-ms0-results.json)                                          |
-| MS1  | Supported bridge and portable E01                        | MS0                                           | Software verified in stages; human review pending                     | [Completion](./mechanism-shorts-ms1-completion.md)                                           |
-| MS1N | Native 3D composition using shared scene and assets      | MS1                                           | Software verified in stages; current review repairs pending           | [Design](./mechanism-shorts-ms1n-design.md), [results](./mechanism-shorts-ms1n-results.json) |
-| MS2  | Reusable packs, rigs, shots, labels and cue-driven edits | MS1N                                          | Software verified in stages; pack review pending                      | [Completion](./mechanism-shorts-ms2-completion.md)                                           |
-| MS3  | Episode lifecycle and ten-episode pilot                  | MS2                                           | Current ten outputs verified; technical delivery; product review open | [Acceptance](./mechanism-shorts-ms3-acceptance.md)                                           |
-| MS4A | Queue stress and recovery at 300 jobs                    | MS3                                           | `[ ]`                                                                 | Pending                                                                                      |
-| MS4B | Required explanation views and native extensions         | MS3 and a recorded coverage need              | `[ ]` conditional                                                     | Pending                                                                                      |
-| MS4C | Diverse 30-episode cohort and capacity decision          | MS4A; MS4B when required by selected episodes | `[ ]`                                                                 | Pending                                                                                      |
+| ID   | Deliverable                                              | Depends on                                    | Status                                                                | Completion record                                                                                                                                     |
+| ---- | -------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MS0  | Completed-composition audit and E01 baseline             | Composition completion gate                   | `[x]`                                                                 | [MS0 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json)                                          |
+| MS1  | Supported bridge and portable E01                        | MS0                                           | Software verified in stages; human review pending                     | [Completion](./mechanism-shorts-ms1-completion.md)                                                                                                    |
+| MS1N | Native 3D composition using shared scene and assets      | MS1                                           | Software verified in stages; current review repairs pending           | [Design](./mechanism-shorts-ms1n-design.md), [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json) |
+| MS2  | Reusable packs, rigs, shots, labels and cue-driven edits | MS1N                                          | Software verified in stages; pack review pending                      | [Completion](./mechanism-shorts-ms2-completion.md)                                                                                                    |
+| MS3  | Episode lifecycle and ten-episode pilot                  | MS2                                           | Current ten outputs verified; technical delivery; product review open | [Acceptance](./mechanism-shorts-ms3-acceptance.md)                                                                                                    |
+| MS4A | Queue stress and recovery at 300 jobs                    | MS3                                           | `[ ]`                                                                 | Pending                                                                                                                                               |
+| MS4B | Required explanation views and native extensions         | MS3 and a recorded coverage need              | `[ ]` conditional                                                     | Pending                                                                                                                                               |
+| MS4C | Diverse 30-episode cohort and capacity decision          | MS4A; MS4B when required by selected episodes | `[ ]`                                                                 | Pending                                                                                                                                               |
 
 ### MS0 Baseline and dependency audit
 
@@ -509,9 +509,9 @@ rubric and unresolved inputs. Verify supplied hashes without executing historica
 customer scripts as setup. Missing exact E01 inputs block its reconstruction claim,
 not unrelated contract or synthetic-fixture work.
 
-**MS0 audit record (2026-10-09):** [results](./mechanism-shorts-ms0-results.json),
-[input inventory](./mechanism-shorts-ms0-inputs.json),
-[API audit](./mechanism-shorts-ms0-api-audit.json),
+**MS0 audit record (2026-10-09):** [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json),
+[input inventory](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-inputs.json),
+[API audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-api-audit.json),
 [typography audit](./mechanism-shorts-ms0-typography-audit.json) and
 [baseline protocol](./mechanism-shorts-ms0-baseline.md). Audit acceptance and documentation verification are complete; [MS0 PR #51](https://github.com/xxibcill/still-shift/pull/51) is merged into `main` at `57967fa6`.
 Historical Arial/GPU identity, public media redistribution and human playback/
@@ -575,8 +575,8 @@ scene. Preserve exact scene/asset identities when switching delivery paths.
 and software verification. All 76 required local groups completed in stages on
 unchanged source; aggregate attempts 1–3 remain failed. Human continuous playback,
 listening and creative acceptance remain pending. See the [13-row completion
-note](./mechanism-shorts-ms1-completion.md), [gate history](./mechanism-shorts-ms1-full-gate-results.json)
-and [current installed proof](./mechanism-shorts-ms1-installed-e01-results.json).
+note](./mechanism-shorts-ms1-completion.md), [gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-full-gate-results.json)
+and [current installed proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1-installed-e01-results.json).
 
 **Acceptance:** export all 696 frames with supplied audio at 1080×1920/30 fps from
 a saved project in the isolated clean environment defined above, without GUI
@@ -689,7 +689,7 @@ arbitrary sectioning are separate work.
 are mapped in the [completion record](./mechanism-shorts-ms1n-completion.md).
 All77 local groups, unchanged176 baselines/36,061 frames and actual benchmark
 complete in recorded stages at `a38754ae`; package/installed refresh and original
-render identities are retained in [results](./mechanism-shorts-ms1n-results.json).
+render identities are retained in [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json).
 The original full6 interruption and earlier failures remain recorded. Continuous
 human playback/listening, encoded glyph and material/hardware appearance, legacy
 semantic assessment and owner readiness remain pending. This does not close
@@ -700,15 +700,15 @@ CE6-P or CE8-L-F.
 Implementation checkboxes record delivered code and scoped software evidence.
 The three family packs remain candidates; supported/accepted status is not implied.
 The combined finer Thai item below stays open for its declared intermediate findings;
-that motion policy remains unadopted. See [current reconciliation162](./mechanism-shorts-acceptance-reconciliation162-results.json).
+that motion policy remains unadopted. See [current reconciliation162](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-reconciliation162-results.json).
 
 **Outcome:** E01 becomes one consumer of reusable interfaces. Three distinct
 mechanism families establish whether the architecture transfers.
 The [finite14-row reconciliation](./mechanism-shorts-ms2-acceptance.md) maps these
 requirements to scoped evidence and outstanding admissions. Current review repairs
 and affected package qualification are delivered at8b7374ed; [completion](./mechanism-shorts-ms2-completion.md),
-[current repair](./mechanism-shorts-ms2-current-prerequisite-repair90-results.json)
-and [package91](./mechanism-shorts-ms2-current-package91-results.json) qualify them.
+[current repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-prerequisite-repair90-results.json)
+and [package91](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-package91-results.json) qualify them.
 The following slice67–69 descriptions preserve their historical open items; the
 current staged verification/package status is recorded in those linked records.
 Pack/product acceptance and finer Thai motion admission remain separate.
@@ -720,12 +720,12 @@ owning tests plus ordinary fast4353/428. The failed aggregate is retained;
 current full/final installed/pack and separate human gates remain open. Slice68
 now delivers actual named recognition thumbnails at their declared neutral-frame
 sizes, with six independent native observations and exact repeat/decoded PNG
-proof; [thumbnail evidence](./mechanism-shorts-ms2-pack-thumbnail-results.json)
+proof; [thumbnail evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pack-thumbnail-results.json)
 keeps candidate status and the failed initial dimension assumption explicit.
 Slice69 closes the located browser catalogue clone/transaction-lifetime gap before
 schema copies under unchanged worker budgets. Final4363-unit fast,26 owning
 cases/six native-PBR-family-cache groups and five public shared-parent exports
-pass in distinct stages; [admission evidence](./mechanism-shorts-ms2-native-catalogue-admission-results.json)
+pass in distinct stages; [admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-catalogue-admission-results.json)
 retains all failures and independently pins56 frames/134 pass associations and
 Node/worker retirement. Declared peaks and measured RSS do not establish a
 physical/driver ceiling; final full/archive/installed and pack/human gates remain.
@@ -762,86 +762,86 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       Twenty-fourth slice repairs current strict gates without changing original
       budgets or frozen gradient oracles: fast42 passes 4,177 units, Node44 passes
       ten owning checks, and fresh source3/native2 browser groups pass. Earlier
-      failures remain in the [strict-gate history](./mechanism-shorts-ms2-strict-gates-results.json).
+      failures remain in the [strict-gate history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-strict-gates-results.json).
       Twenty-fifth slice adds the strict output3 envelope and ordered async collector
       beside the original output2 parser. Current fast/owning Node and native2
-      composition/export checks pass; [collector evidence](./mechanism-shorts-ms2-output3-collector-results.json)
+      composition/export checks pass; [collector evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-collector-results.json)
       retains test-ownership/type failures. Source3 collection/export stays rejected.
       Twenty-sixth slice adds incremental conservative output3 capacity and fresh
       actual GPU receipt-to-collector bounds. All eight packets fit 28,165B admission;
       current units/Node/browser checks finish in stages with the original failed
-      timeout retained in [capacity evidence](./mechanism-shorts-ms2-output3-capacity-results.json).
+      timeout retained in [capacity evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-capacity-results.json).
       Twenty-seventh slice integrates asynchronous output3 composition collection
       with independent GPU receipt validation and separately admitted world artwork
       sharing physical depth. Current normal fast/Node, eight standalone controls,
       six source3 seeks/two artwork controls and all six native2 groups pass on held
-      inputs; [composition evidence](./mechanism-shorts-ms2-output3-composition-results.json)
+      inputs; [composition evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-composition-results.json)
       retains type failures and qualified lost receipts. Authenticated source3
       export, installed and whole-world proof remain pending. Twenty-eighth slice
       adds strict execution3 and the awaited journal/replay boundary. Two repeated
       actual one-frame raw journals replay with five forgeries rejected under the
       unchanged default replay quota; normal fast/Node/native2 groups pass on held
-      inputs. [Journal evidence](./mechanism-shorts-ms2-output3-journal-results.json)
+      inputs. [Journal evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-journal-results.json)
       retains type/key/quota/helper failures. Normal source3 producer/export
       dispatch is now implemented in the twenty-ninth slice: two actual11-frame
       authenticated source3 MP4 exports and unused-source3 output pass with current
-      fast/Node/native2/primitive regressions on held inputs. [Normal export evidence](./mechanism-shorts-ms2-output3-export-results.json)
+      fast/Node/native2/primitive regressions on held inputs. [Normal export evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-export-results.json)
       retains command/type failures. Thirtieth slice adds actual mixed fractional
       frame1/frame2/frame3 export: six output frames/54 actual passes, authenticated
       packet/pixel bodies, independent retained-row replay and seven real endpoint
       rejection controls. Normal fast and owning mixed proof pass on held test
-      inputs with unchanged production. [Mixed evidence](./mechanism-shorts-ms2-output3-mixed-results.json)
+      inputs with unchanged production. [Mixed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-output3-mixed-results.json)
       retains the invalid overlapping fixture and correction preserving the rule.
       Thirty-first slice bounds raw source admission at the original32MiB ceiling
       using a regular descriptor, exact backing store plus growth sentinel and
       cancellation/final-stat cleanup. Node PBR verification hashes actual binary
       bodies through64KiB scratch; the original retaining API stays compatible.
       Current fast/Node and normal/mixed source3/native2 export groups pass on held
-      inputs. [Admission evidence](./mechanism-shorts-ms2-source-admission-results.json)
+      inputs. [Admission evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-source-admission-results.json)
       retains new build/lint failures. Aggregate parsed-source/world/body/replay
       remain pending. Thirty-second slice verifies a fresh local archive at b4fc65ed:
       maintained28 checks, four installed public exports/34 frames/130 passes with
       checkout/source access denied, independent receipt replay and scoped negatives.
       Exact audit matches928 copied Git source and2,275 total members. [Installed
-      evidence](./mechanism-shorts-ms2-installed-source3-results.json) retains harness/
+      evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-installed-source3-results.json) retains harness/
       auditor failures and pins execution to that pre-documentation source. Whole
       quotas, remaining MS2 criteria/full gates and final archive refresh remain.
       Thirty-third slice repairs shared world constructor/temporary/destructor
       ownership without changing admission or render math. Six focused failure
       controls, fast4 with4,204 units and live source3/normal/mixed/native2/depth
       groups pass on held inputs. Two normal MP4s and six mixed raw HTTP bodies
-      exactly preserve the preceding renders. [Ownership evidence](./mechanism-shorts-ms2-world-ownership-results.json)
+      exactly preserve the preceding renders. [Ownership evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-ownership-results.json)
       separates application-visible retirement from unproven driver internals and
       keeps aggregate/full/installed refresh requirements open. Thirty-fourth
       slice retires nested PBR owners/private typed backings and preserves source3
       setup failure through cleanup, without changing source schemas/render math.
       Focused 16 controls, fast16 with 4,208 units and six owning PBR GPU/export groups
       pass on held inputs; normal MP4/mixed HTTP pixels exactly preserve slice33.
-      [Nested evidence](./mechanism-shorts-ms2-pbr-ownership-results.json) retains lint
+      [Nested evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pbr-ownership-results.json) retains lint
       failure. Source/preparation admission against 512 MiB Node allowance and whole
       world/body/replay/full/final-installed acceptance remain open;
       thirty-fifth slice bounds JSON ingestion before body/decode and JSON.parse
       under the unchanged 512 MiB allowance, with accumulated native entries and
       actual dense/padded/large-valid controls. Fast24 with 4,213 units and scoped
-      Node/PBR/native2 groups pass on held inputs24. [JSON ingestion evidence](./mechanism-shorts-ms2-json-source-admission-results.json)
+      Node/PBR/native2 groups pass on held inputs24. [JSON ingestion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-json-source-admission-results.json)
       retains failures and distinguishes this foundation from retained catalogue/
       variant, source/result coexistence and full aggregate acceptance;
       thirty-sixth slice shares native ingestion/admitted catalogue, result/RPC and
       concurrent revalidation under one unchanged Node allowance. Six new unit/two
       filesystem controls, fast15 with 4,219 units and current Node/PBR/native2
       groups pass on held inputs15, preserving prior MP4/raw pixel bytes.
-      [Node owner evidence](./mechanism-shorts-ms2-node-owner-results.json) retains
+      [Node owner evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-node-owner-results.json) retains
       failures and pre-publication telemetry limits. Root I/O/text/serialization,
       remaining producers, whole world/body/replay/full/installed acceptance stay open;
       thirty-seventh slice admits root descriptor/body/text/parser and scene JSON/
       UTF-8 encoding under the shared Node allowance, with scoped rollback and
       actual backing cleanup. Fast20 with 4,223 units, Node21 with 30 checks and
       current PBR/native2 groups pass on held inputs20, preserving prior video/pixels.
-      [Root I/O evidence](./mechanism-shorts-ms2-root-io-results.json) retains actual
+      [Root I/O evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-root-io-results.json) retains actual
       lint/unit failures. Semantic validation/report and remaining producers,
       lifetime/whole world/body/replay/full/installed requirements stay open;
       this criterion stays unchecked. See the [import API](./rigid-gltf-import.md) and
-      [retained results](./mechanism-shorts-ms2-results.json).
+      [retained results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 - [x] Implement slider hard stops, hinge/lever, deterministic spring return and
       ratchet/pawl controls. These are explanatory animation rigs, not a general
       physics solver. Keep gears, cams and flexible-strip behaviors demand-driven.
@@ -858,7 +858,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       All output/event samples and requested fractional seeks use pure evaluation;
       seven new controls cover all three candidates. Four live family dimension
       cycles compile 96 frames and reuse controls through 40 previews/eight exports.
-      [Timeline evidence](./mechanism-shorts-ms2-pack-timeline-results.json) retains
+      [Timeline evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-pack-timeline-results.json) retains
       build/identity failures; [API](./mechanism-pack-timelines.md) separates discrete
       state checks from continuous-time and unified production QA. This criterion
       remains unchecked pending the complete family/production acceptance.
@@ -873,7 +873,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       larger sizes, every frame of the24-frame native fixtures and repeated exports.
       Current producer refresh retains staged source12 capture/source13 replay
       evidence; longer timelines/import/human acceptance remain separate. See
-      [MS2 results](./mechanism-shorts-ms2-results.json).
+      [MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 - [x] Support screen-pinned labels with moving leaders, world text and surface
       markings through explicit supported routes. Use deterministic layout candidates
       and tie-breaking, label-to-label exclusions, protected contact regions,
@@ -888,7 +888,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       stages pass 360 actually visible/font-measured frames, 1,080 forward/reverse/
       shuffled draws and 12 exports/720 independent final native frames. Fast10
       passes 4,270 units and 38 runtime checks; six receipts match exact snapshots.
-      [Layout evidence](./mechanism-shorts-ms2-cue-layout-results.json) retains a
+      [Layout evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-layout-results.json) retains a
       deliberately stopped hidden-label proof and failed checks; [API](./mechanism-cue-layout.md)
       separates conservative envelopes from encoded/continuous/broader route QA.
       Slice55 adds an explicit part-local world-text route with bounded pinned-font
@@ -898,7 +898,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       previews/1,080 seeks/six native exports/360 final frames and18 hidden/omitted
       controls. Independent retained/decode/sample-clock/control-source audits pass;
       all12 sampled PNGs are agent-viewed. Failed color, required-shape control, type
-      and format attempts remain in [world-text evidence](./mechanism-shorts-ms2-world-annotation-results.json).
+      and format attempts remain in [world-text evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-annotation-results.json).
       A world plane does not validate a mesh surface or broader world layout.
       Slice56 adds explicit rigid indexed-triangle marking, Float32 face/basis
       placement, guarded-box/opaque/unit-scale/precision admission and complete
@@ -912,7 +912,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       preview/decoded frames and six audio/encoded bodies against slice55.
       All24 original surface/world PNGs agent-viewed; held2,611 inputs/120,444,661B
       unchanged. Actual font/safe-area, encoded ink,16-ULP/cold-seek and decoder
-      failures remain in [surface evidence](./mechanism-shorts-ms2-surface-marking-results.json).
+      failures remain in [surface evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-surface-marking-results.json).
       Broader layout/encoded glyph-copy/readability and human review stay open.
       This expanded criterion remains unchecked.
 - [x] Add tabs, open callouts, brackets, arrows and restrained highlights with
@@ -922,7 +922,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       screen-tangent arrowheads with all-anchor visibility and early reference
       admission. Its diagnostic controls are recorded separately from cue recipes,
       real surface/world authoring, plate reuse and encoded/human acceptance in
-      [annotation evidence](./mechanism-shorts-ms2-annotation-results.json).
+      [annotation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-annotation-results.json).
       Slice54 wires all five screen recipes with optional bounded style/visibility
       schemas, authored locks and identity multi-anchor groups. Exact legacy tab
       output remains preserved. Final fast2 passes 4,313 units/423 files; native
@@ -931,20 +931,20 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       exports/360 independently replayed final frames, with decoded video/audio,
       dependency and retained PNG audits. The
       centered-group, cable framing and mismatched arrow ink failures are repaired
-      and retained in [style evidence](./mechanism-shorts-ms2-annotation-style-results.json).
+      and retained in [style evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-annotation-style-results.json).
       Slices55/56 cover bounded world/surface binding and actual invalidation.
       Slice57 verifies the internal native-picture partition and integer-held
       lowering of all five screen styles, including group/hidden semantics.
       Final fast1 passes4,344 units/427 files; held2,615 inputs unchanged. These
       are pure data tests; no authenticated plate or cached export is claimed.
-      [Foundation evidence](./mechanism-shorts-ms2-native-plate-reuse-results.json)
+      [Foundation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-plate-reuse-results.json)
       retains all failed attempts. Slice58 captures native-only PNG16 plates with
       copied dependencies and original source/native closure replay. Caption/gain
       preserve the180 frames;28 artifact/3 PNG/3 camera controls reject changes.
       Independent hierarchy/camera/hash/decode and actual live cancellation pass;
       final fast1 passes4,344 units/427 files on unchanged2,620 inputs. Original
       capture observations are not relabelled as fresh reused draws.
-      [Capture evidence](./mechanism-shorts-ms2-native-plate-capture-results.json)
+      [Capture evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-plate-capture-results.json)
       retains failures. Slice59 adds actual current-cue overlays/audio onto original
       verified plates, a separate reuse receipt and measured zero new native submissions.
       Render3:3 families/five styles/6 stages;6 direct/12 cached exports/720 ordinary
@@ -954,7 +954,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       57 pins/180 original PNG+journal/900 decoded frames/1,260 hierarchy pairs/
       180 camera triples. All30 original sampled PNGs agent-viewed. Nested Node
       ownership is repaired; final fast2 passes4,346 units/427 files on2,624 unchanged
-      inputs. [Export evidence](./mechanism-shorts-ms2-native-plate-export-results.json)
+      inputs. [Export evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-native-plate-export-results.json)
       retains failed attempts and lossy encoded diagnostics. Internal modules only;
       public API/CLI, actual world/surface cache breadth, full99/resources/installed/
       pack admission and broader encoded/human acceptance keep this criterion unchecked.
@@ -969,7 +969,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       isolated style timeouts are retained. Separately located family cases preserve
       every assertion and5s per-case; tape keeps30s. Complete one-worker fast-tier2
       passes4,348 units/427 files on held2,627 inputs/120,587,636B. No production or
-      browser change follows the owning render/audit. [World/surface cache evidence](./mechanism-shorts-ms2-world-plate-export-results.json)
+      browser change follows the owning render/audit. [World/surface cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-world-plate-export-results.json)
       separates artifact completion from the lost producer terminal. The registered
       full matrix is100 and must own a fresh terminal; public API/CLI/in-flight,
       whole resources/final installed/pack/genuine speech and broader encoded/human
@@ -983,7 +983,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       60 camera triples/240 decoded MP4 frames/four complete PCM streams. All10 sampled
       PNGs are agent-viewed;120 preview pairs/max1 remain within fixedRGB2. Fast-tier1
       one-worker passes4,348 units/427 files; runtime22/three files pass on held2,631
-      unchanged inputs/120,619,011B. [Public cache evidence](./mechanism-shorts-ms2-public-cue-cache-results.json)
+      unchanged inputs/120,619,011B. [Public cache evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-public-cue-cache-results.json)
       retains the root-red and audit/format qualifications. Full101, final installed
       consumer, in-flight edits/cancellation and whole resource/lifetime gates remain
       required alongside genuine speech/encoded readability/pack/human acceptance.
@@ -999,7 +999,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       identities/660 hierarchy pairs/60 cameras/60 recovery decoded frames/full PCM;
       the proper first-upload viewing PNG matches prior preview everyRGBA byte.
       Fast-tier1(one worker) passes4,348 units/427 files on held2,632 unchanged inputs.
-      [Lifetime evidence](./mechanism-shorts-ms2-cue-cache-lifetime-results.json)
+      [Lifetime evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-cache-lifetime-results.json)
       retains failed observers/diagnostic/abort/view-row attempts. Whole application/
       source/driver resource/replay admission and full102/final installed/pack/genuine
       speech/broader encoded/human acceptance keep this criterion unchecked.
@@ -1012,18 +1012,18 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       PCM/normalized re-decode audits. Supplied13 visual cue endpoints fit; rounded
       final words need15/9 sample authoring clamps and peg's final visual end+1 sample.
       The revised-copy hook is3.483s shorter. Canonical clips stay outsideGit;
-      [sample-clock evidence](./mechanism-shorts-ms2-spoken-sample-clock-results.json)
+      [sample-clock evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-sample-clock-results.json)
       does not infer genuine cue/native, listening, factual or pilot acceptance.
       Slice39 adds the versioned supplied-PCM cue compiler for all five tracks,
       relative motion references and unchanged narration sample count/clock. Source
       and visible reading/action holds, including frame quantization, fail with
       located diagnostics. All three candidates/two synthetic takes verify 12
       repeated actual exports/900 final native frames with independent replay and
-      complete decoded video/audio comparison. [Cue evidence](./mechanism-shorts-ms2-narrated-cycle-results.json)
+      complete decoded video/audio comparison. [Cue evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-narrated-cycle-results.json)
       retains type/font/driver failures and intentionally stopped fast8; [API](./mechanism-narrated-cycles.md)
       records quantization and separates engineering PCM from genuine spoken-input/
       human acceptance. Full rendered readability and pilot acceptance remain open.
-      [Slice52 recovered inputs](./mechanism-shorts-ms2-spoken-input-results.json)
+      [Slice52 recovered inputs](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-input-results.json)
       pins existing unpaced spoken takes and supplied timed transcripts for all
       three families: four audio hashes and thirteen word-range/shot associations
       match retained receipts. A tape-hook replacement is recorded 3.482993s
@@ -1042,7 +1042,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       pairs/5,136 cameras/decoded frames;44 viewed frame pixels match it. Ordinary
       fast1 passes4,353 units/428 files on held2,637 inputs. The post-native32B test
       change only removes unused import/rest-sibling names; production/authoring/media
-      remain fixed. [Genuine cue evidence](./mechanism-shorts-ms2-genuine-spoken-cue-results.json)
+      remain fixed. [Genuine cue evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-genuine-spoken-cue-results.json)
       retains prototype/type/lint failures and the lost prototype2 terminal. Contact
       labels hide under current occlusion policy; wide hook travel is subtle. Actual
       closeups/annotation/continuous/encoded/factual/listening/portrait/pack acceptance
@@ -1053,7 +1053,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       22-page patent scan and visual reading of complete relevant pages1/3/10/11/12,
       including Fig8–11 and printed columns7–9. The specific illustrated load-seating
       embodiment supports the question; source/selection hashes still match slice50.
-      [Primary-source admission](./mechanism-shorts-ms2-e06-primary-admission-results.json)
+      [Primary-source admission](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-e06-primary-admission-results.json)
       retains failed full-page fetches and unavailable text extraction. It changes
       no code or frozen board and admits no universal tie, force magnitude, factual
       asset, new behavior, continuous native, supported pack or episode coverage.
@@ -1073,7 +1073,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       (734 within compensation windows). All79 selected final-first frames are
       agent-viewed; prior first-hook19 pixels match exactly. All2568 prior decoded
       pictures change while complete old/new AAC PCM stays exact. Source hold3
-      remains unchanged. [Presentation evidence](./mechanism-shorts-ms2-spoken-presentation-results.json)
+      remains unchanged. [Presentation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-spoken-presentation-results.json)
       preserves clipping/EEXIST/type/format/lint failures and the superseded timing.
       Hidden cloth/initial jaw contacts remain physically hidden; current full,
       final archive/installed/pack/coverage/human/portrait gates stay open.
@@ -1085,7 +1085,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       from the actual three generator schemas; shared expanded CLI and published
       schemas keep existing response limits and full-report pagination access.
       Fast4 passes 4,249 units and 19 CLI regressions on held inputs; actual persisted
-      three-family/pagination/six schema exports pass. [Registry evidence](./mechanism-shorts-ms2-family-registry-results.json)
+      three-family/pagination/six schema exports pass. [Registry evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-family-registry-results.json)
       retains the test type failure and [API](./mechanism-family-registry.md) describes
       the contract. This item remains unchecked pending saved revision-aware
       family/cue editing and complete expanded acceptance.
@@ -1093,7 +1093,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       scoped generator-input edits and atomic revision/hash CAS under the existing
       artifact lock. Fast5 passes 4,256 units and 26 filesystem/CLI checks; actual
       three-family CLI edits/resume retain exact source bytes and stale-write
-      preservation. [Authoring evidence](./mechanism-shorts-ms2-family-authoring-results.json)
+      preservation. [Authoring evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-family-authoring-results.json)
       retains the fixture type failure; [API](./mechanism-family-authoring.md)
       declares dependent regeneration rather than claiming it occurred. Cue editing,
       dependency-aware render/check and complete expanded acceptance remain open.
@@ -1102,7 +1102,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       Fast7 passes 4,263 units and 33 filesystem/CLI checks; three-family actual
       caption revisions verify 12 repeated exports/720 independently replayed native
       frames, changed decoded video and preserved complete decoded/source audio.
-      [Cue edit evidence](./mechanism-shorts-ms2-cue-authoring-results.json) retains
+      [Cue edit evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-authoring-results.json) retains
       two build failures; [API](./mechanism-cue-authoring.md) separates required cache
       refresh from completed rerender. Dependency-aware rendering/check and complete
       expanded acceptance remain open.
@@ -1110,7 +1110,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       normal native export and output checking with encoded identity/video facts and
       independent native observation replay. Fast8 passes 4,263 units and 38 runtime
       checks; 12 three-family exports/720 frames plus four actual CLI routes and one
-      further export/60 frames pass. [Lifecycle evidence](./mechanism-shorts-ms2-cue-lifecycle-results.json)
+      further export/60 frames pass. [Lifecycle evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-cue-lifecycle-results.json)
       retains failed import/build/boundary runs; [API](./mechanism-cue-lifecycle.md)
       declares whole-cycle rerender. Selective shot reuse and complete expanded
       acceptance remain open.
@@ -1123,7 +1123,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       routes. Five episodes require assets and two require behavior extensions;
       admitted new assets/rigs remain zero. Validated coverage is 0/10; all packs
       are candidates. [Board](./mechanism-topic-family-coverage.md) and
-      [evidence](./mechanism-shorts-ms2-coverage-results.json) retain the failed
+      [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-coverage-results.json) retain the failed
       fixture/rerun, seven focused tests, independent hash/accounting audit and
       fast1 4,293 units/421 files. Only board creation is complete; positive
       support admission, pack validation and MS3 production remain open.
@@ -1136,8 +1136,8 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       positive mixed headroom/clamping, actual compiled/posed units, release/end,
       all-frame reverse/shuffled seeks and encoded natural English gaps pass on
       WebGL2 and Canvas2D native text. [API](./mechanism-text-weight-treatments.md),
-      [initial API evidence](./mechanism-shorts-ms2-text-weight-results.json) and
-      [native render evidence](./mechanism-shorts-ms2-text-weight-render-results.json).
+      [initial API evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-results.json) and
+      [native render evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-text-weight-render-results.json).
       This is scoped software/native acceptance; production human review and the
       separate count+fit/Thai risks remain required.
 - [ ] Before adopting count+fit or finer Thai motion, run the scoped reproductions
@@ -1146,7 +1146,7 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       versus intact poses, run boundaries and opt-in tracking versus zero. Record
       negative and positive results before scoping repairs. Existing numeric-binding
       fit rejection and ordinary tracking defaults remain compatible.
-      [Slice47](./mechanism-shorts-ms2-count-fit-results.json) reproduces and repairs
+      [Slice47](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-count-fit-results.json) reproduces and repairs
       the permitted shared-fit count route: narrow 96 → 38 px fits all 63 strings,
       with unchanged wide/no-fit controls, stable bounds, real native exports and
       preserved 10,000-string/numeric-binding guards. Count-fit software scope is
@@ -1156,13 +1156,13 @@ physical/driver ceiling; final full/archive/installed and pack/human gates remai
       strict font coverage, loaded layouts, 3,072 pose frames and compatible default/
       explicit-zero controls. Native consecutive encoded/reduced inspection and
       supported-unit findings remain required; this checkbox remains open.
-      [Slice49 native packet](./mechanism-shorts-ms2-thai-native-results.json) adds
+      [Slice49 native packet](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-thai-native-results.json) adds
       all 128 cases/142 streams, complete first-clip decode, native/320/360
       consecutive sheets and all-frame native seek proof. Seventy lossless settled
       comparisons match exactly; seventeen sampled visual artifacts do not certify
       all matrix cells. Remaining mark/overlap/gap disposition and supported-unit
       findings keep this item open; active partial quantity states are not certified.
-      [Slice51 sampled review](./mechanism-shorts-ms2-thai-review-results.json)
+      [Slice51 sampled review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-thai-review-results.json)
       inspects all114 distinct cells at frames8/18 and three sizes (42 overviews,
       684 displayed samples). Settled copy/marks remain present in those samples.
       Located negatives include a lone leading-vowel retype prefix, a USB-C split
@@ -1247,8 +1247,8 @@ explanations, not ten recolors or camera substitutions of E01.
       Keep response bodies within the published limits and link complete reports.
 
 Implementation checkboxes above record code and current runtime delivery. The
-[finite162 reconciliation](./mechanism-shorts-acceptance-reconciliation162-results.json)
-and [current160 proof](./mechanism-shorts-ms3-current160-results.json) retain exact
+[finite162 reconciliation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-reconciliation162-results.json)
+and [current160 proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current160-results.json) retain exact
 source/method scopes. Original first-pass1/10 is below target, comparable token
 savings are null, and whole/owner review remains pending. These checkboxes do not
 mark pilot product acceptance or any candidate pack supported.

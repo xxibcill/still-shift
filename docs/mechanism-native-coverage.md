@@ -1,6 +1,6 @@
 # Native cohort registry and coverage
 
-The version2 [native board](./mechanism-shorts-ms3-native-coverage-board.json)
+The version2 [native board](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-coverage-board.json)
 registers the actual selected assets and controller contracts for EU001–EU010.
 The [generated schema](./schemas/mechanism/native-coverage-board.schema.json)
 and `scripts/mechanism/native-coverage-board.ts` admit generic native families;

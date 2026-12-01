@@ -10,10 +10,10 @@ aggregate1 follows a denied nested sandbox launch before Node, then the identica
 native check/profile passes155. Summary helper156TypeError1 and corrected1570 remain
 retained. No source, product, threshold or completed pixel check changed. Whole original
 Alden narration stays at 1× and all native frames are reused, with no new capture.
-[Current runtime and independent closure160](./mechanism-shorts-ms3-current160-results.json).
+[Current runtime and independent closure160](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current160-results.json).
 
 The [ten current videos](../benchmarks/results/ms3-current-review161/index.md) and
-[saved project/archive](./mechanism-shorts-ms3-delivery161-results.json) are retained
+[saved project/archive](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery161-results.json) are retained
 outside temporary folders. They use the actual EU001–EU010 saved models and final
 cues, including EU008's two corrected “Spring assembly” labels. This recovery copy
 preserves authentic metadata paths; it is not another executed relocation test.
@@ -26,7 +26,7 @@ the 50% target is unverified. Current receiving151 is a separate code-identity p
 and cannot reset those pilot measurements. Owner120 permits Blender for this pilot;
 core/default Three remains Blender-free. No ElevenLabs generation was performed.
 
-The [finite reconciliation162](./mechanism-shorts-acceptance-reconciliation162-results.json)
+The [finite reconciliation162](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-reconciliation162-results.json)
 accounts for all 49 deliverable scopes, 26 acceptance clauses and 21 traceability
 rows. Complete full119 retains source1c; newer0da PR repairs pass fast143, staged
 runtime146, all eight owning144 groups and fresh package145. Renderer/motion/frozen
@@ -55,13 +55,13 @@ Original wrapper56598 then exits1 on a proven bookkeeping error: it looks under
 maps through sealed artifact pins and independently verifying all10 refreshed
 handoff packets,2,573 installed members/115 inputs/5,223 native files and original
 products. No CLI call, export or native capture was repeated. Completion is in
-recorded stages; original wrapper1 is retained. [Staged completion149](./mechanism-shorts-ms3-complete-installed149-results.json).
+recorded stages; original wrapper1 is retained. [Staged completion149](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-complete-installed149-results.json).
 
 A durable immutable project copy preserves20,889 regular files/16,909,710,619 logical
 bytes, with4,385,935,468 unique-content bytes independently copied; identical files
 share links only within the new snapshot. It includes editable models, whole
 narration, cache, output and the exact old verified archive. This is a recovery copy,
-not another executed relocation proof. [Snapshot150](./mechanism-shorts-ms3-project150-results.json).
+not another executed relocation proof. [Snapshot150](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-project150-results.json).
 
 Newer upstream fixes are being qualified separately in an isolated candidate;
 current complete full119/package121 bindings are unchanged. Whole factual,
@@ -76,7 +76,7 @@ references, new native0. EU008's two-label repair preserves original products an
 all9 neighbors/native frames. Eight actual encoded phone images were inspected;
 47 outside-label frames have maxRGB10/mean0.003892 differences and sampled pairs
 show unchanged visible content. Encoder-only causality and whole acceptance remain
-open. [Final products139](./mechanism-shorts-ms3-final-products139-results.json).
+open. [Final products139](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final-products139-results.json).
 
 The [ten current review videos](../benchmarks/results/ms3-current-installed-review135/index.md)
 are byte-exact independent copies, including revised EU008. Whole factual/mechanical/
@@ -102,8 +102,8 @@ The no-op dispatch benchmark measures1,180.39Hz over591 samples. This is the
 existing no-op benchmark, not full3D/pilot throughput, costs or token savings.
 The19 existing CE6-P WebGL timing deferrals stay open. Earlier full90/91/113
 and owning105 failures retain their original results; timing cause remains
-unproven. [Actual complete terminal125](./mechanism-shorts-ms3-full125-terminal-results.json),
-[run119 history and checkpoints](./mechanism-shorts-ms3-final119-full-gate-results.json).
+unproven. [Actual complete terminal125](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-full125-terminal-results.json),
+[run119 history and checkpoints](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final119-full-gate-results.json).
 
 Standard package121 now actually exits 0 as52914 on committed1dbee06a.
 All27 standard checks pass. The exact2,573-member archive/1,051 corresponding
@@ -122,14 +122,14 @@ staging denied. The bounded EU008 two-label repair precedes final report/resume/
 ten handoffs. Its actual terminal and independent final audits remain required;
 no whole review or pilot acceptance is inferred. Original first-pass1/10, nine
 failures, null paired tokens and reviewed-ready/accepted0 remain unchanged.
-[Actual package and complete copy126](./mechanism-shorts-ms3-package126-results.json),
-[prepared scope and controls](./mechanism-shorts-ms3-installed121-preparation-results.json).
+[Actual package and complete copy126](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package126-results.json),
+[prepared scope and controls](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed121-preparation-results.json).
 
 All10 initial current installed exports now pass in one actual CLI run:
 6,181 frames/5821.99s and zero new native renders. Nine final products already
 pass independent complete picture/audio/native audits; EU008's two-label repair
 is rendering before its final audit. Final report/resume/ten handoffs and real
-aggregate terminal remain pending. [Initial ten/checkpoint137](./mechanism-shorts-ms3-installed127-results.json).
+aggregate terminal remain pending. [Initial ten/checkpoint137](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed127-results.json).
 
 Current installed capability/doc audit131 passes: public production registry and
 installed media discovery exactly match the actual installed CLI output. Generated
@@ -140,17 +140,17 @@ and no truncation, including the general media/import/render limits.
 The schema JSON reference files are not bundled archive members. The initial130
 probe assumed that location and failed; its raw helper/actual terminal are retained,
 and the corrected source-reference comparison passes separately. No package files
-or guides changed. [Installed parity131](./mechanism-shorts-ms3-installed131-capability-results.json).
+or guides changed. [Installed parity131](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed131-capability-results.json).
 
 Earlier checkpoints123/124 are dated live snapshots within the now-completed
 run. Whole owning118 is a separate profiled diagnostic; actual full113 remains
 failed at the unchanged1.25 timing limit. They do not replace the actual119 pass.
-[Normal story checkpoint123](./mechanism-shorts-ms3-story123-checkpoint-results.json),
-[frozen baseline checkpoint124](./mechanism-shorts-ms3-baseline124-checkpoint-results.json),
-[retained failure and diagnostic118](./mechanism-shorts-ms3-story118-results.json).
+[Normal story checkpoint123](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-story123-checkpoint-results.json),
+[frozen baseline checkpoint124](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-baseline124-checkpoint-results.json),
+[retained failure and diagnostic118](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-story118-results.json).
 
 The49 deliverable scopes,26 cross-cutting acceptance clauses and21 SS/A traceability
-rows are reconciled in the [acceptance audit114](./mechanism-shorts-acceptance-audit114-results.json).
+rows are reconciled in the [acceptance audit114](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-acceptance-audit114-results.json).
 Fresh MS0 checks authenticate27 originals,25 ZIP payloads plus manifest and13
 original/archive pairs. Of30 selected older raw pins,24 match and6 MS1/MS1N
 temporary paths are unavailable; committed historical results remain, with no
@@ -159,7 +159,7 @@ runtime boundary. The owner has now explicitly allowed Blender for this actual
 first-ten pilot and direct use of the saved models; the plan/brief carry that
 dated exception. The core/default Three route remains Blender-free. All-ten
 editing/portability proofs and whole review remain required. See the
-[owner resolution120](./mechanism-shorts-ms3-owner-decisions120-results.json). Original first-pass1/10, missing paired
+[owner resolution120](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-owner-decisions120-results.json). Original first-pass1/10, missing paired
 tokens, whole reviews and reviewed-ready0 remain explicit.
 
 2026-10-14. `codex/mechanism-ms3` starts from main57967fa6 and merges exact
@@ -177,14 +177,14 @@ ended before integration. Independent products retain6,181 frames,130 root
 artifacts,1,084 review images,24,724 native pins and exact complete original Alden
 narration at1×. The local review index is
 `benchmarks/results/ms3-actual-first-ten-review80/index.md`.
-[Terminal evidence](./mechanism-shorts-ms3-first-ten-terminal90-results.json).
+[Terminal evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-terminal90-results.json).
 
 The original report measures first-pass technical completion1/10 (10%), below90%,
 with nine original failures preserved. Comparable paired token savings remain
 null. Technical/sampled-visual pass10 each; mechanical/factual/continuous/listening
 remain unreviewed10 each, with0 reviewed-ready/accepted. Render p50/p95 are
 474.63/574.84s, separate from absent setup/routine measurements.
-[Original product/cohort evidence](./mechanism-shorts-ms3-current-first-ten-recovery-results.json).
+[Original product/cohort evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json).
 
 Reviewed source repairs20e1/8e11/10cb/e231 are integrated with current mainb376,
 native796375b7 and reusable repair/package evidence8b7374ed. Current full91 runs
@@ -194,8 +194,8 @@ entry, with all original inputs exact; unchanged affected5 plus corrupt-fallback
 control pass6/2 on a fresh cache. Original default cache remains rejected and
 preserved. No production/test code changed; only roadmap status prose differs
 between these full attempts. No parallel browser/native/export group is permitted
-while42543 lives. [Current full attempt](./mechanism-shorts-ms3-final91-full-gate-results.json),
-[failed attempt/cache preflight](./mechanism-shorts-ms3-final91-cache-preflight-results.json).
+while42543 lives. [Current full attempt](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-full-gate-results.json),
+[failed attempt/cache preflight](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final91-cache-preflight-results.json).
 
 Historical private archive85 binds source452b/codee231 and compiled runtime8969.
 Its2,573 members,13 source controls,4 retry/cache/real-lock controls, strict types
@@ -205,9 +205,9 @@ belongs to that older source. Current MS3 needs a fresh archive/installed lifecy
 after the full gate;85/86 are not current merged-source evidence. Upstream MS2
 current affected package91 passes2,368 installed files/971 corresponding sources/
 13 native API controls and strict types/discovery on committede44 with original
-roots denied. [MS3 package history](./mechanism-shorts-ms3-package-portability-results.json),
-[MS2 current affected package](./mechanism-shorts-ms2-current-package91-results.json),
-[repair/integration history](./mechanism-shorts-ms3-whole-review84-results.json).
+roots denied. [MS3 package history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json),
+[MS2 current affected package](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-current-package91-results.json),
+[repair/integration history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-whole-review84-results.json).
 
 A scoped factual-input preflight100 now reads all10 pinned plans' actual speech
 segments and callout copy against primary mechanism descriptions:9 fresh web
@@ -216,7 +216,7 @@ comparisons are supported within declared construction/inference limits, includi
 the plain keyhole slot, metal cup-element zipper, female-actuated buckle,
 conventional tape blade and retained-flange can tab. This does not change any
 artifact-specific factual/mechanical/listening review or human acceptance.
-[Exact input/source limits](./mechanism-shorts-ms3-factual-input100-results.json).
+[Exact input/source limits](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-factual-input100-results.json).
 
 Agent phone-image inspection101 reads all60 saved360x640 phone samples across the
 actual10 episodes, with exact image/manifest pins. Visible text is readable in
@@ -228,7 +228,7 @@ and all original files stay exact; the candidate is not rendered. Prove actual
 encoded appearance/native reuse through the installed revision lifecycle after
 the current all-ten checkpoint. Four other intervals remain review attention,
 not proven mechanical failures.
-[60-frame observations and prepared copy revision](./mechanism-shorts-ms3-phone101-review-results.json).
+[60-frame observations and prepared copy revision](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-phone101-review-results.json).
 
 Active installed orchestration preparation102 folds the prepared EU008 label
 repair between the initial all-ten run and final report/resume/ten handoffs. It
@@ -238,7 +238,7 @@ queue commands/14 lifecycle commands retain the complete final10/6,181-frame
 requirement and avoid a redundant whole handoff pass. Syntax and two pre-terminal
 admission refusals pass, including an in-memory false terminal claim rejected by
 the still-running raw full receipt. No package, receiver or render is started.
-[Active serial preparation and controls](./mechanism-shorts-ms3-installed102-preparation-results.json).
+[Active serial preparation and controls](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed102-preparation-results.json).
 
 After actual full91 fails the stale first-pass assertion, repair105 changes only
 that browser expectation. Format/lint/build pass; actual owning/suffix session53131
@@ -247,7 +247,7 @@ exact one-test source delta and complete combined original script coverage while
 retaining original42543 exit1. The full all-ten/repair/16-command102 scope stays
 required. Both pre-terminal refusal controls pass; actual package/copy/installed
 execution remains pending.
-[Staged qualification guards](./mechanism-shorts-ms3-installed106-preparation-results.json).
+[Staged qualification guards](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-installed106-preparation-results.json).
 
 Required-full audit107 confirms that staged coverage cannot replace the plan's
 complete passing milestone gate. Owning105 now passes; recovery/benchmark remain
@@ -257,7 +257,7 @@ require both focused1050 and complete1070 while retaining full90/91 failures.
 They preserve the full all-ten scope and remain unexecuted. Current source CLI
 discovery passes with32 compact items, and15 guide/source pins remain exact;
 current installed parity is still open.
-[Required full and package prerequisites](./mechanism-shorts-ms3-final107-preparation-results.json).
+[Required full and package prerequisites](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final107-preparation-results.json).
 
 Focused105 subsequently exits1 in recovery at a second stale metric assertion.
 All3 relocated current products verify and10 products/15 checkpoints remain, but
@@ -266,7 +266,7 @@ Repair110 changes only this browser expectation and validates the existing polic
 against retained real data. The failed run is never relabeled as passed. Old
 107/108 admissions requiring1050 are retained unexecuted and superseded. A new
 complete final full remains mandatory before package/current all-ten execution.
-[Recovery assertion correction](./mechanism-shorts-ms3-repair110-results.json).
+[Recovery assertion correction](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair110-results.json).
 
 Repair110 focused checks now exit0:34 provenance/11 retry tests, real retained-data
 classifier replay and benchmark418 samples. Current visual109 controls pass180
@@ -275,8 +275,8 @@ physical label state239 with original authenticated native witnesses. The14-case
 fault matrix keeps method/artifact/source scopes explicit. Complete full113 is
 prepared on both corrected assertions, without skipping any suite or rewriting
 the previous failures. It remains unpassed until actual full terminal0.
-[Complete final gate113](./mechanism-shorts-ms3-final113-full-gate-results.json),
-[current fault coverage111](./mechanism-shorts-ms3-fault-coverage111-results.json).
+[Complete final gate113](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-final113-full-gate-results.json),
+[current fault coverage111](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-fault-coverage111-results.json).
 
 The four actual geometry fault images are now captured and agent-inspected104.
 Two disposable EU001 assets produce located failures at64/159 (moving fixed mount)
@@ -286,8 +286,8 @@ admitted capture and completion; all usage/prices are retained. Actual phone
 stills support these sparse witnesses; whole encoded/mechanical/continuous/
 factual/listening and human acceptance remain open. Full91 separately exits1
 on a stale first-pass test assertion; no full/software pass is inferred.
-[Actual images, measurements and review](./mechanism-shorts-ms3-physical-fault104-results.json),
-[approval history](./mechanism-shorts-ms3-work-allowance103-results.json).
+[Actual images, measurements and review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-fault104-results.json),
+[approval history](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-work-allowance103-results.json).
 
 The table retains the original staged engineering evidence. Source identities and
 historical cohorts stay attached to those results; their passes do not transfer
@@ -328,9 +328,9 @@ illegal transition/event order, missing audio/export failure, interruption,
 corrupt assets, cancellation, stale patches and relocation. Retain failure paths
 and affected-frame evidence. Code/encode success supplies no human acceptance.
 
-[Current native checks](./mechanism-shorts-ms3-current-native-results.json) retain the failed receipt-location attempt, corrected current checks and supplied-path lookup.
+[Current native checks](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-native-results.json) retain the failed receipt-location attempt, corrected current checks and supplied-path lookup.
 
-[MS3 results](./mechanism-shorts-ms3-results.json) retains scoped runs and failures.
+[MS3 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-results.json) retains scoped runs and failures.
 [MS3 PR58](https://github.com/xxibcill/still-shift/pull/58) is open against main
 and attached; the owner-selected pilot revision is recorded; software gates remain. No MS3 final full/archive/
 installed/pilot pass is claimed yet. Existing genuine takes may
@@ -339,25 +339,25 @@ voice/takes/estimated-credit approval from AGENTS.md.
 
 The [current pilot brief](./mechanism-shorts-ms3-pilot-brief.md) follows the owner’s
 actual channel first ten. The seven additional recording request is closed.
-[Historical pilot results](./mechanism-shorts-ms3-pilot-results.json) retain the
+[Historical pilot results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-pilot-results.json) retain the
 original Alex three-product subset and its failures under the previous selection.
 Those clocks/products/reviews do not transfer to the current Alden takes.
 The production plan continues to use supplied audio only.
 
-[All-ten HD scouts](./mechanism-shorts-ms3-first-ten-scout-results.json) now bind
+[All-ten HD scouts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-scout-results.json) now bind
 6,181 planned frames to the existing source assets and original recordings. Actual
 phone inspection found cropped/occluded contacts and a shared controller-clearing
 bug; the native driver repair passes captured state and graph regressions. All ten
 repaired phone sheets remain drafts with located framing work. No whole HD product,
 current whole review or pilot admission follows from these sampled scouts.
 
-[Native framed scouts](./mechanism-shorts-ms3-native-framing-results.json) add
+[Native framed scouts](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-framing-results.json) add
 per-shot projection and saved cutaway controls on `0e23b873`, with 177 entry/mid/exit
 states across59 shots. Current raw settings/flags and preserved bytes verify;
 phone inspection still requires causal annotations, particularly at same-material
 section contacts. No whole HD product/whole review/accepted coverage follows.
 
-[Caption repair](./mechanism-shorts-ms3-caption-results.json) onb5f8fbae passes
+[Caption repair](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-caption-results.json) onb5f8fbae passes
 complete fast4,535/448 and relevant synthetic browser layout/narrated-cycle
 checks (24 exports,1,620 observed frames) with2,726 inputs held. E03 original-plate
 check/export/final-check and independent646-frame/PCM/656-file audit now pass.
@@ -368,11 +368,11 @@ E01 thickness/travel witnesses still require revision2 rendering. Earlier59ce0e5
 products retain their historical binding; source changes require current
 product/QA/handoff verification. All ten whole/pilot requirements remain open.
 
-[Framing records](./mechanism-shorts-ms3-framing-results.json) distinguish E01
+[Framing records](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-framing-results.json) distinguish E01
 pure preflights from actual captured contact/projection and motion/gap
 audits of the completed native products. Ten current narration inputs are located; current bindings and whole/pilot reviews remain.
 
-The [current automatic bridge proof](./mechanism-shorts-ms3-repair-results.json)
+The [current automatic bridge proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-repair-results.json)
 onbf302e91 completes real detection, one exact-CAS position patch, one export and
 fresh final checking with696 unchanged current plates and zero new3D. Its
 original baseline captures696 frames as setup, exports, then actually fails
@@ -388,7 +388,7 @@ scoped legacy/UI proof does not admit the original ten episodes or whole
 mechanical/factual/continuous/listening/human review. Package code identity042a
 requires current native QA rebinding; appearance/profile remain unchanged.
 
-[Rendered visual QA](./mechanism-shorts-ms3-visual-qa-results.json) on10f7 runtime
+[Rendered visual QA](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-visual-qa-results.json) on10f7 runtime
 passes current fast4,544/450,19 integration checks and the real five-product/300-frame
 native queue/report/reuse/quota/QA-only revision proof with zero fresh3D during QA.
 Independent80 artifact pins match. Three 2D controls fully decode180 frames with
@@ -399,7 +399,7 @@ partial-tail red, private extraction and audit errors remain retained. These are
 component/cached-preview checks; broader faults and all actual channel-first-ten
 whole/encoded/listening/factual/continuous requirements remain.
 
-[Native Blender capture foundation](./mechanism-shorts-ms3-blender-capture-results.json)
+[Native Blender capture foundation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-capture-results.json)
 retains the actual first-ten assets rather than reducing deformation or native
 material graphs to the rigid glTF subset. Ten native three-state probes and
 repeated seeks pass; actual full zipper control/sequence-text receiving passes
@@ -408,7 +408,7 @@ editing. Fast4,549/451 and runtime1/Python lint/format pass. This foundation is
 not a narrated first-ten pilot row, full native queue/QA integration or whole
 asset/episode/continuous/listening/factual acceptance.
 
-[Native Blender lifecycle versions](./mechanism-shorts-ms3-blender-versions-results.json)
+[Native Blender lifecycle versions](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-versions-results.json)
 on2b335cb2 add explicit queue/product/report2 backend identity while preserving
 strict legacy families and canonical item hashes. Seven new unit controls cover
 sealing/reuse, failed reports, targeted retry ancestry, changed artifacts, QA
@@ -419,7 +419,7 @@ lifecycle checks; the full Blender production executor/cue compiler/semantic QA
 and all-ten narrated products remain required. Current coverage/whole admission
 stays0/10 and paired token measurements staynull. All failed runs are retained.
 
-[Native narrated Blender executor](./mechanism-shorts-ms3-blender-episode-results.json)
+[Native narrated Blender executor](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-episode-results.json)
 on310a7e8b now runs an actual whole Alden EU-004 take through explicit version2
 queue products with producer-bound per-state caching and full decode. The320×568/
 653-frame engineering draft uses7 scout+321 cold native renders. Font/caption and
@@ -435,7 +435,7 @@ all whole reviews/broader faults/coverage and final gates remain open. Accepted
 pilot0/10 and paired token measurementsnull; this is one distinct engineering
 episode, not four pilot episodes or a complete first-ten cohort.
 
-[Native Blender CLI routing](./mechanism-shorts-ms3-blender-cli-results.json)
+[Native Blender CLI routing](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-cli-results.json)
 on2bb34a24 now supplies explicit queue creation, manifest-selected run/report,
 version-preserving retries and seven generated native schema selectors. Actual
 EU-004 CLI creation/export/report/resume/discovery pass on5fde; both useful backend
@@ -447,7 +447,7 @@ runtime21/9 and Python checks pass with2,765 inputs held. This closes native CLI
 routing, not native QA/grouped warnings/evidence/handoff, HD/all-ten or final gates.
 Pilot accepted0/10; the selected denominator remains ten distinct episodes.
 
-[Native Blender observation QA](./mechanism-shorts-ms3-blender-qa-results.json)
+[Native Blender observation QA](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-qa-results.json)
 on `780209e3` admits pinned plans and registered interval rules against actual
 retained Bpy controls, row-major matrices, bounds and geometry hashes. Located
 missing/range findings and consecutive warning runs preserve peak images and raw
@@ -464,7 +464,7 @@ rendered readability/review evidence/handoff, HD all-ten products, broader event
 contact/fault/coverage, whole reviews, comparable effort and final gates remain.
 Accepted coverage is 0/10; these exports represent one distinct engineering episode.
 
-[Rendered native QA](./mechanism-shorts-ms3-blender-visual-results.json) on `d4f7e247`
+[Rendered native QA](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-blender-visual-results.json) on `d4f7e247`
 now measures every output frame using actual cached preview pixels and glyph bounds,
 with independent pinned caption/audio intervals and exact encoded endpoint images.
 Both default and numeric-plan routes verify export/report/resume with zero new
@@ -483,7 +483,7 @@ phone/contact/crop/audio handoff, HD all-ten delivery, broader faults/coverage o
 final gates. These cases remain one distinct engineering episode; accepted coverage
 is 0/10 and comparable routine token measurements are unavailable.
 
-[Native causal annotations](./mechanism-shorts-ms3-native-annotation-results.json)
+[Native causal annotations](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-native-annotation-results.json)
 on `d9d95240` bind temporary surface highlights, captured origins/bounds centers,
 editable labels/leaders and requested control-phase ranges. Actual whole EU-006/
 EU-010 captures contain1,261 HD frame states; independent5,044 pins and829 active
@@ -523,7 +523,7 @@ absent. Earlier hollow-target outputs and the Empty-container failure remain.
 Stationary-purpose QA, native handoff, the other eight scouts/HD products, whole
 reviews, broader faults/effort and final gates remain open; accepted pilot0/10.
 
-[Remaining-eight annotation proof](./mechanism-shorts-ms3-first-ten-annotation-scout-results.json)
+[Remaining-eight annotation proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-annotation-scout-results.json)
 now authenticates138 sampled native states/552 file pins/99 active labels. All
 29 initial and20 repaired phone midpoint views are inspected after small shared
 compositor exports138/93 frames without new native submissions. Native ownership,
@@ -536,7 +536,7 @@ Original trial deliveries remain intact. Full batch outputs/terminal verificatio
 whole reviews, native hold/handoff, broader faults/effort and final gates stay open;
 accepted pilot0/10 and routine token measurementsnull.
 
-[Full-cohort HD progress](./mechanism-shorts-ms3-first-ten-hd-progress-results.json)
+[Full-cohort HD progress](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-progress-results.json)
 records the completed EU-001 transaction:610 frames,113 fresh/497 reused native
 states,2,440 independently verified file pins/529 label-frame bindings and complete
 original AAC reference parity. Five encoded phone midpoint views are inspected.
@@ -545,7 +545,7 @@ and59 evidence images. Remaining nine episodes and complete cohort run/report/re
 remain in flight. Whole reviews and accepted pilot0/10 remain unchanged; queue
 completion, original-audio parity and sampled images are separate evidence scopes.
 
-[EU-002 HD evidence](./mechanism-shorts-ms3-first-ten-hd-EU002-results.json) records
+[EU-002 HD evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU002-results.json) records
 588 frames (84 fresh / 504 reused), original whole AAC reference parity and five
 inspected encoded phone samples. The first two deliveries independently decode
 all 1,198 encoded RGBA frames through EOF. Combined native checks verify 4,792
@@ -558,7 +558,7 @@ passes, but repaired native capture, encoded event alignment and playback remain
 The unchanged live cohort continues its remaining eight episodes. Whole reviews,
 resolved holds, broader faults/coverage/effort/final gates and pilot 0/10 remain open.
 
-[EU-003 HD evidence](./mechanism-shorts-ms3-first-ten-hd-EU003-results.json) verifies
+[EU-003 HD evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU003-results.json) verifies
 588 frames (58 fresh / 530 reused), complete original AAC reference parity and
 independent full RGBA decode through EOF. The first three deliveries total 1,786
 frames / 7,144 native file pins / 1,251 active labels. Seven encoded phone midpoints
@@ -572,7 +572,7 @@ are excluded, and fabric/preload reasoning remains a qualified inference. EU-003
 QA retains 20 static errors / 17 warnings / 54 images. The remaining seven batch
 stages, whole reviews, broader faults/handoff/effort/final gates and pilot 0/10 stay open.
 
-[EU-004/EU-005 HD evidence](./mechanism-shorts-ms3-first-ten-hd-EU004-EU005-results.json)
+[EU-004/EU-005 HD evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU004-EU005-results.json)
 verifies 653 / 598 frames, complete original AAC reference parity and independent
 full RGBA decoding through EOF. First-five totals are 3,037 decoded frames /
 12,148 native file pins / 1,974 active labels. Ten new encoded phone midpoints are
@@ -585,7 +585,7 @@ map additionally verifies, but its export and the remaining cohort/report/resume
 are in flight. Prepared cable-tie cue and clothespeg pointer repairs remain separate
 and unrendered; pilot 0/10, broader faults/handoff/effort/final gates remain open.
 
-[EU-006/EU-007 HD evidence](./mechanism-shorts-ms3-first-ten-hd-EU006-EU007-results.json)
+[EU-006/EU-007 HD evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-EU006-EU007-results.json)
 verifies 634 / 708 frames, complete original AAC reference parity and independent
 full RGBA decode through EOF. First-seven totals are 4,379 frames / 17,516 native
 pins / 2,798 active labels. Fourteen new phone midpoint views are inspected; primary
@@ -598,7 +598,7 @@ encoded/boundary/playback review remains. First-seven QA retains 127 static erro
 encoded audits, cohort report/resume and prepared repairs stay open, along with
 whole reviews/broader faults/handoff/effort/final gates. Accepted pilot remains 0/10.
 
-[Complete first-ten HD exports](./mechanism-shorts-ms3-first-ten-complete-hd-export-results.json)
+[Complete first-ten HD exports](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-complete-hd-export-results.json)
 now retain an actual full-run exit0 in 6,062.67s: 6,181 frames / 1,078 fresh /
 5,103 reused native states. Independent 24,724 pins / 4,257 active label bindings,
 whole-original AAC reference parity and every encoded RGBA frame through EOF pass.
@@ -611,7 +611,7 @@ the original terminal receipt and preserves seven unchanged neighbors. Actual re
 renders/encoded reviews, native holds/staging/fault/handoff/whole reviews/effort/final
 gates remain open. Accepted pilot remains0/10; the full objective is not complete.
 
-[Terminal original lifecycle and repair revision](./mechanism-shorts-ms3-first-ten-hd-lifecycle-repair-results.json)
+[Terminal original lifecycle and repair revision](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-hd-lifecycle-repair-results.json)
 now records actual queue/run/report/resume0, exact inputs and identical sealed rows
 across resume. Report460.13s / resume384.10s are retained separately. All183 frozen
 windows have identical authenticated native observations/PNGs; this does not approve
@@ -621,7 +621,7 @@ original rows/seals remain exact at start. The repair run is live and needs its 
 capture/export/report/resume and independent encoded/target/event/staging checks.
 All whole/fault/handoff/effort/final requirements and accepted pilot0/10 remain open.
 
-[Current repaired exports](./mechanism-shorts-ms3-first-ten-scoped-repair-results.json)
+[Current repaired exports](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-scoped-repair-results.json)
 now authenticate all three revised captures (1,810 frames / 7,240 pins / 1,061 labels,
 211 fresh / 1,599 reused). Cable-tie and clothespeg attempt2 each fully decode588
 frames and preserve original whole AAC reference parity. Six return-cue frames and
@@ -634,7 +634,7 @@ errors). Binder leaf flags pass1,482 checks with insertion visible406–427, whi
 export, full current report/resume and encoded staging remain live. Seven original
 seals stay exact; all whole/fault/handoff/effort/final requirements and pilot0/10 remain.
 
-[Binder staging output and framing candidate](./mechanism-shorts-ms3-binder-staging-framing-results.json)
+[Binder staging output and framing candidate](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-binder-staging-framing-results.json)
 now verify all three repaired exports (1,810 complete encoded frames / original
 whole AAC reference parity) and actual repair-run exit0 / 1,783.40s. Six binder
 staging views show unused paper hidden/insertion kept, but the isolated clip sits
@@ -653,9 +653,9 @@ center[.5,.4], within horizontal .07–.93 / vertical .169–.631 across226 targ
 source master stays exact and no renders occur. Framing-only exact-CAS revision2
 now runs with nine current rows/seals exact at start. Actual rendered/encoded
 staging, its terminal lifecycle, whole/fault/handoff/effort/final gates and pilot0/10
-remain open. [Current framing evidence](./mechanism-shorts-ms3-binder-staging-framing-results.json).
+remain open. [Current framing evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-binder-staging-framing-results.json).
 
-[Centered binder output/current cohort](./mechanism-shorts-ms3-binder-centered-encoded-results.json)
+[Centered binder output/current cohort](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-binder-centered-encoded-results.json)
 now verify634 encoded frames / original AAC parity and six inspected staging views,
 showing the centered clip and preserved paper insertion. Native capture uses25 new /
 609 reused states. Nine current rows/seals remain exact; all-ten capture audit
@@ -673,9 +673,9 @@ no new attempts and nine unchanged neighbors. The final current H3 cohort snapsh
 is retained before hold-source work. Future source changes require current artifact /
 QA rebinding; existing product identities remain historical. Media execution is
 stable, while authored native hold/paint/phase validation and all whole/fault/handoff/
-effort/final gates remain open. [Terminal centered output](./mechanism-shorts-ms3-binder-centered-encoded-results.json).
+effort/final gates remain open. [Terminal centered output](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-binder-centered-encoded-results.json).
 
-[First-ten spoken claim review](./mechanism-shorts-ms3-first-ten-claim-review-results.json)
+[First-ten spoken claim review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-claim-review-results.json)
 compares the frozen Alden scripts against freshly read manufacturer/original
 patent text for all ten selected designs. Claims are supported within explicit
 design boundaries; spring loading in EU003/EU006 is an explicit inference.
@@ -690,7 +690,7 @@ covers revision/camera candidate inputs; it must not be described as all ten
 recording/model dependencies. The production CLI verifies every declared input
 pin during item admission and verification.
 
-[Encoded cable-tie cut review](./mechanism-shorts-ms3-first-ten-camera-cut-review-results.json)
+[Encoded cable-tie cut review](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-camera-cut-review-results.json)
 locates a view-direction change at269 during the tongue return. A separate
 shot02 same-view candidate preserves all narration/control/shot clocks and passes
 actual588-frame camera/fixed-reference checks plus the268/269 boundary. Sixteen
@@ -703,7 +703,7 @@ Cohort61 revision0 now finishes run5208.05s/report382.27s/resume388.31s with
 actual0 and ten current-source sealed products. All full RGBA/original AAC streams
 and6,181 native frames/24,724 mapped pins/4,257 active-label frames independently
 verify. Scoped QA0 errors/340 warnings/537 images remains separate from whole
-acceptance. [Terminal evidence](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+acceptance. [Terminal evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 Actual buckle phone review finds the arms unbent during the inward-bend words;
 independent source-word QA locates75 failures. The retained arm leader targets a
@@ -716,7 +716,7 @@ Exact-preparation guards and selected six tie/nine buckle phone images pass;
 same-cohort revision1 now exports only those two revisions with eight rows held
 exact. Full corrected encoded/continuous/listening/contact review remains open,
 as do broader production gates and accepted0/10.
-[Buckle repair evidence](./mechanism-shorts-ms3-first-ten-buckle-review-results.json).
+[Buckle repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-buckle-review-results.json).
 
 The initial scoped revision1 does **not** satisfy the eight-exact-row guard:
 EU002 dependency order was not regenerated through the native input builder;
@@ -729,7 +729,7 @@ No external aliases or failed journals are restored. The native queue builder
 now creates a separate bounded EU002/EU007 correction cohort66 with exact
 complete sorted inputs and fresh canonical-path guards. All prior all-ten
 product/artifact bytes and original/canceled/failed journals are protected;
-whole acceptance remains open. [Failure and recovery](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+whole acceptance remains open. [Failure and recovery](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 The bounded canonical-path EU002/EU007 correction cohort66 finishes
 run1201.69s/report82.64s/resume82.60s terminal0, with21 declared inputs and114
@@ -742,7 +742,7 @@ Buckle settled-state interval explicitly moves294→359 to follow its planned
 recovery. Original75-failure output and failed revision1 remain retained.
 NativeRGBA changes269–373 for tie and164–358 for buckle. Encoded changes261–381
 and164–426/502–707 extend beyond authored windows; no outside equality is claimed.
-[Correction closure](./mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
+[Correction closure](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-purpose-camera-results.json).
 
 Portable first-ten data inputs contain75 exact payloads/130,306,267B and105
 unique declared dependencies, all inside both original and relocated bundles.
@@ -753,12 +753,12 @@ remain open. Eight retained baseline bindings still name retired aliases and
 need explicit canonical/portable rebinding before a fresh all-ten lifecycle.
 Composite review selection has0 preview errors/343 warnings/542 images; accepted
 pilot0/10 and effort tokens null remain unchanged.
-[Portable input evidence](./mechanism-shorts-ms3-first-ten-portable-input-results.json).
+[Portable input evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-portable-input-results.json).
 
 The current bounded recovery independently verifies EU002: 588 frames, 13 root
 artifacts, 90 review images and 2,352 native pins. Its movie bytes match prior
 full RGBA/PCM/original narration evidence. The current run is still live.
-[Recovery progress](./mechanism-shorts-ms3-current-first-ten-recovery-results.json).
+[Recovery progress](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json).
 
 Moving the real E1 Inside face label to its opposite outside-state shot rejects
 at frame 239. Pinned native observations and images at 239/266 authenticate
@@ -766,7 +766,7 @@ mode 1, source geometry and the affected frames. The initial helper's capture-fr
 assumption fails and is repaired. This qualifies physical-state admission with
 zero fresh renders; rendered faulty-overlay, actual moving-mount/intersection
 output and whole review requirements remain open.
-[Scoped actual label-state evidence](./mechanism-shorts-ms3-physical-label-state-results.json).
+[Scoped actual label-state evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-label-state-results.json).
 
 EU003 now independently verifies 588 frame bindings, 13 root artifacts, 104 review
 images and 2,352 native pins, with exact prior complete movie parity. The main
@@ -776,7 +776,7 @@ reload and independently tested closed-surface winding checks pass; the failed
 convex assumption and misleading Blender exit 0 remain visible. Four admitted
 phone captures await the main lifecycle’s terminal receipt. Actual faulty images,
 image review and native captured-selector replay remain open.
-[Physical fault preparation](./mechanism-shorts-ms3-physical-fault-preparation-results.json).
+[Physical fault preparation](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-physical-fault-preparation-results.json).
 
 EU004 independently verifies 653 frames, 13 root artifacts, 97 review images and
 2,612 native pins, with exact prior complete movie parity. The recovery remains
@@ -788,7 +788,7 @@ all-ten copied input admission pass under denied original-source access. Compile
 runtime `d7345fb9` is separately bound. The fix awaits live lifecycle terminal
 before integration; actual installed export/report/resume/handoff and full gates
 remain open. Offline type-tool metadata failure and pinned fetch are retained.
-[Package portability proof](./mechanism-shorts-ms3-package-portability-results.json).
+[Package portability proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).
 
 EU005 independently verifies 598 frames, 13 root artifacts, 115 review images and
 2,392 native pins, with complete prior movie parity. E1–E5 total 3,037 frame
@@ -804,7 +804,7 @@ Installed isolated E1 receiving verifies 1,002 copied files, 610 native frames,
 repository/bundle paths are denied. Original producer1090 and installed receiverd734
 stay distinct. The initial omitted sequence sidecar failed; exact closure repair
 passes. Fresh installed production/export/report/resume/handoff creation remains open.
-[Receiving proof and retained failure](./mechanism-shorts-ms3-package-portability-results.json).
+[Receiving proof and retained failure](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-package-portability-results.json).
 
 The current bounded all-ten run actually exits0 in4,829.51s. All ten outputs now
 independently verify6,181 frames,130 root artifacts,1,084 review images,928 samples
@@ -815,7 +815,7 @@ index at `benchmarks/results/ms3-actual-first-ten-review80/index.md`. The failed
 initial copy helper and corrected delivery are retained. Report/resume/ten handoffs
 remain in progress in58827; source integration, other renderer groups, full current
 gates, physical fault images and whole reviews stay open.
-[All-ten saved-output and delivery evidence](./mechanism-shorts-ms3-current-first-ten-recovery-results.json).
+[All-ten saved-output and delivery evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-current-first-ten-recovery-results.json).
 
 ### 2026-10-15 — Original actual-first-ten lifecycle terminal
 
@@ -823,7 +823,7 @@ Producer58827 and independent follower26381 actually exit0. All13 stages pass:
 run, report, resume and ten compact handoffs. Each handoff retains its independent
 source/clock/eight-artifact/current-resume-path audit. All original failed and
 successful attempts remain exact, with2,792 source files/107 inputs/1,221 prior
-files guarded throughout. [Terminal evidence](./mechanism-shorts-ms3-first-ten-terminal90-results.json)
+files guarded throughout. [Terminal evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-first-ten-terminal90-results.json)
 remains bound to original3df/runtime1090, complete Alden takes at1×.
 The live source may now be integrated with the reviewed prerequisites. This is
 not current merged-source full-gate or human acceptance: accepted0/10, first-pass

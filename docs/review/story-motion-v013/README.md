@@ -1,9 +1,9 @@
 # Story motion PR review · v013
 
-This directory is tracked so the [seven silent studies](index.html), [Evidence Boundary comparison](comparison.html), [quality report](quality-report.json), and narrated proofs below open in a fresh checkout. Open the HTML files locally for the galleries; GitHub can display the linked media directly.
+This directory is tracked so the [seven silent studies](index.html), [Evidence Boundary comparison](comparison.html), [quality report](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/story-motion-v013/quality-report.json), and narrated proofs below open in a fresh checkout. Open the HTML files locally for the galleries; GitHub can display the linked media directly.
 
-- [Comparison and access proof](proofs/s01e01-comparison-access.mp4) · [motion sheet](proofs/comparison-access-motion.jpg) · [timing and checksums](proofs/comparison-access.json)
-- [Resource passage proof](proofs/s01e01-resource-passage.mp4) · [motion sheet](proofs/resources-motion.jpg) · [timing and checksums](proofs/resources.json)
+- [Comparison and access proof](proofs/s01e01-comparison-access.mp4) · [motion sheet](proofs/comparison-access-motion.jpg) · [timing and checksums](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/story-motion-v013/proofs/comparison-access.json)
+- [Resource passage proof](proofs/s01e01-resource-passage.mp4) · [motion sheet](proofs/resources-motion.jpg) · [timing and checksums](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/story-motion-v013/proofs/resources.json)
 
 The proof videos contain the existing narration. The recorded source path is omitted from the published provenance; its checksum and source interval are retained. These are local graphic candidates, not edits to the selected episode timeline. The story studies are silent.
 

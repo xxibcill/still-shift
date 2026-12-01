@@ -3,7 +3,7 @@
 The engine exports `MechanismSemanticRegistry`,
 `checkMechanismProductionTimeline` and `groupMechanismProductionWarnings`.
 Their current engineering proof is retained in
-[the MS3 semantic record](./mechanism-shorts-ms3-semantic-results.json).
+[the MS3 semantic record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-semantic-results.json).
 Durable queue/report/handoff integration remains in progress.
 
 A registry accepts immutable, versioned JSON registrations describing scalar

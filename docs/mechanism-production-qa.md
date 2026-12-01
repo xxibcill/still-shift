@@ -51,7 +51,7 @@ Clipped and short-visible-hold captions produce located preview findings. A laye
 whose words differ from its source cue fails policy admission before rendering.
 These checks measure preview glyphs and all-frame pixel changes. Encoded glyph
 review, continuous audiovisual inspection and listening remain separate scopes.
-See [current visual QA evidence](./mechanism-shorts-ms3-visual-qa-results.json).
+See [current visual QA evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-visual-qa-results.json).
 
 ## Optional registered plan
 

@@ -88,7 +88,7 @@ The owner activated **MS0 → MS1 Three.js bridge → MS1N native 3D → MS2 reu
 mechanisms → MS3 pilot** on 2026-10-09, with a separate branch and PR for each.
 The authoritative [production plan](./docs/mechanism-shorts-production-plan.md)
 and [feedback audit](./docs/mechanism-shorts-feedback-coverage-audit-2026-10-07.md)
-are restored. The [MS0 audit](./docs/mechanism-shorts-ms0-results.json) recovers the
+are restored. The [MS0 audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms0-results.json) recovers the
 original E01 inputs and records current APIs, fonts, reference timing, rubric,
 measurement protocol and remaining limits. Implementation and artifact-specific
 human visual/listening acceptance remain separate.

@@ -1,7 +1,7 @@
 # CE6-P independently owned sparse output research
 
 Date: **2026-10-06**. Examined runtime: `composition-webgl2-0.42.0` and
-the retained [native cost evidence](./composition-ce6p-cost-results.json).
+the retained [native cost evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json).
 This report proposes a bounded diagnostic. It does not implement production
 code or establish a speedup. No benchmark, build, or test was run for it.
 
@@ -104,7 +104,7 @@ flags must be retained for the diagnostic.
 | Explicit export FBO; within variation                     | The output framebuffer and read API stay the same.                                                                                                                         |
 | PBO/fence + `getBufferSubData`; approximately 17× slower  | This uses ordinary synchronous `readPixels`, with the same public completion contract.                                                                                     |
 
-Historical evidence is in the [CE6 research follow-up](./composition-ce6-performance-results.json),
+Historical evidence is in the [CE6 research follow-up](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json),
 [CE4b feasibility](./composition-ce4b-feasibility.md), and
 [CE4b incremental readback record](./composition-engine-plan.md#ce4b-single-pass-incremental-readback-2026-10-03).
 The novelty is limited: sparse background reconstruction already exists. The

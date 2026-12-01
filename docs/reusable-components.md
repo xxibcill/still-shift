@@ -141,7 +141,7 @@ pnpm story:package \
   --output-dir /tmp/shared-components-package
 ```
 
-Fixtures live in `benchmarks/fixtures/reusable-components`. The passage combines markers, a following label and a value display; the marker template exposes `middleLabel` and `middleRise` slots. These are synthetic engineering examples, not historical claims or production registrations. `story-behaviors.passage.json` adds transform, state, travel and supply-route beats; the supply template exposes a point timing slot and a journey window, and synchronizes image/caption cuts through one cue. The product tour and symbolic supply-route composition reuse supplied assets. Existing commerce examples remain experimental. RC-01–06 results remain in the [baseline record](./review/reusable-components/verification.json); RC-07–09 results are recorded separately in the [behavior verification record](./review/reusable-components/behavior-verification.json).
+Fixtures live in `benchmarks/fixtures/reusable-components`. The passage combines markers, a following label and a value display; the marker template exposes `middleLabel` and `middleRise` slots. These are synthetic engineering examples, not historical claims or production registrations. `story-behaviors.passage.json` adds transform, state, travel and supply-route beats; the supply template exposes a point timing slot and a journey window, and synchronizes image/caption cuts through one cue. The product tour and symbolic supply-route composition reuse supplied assets. Existing commerce examples remain experimental. RC-01–06 results remain in the [baseline record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/verification.json); RC-07–09 results are recorded separately in the [behavior verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/behavior-verification.json).
 
 ## Visibility and sequences (RC-10–11)
 
@@ -210,4 +210,4 @@ node --import tsx tests/browser/reusable-components.ts --timing-only
 pnpm test:browser:reusable-timing-package
 ```
 
-The [RC-10–14 contract](./reusable-components-timing-batch-plan.md) records scope and acceptance criteria; the [verification record](./review/reusable-components/timing-verification.json) contains measured results. Tangent orientation, rebuilt routes, crossfades, routing, numeric fitting, arbitrary subtree masks and physics remain deferred. Examples remain Experimental.
+The [RC-10–14 contract](./reusable-components-timing-batch-plan.md) records scope and acceptance criteria; the [verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/timing-verification.json) contains measured results. Tangent orientation, rebuilt routes, crossfades, routing, numeric fitting, arbitrary subtree masks and physics remain deferred. Examples remain Experimental.

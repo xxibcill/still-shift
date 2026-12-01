@@ -111,7 +111,7 @@ uses the piecewise equation directly. Exhaustive byte parity includes tightly
 spaced controls and sixteen-point curves.
 
 The final CE6 audits and full milestone acceptance are tracked in
-[CE6 results](./composition-ce6-completion-results.json).
+[CE6 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### Grade corrections (CGA)
 

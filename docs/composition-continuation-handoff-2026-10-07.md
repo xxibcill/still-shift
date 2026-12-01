@@ -23,14 +23,14 @@ history, failed attempts and diagnostics remain in the milestone plans/results.
 - Preview/export share verified FFmpeg frames. WebCodecs remains unadopted without
   equivalent ordinal/color/alpha parity proof; no universal support claim is made.
 - Three failed complete gates and the interrupted third attempt are retained in
-  [CE13 results](./composition-ce13-results.json). Serial timing diagnostics are
+  [CE13 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json). Serial timing diagnostics are
   diagnostics; the successful complete gate is the terminal authority.
 - CE13 snapshot `/private/tmp/still-shift-ce13-check-01fbca2`, log `/private/tmp/ce13-full-check-01fbca2.log`. No gate remains active.
   Canvas 1.45 / WebGL2 0.66 / evaluator 53 / mixer 2 / export 0.6.7 are current.
 - CE4d verified `ae2e1f0` passes its complete gate in 11705.18s, all 61 mandatory
   commands and original family/default/frozen/export/hardware checks. Its
   [PR #47](https://github.com/xxibcill/still-shift/pull/47) is open and attached
-  against CE4c PR #45; no PR was merged. [CE4d results](./composition-ce4d-results.json).
+  against CE4c PR #45; no PR was merged. [CE4d results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 - Node22.23.1 / pnpm10.29.3 / Python3.12.11 / Playwright1.62.1 / Chromium1234
   (151.0.7922.34) / FFmpeg8.0.1; darwin-arm64 MacM5Pro, pinned SwiftShader profile.
 

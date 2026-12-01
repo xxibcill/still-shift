@@ -3,7 +3,7 @@
 MS2 provides **tape-hook, cable-tie and clothespeg candidates**. They have software
 evidence for geometry, posed relationships and repeated native cycle exports;
 they do not yet count as supported families or accepted production episodes. See the
-[MS2 results](./mechanism-shorts-ms2-results.json) for retained failures and
+[MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json) for retained failures and
 [owning acceptance criteria](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring)
 for the remaining work.
 
@@ -268,7 +268,7 @@ Clothespeg front and rear comparison views show the two spring seat exits. The
 contact landmarks still measure the seated ends; visibility probes bind to
 actual posed mesh triangles, rather than using buried wire centroids as visible
 surface evidence. Current software/native receipts and retained failures are in
-[the MS2 results](./mechanism-shorts-ms2-results.json).
+[the MS2 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json).
 
 Current scoped glTF/GLB/PBR, labels/cues/cache, count-fit and classified ten-question
 board evidence is recorded in the [finite acceptance matrix](./mechanism-shorts-ms2-acceptance.md).

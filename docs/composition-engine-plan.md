@@ -89,7 +89,7 @@ is the earlier audit checkpoint, not the current package verification record.
   resolve that scope before migration resumes. PR #46 merged the audit/preparation,
   not the migration. Current adapters still emit story/commerce path and flow
   providers, and the shape schema lacks the proposed marker/repeater/connector
-  fields. [Audit and stop condition](./composition-ce5x-results.json).
+  fields. [Audit and stop condition](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json).
 - **Preserved follow-ups:** CE6-P's strict timing targets remain deferred by the
   owner. CE9-F1 retains the runtime expression-sugar migration. CE8-L-F has an
   isolated bounded cast-shadow prototype; production integration/acceptance and
@@ -421,31 +421,31 @@ sign and for time remap. It does not change the layer's composition-time visibil
 
 ## Milestone tracker
 
-| ID    | Deliverable                                    | Phase  | Depends on                 | Owner                  | Branch                              | Status | Completion evidence                                                                |
-| ----- | ---------------------------------------------- | ------ | -------------------------- | ---------------------- | ----------------------------------- | ------ | ---------------------------------------------------------------------------------- |
-| CE0   | Baseline, parity harness and feature matrix    | A      | —                          | xxibcill (Claude Code) | `codex/composition-ce0`             | `[x]`  | [CE0 record](#ce0--baseline-parity-harness-and-feature-matrix)                     |
-| CE1   | `composition-1` contract and property paths    | A      | CE0                        | xxibcill (Claude Code) | `codex/composition-ce1`             | `[x]`  | [CE1 record](#ce1--composition-1-contract-and-property-paths)                      |
-| CE2   | Pure composition evaluator                     | A      | CE1                        | Codex                  | `codex/composition-ce2`             | `[x]`  | [CE2 record](#ce2--pure-composition-evaluator)                                     |
-| CE3   | Render graph and Canvas 2D reference backend   | A      | CE2                        | xxibcill (Claude Code) | `codex/composition-ce3`             | `[x]`  | [CE3 record](#ce3--render-graph-and-canvas-2d-reference-backend); merged in PR #28 |
-| CE4a  | Story adapter with visual parity               | A      | CE3                        | Codex                  | `codex/composition-ce4a-completion` | `[x]`  | [Completion](#ce4a-completion-record-2026-10-05)                                   |
-| CE4b  | Commerce and reusable-component adapter        | A      | CE3, CE6 slices            | Codex                  | `codex/composition-ce4b`            | `[x]`  | [CE4b completion record](#ce4b-completion-record-2026-10-03)                       |
-| CE4c  | Cinematic adapter                              | A      | CE3, CE8                   | Codex                  | `codex/composition-ce4c`            | `[x]`  | [evidence](./composition-ce4c-results.json)                                        |
-| CE4d  | Legacy/depth adapters and old-path removal     | A      | CE4a–CE4c                  | Codex                  | `codex/composition-ce4d`            | `[x]`  | [evidence](./composition-ce4d-results.json)                                        |
-| CE5   | Shape layers                                   | B      | CE3                        | Codex                  | `codex/composition-ce5`             | `[x]`  | [evidence](./composition-ce5-results.json)                                         |
-| CE5-X | Shape fidelity, connectors and strokes         | B      | CE5, CE4a, CE9, CE11, CE12 | Codex                  | `codex/composition-ce5x`            | `[!]`  | [Audit / scope stop](./composition-ce5x-results.json)                              |
-| CE6   | WebGL2 backend and effect registry             | B      | CE3                        | xxibcill (Claude Code) | `codex/composition-ce6-completion`  | `[x]`  | [CE6 completion](#ce6-completion-record-2026-10-06)                                |
-| CE6-P | WebGL performance acceptance                   | Future | CE6                        | Codex                  | `codex/composition-ce6p-compatible` | `[d]`  | [Performance deferral](#ce6-p--deferred-webgl-performance-acceptance)              |
-| CE7   | Motion blur and time controls                  | B      | CE3                        | Codex                  | `codex/composition-ce7`             | `[x]`  | [evidence](./composition-ce7-results.json)                                         |
-| CE8   | 2.5D layers and unified camera                 | B      | CE3, CE6, CE9              | Codex                  | `codex/composition-ce8`             | `[x]`  | [evidence](./composition-ce8-results.json)                                         |
-| CE8-L | Bounded lighting for 2.5D layers               | B      | CE8                        | Codex                  | `codex/composition-ce8-lighting`    | `[x]`  | [Evidence](./composition-ce8-lighting-results.json)                                |
-| CE9   | Expressions and motion behaviours              | C      | CE2                        | xxibcill (Claude Code) | `codex/composition-ce9`             | `[x]`  | [CE9 record](#ce9--expressions-and-motion-behaviours)                              |
-| CE10  | TypeScript builder API and CLI                 | C      | CE3, CE4a, CE9, CE12       | Codex                  | `codex/composition-ce10`            | `[x]`  | [evidence](./composition-ce10-results.json)                                        |
-| CE11  | Lab composition inspector and graph editor     | C      | CE3, CE10                  | Codex                  | `codex/composition-ce11`            | `[x]`  | [evidence](./composition-ce11-results.json)                                        |
-| CE12  | Motion linting                                 | C      | CE2                        | Codex                  | `codex/composition-ce12`            | `[x]`  | [CE12 completion record](#ce12-completion-record-2026-10-05)                       |
-| CE13  | Video, image-sequence and audio layers         | D      | CE3, CE7                   | Codex                  | `codex/composition-ce13`            | `[x]`  | [evidence](./composition-ce13-results.json)                                        |
-| CE14  | Mesh warp and puppet pins                      | D      | CE6                        | Codex                  | `codex/composition-ce14`            | `[x]`  | [Plan](./composition-ce14-plan.md)                                                 |
-| CE15  | Output formats, caching and parallel rendering | D      | CE3                        | Codex                  | `codex/composition-ce15`            | `[x]`  | [Completion evidence](./composition-ce15-completion-results.json)                  |
-| CE16  | Programmable soundtrack project and timeline   | D      | CE3; CE16-A                | Codex                  | `codex/composition-ce16`            | `[x]`  | [CE16 scope and gates](#ce16--programmable-soundtrack-project-and-timeline)        |
+| ID    | Deliverable                                    | Phase  | Depends on                 | Owner                  | Branch                              | Status | Completion evidence                                                                                                        |
+| ----- | ---------------------------------------------- | ------ | -------------------------- | ---------------------- | ----------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| CE0   | Baseline, parity harness and feature matrix    | A      | —                          | xxibcill (Claude Code) | `codex/composition-ce0`             | `[x]`  | [CE0 record](#ce0--baseline-parity-harness-and-feature-matrix)                                                             |
+| CE1   | `composition-1` contract and property paths    | A      | CE0                        | xxibcill (Claude Code) | `codex/composition-ce1`             | `[x]`  | [CE1 record](#ce1--composition-1-contract-and-property-paths)                                                              |
+| CE2   | Pure composition evaluator                     | A      | CE1                        | Codex                  | `codex/composition-ce2`             | `[x]`  | [CE2 record](#ce2--pure-composition-evaluator)                                                                             |
+| CE3   | Render graph and Canvas 2D reference backend   | A      | CE2                        | xxibcill (Claude Code) | `codex/composition-ce3`             | `[x]`  | [CE3 record](#ce3--render-graph-and-canvas-2d-reference-backend); merged in PR #28                                         |
+| CE4a  | Story adapter with visual parity               | A      | CE3                        | Codex                  | `codex/composition-ce4a-completion` | `[x]`  | [Completion](#ce4a-completion-record-2026-10-05)                                                                           |
+| CE4b  | Commerce and reusable-component adapter        | A      | CE3, CE6 slices            | Codex                  | `codex/composition-ce4b`            | `[x]`  | [CE4b completion record](#ce4b-completion-record-2026-10-03)                                                               |
+| CE4c  | Cinematic adapter                              | A      | CE3, CE8                   | Codex                  | `codex/composition-ce4c`            | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json)                       |
+| CE4d  | Legacy/depth adapters and old-path removal     | A      | CE4a–CE4c                  | Codex                  | `codex/composition-ce4d`            | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json)                       |
+| CE5   | Shape layers                                   | B      | CE3                        | Codex                  | `codex/composition-ce5`             | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json)                        |
+| CE5-X | Shape fidelity, connectors and strokes         | B      | CE5, CE4a, CE9, CE11, CE12 | Codex                  | `codex/composition-ce5x`            | `[!]`  | [Audit / scope stop](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json)             |
+| CE6   | WebGL2 backend and effect registry             | B      | CE3                        | xxibcill (Claude Code) | `codex/composition-ce6-completion`  | `[x]`  | [CE6 completion](#ce6-completion-record-2026-10-06)                                                                        |
+| CE6-P | WebGL performance acceptance                   | Future | CE6                        | Codex                  | `codex/composition-ce6p-compatible` | `[d]`  | [Performance deferral](#ce6-p--deferred-webgl-performance-acceptance)                                                      |
+| CE7   | Motion blur and time controls                  | B      | CE3                        | Codex                  | `codex/composition-ce7`             | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json)                        |
+| CE8   | 2.5D layers and unified camera                 | B      | CE3, CE6, CE9              | Codex                  | `codex/composition-ce8`             | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json)                        |
+| CE8-L | Bounded lighting for 2.5D layers               | B      | CE8                        | Codex                  | `codex/composition-ce8-lighting`    | `[x]`  | [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json)               |
+| CE9   | Expressions and motion behaviours              | C      | CE2                        | xxibcill (Claude Code) | `codex/composition-ce9`             | `[x]`  | [CE9 record](#ce9--expressions-and-motion-behaviours)                                                                      |
+| CE10  | TypeScript builder API and CLI                 | C      | CE3, CE4a, CE9, CE12       | Codex                  | `codex/composition-ce10`            | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json)                       |
+| CE11  | Lab composition inspector and graph editor     | C      | CE3, CE10                  | Codex                  | `codex/composition-ce11`            | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json)                       |
+| CE12  | Motion linting                                 | C      | CE2                        | Codex                  | `codex/composition-ce12`            | `[x]`  | [CE12 completion record](#ce12-completion-record-2026-10-05)                                                               |
+| CE13  | Video, image-sequence and audio layers         | D      | CE3, CE7                   | Codex                  | `codex/composition-ce13`            | `[x]`  | [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json)                       |
+| CE14  | Mesh warp and puppet pins                      | D      | CE6                        | Codex                  | `codex/composition-ce14`            | `[x]`  | [Plan](./composition-ce14-plan.md)                                                                                         |
+| CE15  | Output formats, caching and parallel rendering | D      | CE3                        | Codex                  | `codex/composition-ce15`            | `[x]`  | [Completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json) |
+| CE16  | Programmable soundtrack project and timeline   | D      | CE3; CE16-A                | Codex                  | `codex/composition-ce16`            | `[x]`  | [CE16 scope and gates](#ce16--programmable-soundtrack-project-and-timeline)                                                |
 
 ### Phases and parallel work
 
@@ -535,7 +535,7 @@ through the story adapter with recorded parity.
 - [x] CE10 builder and CLI, including `comp render`, after CE4a, CE9 and CE12.
 - [x] Commands, results and limitations are recorded in the
       [CE10 completion record](#ce10-completion-record-2026-10-05) and
-      [verification evidence](./composition-ce10-results.json), alongside the
+      [verification evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json), alongside the
       completed CE0–CE4a records above.
 
 ### Recommended execution sequence
@@ -1478,12 +1478,12 @@ frames, 46 independent preview encodes, 138 production exports, 138 actual hardw
 comparisons and real inspector edits/undo/save/reload. The full Canvas matrices
 pass unchanged pixels and the 1.25 timing limit; WebGL timing retains CE6-P's
 existing deferral. All tracked visual references are unchanged.
-[Implementation evidence](./composition-ce4c-results.json). [PR #45](https://github.com/xxibcill/still-shift/pull/45) now targets `main`.
+[Implementation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4c-results.json). [PR #45](https://github.com/xxibcill/still-shift/pull/45) now targets `main`.
 Focused conflict-resolution verification is recorded in
-[merge evidence](./pr-45-conflict-resolution-results.json). The original review
-findings are fixed in [repair evidence](./pr-45-fix-results.json); the subsequent
+[merge evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-conflict-resolution-results.json). The original review
+findings are fixed in [repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-fix-results.json); the subsequent
 persisted reveal-opacity and rendered background-alpha findings are fixed in
-[alpha repair evidence](./pr-45-alpha-fix-results.json), one finding per commit.
+[alpha repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-45-alpha-fix-results.json), one finding per commit.
 Final alpha repair checks pass 2,390 units, both-backend cinematic diagnostics,
 protected export failures and all 176 frozen items / 36,061 unchanged frame hashes.
 These are scoped PR follow-up checks; the original full gate above remains historical.
@@ -1521,7 +1521,7 @@ Lab/export agreement and full local verification. CE6 now owns CE4b's unchanged
 0.33 WebGL2 family audits. This changes milestone ownership, not the target,
 baselines, pixel tolerances or benchmark assertions. The other CE4 parts retain
 their acceptance above. See [the feasibility decision](./composition-ce4b-feasibility.md)
-and [its measured results](./composition-ce4b-feasibility-results.json).
+and [its measured results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4b-feasibility-results.json).
 
 **Superseding performance decision (user approved, 2026-10-03):** the WebGL
 timing requirement assigned to CE6 above is now deferred to
@@ -1559,7 +1559,7 @@ comparisons; the full `pnpm check`.
 - **PR / next:** [#47](https://github.com/xxibcill/still-shift/pull/47), open and attached against CE4c.
   Continue CE13 → CE15 → CE14, auditing and reusing existing CE16 during CE13.
   CE5-X/Q9 remains pending.
-- **Evidence:** [complete results](./composition-ce4d-results.json).
+- **Evidence:** [complete results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4d-results.json).
 
 ### CE4a completion record (2026-10-05)
 
@@ -1586,7 +1586,7 @@ comparisons; the full `pnpm check`.
 - **Next:** CE10 begins on its own branch after the milestone PR. Broader CE7 time
   controls remain at their approved sequence position; its prerequisite slice is
   recorded below. Native builder/inspector exposure follows in CE10/CE11.
-- **Evidence:** [completion results](./composition-ce4a-completion-results.json).
+- **Evidence:** [completion results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4a-completion-results.json).
 
 ### CE4a PR #35 conflict integration (2026-10-06)
 
@@ -1598,7 +1598,7 @@ entrypoints, all pnpm commands/test groups and both documentation histories are
 retained. Both native-passage backends now verify that saved soundtrack assembly
 adds audio, reuses picture clips and preserves decoded native picture frames.
 
-[Conflict-resolution evidence](./pr-35-conflict-resolution-results.json) records
+[Conflict-resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-35-conflict-resolution-results.json) records
 focused local verification and frozen baseline checks. Full `pnpm check`, deferred
 CE6-P timing matrices and human listening/audiovisual QA were not rerun. No pixel
 thresholds, timing assertions or baseline files are changed. Owner review and merge
@@ -3005,7 +3005,7 @@ was 1.262×; the unchanged rerun passes at 1.211×. No baseline or threshold cha
   preview/export perceptual plus Lab interaction validation. Prepared hardware
   harnesses have not run. CE4b stays open; its timing split does not waive these
   checks. See [the final report](./composition-ce4b-feasibility.md) and
-  [results, pending IDs and resume commands](./composition-ce4b-feasibility-results.json).
+  [results, pending IDs and resume commands](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4b-feasibility-results.json).
 
 ### CE4b resumed correctness verification (2026-10-03)
 
@@ -3077,7 +3077,7 @@ was 1.262×; the unchanged rerun passes at 1.211×. No baseline or threshold cha
   timing failures** remain CE6 work. Recheck timing on the current version during
   CE6. This continuation introduced no performance experiment, Rust prototype or
   renderer architecture change.
-- **Evidence:** [resumed verification and completion results](./composition-ce4b-verification-results.json)
+- **Evidence:** [resumed verification and completion results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4b-verification-results.json)
   preserve commands, environment fingerprints, raw comparisons, initial failures,
   focused reruns, export results and reproducible harness snapshots. The permanent
   regression runs within `pnpm test:browser:composition-webgl`; the focused hardware
@@ -3178,7 +3178,7 @@ results on known polygons), pixel tests, animated trim/morph sequences.
   pnpm 10.29.3, passes 1,569 unit, 46 runtime, 139 integration and 14 depth tests,
   all browser suites and 176 frozen CE0 baselines / 36,061 frames. Owner edits and
   primary processes/environment are preserved. Initial failures are recorded in
-  [CE5 evidence](./composition-ce5-results.json). Actions remain disabled.
+  [CE5 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5-results.json). Actions remain disabled.
 - **PR / next:** [PR #38](https://github.com/xxibcill/still-shift/pull/38) is open and attached, targeting CE11; start CE7 on a new branch.
 
 ---
@@ -3193,7 +3193,7 @@ motion designers use for diagrams and animated titles.
 The owner approved A2/A3/A8/B3/B4 gap closure on 2026-10-06. The initial audit
 triggered the requested scope stop: spatial/morph/appearance providers, product
 attachments and multi-vertex bound annotations exceed the named emission scope
-or B3 endpoint contract. See [audit evidence](./composition-ce5x-results.json).
+or B3 endpoint contract. See [audit evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json).
 Runtime migration has not started; the remaining sequence position and A1 baseline
 question stay open ([Q9](#open-questions-for-the-owner)). CE5 and
 [PR #38](https://github.com/xxibcill/still-shift/pull/38) are closed as delivered;
@@ -3469,7 +3469,7 @@ type EffectDefinition<P> = {
   and warm/cold method. Prioritize measured effect execution, repeated-instance
   preparation/uploads and typography preparation. Evidence and reproducible
   diagnostics: [feasibility report](./composition-ce4b-feasibility.md) and
-  [results](./composition-ce4b-feasibility-results.json).
+  [results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4b-feasibility-results.json).
 
 **Acceptance:** Every effect is usable on every implemented drawable layer type,
 including adjustment layers and precomps, demonstrated by native-composition
@@ -3508,7 +3508,7 @@ perceptual policy (maximum delta 47, minimum PSNR 53.39 dB, SSIM 0.99916). The 7
 serial 1080p cold/warm cost rows are recorded. Earlier format/contract failures
 and rejected renderer experiments remain documented; no thresholds changed.
 [PR #42](https://github.com/xxibcill/still-shift/pull/42) is open and attached against CE7; begin CE8 on a new branch.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 current-version completion checkpoint (2026-10-06)
 
@@ -3524,7 +3524,7 @@ exact across Canvas/SwiftShader, including an independent oracle and seven rando
 seeks; 35 focused tests and the existing WebGL browser gate pass. The remaining
 catalogue/dependencies, linear-light composition and the complete
 native/hardware/export/cost/full-gate acceptance are still pending. Focused checks
-and failed attempts are recorded in [CE6 evidence](./composition-ce6-completion-results.json).
+and failed attempts are recorded in [CE6 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 CE6-P speed acceptance remains deferred; frozen baselines are unchanged.
 
 ### CE6 native color correction checkpoint (2026-10-06)
@@ -3541,7 +3541,7 @@ both adapters now use explicit premultiplied-byte reconstruction and half-up
 quantization. No threshold or frozen baseline changed. 150 focused tests,
 build/lint/schema/boundaries pass. Curves and the remaining catalogue/dependencies,
 linear-light composition and complete hardware/hash/export/cost/full-gate
-acceptance remain. [Evidence](./composition-ce6-completion-results.json) and
+acceptance remain. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json) and
 [conventions](./composition-effect-plugins.md).
 
 ### CE6 animated curves checkpoint (2026-10-06)
@@ -3557,7 +3557,7 @@ alpha pairs are exact for four curves, including tightly spaced and sixteen-poin
 controls, and six posterize cases. 246 focused tests and build/lint/schema/
 boundaries pass. Remaining catalogue/dependencies, linear-light and complete
 hardware/hash/export/cost/full-gate acceptance remain; thresholds and frozen
-baselines are unchanged. [Evidence](./composition-ce6-completion-results.json).
+baselines are unchanged. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 native transition checkpoint (2026-10-06)
 
@@ -3569,7 +3569,7 @@ variants, max delta 1 and minimum PSNR 64.43 dB; 16 direct coverage oracles pass
 quantized directions and coverage rounding are explicit. Gradient wipe follows
 scoped-input dependencies; remaining spatial/catalogue, linear-light and complete
 hardware/hash/export/cost/full-gate acceptance remain. Existing thresholds and
-frozen baselines are unchanged. [Evidence](./composition-ce6-completion-results.json).
+frozen baselines are unchanged. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 sampled blur checkpoint (2026-10-06)
 
@@ -3582,7 +3582,7 @@ Neutral/bounds and independent interpolation oracles pass. CE8 will supply focus
 integration; remaining spatial/catalogue/dependencies, linear-light and complete
 hardware/hash/export/cost/full-gate acceptance remain. Existing Gaussian and
 directional arithmetic, thresholds and frozen baselines are unchanged.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 transform and corner-pin checkpoint (2026-10-06)
 
@@ -3595,7 +3595,7 @@ build/lint/schema/boundaries pass. All 63 native cases / 756 frames / 882 seeks
 are exact, including the independent four-color cancellation oracle. Remaining
 distortion/stylize/shadows/dependencies, linear-light and complete hardware/hash/
 export/cost/full-gate acceptance remain. No threshold or frozen baseline changed.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 seeded native fields checkpoint (2026-10-06)
 
@@ -3607,7 +3607,7 @@ exact for 54 cases / 648 frames / 756 seeks; packed fields are exact at 81,920
 points and 65,536 values have exact quotients at seven signed/neutral amplitudes.
 Remaining distortion/stylize/shadows/dependencies, adjustment history,
 linear-light and complete hardware/hash/export/cost/full-gate acceptance remain.
-No threshold or frozen baseline changed. [Evidence](./composition-ce6-completion-results.json).
+No threshold or frozen baseline changed. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 vignette and chromatic checkpoint (2026-10-06)
 
@@ -3619,7 +3619,7 @@ and chromatic channel/padding pixel oracles are exact on both backends.
 Remaining distortion/shadows/scoped inputs/history/linear-light and complete
 hardware/hash/export/cost/full-gate acceptance remain. Missing GPU dimensions
 binding was repaired; no threshold or frozen baseline changed.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 bulge and ripple checkpoint (2026-10-06)
 
@@ -3631,7 +3631,7 @@ exact for 54 cases / 648 frames / 756 seeks. Arbitrary-precision root and virtua
 8192×8192 source-coordinate proofs pass at 65,536 and 131,072 points.
 Remaining shadows/scoped inputs/history/linear-light and complete native
 hardware/hash/export/cost/full-gate acceptance remain. Frozen baselines and
-thresholds are unchanged. [Evidence](./composition-ce6-completion-results.json).
+thresholds are unchanged. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 drop and inner shadow checkpoint (2026-10-06)
 
@@ -3642,7 +3642,7 @@ acceptance is exact for 54 cases / 648 frames / 756 seeks; maximum-radius blur
 passes 2 cases / 24 frames / 28 seeks exactly. Independent translucent source/
 shadow pixel oracles are exact. Scoped inputs/history/linear-light and complete
 hardware/hash/export/cost/full-gate acceptance remain. Thresholds and frozen
-baselines are unchanged. [Evidence](./composition-ce6-completion-results.json).
+baselines are unchanged. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 scoped layer input checkpoint (2026-10-06)
 
@@ -3655,7 +3655,7 @@ source visits/64 dependency levels have explicit diagnostics and failure cleanup
 and eight source variants / 204 frames / 238 seeks are exact. Hidden masked
 source visibility and six remapped clock oracles pass exactly. Remaining map/
 wipe kernels, adjustment history/linear-light and complete hardware/hash/export/
-cost/full-gate acceptance remain. [Evidence](./composition-ce6-completion-results.json).
+cost/full-gate acceptance remain. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 native map/wipe checkpoint (2026-10-06)
 
@@ -3666,7 +3666,7 @@ repair the initial amplified one-byte difference. All 114,688 projection ranks,
 393,216 signed quotients per backend, staged map bytes and independent pixels
 are exact; 27 gradient cases pass. No threshold or baseline changed. Adjustment
 history, linear-light and complete milestone acceptance remain.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 adjustment backdrop history checkpoint (2026-10-06)
 
@@ -3679,7 +3679,7 @@ are included. 54 focused tests and build/lint/schema/boundaries pass; 54 cases /
 A discovered offscreen precomp blur defect (delta 21) is repaired by GPU capture
 padding: six cases / 72 frames / 84 seeks now match exactly. Broader affine
 regressions, linear-light and complete milestone acceptance remain.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 native catalogue and cost acceptance (2026-10-06)
 
@@ -3692,7 +3692,7 @@ leave frozen baselines unchanged. All 78 serial 1080p cold/warm per-effect/backe
 costs are recorded; SwiftShader warm medians range 12.5–180.6 ms, with CE6-P speed
 acceptance deferred. Build/lint/schema/boundaries and stored-fixture coverage unit
 pass. Final full local `pnpm check`, CE6 PR and CE8 branch remain.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 GPU Gaussian/feather completion (2026-10-06)
 
@@ -3702,7 +3702,7 @@ and build/lint/schema/boundaries pass. 84 native renders/seeks across radii
 136–1,000 meet delta 2/PSNR 53; all 18 extreme-scale feathers are exact and the
 68 prior WebGL reference cases pass. Triangular-prefix/clamp-only experiments
 were rejected for raster parity. Final hardware/hash/export/cost/full-gate and
-CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
+CE6 PR remain. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 captured-source history and path audit (2026-10-06)
 
@@ -3713,7 +3713,7 @@ errors use current explicit native targeting. 119 focused tests and build/lint/
 schema/boundaries pass; 24 independent capture oracles are exact and all previous
 input/adjustment native regressions pass. GPU high-sigma feather rescaling remains
 in flight before hardware/hash/export/cost/full-gate acceptance and CE6 PR.
-[Evidence](./composition-ce6-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 optional linear-light checkpoint (2026-10-06)
 
@@ -3727,7 +3727,7 @@ pass. 180 cases / 2,160 frames / 2,520 seeks meet delta 2/PSNR 50; 559,215 alpha
 byte-pair/mode cases meet delta 1. Independent pixels/exposure/cache switches pass.
 28 affine offscreen blur cases / 336 frames / 392 seeks are exact. Final feature/
 fallback/source-history audit, hardware/hash/export/cost/full-gate acceptance and
-CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
+CE6 PR remain. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-completion-results.json).
 
 ### CE6 performance slice 1: exact effect work (2026-10-03)
 
@@ -3825,7 +3825,7 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   formal acceptance revision. Remaining compatible work (displacement, echo
   matte, background light, height shadow, animated paths and text) is expected
   to give partial gains. The CE6 performance requirement remains **open**.
-- **Evidence:** [CE6 performance results](./composition-ce6-performance-results.json)
+- **Evidence:** [CE6 performance results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json)
   record commands, environments, profiles, cost models, every A/B run and the
   complete per-case matrix rows with the 0.33 and partial 0.34 values. GitHub
   Actions remain disabled; all verification ran locally.
@@ -3889,7 +3889,7 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   (73 commerce, 40 story/components, 3 typography), with all required pixel,
   state, seek and export checks passing. The single newly passing case is
   variation; none of the original 117 failures is claimed resolved.
-  [Performance results](./composition-ce6-performance-results.json) and the
+  [Performance results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6-performance-results.json) and the
   dated slice records above remain the measured evidence.
 - **Prior implementation:** `ecf9bc6` retains bounded radial light and identity
   composites as renderer `composition-webgl2-0.36.0`. Its focused checks are
@@ -3906,8 +3906,8 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   Four echo tier gaps are inherited from CE7: 2,500 direct byte comparisons are
   exact and reproduce the original gaps. These gaps still block correctness
   acceptance; native count-one 2× and family 1.25× targets stay open. The reserved
-  quiet window is released. [Family proof](./composition-ce6p-family-audit.json),
-  [raw timing brackets](./composition-ce6p-exposure-brackets.json).
+  quiet window is released. [Family proof](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-family-audit.json),
+  [raw timing brackets](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json).
 - **Research before further trials (2026-10-06):** primary-source/source-path
   investigation produced a [resolution plan](./composition-ce6p-resolution-plan.md)
   and [research record](./composition-ce6p-resolution-research.md), with no new
@@ -3925,7 +3925,7 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   timing or failure closure is claimed; authorized quiet-window coordination,
   count-one cost attribution, strict audits and the final full gate remain.
   [Execution record](./composition-ce6p-resolution-plan.md#execution-record-2026-10-06),
-  [evidence](./composition-ce6p-disjoint-paints-results.json).
+  [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-disjoint-paints-results.json).
 - **Echo cause and routing (2026-10-06):** a scoped proposal corrects accumulated
   bitmap/primitive rounding drift in the four inherited echo cases. Their pinned
   timelines/seeks meet the unchanged near tier; byte-preserved controls and 12
@@ -3934,8 +3934,8 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   graph mappings, including all original 117; costs and closure remain unmeasured.
   Reviewed native/particle runners pass untimed preflight. Concurrent workloads
   and pending permission to coordinate other chats still prevent elapsed work.
-  [Echo proposal and evidence](./composition-ce6p-echo-diagnosis-results.json),
-  [routing](./composition-ce6p-route-map-results.json).
+  [Echo proposal and evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-echo-diagnosis-results.json),
+  [routing](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-route-map-results.json).
 - **Active completion goal and GPU trace (2026-10-06):** the owner requested
   continuing until unchanged CE6-P acceptance is met. The goal is now blocked
   after three turns of unanswered compatibility scope and host contention.
@@ -3947,7 +3947,7 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   asset fingerprints, failed attempts and cleanup retention are reviewed.
   Quiet-host timing and echo compatibility approval remain pending.
   [Goal and trace record](./composition-ce6p-resolution-plan.md#active-completion-goal-and-gpu-operation-coverage),
-  [operation evidence](./composition-ce6p-route-map-results.json).
+  [operation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-route-map-results.json).
 - **Owner-authorized resumption (2026-10-06):** renderer 0.42.0 retains the tested
   echo correction and particle candidate. Targeted frames/seeks, four identical
   MP4 pairs, selected profile agreement and focused local checks pass. Eight
@@ -3957,7 +3957,7 @@ CE6 PR remain. [Evidence](./composition-ce6-completion-results.json).
   alone is rejected as closure. The quiet timing slice is finished. Strict
   audits, native 2× and the final full local gate remain open.
   [Resumption record](./composition-ce6p-resolution-plan.md#owner-authorized-resumption--2026-10-06),
-  [cost evidence](./composition-ce6p-cost-results.json).
+  [cost evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json).
 - **Verification while deferred:** run local correctness and feature checks.
   Existing strict WebGL family audits remain available with `--webgl
 --keep-going`; they retain and report timing failures. A timing-only nonzero
@@ -4004,7 +4004,7 @@ transforms/appearances/connectors and preserve authored flow sample time. The
 on both backends. The native and full local gates pass; WebGL timing remains CE6-P.
 This delivers the CE4a prerequisite only. Adaptive samples and the remaining time
 controls above stay open until the CE7 milestone branch.
-[Evidence](./composition-ce4a-completion-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce4a-completion-results.json).
 
 **Completion record (2026-10-06):** complete on `codex/composition-ce7`, code
 `0e48388`. Local posterization/holds, cycle/ping-pong/counts, single-key freeze and
@@ -4026,7 +4026,7 @@ in the evidence; no thresholds or frozen baselines were changed.
 Frame blending is validated with deterministic hold/linear source-frame-pair
 arithmetic; decoded media rendering follows CE13. Root-global procedural clocks
 retain documented semantics alongside layer-local controls. [PR #40](https://github.com/xxibcill/still-shift/pull/40) is open
-and attached, based on CE5; CE6 begins on a new branch. [Evidence](./composition-ce7-results.json).
+and attached, based on CE5; CE6 begins on a new branch. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce7-results.json).
 
 ### PR #40 review corrections (2026-10-06)
 
@@ -4040,7 +4040,7 @@ Full local `pnpm check` passes 1,605 unit, 46 runtime, 139 integration, 14 depth
 all required browser suites and 176 unchanged frozen baselines / 36,061 frames.
 Final-code CE7 native pixels, seeks, stored hashes, 12 hardware comparisons and
 both backend exports pass. The initial cold-import protocol timeouts and complete
-successful retry are retained in [review-fix evidence](./pr-40-fix-results.json).
+successful retry are retained in [review-fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-fix-results.json).
 
 ### CE7 PR #40 current base integration (2026-10-07)
 
@@ -4057,7 +4057,7 @@ All 176 frozen items / 36,061 frames remain exact. The initial five-suite loader
 and repair are retained. No complete combined `pnpm check`, new serial cost profile
 or full timing-matrix run is claimed; historical gates remain scoped to their snapshots.
 Normal publication targets the existing PR #40 head; owner review/merge remain.
-[Resolution evidence](./pr-40-conflict-resolution-results.json).
+[Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-conflict-resolution-results.json).
 
 ### CE7 PR #40 clock integration review repairs (2026-10-07)
 
@@ -4081,7 +4081,7 @@ Delivery uses one finding per commit and one final normal push to the existing
 PR head; owner review/merge remain separate. No complete new `pnpm check`, Python
 suite, serial cost profile or strict timing-matrix run is claimed. Historical
 full gates retain their original snapshots; no baseline or tolerance is changed.
-[Fix evidence](./pr-40-clock-fix-results.json).
+[Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-clock-fix-results.json).
 
 ### CE7 PR #40 unreachable-state exposure review repair (2026-10-07)
 
@@ -4102,7 +4102,7 @@ launcher path and one audio timeout; the local environment repair, passing focus
 and full integration reruns, and successful full gate are retained. Delivery uses
 one finding commit and one final normal push; owner review/merge remain. No baseline
 or tolerance is regenerated or changed. No separate optional serial cost profile
-or full backend timing matrix is claimed. [Fix evidence](./pr-40-posterized-cut-fix-results.json).
+or full backend timing matrix is claimed. [Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-40-posterized-cut-fix-results.json).
 
 ---
 
@@ -4147,7 +4147,7 @@ and a declared bounded circle of confusion. Analytic tests use independent
 hand-computed projection and parenting points. No tests, formatter or build have
 run during the coordinated CE6-P quiet window; this checkpoint is unverified.
 Runtime availability remains gated while xyz evaluation and shared projective
-rendering are pending. [Evidence](./composition-ce8-results.json).
+rendering are pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 Opt-in xyz keyed/separated/spatial sampling is now authored with full 3D arc
 lengths and fallback-sensitive cache keys; its fractional/reverse/shared-cache
@@ -4289,7 +4289,7 @@ the new capability. Native Canvas references and affine bitmap coverage use pinn
 CPU raster preparation. CE11's real camera-frustum follow-through is complete;
 audio waveform follow-through remains CE13. Cinematic family camera parity follows
 in CE4c. [PR #43](https://github.com/xxibcill/still-shift/pull/43) is open and attached against CE6; begin CE8-L on a new branch.
-[Evidence](./composition-ce8-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).
 
 ### PR #43 review follow-up (2026-10-08)
 
@@ -4310,7 +4310,7 @@ regeneration. Native camera hashes, repeat/independent exports, inspector edits 
 through the 98.5-minute gate. The four repairs use one final normal push to existing
 PR #43, which integrates `main` after #42 merged. Owner review/merge remain; CE6-P
 stays separate and GitHub Actions disabled.
-[Repair evidence](./pr-43-followup-fix-results.json).
+[Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-43-followup-fix-results.json).
 
 ### MS1N bounded native solid geometry follow-up (2026-10-10)
 
@@ -4327,10 +4327,10 @@ depth; screen annotations retain explicit physical visibility and overlay orderi
 Public builder, CLI and Lab evidence covers bounded authored controls, saved edits,
 inspection and recipe/source identity. The supported feature matrix, actual E01
 and independent depth proofs, material comparison, timings and managed-memory
-scopes are recorded in the [MS1N results](./mechanism-shorts-ms1n-results.json)
+scopes are recorded in the [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json)
 and [frozen design](./mechanism-shorts-ms1n-design.md). The seven exact production
 requirements are cross-referenced by the additive native-solid follow-up in
-[CE8 results](./composition-ce8-results.json), with final staged software
+[CE8 results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json), with final staged software
 closure in the [production plan](./mechanism-shorts-production-plan.md#ms1n-native-3d-composition).
 
 Final software evidence binds the verified archive/clean installed-package checks,
@@ -4359,7 +4359,7 @@ ambient/point/spot lights on flat opted-in planes; this base has neither milesto
 This preparation does not mark CE8, CE8-L or CE8-L-F complete, enable the reserved
 light contract, or resume realistic surface shading. See the
 [candidate specification](./composition-ce8lf-cast-shadow-spec.md) and
-[preparation evidence](./composition-ce8lf-results.json) for explicit alpha assets,
+[preparation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8lf-results.json) for explicit alpha assets,
 candidate flags, geometry, bounded budgets, fixtures and integration decisions.
 
 **Preparation delivered (2026-10-06):** [draft PR #39](https://github.com/xxibcill/still-shift/pull/39)
@@ -4378,7 +4378,7 @@ inputs match original head `82e3a92`. Focused 24 tests, complete fast checks
 288 seek draws, 96 independent pixel/PNG repeats, 12 hardware comparisons and
 maximum inputs remain byte exact. No complete `pnpm check`, native shadow export
 or production integration acceptance is claimed; existing prerequisites and owner
-policy/budget decisions remain. [Resolution evidence](./pr-39-conflict-resolution-2026-10-07.json).
+policy/budget decisions remain. [Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-39-conflict-resolution-2026-10-07.json).
 
 **PR #39 radius-zero correction (2026-10-07):** shared CPU/shader sample selection
 uses one center sample for a zero-radius emitter while retaining the authored
@@ -4389,7 +4389,7 @@ their assertions. The new hard-shadow control requires exact RGBA/PNG across
 1/4/16 authored samples within each profile and independent software repeats.
 Frozen references and production sources are unchanged; no full repository,
 native shadow export, performance or production integration acceptance was run.
-[Fix evidence](./pr-39-zero-radius-fix-results.json).
+[Fix evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-39-zero-radius-fix-results.json).
 
 ---
 
@@ -4402,7 +4402,7 @@ artwork in composition space, using CE8's existing 3D transforms and projection.
 Owner-approved Q6 scope, contract, pure model, WebGL/cache/preflight, authoring,
 inspector, native and complete local acceptance are delivered. CE8 remains its
 prerequisite; CE4c is next in the approved sequence.
-[Implementation evidence](./composition-ce8-lighting-results.json).
+[Implementation evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 ### Scope and limits
 
@@ -4493,7 +4493,7 @@ actual exposure samples. E46 / Canvas1.41 / WebGL0.56 / export0.6.3; flat lighti
 and existing 8-bit limits are explicit. Earlier oracle, inspector and full-gate timing failures
 are recorded with their corrections and serial timing diagnosis. The full gate
 was rerun from the start under unchanged assertions. No source rendering or tolerance
-was changed to repair those tests. [Detailed evidence](./composition-ce8-lighting-results.json).
+was changed to repair those tests. [Detailed evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-lighting-results.json).
 
 [PR #44](https://github.com/xxibcill/still-shift/pull/44) now targets `main` after CE8 merged.
 
@@ -4511,9 +4511,9 @@ receiving-toggle keyboard focus. Evaluator identity advances to E50. Final fast
 checks pass 2,322 units; affected lighting/inspector/WebGL export browsers and all
 176 frozen items / 36,061 frames pass without regeneration. Independent Standards
 and Spec audits have no remaining findings. Owner review/merge remain.
-[Repair evidence](./pr-44-fix-results.json).
-[Resolution evidence](./pr-44-conflict-resolution-results.json),
-[review evidence](./pr-44-review-results.json).
+[Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-fix-results.json).
+[Resolution evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-conflict-resolution-results.json),
+[review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-44-review-results.json).
 
 ### CE8-L-F — Deferred advanced lighting
 
@@ -4526,7 +4526,7 @@ and Spec audits have no remaining findings. Owner review/merge remain.
   inter-layer shadow contract. Native execution, normals, appearance deltas
   and their exact evidence scopes are recorded in the
   [MS1N design](./mechanism-shorts-ms1n-design.md) and
-  [MS1N results](./mechanism-shorts-ms1n-results.json). Reuse does not complete
+  [MS1N results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms1n-results.json). Reuse does not complete
   or resume CE8-L-F, and does not close deferred CE6-P performance acceptance.
 - **Status:** `[d]`, owner approved 2026-10-05. Cast shadows and realistic surface
   shading are deferred to an unscheduled future version, with no completion deadline.
@@ -4768,7 +4768,7 @@ arbitrary input either parses to a valid AST or returns a diagnostic, never thro
   all **39 changed/new files**, excluding the three owner-designated untracked
   research/review files; its initial two documentation warnings were fixed.
   `git diff --check` passes. The full-repository formatter is not claimed passing.
-  [Verification results](./composition-ce9-verification-results.json) retain
+  [Verification results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce9-verification-results.json) retain
   per-case pixel and paired timing measurements, export outcomes, baseline
   results, the prior handoff's commands and the environment restriction.
 - **CE6-P limitation:** CE9 does not resume WebGL performance tuning or run the
@@ -4791,7 +4791,7 @@ verification passes fast checks (1,487 unit tests), runtime (46), integration
 (111), both expression browser backends and repeated/baked exports, evaluator
 parity, and all 176 frozen items / 36,061 frames without regeneration. Delivery
 uses four finding commits and one final push to PR #32; owner review/merge remains
-pending. [Evidence](./pr-32-second-followup-fix-results.json).
+pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-32-second-followup-fix-results.json).
 
 ---
 
@@ -4911,14 +4911,14 @@ timeline-algebra unit tests, CLI integration tests.
   errors and no source repairs. Its unchanged source renders 96 frames at 24 fps,
   with pinned text and inspected arrival/read/exit frames. Deliberate reading holds
   retain the default lint findings; this is schema/authoring acceptance, not a claim
-  of production craft acceptance. [Trial record](./composition-ce10-skill-trials.json).
+  of production craft acceptance. [Trial record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-skill-trials.json).
 - **Local verification:** complete `pnpm check` passes on pinned Node 22.23.1 /
   pnpm 10.29.3 in a clean tracked snapshot at `e501fed`, preserving unrelated owner
   local edits. It includes 1,499 unit, 46 runtime, 134 integration and 14 depth tests,
   all browser groups (including watch, source/JSON exports and builder proof), then
   all 176 CE0 baselines / 36,061 frames without regeneration. Earlier full runs
   exposed render exit-code, aliased asset-path and missing-parent identity failures; their
-  repairs and the complete passing rerun are recorded in [verification evidence](./composition-ce10-results.json).
+  repairs and the complete passing rerun are recorded in [verification evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce10-results.json).
 - **Limits:** richer native shapes remain CE5, 3D remains CE8 and media remains CE13.
   Interim drawOn uses story.path providers. WebGL performance remains deferred to
   CE6-P; no renderer output changed. GitHub Actions remain disabled.
@@ -4962,7 +4962,7 @@ pnpm test aggregates and development histories, and keep saved soundtrack guidan
 in the reference generator source. The existing lint-capacity regression explicitly
 reloads source because renderer switches now preserve the accepted draft.
 
-[Conflict evidence](./pr-37-main-conflict-resolution-results.json) records 1,803 unit,
+[Conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-37-main-conflict-resolution-results.json) records 1,803 unit,
 46 runtime, 60 affected integration and six browser groups, plus final affected
 static checks. Builder pixels/exports, retained-asset MP4 and exact soundtrack PCM
 pass. Initial reference drift and missing soundtrack-runtime failure are retained.
@@ -4996,7 +4996,7 @@ timing or budget policy changed. Owner review/merge remain; Actions remain disab
   Node 22.23.1 / pnpm 10.29.3: 1,510 unit, 46 runtime, 139 integration and
   14 depth tests, all browser suites and 176 frozen CE0 baselines / 36,061 frames.
   The tracked snapshot preserves owner edits and uses an isolated Python environment.
-  Initial loader/timeouts and repaired reruns remain in [CE11 evidence](./composition-ce11-results.json).
+  Initial loader/timeouts and repaired reruns remain in [CE11 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce11-results.json).
   Baselines were not regenerated; GitHub Actions remain disabled.
 - **Follow-through:** real camera-frustum overlays arrive with CE8 and audio
   waveforms with CE13. Instance selectors are bounded to 128 routes / 4096 visited
@@ -5071,18 +5071,18 @@ recorded.
   and finds zero pixel/state frozen runs in a freshly rendered continuous prototype.
   Both are 192 frames at 24 fps; defaults remain grayscale delta greater than 4,
   at least 200 changed pixels and a maximum six frozen comparisons. Other craft
-  findings are retained. [Stillness results](./composition-ce12-stillness-results.json).
+  findings are retained. [Stillness results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce12-stillness-results.json).
 - **Corpus verification:** `pnpm composition:lint-corpus --output <new.json>`
   covers all 176 CE0 items / 36,061 frames: 153 state plus reference-pixel reports
   and 23 pixel-only reports (15 cinematic, seven legacy and one unsupported
   motion-craft case). No unexpected analysis failures; 84 state reports retain
-  existing craft errors. [Corpus results](./composition-ce12-lint-results.json).
+  existing craft errors. [Corpus results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce12-lint-results.json).
 - **Local verification:** `pnpm check` passes on the pinned toolchain in a clean
   tracked snapshot with workspace links resolving inside it. This includes
   1,451 unit tests, 46 runtime tests, 116 integration tests, the new browser group
   and all browser/export groups in `pnpm test`, ending with all 176 frozen baselines /
   36,061 frames. An earlier standalone baseline check also passed. Failed setup
-  attempts and their retries are recorded in [verification results](./composition-ce12-verification-results.json).
+  attempts and their retries are recorded in [verification results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce12-verification-results.json).
 - **Timing verification repair:** the original Canvas gate failed once at 1.264
   against its unchanged 1.25 limit, with exact pixels. Short 127–204 ms observations
   varied between 0.98 and 1.39 on unchanged retries. Paired observations now repeat
@@ -5129,7 +5129,7 @@ failures. It now detects two additional reading-time errors in one existing fixt
 all other diagnostics and frozen-pixel findings match the prior report. Baseline
 hashes, renderer output and versions are unchanged. Full render/export checks were
 not rerun. Delivery uses one final push after the third finding commit; owner
-review/merge remains pending. [Follow-up evidence](./pr-34-followup-fix-results.json).
+review/merge remains pending. [Follow-up evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-followup-fix-results.json).
 
 ### CE12 PR #34 additional lint repairs (2026-10-05)
 
@@ -5149,7 +5149,7 @@ timeout are recorded; successful final runs use the required local capabilities
 and isolated corpus execution. Full `pnpm check` render/export groups were not
 rerun. Delivery uses one final push after the fifth finding commit; owner
 review/merge remains pending; the base-branch conflict is resolved in the record
-below. [Additional repair evidence](./pr-34-additional-fix-results.json).
+below. [Additional repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-additional-fix-results.json).
 
 ### CE12 PR #34 main integration (2026-10-05)
 
@@ -5169,7 +5169,7 @@ The toolchain, local workspace imports and required test-group retention are
 verified. This is focused conflict-integration evidence; a full `pnpm check`,
 unrelated browser matrices, corpus lint and frozen CE0 were not rerun. One merge
 push resolves the conflicts; owner review/merge remains pending. GitHub Actions
-remains disabled. [Conflict evidence](./pr-34-conflict-resolution-results.json).
+remains disabled. [Conflict evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-conflict-resolution-results.json).
 
 ### CE12 PR #34 lint review repairs (2026-10-06)
 
@@ -5186,7 +5186,7 @@ failures. Against the exact reviewed head, one false co-start warning is removed
 from `acting/parcel-actions/handover`; all other reports and baseline checksums
 are unchanged. Full `pnpm check`, unrelated browser/export matrices and fresh
 frozen CE0 renders were not rerun. Delivery uses one final push; owner review/merge
-remains pending. [Evidence](./pr-34-20261006-fix-results.json).
+remains pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-34-20261006-fix-results.json).
 
 ## CE13 — Video, image-sequence and audio layers
 
@@ -5219,7 +5219,7 @@ variable-frame-rate rejection or conversion tests, cache reuse tests, audio sync
 `adf6cea`. Merged CE16 PR #33 / `65f2ebe4` is audited and attached; its soundtrack
 contract, IO, worker, passage, CLI and optional timeline are reused through scoped
 integration. Fresh checks pass 88 soundtrack / 46 runtime / 40 passage-CLI tests and
-real browser playback/full-range mux. Native media implementation and full acceptance were pending at this start checkpoint. Historical CE16 reports are references only. [Current evidence](./composition-ce13-results.json).
+real browser playback/full-range mux. Native media implementation and full acceptance were pending at this start checkpoint. Historical CE16 reports are references only. [Current evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 contract and source-clock checkpoint (2026-10-07)
 
@@ -5228,7 +5228,7 @@ source-second remap after drivers/expressions, frame-pair graph identity, audio 
 whole-project protected narration and typed builders are implemented. Static checks
 and all 2,060 unit tests / 204 files pass. Actual decoding/color conversion, bounded
 browser resources, continuous native PCM/waveforms and complete acceptance remain
-pending. [Contract](./composition-media.md), [evidence](./composition-ce13-results.json).
+pending. [Contract](./composition-media.md), [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 actual source-probe checkpoint (2026-10-07)
 
@@ -5237,7 +5237,7 @@ PTS must match one exact rational CFR quantizer; picture coverage excludes longe
 container audio. Authored dimensions/rate/count/color are verified. Real FFmpeg
 fixtures reject VFR gaps, rotation, non-square pixels, unknown color and limits.
 All 12 focused tests and static checks pass; actual SDR conversion, frame cache,
-PCM, browser and full acceptance remain pending. [Evidence](./composition-ce13-results.json).
+PCM, browser and full acceptance remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 actual color and cache checkpoint (2026-10-07)
 
@@ -5249,7 +5249,7 @@ verified cache hits, atomic publication and cancellation cleanup are implemented
 All 23 focused tests and static checks pass, including burnt-in 30000/1001 frame numbers,
 independent RGB/YUV/alpha ramps, exact sequence pixels, relocation, tamper, concurrent
 preparation and cancellation. Browser resources, PCM and full acceptance remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 bounded browser readiness checkpoint (2026-10-07)
 
@@ -5263,7 +5263,7 @@ and held-frame pixels remain seek-independent. CPU peaks at 16 KiB and native GP
 30,208 bytes under 32 KiB, returning to zero on disposal in the proof. All 2,077 units,
 46 runtime / 13 media regressions, static checks and existing CE7/CE8 browser acceptance
 pass. Source/export/Lab hookup, PCM/waveforms and full acceptance remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 production picture export checkpoint (2026-10-07)
 
@@ -5277,7 +5277,7 @@ lower third; both backends match independently encoded preview frames, repeated 
 and raw/PNG transport byte for byte. Eighteen source/cache/probe/examples tests and all
 static checks pass. Lab/CLI preview/drafts, continuous PCM/waveforms, native passage
 mixing and complete matching-audio/full acceptance remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 native authoring checkpoint (2026-10-07)
 
@@ -5293,7 +5293,7 @@ render; changed originals reject and restoration recovers. Forty-eight focused u
 23 CLI-preview-save tests, static checks and existing session/Lab/builder/inspector
 browser suites pass. Continuous PCM/waveforms, native passage mixing and matching
 audio/video plus the final full gate remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 continuous audio clock checkpoint (2026-10-07)
 
@@ -5309,7 +5309,7 @@ exact with independent/repeated/raw exports and unchanged hardware policy. The l
 batch identity expectation now reflects the earlier WebGL 0.66 bump, independently
 verified as the sole digest difference. Actual decode/mix, audio loading/export,
 waveforms, native passage mixing and complete full acceptance remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 actual PCM preparation checkpoint (2026-10-07)
 
@@ -5326,7 +5326,7 @@ focused source/cache/probe tests and static checks pass, including exact mono/st
 bits, real resampling, relocation, malformed sources, tampering and concurrent misses.
 Bounded mix/waveforms, audio loader/preview/export, native passage mixing, matching-audio
 production acceptance and the final full gate remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 bounded native mix checkpoint (2026-10-07)
 
@@ -5347,7 +5347,7 @@ is unchanged. All 60 focused checks / 6 files, 2,094 units / 208 files and stati
 pass. The actual 96,000-sample test uses 491,578 / 524,288 PCM working bytes with 24
 loads and 16 reusable evictions. Loader/preview/mux, waveform presentation, native
 passage mixing, matching-audio production acceptance and final full gate remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 native audio loader/export checkpoint (2026-10-07)
 
@@ -5366,7 +5366,7 @@ sidecar or stage; absent/stale/tampered master rejects before artifact creation.
 91 runtime/media checks / 14 files, 2,094 units / 208 files and static checks pass.
 Audio playback/waveform presentation, native whole-passage mixing/path routing,
 remaining production acceptance and complete final gate remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 verified playback/waveform checkpoint (2026-10-07)
 
@@ -5385,7 +5385,7 @@ byte-identical draft export, changed-source stop/preserved pixels/restoration an
 stale/failed/replaced audio retirement pass. A hardcoded revision2 assertion was
 replaced by the actual returned revision/document check; the combined pass returned3.
 Whole-passage native PCM/path routing, remaining acceptance and final local gate are
-pending. [Evidence](./composition-ce13-results.json).
+pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 native passage binding checkpoint (2026-10-07)
 
@@ -5400,7 +5400,7 @@ embedded video-PCM/padding/watch/cancellation cases. Source JSON and pixel/PCM l
 unchanged; decoder versions remain 1. Whole-passage native PCM, matching-audio passage
 transactions/production proof and the complete final gate remain pending. Broad unit/
 runtime/full gate were not repeated for this path-only slice.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 whole-passage PCM checkpoint (2026-10-07)
 
@@ -5421,7 +5421,7 @@ disabled/out-of-range provenance and 3600-second preflight bounds pass. Actual d
 exports work with optional Python unavailable. Assembly reserves 327,684 PCM bytes.
 Earlier fixture/oracle failures remain recorded. Frozen visuals and renderer/evaluator/
 mixer laws remain unchanged; combined preview/decoder decision and the complete final
-CE13 gate remain pending. [Evidence](./composition-ce13-results.json).
+CE13 gate remain pending. [Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 combined preview and decoder checkpoint (2026-10-07)
 
@@ -5438,7 +5438,7 @@ Preview uses canonical verified FFmpeg PNGs shared with export. WebCodecs is not
 for this milestone because no equivalent source ordinal/color/alpha parity proof is
 implemented. This is a pipeline decision, with no universal browser-support claim.
 The complete final immutable local `pnpm check` and PR remain pending.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 native-loader repair after first gate (2026-10-07)
 
@@ -5454,7 +5454,7 @@ startup failure and actual saved/native audio DSP/export proofs. The failed gate
 intermediate loader diagnostics remain in the evidence. No suite, timeout, tolerance,
 frozen visual, PCM law or output version changed. A fresh immutable complete local
 `pnpm check` is required before milestone completion/PR.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 synchronous still preview repair (2026-10-07)
 
@@ -5468,7 +5468,7 @@ Actual H03 immediate and backward capture, both backend readiness, complete nati
 and session suites and all 21 Commerce fixtures / 126 parity frames / 21 exact backward
 seeks pass. Both failed complete logs are retained. No assertion, tolerance, frozen byte
 or output version changed. Fresh immutable complete local `pnpm check` remains required.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 interrupted third gate (2026-10-07)
 
@@ -5481,7 +5481,7 @@ and a worst ratio of 1.113 under the unchanged 1.25 policy; its remaining cases 
 later required commands did not complete. No terminal exit code is available, so this
 attempt is interrupted and incomplete. A fresh complete local gate is required;
 partial commands are not substituted for full acceptance. Source and tests are unchanged.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 fourth gate timing diagnostic (2026-10-07)
 
@@ -5494,7 +5494,7 @@ serial fixture runs at 1.376–1.414×. All eight fixtures and every captured PN
 exact across those diagnostics. No cause is claimed for the timing variation.
 Source, tests, fixtures, baselines and assertions remain unchanged. The failed gate
 is retained; the serial passes do not replace a fresh complete local `pnpm check`.
-[Evidence](./composition-ce13-results.json).
+[Evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json).
 
 ### CE13 completion record (2026-10-07)
 
@@ -5525,7 +5525,7 @@ is retained; the serial passes do not replace a fresh complete local `pnpm check
 - **Policy / next:** Actions remain disabled; no tolerance, frozen baseline or native
   media guard was weakened. [PR #48](https://github.com/xxibcill/still-shift/pull/48) is open and attached
   against CE4d PR #47. Continue CE15 followed by CE14 on new branches. CE5-X/Q9 and separate CE6-P remain pending.
-- **Evidence:** [complete results](./composition-ce13-results.json),
+- **Evidence:** [complete results](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce13-results.json),
   [native media contract](./composition-media.md).
 
 ---
@@ -5555,7 +5555,7 @@ can remove lazy frame URLs while their previous preview remains active. Root
 reproduction observes 404 for the first capture and 200 for the latest under the same
 retained lease. Tie captures to active/candidate ownership before merging. A
 caller-mutation clock candidate was suppressed by the documented immutable-object
-contract. [Resolution and review evidence](./pr-48-conflict-resolution-results.json).
+contract. [Resolution and review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-conflict-resolution-results.json).
 
 ### CE13 PR #48 inline review repairs — 2026-10-08
 
@@ -5574,7 +5574,7 @@ prepares and three failed replacements preserve uncached/reverse seeks exactly.
 Capture ownership is committed as `d0ce169c`; cache cleanup has its own following
 commit. Both deliver in one final normal push;
 this scoped follow-up does not run or claim a full repository gate.
-[Repair evidence](./pr-48-review-fix-results.json).
+[Repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-review-fix-results.json).
 
 ### CE13 PR #48 second review repairs — 2026-10-08
 
@@ -5595,7 +5595,7 @@ session browsers pass. Independent final implementation review has no actionable
 concerns. Frozen visuals, source-clock quantizer laws and acceptance tolerances are
 unchanged. Each posted finding has a separate commit, delivered in one final normal
 push; this scoped follow-up does not run or claim a full repository gate.
-[Second review repair evidence](./pr-48-second-review-fix-results.json).
+[Second review repair evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-second-review-fix-results.json).
 
 ### CE13 PR #48 third review repairs — 2026-10-08
 
@@ -5616,7 +5616,7 @@ Fast checks pass 2,616 units; 83 affected integrations and native media plus bot
 actionable concerns. All 176 frozen items / 36,061 frames match in 289.11 seconds;
 references and thresholds are unchanged. Each finding receives its own commit,
 with one final normal push; no full repository gate is run or claimed.
-[Third review evidence](./pr-48-third-review-fix-results.json).
+[Third review evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/pr-48-third-review-fix-results.json).
 
 ## CE14 — Mesh warp and puppet pins
 
@@ -5652,7 +5652,7 @@ encoded bodies and all decoded frames within each backend. Offscreen, inherited
 clip, scope-coordinate and ownership review repairs pass independent oracles.
 Original frozen baselines and pixel thresholds are unchanged. Existing CE6-P timing
 work remains owner-deferred. [Plan](./composition-ce14-plan.md) and
-[complete evidence](./composition-ce14-results.json).
+[complete evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce14-results.json).
 
 ---
 
@@ -5696,9 +5696,9 @@ Production browser storage and bounded Node result transfer stay admitted throug
 acknowledgement/publication. Counters cover declared application allocations;
 native browser/driver/FFmpeg RSS is measured separately.
 
-[Completion evidence](./composition-ce15-completion-results.json),
+[Completion evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-completion-results.json),
 [delivery plan](./composition-ce15-plan.md),
-[format evidence](./composition-ce15-format-results.json).
+[format evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce15-format-results.json).
 
 ---
 
@@ -6066,17 +6066,17 @@ A milestone is complete when **all** of the following hold:
 
 ## Open questions for the owner
 
-| ID  | Question                                                                                                                                                                                                                                                                                                                                                                                          | Needed by                                                       | Answer                                                                                                                                                                                                                                                                                                         |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | GPU determinism: pin export to a software GL path (SwiftShader, slower but reproducible), or accept `near`-tier tolerance across GPUs with hardware rendering?                                                                                                                                                                                                                                    | CE0                                                             | 2026-09-30: hybrid (option C). See [GPU determinism policy](#gpu-determinism-policy)                                                                                                                                                                                                                           |
-| Q2  | Once adapters reach parity, should the four family schemas be frozen (still accepted, no new features) so new work targets `composition-1` only?                                                                                                                                                                                                                                                  | CE4d                                                            | 2026-10-01: option C — freeze the families' visual vocabulary; story-level features may still grow. See [decision log](#decision-log) and CE4d                                                                                                                                                                 |
-| Q3  | Is an AST expression language acceptable, or must compositions accept raw JavaScript expressions (with a sandbox) for AE-style familiarity?                                                                                                                                                                                                                                                       | CE9                                                             | 2026-09-30: text syntax parsed into an AST; no raw JavaScript. See [CE9 expression form](#expression-form)                                                                                                                                                                                                     |
-| Q4  | Which output formats matter first: alpha for editors (ProRes 4444/PNG), social delivery (H.264/HEVC), or both?                                                                                                                                                                                                                                                                                    | CE15                                                            | 2026-10-01: both — alpha formats for editors and social delivery formats ship together. See CE15                                                                                                                                                                                                               |
-| Q5  | Priority between mesh deformation (CE14) and video layers (CE13) for the faceless-video product goal.                                                                                                                                                                                                                                                                                             | Phase D                                                         | 2026-10-05: approved sequence places CE13 before CE15 and CE14. All three completed by 2026-10-09; see [execution sequence](#recommended-execution-sequence).                                                                                                                                                  |
-| Q6  | Should lights and 3D shading be planned after CE8, or is 2.5D without lighting sufficient?                                                                                                                                                                                                                                                                                                        | After CE8                                                       | Owner-approved bounded ambient/point/spot lighting completed as CE8-L on 2026-10-06. Advanced lighting remains CE8-L-F: bounded cast-shadow preparation exists; production integration and surface shading remain outstanding. See [bounded lighting](#ce8-l--bounded-lighting-for-25d-layers).                |
-| Q7  | Single-image depth animation (depth presets and flat editorial presets) uses a separate WebGL renderer. Should it become a composition layer type (for example a `depth-image` layer), or stay a separate path?                                                                                                                                                                                   | CE4d                                                            | 2026-10-05: native depth-image integration approved; migration complete 2026-10-07. See [CE4d completion](#ce4d-completion-record-2026-10-07).                                                                                                                                                                 |
-| Q8  | Output is exact only within one operating system and CPU architecture (policy rule 6). Should one canonical render environment, for example the Linux container in `scripts/composition/linux/` on a fixed architecture, be used for CI, caches shared between machines and final exports, with macOS renders treated as development previews?                                                    | Before shared caches or CE15 parallel rendering across machines | 2026-10-01: Mac first — `darwin-arm64` is the reference environment for now; before supporting a second machine type, decide between B (canonical environment) and C (platform-independent text, preferred). See [GPU determinism policy](#gpu-determinism-policy) rule 6                                      |
-| Q9  | Approve [CE5-X](#ce5-x--shape-fidelity-connectors-and-expressive-strokes) and its sequence position (proposed: Slice A directly after CE4d, so provider retirement aligns with old-path removal; Slice B before CE13). A1 changes native CE5 merge/offset/round-corner output under a new geometry version; may those CE5 native baselines be regenerated with recorded diffs (CE0 stays frozen)? | CE5-X                                                           | 2026-10-06: approved only A2/A3/A8/B3/B4 gap closure from CE4c. The rest of CE5-X sequence and A1 baseline question remain open. Initial audit stopped migration for additional component motion providers, product attachments and multi-vertex annotations; see [evidence](./composition-ce5x-results.json). |
+| ID  | Question                                                                                                                                                                                                                                                                                                                                                                                          | Needed by                                                       | Answer                                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | GPU determinism: pin export to a software GL path (SwiftShader, slower but reproducible), or accept `near`-tier tolerance across GPUs with hardware rendering?                                                                                                                                                                                                                                    | CE0                                                             | 2026-09-30: hybrid (option C). See [GPU determinism policy](#gpu-determinism-policy)                                                                                                                                                                                                                                                                                    |
+| Q2  | Once adapters reach parity, should the four family schemas be frozen (still accepted, no new features) so new work targets `composition-1` only?                                                                                                                                                                                                                                                  | CE4d                                                            | 2026-10-01: option C — freeze the families' visual vocabulary; story-level features may still grow. See [decision log](#decision-log) and CE4d                                                                                                                                                                                                                          |
+| Q3  | Is an AST expression language acceptable, or must compositions accept raw JavaScript expressions (with a sandbox) for AE-style familiarity?                                                                                                                                                                                                                                                       | CE9                                                             | 2026-09-30: text syntax parsed into an AST; no raw JavaScript. See [CE9 expression form](#expression-form)                                                                                                                                                                                                                                                              |
+| Q4  | Which output formats matter first: alpha for editors (ProRes 4444/PNG), social delivery (H.264/HEVC), or both?                                                                                                                                                                                                                                                                                    | CE15                                                            | 2026-10-01: both — alpha formats for editors and social delivery formats ship together. See CE15                                                                                                                                                                                                                                                                        |
+| Q5  | Priority between mesh deformation (CE14) and video layers (CE13) for the faceless-video product goal.                                                                                                                                                                                                                                                                                             | Phase D                                                         | 2026-10-05: approved sequence places CE13 before CE15 and CE14. All three completed by 2026-10-09; see [execution sequence](#recommended-execution-sequence).                                                                                                                                                                                                           |
+| Q6  | Should lights and 3D shading be planned after CE8, or is 2.5D without lighting sufficient?                                                                                                                                                                                                                                                                                                        | After CE8                                                       | Owner-approved bounded ambient/point/spot lighting completed as CE8-L on 2026-10-06. Advanced lighting remains CE8-L-F: bounded cast-shadow preparation exists; production integration and surface shading remain outstanding. See [bounded lighting](#ce8-l--bounded-lighting-for-25d-layers).                                                                         |
+| Q7  | Single-image depth animation (depth presets and flat editorial presets) uses a separate WebGL renderer. Should it become a composition layer type (for example a `depth-image` layer), or stay a separate path?                                                                                                                                                                                   | CE4d                                                            | 2026-10-05: native depth-image integration approved; migration complete 2026-10-07. See [CE4d completion](#ce4d-completion-record-2026-10-07).                                                                                                                                                                                                                          |
+| Q8  | Output is exact only within one operating system and CPU architecture (policy rule 6). Should one canonical render environment, for example the Linux container in `scripts/composition/linux/` on a fixed architecture, be used for CI, caches shared between machines and final exports, with macOS renders treated as development previews?                                                    | Before shared caches or CE15 parallel rendering across machines | 2026-10-01: Mac first — `darwin-arm64` is the reference environment for now; before supporting a second machine type, decide between B (canonical environment) and C (platform-independent text, preferred). See [GPU determinism policy](#gpu-determinism-policy) rule 6                                                                                               |
+| Q9  | Approve [CE5-X](#ce5-x--shape-fidelity-connectors-and-expressive-strokes) and its sequence position (proposed: Slice A directly after CE4d, so provider retirement aligns with old-path removal; Slice B before CE13). A1 changes native CE5 merge/offset/round-corner output under a new geometry version; may those CE5 native baselines be regenerated with recorded diffs (CE0 stays frozen)? | CE5-X                                                           | 2026-10-06: approved only A2/A3/A8/B3/B4 gap closure from CE4c. The rest of CE5-X sequence and A1 baseline question remain open. Initial audit stopped migration for additional component motion providers, product attachments and multi-vertex annotations; see [evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json). |
 
 ## Appendix — AE feature coverage map
 
@@ -6164,18 +6164,18 @@ with general primitives; the "Target" column names that later form.
 
 ### Components (`scene-components-1..3`)
 
-| Feature                                           | Today                                                  | `composition-1` form                                                                                                                                           | Milestone               |
-| ------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| Values and numeric text bindings (formatting)     | `component-values.ts`                                  | Interim provider for formatted text; target expression bound to text source                                                                                    | CE4a/b, CE9             |
-| Property bindings                                 | `component-values.ts`                                  | Driver / expression                                                                                                                                            | CE2, CE9                |
-| State schedules (cuts, ramp)                      | `component-state.ts`                                   | `state` keys with hold interpolation; ramp as `stateMix` keys                                                                                                  | CE1–CE3                 |
-| Travels along paths                               | `component-travel.ts`                                  | `follow-path` constraint with keyed progress                                                                                                                   | CE2                     |
-| Visibility windows                                | `component-visibility.ts`                              | Layer in/out points; multiple windows as hold-keyed opacity                                                                                                    | CE1                     |
-| Pins                                              | `component-pin.ts`                                     | `attach` constraint                                                                                                                                            | CE2                     |
-| Text fits                                         | `component-text-fit.ts`                                | Text layer fit option resolved at compile with measured fonts                                                                                                  | CE3                     |
-| Masks (`invert`)                                  | `component-mask.ts`                                    | Track matte (`alpha` / `alpha-inverted`)                                                                                                                       | CE3                     |
-| Annotations (anchored leaders, protected regions) | `component-annotations.ts`                             | Commerce: `commerce.path@1.0.0` baked vertices; B3 connector target, with multi-vertex bracket/outline audit gap ([evidence](./composition-ce5x-results.json)) | CE4a/b, CE5, CE9, CE5-X |
-| Relationships and instances                       | `component-relationships.ts`, `component-instances.ts` | Compiled                                                                                                                                                       | CE4a/b                  |
+| Feature                                           | Today                                                  | `composition-1` form                                                                                                                                                                                                    | Milestone               |
+| ------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Values and numeric text bindings (formatting)     | `component-values.ts`                                  | Interim provider for formatted text; target expression bound to text source                                                                                                                                             | CE4a/b, CE9             |
+| Property bindings                                 | `component-values.ts`                                  | Driver / expression                                                                                                                                                                                                     | CE2, CE9                |
+| State schedules (cuts, ramp)                      | `component-state.ts`                                   | `state` keys with hold interpolation; ramp as `stateMix` keys                                                                                                                                                           | CE1–CE3                 |
+| Travels along paths                               | `component-travel.ts`                                  | `follow-path` constraint with keyed progress                                                                                                                                                                            | CE2                     |
+| Visibility windows                                | `component-visibility.ts`                              | Layer in/out points; multiple windows as hold-keyed opacity                                                                                                                                                             | CE1                     |
+| Pins                                              | `component-pin.ts`                                     | `attach` constraint                                                                                                                                                                                                     | CE2                     |
+| Text fits                                         | `component-text-fit.ts`                                | Text layer fit option resolved at compile with measured fonts                                                                                                                                                           | CE3                     |
+| Masks (`invert`)                                  | `component-mask.ts`                                    | Track matte (`alpha` / `alpha-inverted`)                                                                                                                                                                                | CE3                     |
+| Annotations (anchored leaders, protected regions) | `component-annotations.ts`                             | Commerce: `commerce.path@1.0.0` baked vertices; B3 connector target, with multi-vertex bracket/outline audit gap ([evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json)) | CE4a/b, CE5, CE9, CE5-X |
+| Relationships and instances                       | `component-relationships.ts`, `component-instances.ts` | Compiled                                                                                                                                                                                                                | CE4a/b                  |
 
 ### Story-only rendering
 
@@ -6192,16 +6192,16 @@ with general primitives; the "Target" column names that later form.
 
 ### Commerce-only rendering
 
-| Feature                                                                                                                         | Today                                                 | `composition-1` form                                                                                                                                  | Milestone |
-| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Effects: directional blur, focus blur, glow, grain, light sweep, background light, displacement, echo, particles, height shadow | `commerce-effects.ts`, `commerce-effects-renderer.ts` | Effect registry entries                                                                                                                               | CE6       |
-| Effect: motion blur (shutter angle, samples)                                                                                    | `commerce-effects.ts`                                 | Composition/layer motion blur                                                                                                                         | CE7       |
-| Effects: overshoot, drift, parallax                                                                                             | `commerce-effect-motion.ts`                           | Behaviours or compiled keys, not pixel effects                                                                                                        | CE9       |
-| Geometry (anchors, protected regions) and attachments                                                                           | `commerce-spatial.ts`, `commerce-geometry.ts`         | Asset anchors; `commerce.path@1.0.0` includes product attachments beyond annotation-only B3; audit stop ([evidence](./composition-ce5x-results.json)) | CE4b, CE9 |
-| Mattes (`invert`, `order: after-effects`)                                                                                       | `commerce-spatial.ts`                                 | Track mattes                                                                                                                                          | CE3       |
-| Visibility windows, text fits                                                                                                   | `commerce-spatial.ts`                                 | In/out points; text fit option                                                                                                                        | CE1, CE3  |
-| Layout, product preparation, shadow textures, floating hand                                                                     | `commerce-*.ts`, `animation-engine/commerce-*.ts`     | Compiled; generated shadows are prepared files referenced as assets                                                                                   | CE4b      |
-| Registration, claims and source metadata                                                                                        | `metadata`                                            | Composition metadata passthrough                                                                                                                      | CE1       |
+| Feature                                                                                                                         | Today                                                 | `composition-1` form                                                                                                                                                                                           | Milestone |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Effects: directional blur, focus blur, glow, grain, light sweep, background light, displacement, echo, particles, height shadow | `commerce-effects.ts`, `commerce-effects-renderer.ts` | Effect registry entries                                                                                                                                                                                        | CE6       |
+| Effect: motion blur (shutter angle, samples)                                                                                    | `commerce-effects.ts`                                 | Composition/layer motion blur                                                                                                                                                                                  | CE7       |
+| Effects: overshoot, drift, parallax                                                                                             | `commerce-effect-motion.ts`                           | Behaviours or compiled keys, not pixel effects                                                                                                                                                                 | CE9       |
+| Geometry (anchors, protected regions) and attachments                                                                           | `commerce-spatial.ts`, `commerce-geometry.ts`         | Asset anchors; `commerce.path@1.0.0` includes product attachments beyond annotation-only B3; audit stop ([evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce5x-results.json)) | CE4b, CE9 |
+| Mattes (`invert`, `order: after-effects`)                                                                                       | `commerce-spatial.ts`                                 | Track mattes                                                                                                                                                                                                   | CE3       |
+| Visibility windows, text fits                                                                                                   | `commerce-spatial.ts`                                 | In/out points; text fit option                                                                                                                                                                                 | CE1, CE3  |
+| Layout, product preparation, shadow textures, floating hand                                                                     | `commerce-*.ts`, `animation-engine/commerce-*.ts`     | Compiled; generated shadows are prepared files referenced as assets                                                                                                                                            | CE4b      |
+| Registration, claims and source metadata                                                                                        | `metadata`                                            | Composition metadata passthrough                                                                                                                                                                               | CE1       |
 
 ### Cinematic-only rendering
 

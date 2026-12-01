@@ -24,4 +24,4 @@ an exposure case. `--profile` records serial cold/warm 1080p costs for 1/8/64
 planes with 1/4 shutter samples. `--write-ce8-baseline` writes only the new CE8
 baseline directory.
 
-CE8 acceptance is complete; see [the evidence record](../../../../docs/composition-ce8-results.json).
+CE8 acceptance is complete; see [the evidence record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce8-results.json).

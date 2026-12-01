@@ -1,8 +1,8 @@
 # Next atomic batch — visibility, sequences and shared relationships
 
 - **Date:** 2026-09-27
-- **Status:** RC-10–14 implemented together at the owner's request. See the [guide](./reusable-components.md) and [verification record](./review/reusable-components/timing-verification.json). Examples remain Experimental.
-- **Baseline:** `28c24cb` — RC-07–09, following RC-01–06. See the [authoring guide](./reusable-components.md) and [behavior verification record](./review/reusable-components/behavior-verification.json).
+- **Status:** RC-10–14 implemented together at the owner's request. See the [guide](./reusable-components.md) and [verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/timing-verification.json). Examples remain Experimental.
+- **Baseline:** `28c24cb` — RC-07–09, following RC-01–06. See the [authoring guide](./reusable-components.md) and [behavior verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/behavior-verification.json).
 - **Delivery:** RC-10 visibility windows, RC-11 component sequences, RC-12 anchor pins, RC-13 text fitting and RC-14 alpha masks. Seven gallery examples across isolated/commerce/story views and a portable story fixture demonstrate the five modules together.
 
 The source findings and contracts below retain the planning baseline. The delivered helpers are `showComponentDuring`, `sequenceComponents`, `pinComponent`, `fitComponentText` and `maskComponent`.
@@ -141,7 +141,7 @@ Likely implementation sites are the component contracts, `component-instances`, 
 | Rendering/package | Preview versus fresh encoded output using current parity thresholds at gate edges and overlaps. Relocate the E7 package and freshly render with zero source cache reuse; compare all decoded frames and cache identities.     |
 | Regression        | Affected unit/integration suites, build, lint, schema/toolchain/format checks and story/commerce/shared gallery browser suites. Run standalone browser suites sequentially to avoid the observed local Vite cache contention. |
 
-Measured RC-10–14 results are recorded separately in the [timing verification record](./review/reusable-components/timing-verification.json). The committed RC-07–09 record remains the earlier baseline.
+Measured RC-10–14 results are recorded separately in the [timing verification record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/reusable-components/timing-verification.json). The committed RC-07–09 record remains the earlier baseline.
 
 The three additional modules also require independent checks:
 

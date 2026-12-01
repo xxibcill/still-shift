@@ -9,7 +9,7 @@ Date: 2026-09-26. The user rejected v011 as harder to read because of overall cr
 - [All seven silent motion studies](review/story-motion-v013/index.html)
 - [646-frame ST-013/014 narrated proof](review/story-motion-v013/proofs/s01e01-comparison-access.mp4)
 - [1507-frame ST-006–008 narrated proof](review/story-motion-v013/proofs/s01e01-resource-passage.mp4) and [beat sheet](s01e01-resource-passage-beats.md)
-- [Library quality measurements](review/story-motion-v013/quality-report.json)
+- [Library quality measurements](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/review/story-motion-v013/quality-report.json)
 
 The linked media and measurements are tracked in `docs/review/story-motion-v013`, so they open in a fresh checkout. The render workspace remains ignored under `benchmarks/results`. [The publishing script](../scripts/publish-story-review.ts) documents the local render inputs and omits machine-specific narration paths from published provenance.
 

@@ -86,5 +86,5 @@ outward triangles/holes/caps/UVs/determinism, rejected controls and admissions,
 and style-only stable meshes. They are evidence on those authored cases, not
 proof of every possible non-self-intersecting swept surface. Full family, camera,
 installed-package and human acceptance remain separate. See
-[MS2 records](./mechanism-shorts-ms2-results.json) and the
+[MS2 records](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-results.json) and the
 [owning milestone](./mechanism-shorts-production-plan.md#ms2-reusable-mechanism-families-and-authoring).

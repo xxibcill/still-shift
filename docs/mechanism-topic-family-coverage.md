@@ -73,7 +73,7 @@ The standard cable-tie family guard continues to reject release.
 
 E06 froze the primary search excerpt for
 [US3872547A](https://patents.google.com/patent/US3872547A/ca). The later
-[primary admission record](./mechanism-shorts-ms2-e06-primary-admission-results.json)
+[primary admission record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-e06-primary-admission-results.json)
 retains an exact official22-page PDF and relevant rendered figure/description
 pages for cable tie100. This supplements the unchanged frozen board. The separate
 hinged-pawl/frame-stop asset, explicit load-response behavior, independent contact/
@@ -124,7 +124,7 @@ Coverage and recurring effort must be measured against the declared cohort;
 recolors, caption/camera substitutions and a synthetic engineering queue do not
 increase the distinct-episode count.
 
-[Slice50 evidence](./mechanism-shorts-ms2-coverage-results.json) retains the first
+[Slice50 evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms2-coverage-results.json) retains the first
 failed fixture test and corrected rerun. Complete MS2 pack admission, Thai cell
 review, broader readability/speech/resource/full/final gates and the MS2 PR remain
 open; this board completes the coverage-board creation task only.

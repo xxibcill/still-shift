@@ -28,7 +28,7 @@ It does not claim that all targets are attainable under the present constraints.
 
 ## What must be resolved
 
-The [strict audit](./composition-ce6p-family-audit.json) retains 195 cases, 119
+The [strict audit](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-family-audit.json) retains 195 cases, 119
 timing misses and four echo pixel-tier gaps. All original 117 timing failures
 remain open. The two additional misses are `commerce/atom-rotate` and
 `typography/editorial/numeric`; a matched whole-family A/B has not established
@@ -74,7 +74,7 @@ The selected native fixture is one moving 400×300 solid at opacity 0.6 on a
 1920×1080 output. The retained bounded brackets record mean session medians of
 1.50 ms pinned WebGL and 1.95 ms hardware WebGL against 0.85 ms Canvas. Their
 descriptive 2× budget is 0.425 ms: approximately 71.7% and 78.2% reductions.
-Use the complete [bracket records](./composition-ce6p-exposure-brackets.json),
+Use the complete [bracket records](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-exposure-brackets.json),
 including all controls and variability; these summary numbers are not universal
 lower bounds. Passing this fixture would not establish the broad native target.
 
@@ -241,7 +241,7 @@ were uploaded, copied and painted separately despite sharing one Canvas raster.
 This supports a bounded work-reduction candidate; it does not establish enough
 elapsed saving to close the particle budget or the broader milestone.
 
-[Raw progress evidence](./composition-ce6p-disjoint-paints-results.json) retains
+[Raw progress evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-disjoint-paints-results.json) retains
 renderer/input/helper hashes, immutable baseline and candidate frame hashes,
 browser fingerprints, helper source versions, counts, logs and failed attempts.
 The candidate is local, uncommitted WebGL 0.41.0; PR #41 still contains the
@@ -337,7 +337,7 @@ The owner subsequently requested continuing until CE6-P is complete. The next
 bounded diagnostic identified the echo arithmetic error and prepared a
 [three-file correction patch](./composition-ce6p-echo-fix-proposal.patch).
 Production echo sources remain unchanged while compatibility approval is pending.
-[Raw evidence](./composition-ce6p-echo-diagnosis-results.json) retains stage traces,
+[Raw evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-echo-diagnosis-results.json) retains stage traces,
 source versions, proposal text and hashes, full-timeline hashes, failed attempts,
 compiler/review results and sampled hardware metrics.
 
@@ -380,7 +380,7 @@ delivered renderer.
 
 ### Failure routing and prepared cost measurements
 
-The [routing record](./composition-ce6p-route-map-results.json) maps all 119
+The [routing record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-route-map-results.json) maps all 119
 current timing misses and retains all original 117 IDs using the actual adapter
 variant generators, compiled compositions, evaluated states and graphs at up to
 four selected frames. Among those sampled graphs, 106 cases include image draws,
@@ -454,7 +454,7 @@ fails before browser launch with zero completed cases and a retained error.
 Its first attempt lacks an early runner fingerprint; that historical limitation
 is retained, and the final rejection records a verified fingerprint. The final
 full trace retains its exact source snapshot from before this reporting-only repair.
-The [routing evidence](./composition-ce6p-route-map-results.json) retains the
+The [routing evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-route-map-results.json) retains the
 actual trace, sources, summaries, smoke and failed attempts. Native elapsed
 attribution and immutable particle brackets still await a quiet host. Observing
 a natural quiet interval is allowed; it must not be described as a coordinated
@@ -477,7 +477,7 @@ The three-turn blocker audit is satisfied, and the goal tool reports **blocked**
 This is an input/host-state impasse with the full objective preserved. The scoped
 particle candidate and echo proposal remain reviewable; no final full gate,
 strict acceptance closure or milestone completion is claimed. The
-[progress evidence](./composition-ce6p-disjoint-paints-results.json) retains the
+[progress evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-disjoint-paints-results.json) retains the
 live process observation, audit and unchanged production echo hashes.
 
 To resume the prepared echo work, explicitly authorize the tested versioned
@@ -529,7 +529,7 @@ Both review axes are clear after provenance/error-retention repairs. The first
 full echo runner lacked final asset/source checks and actual runtime assertions;
 repaired complete runs pass those guards. An intentional invalid-baseline startup
 attempt retains a failing exit and zero cases. References and tiers are unchanged.
-[Targeted production evidence](./composition-ce6p-echo-diagnosis-results.json)
+[Targeted production evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-echo-diagnosis-results.json)
 does not replace unchanged strict audits or the final full local gate.
 
 Five original Stage 1 representatives now have actual adapter/legacy payloads
@@ -568,7 +568,7 @@ Chromium's adaptive Canvas readback behavior is a plausible conditioning cause,
 not a confirmed diagnosis. Instrumented stage times are nested and cannot be
 added; these probes do not replace complete family acceptance traversals.
 
-[Cost evidence](./composition-ce6p-cost-results.json) retains raw report hashes,
+[Cost evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json) retains raw report hashes,
 actual runtime/source fingerprints, failed attempts, controls and drift limits.
 The hold was released to “Implement composition engine plan”. Release delivery
 to “Review PR#42” failed because that chat had been archived; it has no continuing
@@ -584,7 +584,7 @@ inspection distinguishes previously retained keys from repeated unretained
 attempts. The initial same-frame counter confused equal numeric frames across
 forward and reverse visits; the final trace uses unique visit identities and
 finds zero repeated retained-key misses within one visit. Both versions are
-retained in the [cost evidence](./composition-ce6p-cost-results.json).
+retained in the [cost evidence](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json).
 
 Story instances/stagger and typography uniform have no repeated full-key misses
 in their forward traversals; larger placement caches lack a demonstrated reuse
@@ -686,7 +686,7 @@ baseline visits, 387 overlay frame comparisons and 387 caller-mutation/reread
 checks per profile. Timed GPU hashes remain exact; Canvas's independently seeded
 frame hashes remain stable. Diagnostic completion does **not** mean timing
 acceptance passes. All raw samples, outliers, sources, logs and hashes are retained
-in the [cost record](./composition-ce6p-cost-results.json).
+in the [cost record](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/composition-ce6p-cost-results.json).
 
 Render-mode values are descriptive means of eight alternating cycle medians,
 each using the preserved five measured frames. Standalone allocation-control
