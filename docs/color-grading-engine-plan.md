@@ -858,6 +858,27 @@ composition; no camera priority. Decisions, compositing rule and budgets:
 - A viewing transform for preview that never alters exported pixels.
 - HDR mastering output stays [conditional](#conditional-future-work).
 
+**Scope as decided (2026-12-01, [CG8 decisions](./color-grading-cg8-decisions.md))**
+
+The owner decisions narrow the scope above; the scope lines are kept as
+written so the change stays visible.
+
+- One output target: SDR 100-nit Rec.709/sRGB, through either the CG7 `clip`
+  exit or the ACES 2.0 output transform, with ACES 1.3 RGC as optional gamut
+  compression. There is no per-composition choice of target primaries or
+  transfer.
+- The output transform applies to scene-referred sources (camera encodings,
+  PQ, HLG), per layer before compositing. Display-referred sources keep the
+  colorimetric exit.
+- No new delivery profile. The existing `hevc10`, `prores422hq`,
+  `prores4444` and `png16` profiles carry real high-bit pixels only on the
+  direct path (one full-frame clip with pointwise grades); every other
+  high-bit export carries the 8-bit composite and warns
+  `comp-output-precision`. 10-bit H.264 is not added: `h264` stays 8-bit,
+  and `hevc10` is the 10-bit delivery codec.
+- A float compositor, which would give every composition high-bit output, is
+  deferred.
+
 **Checks**
 
 - [ ] Output tags match pixels on every profile (ffprobe plus a decoded-pixel
