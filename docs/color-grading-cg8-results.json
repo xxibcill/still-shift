@@ -287,6 +287,20 @@
       },
       "note": "Run after wiring the direct path (e232d962), before a8a98079; check:runtime ran later (see checkRuntime)."
     },
+    "browserGroupsAfterReview": {
+      "date": "2026-12-02",
+      "node": "22.23.1",
+      "sourceCommit": "458aae06",
+      "result": "pass",
+      "groups": {
+        "color-grading-cg8": "first run fail (new prores4444 alpha assertion, see failedRunsAndReruns); rerun pass with the test as committed in bd922a04",
+        "composition-output": "pass",
+        "composition-colour-accuracy": "pass",
+        "color-grading-cg7": "pass",
+        "color-grading-cg7-memory": "pass (frame hash unchanged)"
+      },
+      "note": "Rerun after the review fixes, on the final product source (after 458aae06 only docs, tests and scripts/color change). Covers a8a98079's export-path change, which the earlier browserGroups run predates. Run one group at a time, not one uninterrupted check:runtime pass."
+    },
     "checkFastAfterView": {
       "node": "22.23.1",
       "result": "pass",
@@ -308,8 +322,7 @@
     }
   },
   "notRun": [
-    "Decoded-pixel tag checks on png8, h264 and vp9alpha: unchanged 8-bit paths, covered by composition-output.",
-    "The browser groups in verification.browserGroups (color-grading-cg8, composition-output, composition-colour-accuracy, color-grading-cg7, color-grading-cg7-memory) after a8a98079, which changed float-grade.ts and graph.ts on the export path. check:runtime itself ran at a8a98079 (verification.checkRuntime); it includes only the browser smoke group."
+    "Decoded-pixel tag checks on png8, h264 and vp9alpha: unchanged 8-bit paths, covered by composition-output."
   ],
   "next": [
     "Open the PR (main <- codex/color-grading-cg8).",
