@@ -379,6 +379,10 @@ function directCapture(
   if (new Uint8Array(new Uint16Array([1]).buffer)[0] !== 1)
     throw Error("Direct high-bit capture requires a little-endian host");
   const comp = scene.composition;
+  // A mismatch with Node's decision fails the export on purpose; never fall
+  // back to the 8-bit capture here. The manifest and metrics already record
+  // `directOutput: true`, so a silent fallback would make them false
+  // (docs/color-grading-cg8-decisions.md § 4).
   const direct = directOutputEligibility(
     comp,
     resources.luts ? { luts: resources.luts } : {},
