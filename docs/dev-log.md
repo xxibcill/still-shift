@@ -72,7 +72,8 @@ still hold before relying on them.
 
 - **CG8 in review (2026-12-02):** [PR #92](https://github.com/xxibcill/still-shift/pull/92)
   from `codex/color-grading-cg8` (from `main` `dfbb69d1`), pushed. The 16
-  review findings are fixed, one commit each. Owner decisions pending:
+  review findings and four second-review nits are fixed, one commit each.
+  Owner decisions pending:
   - the missed high-bit levels check (the ramp has only 124 codes): revise
     the criterion or add a finer ramp;
   - whether `release:check` should add an installed high-bit export;
@@ -226,6 +227,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-02 — Second review of PR #92 (CG8): four nits fixed
+
+- **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from
+  `84b0a6f9`). [Review](https://github.com/xxibcill/still-shift/pull/92#pullrequestreview-6137855484):
+  four inline nits, no blocking issues; one commit each.
+- **Done:** `0df7f8d2` direct frames are prepared, not composited at 8 bits
+  and discarded (export statistics now show no compositor submissions for
+  them); `e6c9f46a` eligibility no longer turns graph-build errors into a
+  precision warning; `5ffb2e83` tests for blend mode, mask, track matte,
+  wrong-size source and a non-pointwise effect after a managed stage;
+  `ce70a7bd` decisions § 4 records why a Node/page mismatch fails the export.
+- **Results (Node 22.23.1):** `check:fast` 491 files / 5,148 tests;
+  `test:browser:color-grading-cg8` passes after fix 1 and on the final
+  source, with every recorded number unchanged. Runtime and integration
+  tiers not rerun.
+- **Not covered:** the "grades after its source stage" guard cannot be
+  reached through the 2D graph; it stays as a defensive check, untested.
 
 ### 2026-12-02 — Review and fix PR #92 (CG8)
 
