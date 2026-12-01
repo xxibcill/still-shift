@@ -15,7 +15,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CompositionSchema } from "@still-shift/scene-contract";
-import { AutoColorReportSchema } from "@still-shift/animation-engine";
+import {
+  AutoColorReportSchema,
+  fitColorLook,
+} from "@still-shift/animation-engine";
 import { runCli } from "../../tools/still-shift-cli/src/cli.ts";
 import {
   cgaDegrade,
@@ -148,6 +151,8 @@ describe("CGA CLI output safety", () => {
         input,
         "--write-composition",
         join(root, `scaled-${scale}.json`),
+        "--engine",
+        "legacy",
         "--saturation",
         scale,
       ]);
@@ -184,6 +189,8 @@ describe("CGA2 A2 CLI: --scopes and --diff", () => {
       after,
       "--output",
       look,
+      "--engine",
+      "legacy",
     ]);
     expect(fit.code, fit.stderr).toBe(0);
     const folder = join(root, "a2-folder");
@@ -204,6 +211,8 @@ describe("CGA2 A2 CLI: --scopes and --diff", () => {
       folder,
       "--write-composition",
       out,
+      "--engine",
+      "legacy",
       "--scopes",
       "true",
       "--diff",
@@ -322,6 +331,8 @@ describe("CGA2 A4 CLI: highlight protection", () => {
       join(root, "missing.mkv"),
       "--write-composition",
       join(root, "legacy-highlights.json"),
+      "--engine",
+      "legacy",
       "--protect-highlights",
       "true",
     ]);
@@ -394,6 +405,132 @@ describe("CGA2 A4 CLI: Bradford neutral region", () => {
   });
 });
 
+describe("CGA2 A6 CLI defaults", () => {
+  const grade = ["--engine", "grade"];
+  const legacy = ["--engine", "legacy"];
+  const options = [[], grade, legacy];
+
+  it("auto-color defaults to solver 2 and preserves the explicit legacy report", async () => {
+    const input = join(root, "a6-auto.mkv");
+    await writeCgaClip(
+      input,
+      cgaDegrade(reference.slice(0, 6), { kind: "exposure", stops: -0.6 }),
+    );
+    for (const [index, engine] of options.entries()) {
+      const reportPath = join(root, `a6-auto-${index}.report.json`);
+      const result = await run([
+        "auto-color",
+        "--input",
+        input,
+        "--write-composition",
+        join(root, `a6-auto-${index}.composition.json`),
+        "--report",
+        reportPath,
+        ...engine,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      const report = AutoColorReportSchema.parse(
+        JSON.parse(await readFile(reportPath, "utf8")),
+      );
+      expect(report.effects.map((effect) => effect.effect)).toEqual(
+        engine === legacy ? ["color.levels"] : ["grade.cdl"],
+      );
+      if (engine === legacy) {
+        expect(report.schemaVersion).toBe("still-shift-auto-color-report-1");
+        expect(report).not.toHaveProperty("solver");
+      } else {
+        expect(report).toMatchObject({
+          schemaVersion: "still-shift-auto-color-report-2",
+          engine: "grade",
+          solver: "still-shift-color-solver-2",
+          scopes: { schema: "still-shift-color-scopes-1" },
+        });
+      }
+    }
+  });
+
+  it("fits Look 2 by default and applies both look versions with the selected engine", async () => {
+    const before = join(root, "a6-look-before.mkv");
+    const after = join(root, "a6-look-after.mkv");
+    const short = reference.slice(0, 6);
+    await writeCgaClip(
+      before,
+      cgaDegrade(short, { kind: "contrast", black: 0.1, white: 0.85 }),
+    );
+    await writeCgaClip(after, short);
+    const fits: string[] = [];
+    const lookPaths: string[] = [];
+    for (const [index, engine] of options.entries()) {
+      const lookPath = join(root, `a6-${index}.look.json`);
+      const result = await run([
+        "look",
+        "fit",
+        "--before",
+        before,
+        "--after",
+        after,
+        "--output",
+        lookPath,
+        ...engine,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      lookPaths.push(lookPath);
+      fits.push(await readFile(lookPath, "utf8"));
+    }
+    expect(fits[0]).toBe(fits[1]);
+    expect(JSON.parse(fits[0]!)).toMatchObject({
+      schemaVersion: "still-shift-look-2",
+      fit: { selection: { requested: "auto" } },
+    });
+    const look1 = await fitColorLook([before], after);
+    expect(look1.schemaVersion).toBe("still-shift-look-1");
+    expect(fits[2]).toBe(JSON.stringify(look1, null, 2) + "\n");
+
+    const applications: [string, readonly string[]][] = [
+      [lookPaths[0]!, []],
+      [lookPaths[0]!, grade],
+      [lookPaths[2]!, []],
+      [lookPaths[2]!, legacy],
+    ];
+    for (const [index, [lookPath, engine]] of applications.entries()) {
+      const reportPath = join(root, `a6-apply-${index}.report.json`);
+      const result = await run([
+        "look",
+        "apply",
+        "--look",
+        lookPath,
+        "--input",
+        before,
+        "--write-composition",
+        join(root, `a6-apply-${index}.composition.json`),
+        "--report",
+        reportPath,
+        ...engine,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      const report = AutoColorReportSchema.parse(
+        JSON.parse(await readFile(reportPath, "utf8")),
+      );
+      expect(report).not.toHaveProperty("solver");
+      expect(report.schemaVersion).toBe(
+        engine === legacy
+          ? "still-shift-auto-color-report-1"
+          : "still-shift-auto-color-report-2",
+      );
+      expect(report.effects.length).toBeGreaterThan(0);
+      if (lookPath === lookPaths[2]) {
+        expect(report.effects.map((effect) => effect.effect)).toEqual([
+          engine === legacy ? "color.matrix" : "grade.rgb-mixer",
+        ]);
+      } else {
+        expect(
+          report.effects.every((effect) => effect.effect.startsWith("grade.")),
+        ).toBe(true);
+      }
+    }
+  }, 120_000);
+});
+
 describe("CGA2 A3 CLI: look 2", () => {
   it("look fit --engine grade writes look 2, look apply uses it, look export writes .cube or refuses CDL", async () => {
     const before = join(root, "a3-before.mkv"),
@@ -414,6 +551,8 @@ describe("CGA2 A3 CLI: look 2", () => {
       after,
       "--output",
       join(root, "a3-legacy.look.json"),
+      "--engine",
+      "legacy",
       "--model",
       "cdl",
     ]);
@@ -477,6 +616,8 @@ describe("CGA2 A3 CLI: look 2", () => {
       before,
       "--write-composition",
       join(root, "a3-legacy.composition.json"),
+      "--engine",
+      "legacy",
     ]);
     expect(legacy.code).not.toBe(0);
     expect(failure(legacy.stderr).diagnostics[0]!.code).toBe(
@@ -533,6 +674,8 @@ describe("CGA2 A3 CLI: look 2", () => {
           after,
           "--output",
           look1,
+          "--engine",
+          "legacy",
         ])
       ).code,
     ).toBe(0);
@@ -675,7 +818,10 @@ describe("CGA2 A5 per-shot correction", () => {
     const input = join(root, "per-shot-options.mkv");
     await writeCgaClip(input, reference.slice(0, 3));
     for (const [args, code] of [
-      [["--per-shot", "true"], "comp-auto-color-per-shot"],
+      [
+        ["--per-shot", "true", "--engine", "legacy"],
+        "comp-auto-color-per-shot",
+      ],
       [
         ["--per-shot", "true", "--engine", "grade", "--adaptive", "false"],
         "comp-auto-color-per-shot",

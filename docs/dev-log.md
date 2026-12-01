@@ -43,10 +43,10 @@ still hold before relying on them.
 
 ## Current state
 
-- **CGA2 (2026-11-24):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
+- **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
   A0–A1 merged to `main` as [PR #80](https://github.com/xxibcill/still-shift/pull/80) (1d52bc5e) and A2 as
   [PR #82](https://github.com/xxibcill/still-shift/pull/82) (b99b5d22): `comp auto-color` and `comp look apply` take
-  `--engine grade` (solver 2: one float `grade.*` run); the default stays `legacy` (CGA unchanged) until A6.
+  `--engine grade` (solver 2, one float `grade.*` run).
   A0: 42/44 rows within the bound (block RMS ≤ 1, p99 ≤ 3 of 255), two look+auto rows outside with measured
   causes; Canvas and WebGL2 equal the prediction. A2: report 2 (`engine`, `solver` when one ran, CG3 `scopes`
   before and predicted after); legacy reports stay report 1 byte for byte; `--diff <folder>` per clip.
@@ -55,7 +55,7 @@ still hold before relying on them.
   ordered `grade.*` list), choosing among matrix, CDL and matrix+curves in encoded and linear light by held-out
   residual plus 0.002 per parameter; on the owner's pair matrix+curves (encoded) is selected at **1.84 of 255
   held out** (look 1: 2.30), meeting ≤ 2. LUT looks are opt-in (`--model lut`; 1.56 but 94% of nodes filled
-  from model 3). `comp look export --cube|--cdl`. Without `--engine grade` look fit still writes look 1.
+  from model 3). `comp look export --cube|--cdl`.
   Re-checked on `main` f25220fa (2026-11-24, Node 22.23.1): `check:fast` 486 files / 5,085 tests, color
   tests 156/156, `test:browser:color-grading-cga2` 0 codes off on six fixtures, A0 gate 42/44 as recorded,
   and `auto-color --engine grade --diff`, `look fit --engine grade` (matrix+curves, 1.84 held out),
@@ -70,8 +70,8 @@ still hold before relying on them.
   clips relative to the look alone, and reference error on one. Visual review remains
   in A6. Open owner decisions: look bound (block means or pixels), LUT looks (A3 followed the
   opt-in recommendation), CGA visual review (A6 sheets).
-  **A5 in review (2026-12-01)** as [PR #88](https://github.com/xxibcill/still-shift/pull/88)
-  on `codex/cga2-a5` from `f30e352f`.
+  **A5 merged (2026-12-01)** as [PR #88](https://github.com/xxibcill/still-shift/pull/88)
+  (`87fb49be`).
   `comp auto-color --engine grade --per-shot true` writes held per-shot grades
   with safeguards for cut mismatch and neutral drift. Both render backends
   matched the two-shot prediction exactly. Single-shot A5 matched
@@ -79,8 +79,13 @@ still hold before relying on them.
   look alignment, report skipped corrections at zero strength, and share
   the solver's effect order. Fast checks, the full runtime tier, and CGA2
   browser parity passed on `15a9d40c`. The second review's fixes reject
-  `--neutral-region` with `--per-shot` and cap per-shot samples. A6 remains the default switch and owner
-  visual review.
+  `--neutral-region` with `--per-shot` and cap per-shot samples.
+  **A6 in review** as [PR #89](https://github.com/xxibcill/still-shift/pull/89)
+  on `codex/cga2-a6`. Solver 2 and Look 2 are the defaults. Explicit legacy
+  retains the original CGA output. The local
+  12-clip review index is `dist/cga2-a6-owner/index.html` in the A6 worktree.
+  Owner visual acceptance and the highlight-knee decision are pending.
+  Both review findings are fixed (`0e910dab`, `68edc725`).
 
 - **Editorial titles Phase 2 (2026-11-20):** on `codex/editorial-titles-phase2` from `main` 894c9d32, merged as [PR #76](https://github.com/xxibcill/still-shift/pull/76) (`main` 51ffe62a).
   - **ET6b:** the opt-in `editorial-title` lint profile (`--profile editorial-title` or a saved `readingPolicy.profile`). D-read reading motion (≤ 1 letter-height/s, ≤ 2 of travel, one direction). Treated-edge contrast credits outlines, halos, shadows and hollow outlines; text layers stacked above are left out. Size split: small text keeps 4.5:1, display text (≥ 24 px at 360 px) is measured at the median edge. All 16 ET7a candidates pass with no waivers; proof T1–T3 holds now count as reading time; default lint byte-identical to `main`.
@@ -182,6 +187,43 @@ still hold before relying on them.
   [Delivery165](./mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Address the PR #89 review
+
+- **Agent / branch:** Claude Code on `codex/cga2-a6` (from `aa2352e7`).
+- **Scope:** two review findings, one
+  [inline](https://github.com/xxibcill/still-shift/pull/89#pullrequestreview-6129473990)
+  and one [PR comment](https://github.com/xxibcill/still-shift/pull/89#issuecomment-7308337283),
+  one commit each.
+- **Done:** `0e910dab` scopes the `color.matrix` look sentence in the effect
+  plugin docs to `--engine legacy`; the default grade engine applies Look 1
+  as one `grade.rgb-mixer`. `68edc725` moves the single-shot browser
+  comparison to the CGA flat clip. The tungsten clip has no pixels the
+  automatic near-neutral mask trusts, so its automatic run skipped white
+  balance and the comparison never covered Bradford. The baseline now must
+  hold `grade.white-balance` and the zone exposure.
+- **Results:** the new assertion failed on the tungsten baseline. With the
+  flat clip, `pnpm test:browser:color-grading-cga2` matched every pixel on
+  Canvas and WebGL2 in all fixtures, including the single-shot pair.
+  `schema:check`, Prettier and ESLint on the changed files passed.
+  `check:fast` and the other browser groups were not rerun.
+
+### 2026-12-01 — Default automatic grading to solver 2
+
+- **Agent / branch:** Codex on `codex/cga2-a6` from `87fb49be`.
+- **Done:** `ab1473b5` makes solver 2 and Look 2 the defaults.
+  `b0096fa7` repairs the A5 single-shot browser fixture.
+- **Results:** pinned fast check passed 5,102 unit tests. All
+  73 focused integration tests and six browser groups passed.
+  The CGA2 browser rerun matched every pixel in all 11 fixtures.
+  The replay matched six legacy reports, six legacy compositions and a legacy
+  MP4 byte for byte. The first focused run exposed three tests that still
+  relied on the implicit legacy default. They now select it explicitly.
+- **Open:** [PR #89](https://github.com/xxibcill/still-shift/pull/89) targets
+  `main`. The owner can review 12 hash-verified clips in the local
+  `dist/cga2-a6-owner/index.html`. Visual acceptance is pending.
+  [A6 plan](./color-grading-cga2-plan.md#a6-switch-docs-and-owner-review-1-day),
+  [CGA2 results](./color-grading-cga2-results.json).
 
 ### 2026-12-01 — Address the second PR #88 review
 

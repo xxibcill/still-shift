@@ -14,6 +14,7 @@ import {
 import { basename, dirname, extname, join, resolve } from "node:path";
 import {
   COLOR_ENGINES,
+  DEFAULT_COLOR_ENGINE,
   autoColorClip,
   autoColorDiffPaths,
   cdlFileKind,
@@ -401,7 +402,7 @@ export async function runColorCommand(
       "engine",
       "model",
     ]);
-    const lookEngine = engine(values).engine ?? "legacy";
+    const lookEngine = engine(values).engine ?? DEFAULT_COLOR_ENGINE;
     const model = values.get("model");
     if (
       model !== undefined &&
@@ -416,7 +417,7 @@ export async function runColorCommand(
     if (model !== undefined && lookEngine !== "grade")
       programError(
         "comp-program-option",
-        "--model chooses a look-2 model; it needs --engine grade",
+        "--model chooses a look-2 model and requires the grade engine",
         "model",
       );
     const interpretation = values.get("after-interpretation");

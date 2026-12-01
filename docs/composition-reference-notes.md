@@ -419,6 +419,16 @@ run. `png_pipe` is the default transport; explicit profiles require `png_pipe` o
 cache, timing, memory, profile and source identities. Cancellation or verification
 failure publishes no completed output. See [CE15 delivery evidence](./composition-ce15-completion-results.json).
 
+### Automatic color for SDR footage
+
+`comp auto-color` uses solver 2 to add editable `grade.*` effects to the video
+layer. `comp look fit` writes `still-shift-look-2`, and `comp look apply`
+also reads Look 1 as a `grade.rgb-mixer`. The grade engine writes
+`still-shift-auto-color-report-2` with before and predicted-after scopes.
+Pass `--engine legacy` for solver 1, Look 1 fitting, and the original
+`color.*` effects and report format. Use `--write-composition` to save
+the resulting composition. See [automatic color in the CLI guide](../tools/still-shift-cli/README.md#automatic-color-for-flat-clips).
+
 ### Mesh warp and puppet pins (CE14)
 
 `distort.mesh-warp` deforms rectangular input with a 2–8 row/column Bezier grid;

@@ -117,7 +117,7 @@ export type AutoColorRequest = ColorFrameOptions & {
   toggles?: ColorSolveSettings | undefined;
   /**
    * CGA2: `legacy` writes CGA's 8-bit `color.*` effects (solver 1), `grade`
-   * the float `grade.*` run (solver 2). Default: `legacy` until A6.
+   * the default float `grade.*` run (solver 2).
    */
   engine?: ColorEngine | undefined;
   /** Opt-in highlight roll-off for adaptive corrections with the grade engine. */
@@ -711,7 +711,7 @@ export async function autoColorClip(
     if (enabled && (engine !== "grade" || !adaptive))
       passageError(
         code,
-        `--${path} requires --engine grade and adaptive correction`,
+        `--${path} requires the grade engine and adaptive correction`,
         { path },
       );
   if (

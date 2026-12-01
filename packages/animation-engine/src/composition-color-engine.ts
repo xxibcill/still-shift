@@ -63,8 +63,8 @@ import type { ColorCorrectionEffect } from "./composition-color-solve.ts";
 
 export const COLOR_ENGINES = ["grade", "legacy"] as const;
 export type ColorEngine = (typeof COLOR_ENGINES)[number];
-/** The default for new runs until CGA2's A6 switch (owner decision 1). */
-export const DEFAULT_COLOR_ENGINE: ColorEngine = "legacy";
+/** Solver 2 is the default for new automatic grades. */
+export const DEFAULT_COLOR_ENGINE: ColorEngine = "grade";
 export const WHITE_BALANCE_MODELS = ["gains", "adaptation"] as const;
 export type WhiteBalanceModel = (typeof WHITE_BALANCE_MODELS)[number];
 

@@ -1,13 +1,14 @@
 # CGA2: automatic color on the grade engine
 
-Date: 2026-11-23, against `main` a47fa6d0 (CG0–CG6 merged). Status
-(2026-11-29): **A0–A3 merged on `main`**: A0–A1 as PR #80 (1d52bc5e), A2 as
-PR #82 (b99b5d22), A3 as PR #83 (f25220fa). `--engine grade` is opt-in; the
-default stays `legacy` until A6. A4 is implemented on `codex/cga2-a4`
-(2026-11-29). A5–A6 have yet to start. Approved (owner: "start
-implement", 2026-11-23); the owner decided the default engine, the equivalence
-gate and skin protection; three decisions remain. The plan itself (commit
-`7b4aefd5`) changed no package source and rendered nothing; the as-built notes
+Date: 2026-11-23, against `main` a47fa6d0 (CG0–CG6 merged). As of
+2026-12-01, **A0–A5 are merged on `main`**. A0–A1 merged in PR #80
+(1d52bc5e), A2 in PR #82 (b99b5d22), A3 in PR #83 (f25220fa), A4 in
+PR #87 (f30e352f), and A5 in PR #88 (87fb49be). The A6 default switch
+is implemented and software-verified on `codex/cga2-a6`. The owner review
+sheets are ready. Visual acceptance is pending.
+
+The owner approved implementation on 2026-11-23 and decided the default
+engine, the equivalence gate, and skin protection. The as-built notes
 under each slice record what each slice built, measured and rendered.
 
 Parent plan: [color grading engine](./color-grading-engine-plan.md). CGA results:
@@ -199,8 +200,8 @@ _As built (2026-11-23):_
   grade reports said report 1 with `engine` and `solver`; they were never
   released). A legacy run writes report 2 only with `--scopes true`, so
   solver 1 can be measured the same way for the A6 sheets. `--scopes false`
-  with `--engine grade` is an error (`comp-auto-color-scopes`). At A6 the
-  default engine, and so the default report, becomes report 2.
+  with the grade engine is an error (`comp-auto-color-scopes`). Since A6,
+  the grade engine and report 2 are the defaults.
 - **Scopes block.** `scopes.before` and `scopes.predicted` are CG3's
   `ColorScopesMeasurement` (`measureColorScopeFrames`, the code `comp
 scopes` runs): channel black/white points, the 10° hue histogram, the skin
@@ -428,6 +429,34 @@ shot may reduce adaptive strength throughout the clip. See the
 Existing `color.*` and CGA baselines are unchanged under `--engine legacy`.
 Owner review is recorded separately.
 
+_As built (2026-12-01):_ `comp auto-color`, `comp look fit` and
+`comp look apply` share the grade default. A default `auto-color` run
+writes `still-shift-auto-color-report-2` with solver 2 and CG3 scopes.
+Look fitting writes `still-shift-look-2`. The grade engine applies either
+look version and writes report 2 with scopes. A look-only application omits
+the solver field. The library defaults in `solveColorCorrection` and
+`autoColorClip` match the CLI. Use `fitColorLook2` to fit Look 2 in the
+library. The version-specific `fitColorLook` function still fits Look 1.
+
+With `--engine legacy`, the CLI fits Look 1 and applies its matrix as
+`color.matrix`. Automatic correction uses solver 1 and the original
+`color.*` effects. Legacy writes report 1 by default and report 2 with
+`--scopes true`. The A6 replay used identical input bytes and output paths
+on the A5 merge and A6. All six legacy reports, all six legacy compositions
+and the legacy audio-bearing MP4 matched byte for byte. The six explicit
+grade reports and compositions also matched. The pinned fast check, four
+color integration suites and six browser groups passed. Detailed results
+and the failed attempts are in the [A6 record](./color-grading-cga2-results.json).
+
+_Owner review pending._ Open `dist/cga2-a6-owner/index.html` in the A6 worktree.
+All 12 Flow clips and the graded edit matched the SHA-256 pins in the prior
+Look 1 document. Each sheet pairs three source frames with the default
+corrections from both solvers, Look 2 at 60%, and solver 2 with the combined
+A4 options. The graded columns show the exact Canvas predictions before
+encoding. The fitted Look 2 selected encoded matrix+curves at
+1.8362 of 255 held-out RMS. The A4 roll-off was active on clips
+08, 09, and 10. The index links to those clips for review of the fixed 0.9 knee.
+
 ## Estimate and order
 
 A0 → A1 → A2 (stopping point) → A3 → A4 → A6, with A5 by need. That is about
@@ -442,7 +471,7 @@ run before CG10 starts, and CG10 then extends it rather than rebuilding it.
 Answered 2026-11-23:
 
 1. **Default engine: decided, solver 2 becomes the default** (owner: "yes").
-   A6 switches the default; `--engine legacy` keeps solver 1 and look 1.
+   A6 switched the default. `--engine legacy` selects solver 1 and Look 1.
 2. **Equivalence gate: decided, required** (owner: "yes"). Solver 2 must match
    the CGA renders within the A0 metric (or list each difference with its cause)
    before any A3–A5 change that moves the look lands.
@@ -469,8 +498,8 @@ Still open:
    (`--model lut` only); on the owner's pair the LUT wins held out (1.56
    against 1.84) but 94% of its nodes are filled from model 3, so the
    decision stays the owner's.
-6. **CGA visual review.** Still pending. It can be done on the A6 sheets so
-   both solvers are judged together.
+6. **CGA visual review.** Pending owner feedback on the local A6 sheets,
+   including the A4 highlight knee.
 
 ## Out of scope
 

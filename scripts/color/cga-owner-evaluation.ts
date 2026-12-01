@@ -223,6 +223,7 @@ const render = async (path: string, mode: Mode) => {
   await autoColorClip({
     input: path,
     output: out,
+    engine: "legacy",
     ...(mode.lookStrength === undefined
       ? {}
       : { look, lookStrength: mode.lookStrength, adaptive: false }),

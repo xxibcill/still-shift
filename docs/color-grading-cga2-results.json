@@ -932,5 +932,98 @@
       "Owner visual review (A6)",
       "Full render-matrix and release tiers"
     ]
+  },
+  "a6": {
+    "date": "2026-12-01",
+    "branch": "codex/cga2-a6",
+    "base": "87fb49be (A5 merge, PR #88)",
+    "defaultSwitch": "ab1473b5122db255e5425177dcd9548b68150066",
+    "verifiedSource": "b0096fa723520b9739064a21826e5654acaf86fd",
+    "status": "Default switch and local review sheets complete. Owner visual acceptance is pending.",
+    "defaults": {
+      "autoColor": {
+        "engine": "grade",
+        "solver": "still-shift-color-solver-2",
+        "report": "still-shift-auto-color-report-2",
+        "scopes": "still-shift-color-scopes-1"
+      },
+      "lookFit": "still-shift-look-2",
+      "lookApply": "Accepts Look 1 as grade.rgb-mixer or Look 2 as its grade stack. Report 2 includes scopes and omits the solver for look-only application.",
+      "library": "solveColorCorrection and autoColorClip share the grade default. fitColorLook and fitColorLook2 remain version-specific."
+    },
+    "legacy": {
+      "selection": "--engine legacy",
+      "solver": "still-shift-color-solver-1",
+      "lookFit": "still-shift-look-1",
+      "report": "still-shift-auto-color-report-1, or report 2 when --scopes true",
+      "baselineMethod": "Replay scripts/color/cga2-reports.ts on the A5 merge and A6 with identical lossless fixture files and output paths. Compare the persisted bytes for balanced, exposure, contrast, white balance, desaturation, and flat combined.",
+      "byteIdentical": {
+        "legacyReports": 6,
+        "legacyCompositions": 6,
+        "legacyMp4WithAudio": 1,
+        "explicitGradeReports": 6,
+        "explicitGradeCompositions": 6
+      },
+      "checksumManifestSha256": "807bf7e90b023cd839b923d9cfef915b4e1db63d7b56bad6629c3e9bcfa9cc4f",
+      "legacyExposureMp4Sha256": "07c2150874850e44ec84d085e139da95edcd9f03640961c1b70dca8f7ecf2a23"
+    },
+    "verification": {
+      "toolchain": "Node 22.23.1, pnpm 10.29.3, Python 3.12.11, uv 0.7.12, Playwright 1.62.1/Chromium 1234 (151.0.7922.34), FFmpeg and FFprobe 8.0.1.",
+      "checkFast": {
+        "passed": true,
+        "testFiles": 488,
+        "tests": 5102
+      },
+      "integration": {
+        "passed": true,
+        "testFiles": 4,
+        "tests": 73,
+        "suites": [
+          "composition-color",
+          "composition-color-cli",
+          "composition-scopes",
+          "composition-grade-interchange"
+        ]
+      },
+      "browser": {
+        "color-grading-cg2": "Passed 88 parity rows. Canvas maximum delta 0, WebGL2 maximum delta 1. Both backends exported 48 native video frames.",
+        "composition-grade-effects": "Passed 10 opaque cases, 32,895 translucent pairs, and 81 layer-kind cases.",
+        "composition-effects": "Passed the effect catalogue and frozen baselines.",
+        "composition-inspector": "Passed, including scoped precomp inspection.",
+        "color-grading-cga2": "Passed 11 fixtures with zero RGB codes off on Canvas and WebGL2. The four standard fixtures used the default grade engine.",
+        "composition-baselines": "Passed the existing composition baseline check for 176 items and 36,061 frames."
+      },
+      "logs": "Ignored dist/cga2-a6-verification/ in the A6 worktree."
+    },
+    "failedAttempts": [
+      "The first attempt to create the local output tree hit the worktree sandbox. Retried with permission for the attached worktree.",
+      "Before the switch, the three focused default-selection cases failed as expected.",
+      "The first post-switch integration run passed 70 of 73 tests. The older folder test fitted Look 2 before requesting legacy application, and two legacy refusal tests omitted the engine. The tests now request legacy explicitly and the rerun passed all 73.",
+      "The first CGA2 browser run passed six fixture parities and stopped at an A5 fixture that applied an explicit neutral region in per-shot mode, which PR #88 now rejects. The repaired fixture retains the explicit-region and single-shot coverage with a valid automatic-Bradford comparison. The fast check was rerun after the fixture change.",
+      "The first review-index link check expected the wrong sheet height. The corrected Chromium check opened all 12 midpoint and full-size PNGs at the actual 1680 × 1902 sheet size."
+    ],
+    "ownerReview": {
+      "status": "pending-owner-review",
+      "verifiedSources": {
+        "rawClips": 12,
+        "gradedEdits": 1,
+        "method": "Compared SHA-256 pins with the existing local Look 1 file before use, then checked the saved Look 2 and all per-clip report input pins."
+      },
+      "localIndex": "dist/cga2-a6-owner/index.html",
+      "sheets": 12,
+      "framesPerSheet": 3,
+      "indexCheck": "Chromium loaded all 12 midpoint thumbnails and full-size links. The index fit the 390px viewport.",
+      "comparison": "aligned exact Canvas predictions before H.264 encoding",
+      "look2": {
+        "model": "matrix-curves",
+        "space": "encoded-srgb",
+        "strength": 0.6,
+        "heldOutRmsMeanOf255": 1.8362
+      },
+      "a4HighlightRollOff": {
+        "knee": 0.9,
+        "reviewClipNumbers": [8, 9, 10]
+      }
+    }
   }
 }
