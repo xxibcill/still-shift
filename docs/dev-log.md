@@ -45,9 +45,10 @@ still hold before relying on them.
 
 - **Repository cleanup (2026-12-01):** PR #90 merged as `5023ae0d`. It
   removed 443 historical `docs/*.json` records (about 370 MB); the
-  [evidence index](./evidence-index.md) lists them. Phase 0 is on
-  `codex/primary-checkout-rescue`: it brings the primary checkout's unique
-  work onto `main` (G0 files, two research notes and 53 dev log entries). The
+  [evidence index](./evidence-index.md) lists them. Phase 0,
+  [PR #91](https://github.com/xxibcill/still-shift/pull/91), brings the
+  primary checkout's unique work onto `main` (G0 files, two research notes and
+  53 dev log entries). The
   primary checkout itself is still on the stale
   `codex/roadmap-reconciliation` branch with its edits intact. Pending owner
   decisions:
