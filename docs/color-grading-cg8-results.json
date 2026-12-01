@@ -159,6 +159,16 @@
       "result": "pass"
     }
   },
+  "misses": [
+    {
+      "check": "High-bit levels (decisions § 6): a CG0 10-bit ramp exported through the direct path keeps more than 256 distinct levels per channel (target: every source level).",
+      "result": "missed as written",
+      "measured": "png16 97 distinct green levels (png8 69); prores422hq 82 luma levels (8-bit path 69).",
+      "cause": "The CG0 S-Log3 10-bit ramp holds only 124 distinct luma codes (95 to 1023, uniform chroma), so more than 256 output levels cannot occur on it. The direct path keeps 97 of the 124; the 8-bit path keeps 69.",
+      "action": "Recorded, not revised. Revising the criterion (for example: more levels than the 8-bit path, counted against the source's own levels) or adding a finer ramp is left to the owner.",
+      "recorded": "2026-12-02, review of PR #92"
+    }
+  ],
   "failedRunsAndReruns": [
     {
       "run": "pnpm check:fast (first)",

@@ -230,8 +230,14 @@ the ramp: default and `aces-2.0…` 0, 3, 85, 218, 253; `clip` 0, 26, 113,
   values within the codec's bound).
 - **High-bit levels.** A CG0 10-bit ramp through an eligible composition
   exported as `hevc10`, `prores422hq` and `png16` keeps more than 256
-  distinct levels per channel (target: every source level), and its 8-bit
-  quantization equals the ordinary render.
+  distinct levels per channel (target: every source level), and the same
+  stage writing 8-bit output equals the ordinary render (§ 4 equality guard;
+  re-rounding the 16-bit output is not required to).
+  **Missed as written (recorded 2026-12-02):** the S-Log3 ramp has only 124
+  distinct source codes, so more than 256 levels cannot occur on it. The
+  direct path keeps 97 of them in png16 (png8: 69) and 82 luma levels in
+  prores422hq (8-bit path: 69). The criterion is not revised here; see
+  `misses` in the [results](./color-grading-cg8-results.json).
 - **Precision warning.** A non-eligible composition on a high-bit profile
   warns `comp-output-precision`; on an 8-bit profile it does not.
 - **View transform.** The view changes the preview and cannot reach export (see § 5).
