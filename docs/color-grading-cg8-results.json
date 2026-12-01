@@ -232,7 +232,7 @@
         "color-grading-cg7": "pass",
         "color-grading-cg7-memory": "pass"
       },
-      "note": "Run after wiring the direct path; check:runtime (all groups) not run yet."
+      "note": "Run after wiring the direct path (e232d962), before a8a98079; check:runtime ran later (see checkRuntime)."
     },
     "checkFastAfterView": {
       "node": "22.23.1",
@@ -256,7 +256,7 @@
   },
   "notRun": [
     "Decoded-pixel tag checks on prores4444 (alpha) and png16 tags beyond the ramp; png8/h264/vp9alpha are unchanged 8-bit paths.",
-    "Runtime and browser groups (check:runtime), including the CG7 browser groups, after the source-stage change.",
+    "The browser groups in verification.browserGroups (color-grading-cg8, composition-output, composition-colour-accuracy, color-grading-cg7, color-grading-cg7-memory) after a8a98079, which changed float-grade.ts and graph.ts on the export path. check:runtime itself ran at a8a98079 (verification.checkRuntime); it includes only the browser smoke group.",
     "Performance of ACES 2.0 in the source stage on the 4K fixture."
   ],
   "next": [
