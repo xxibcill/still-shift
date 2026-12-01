@@ -32,6 +32,11 @@ Preserve frozen CE0 hashes and their independent test-only legacy oracles. Verif
 native output against the existing fixture's assigned tolerance, every evaluated
 state and reverse seeks. Preview and export must use the same composition data;
 record independent preview encodes, repeated exports and backend measurements.
+A preview-only inspection aid that the composition cannot
+store and export cannot request, such as `comp preview --view` (CG8), may
+change preview pixels, provided `comp render` rejects it and a test proves it
+never reaches an export
+([CG8 decisions § 5](./color-grading-cg8-decisions.md#5-preview-view-transform)).
 Run the existing local pnpm verification commands. GitHub Actions stay disabled.
 
 Use `composition-1` JSON or its TypeScript builder for custom visual work and mixed
