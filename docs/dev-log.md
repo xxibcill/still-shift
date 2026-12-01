@@ -70,6 +70,14 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
+- **CG8 in progress (2026-12-01):** on `codex/color-grading-cg8` from
+  `main` `dfbb69d1`, not pushed. ACES 2.0 output transform, RGC 1.3, the
+  composition fields and direct-path eligibility are committed and unit
+  tested; the encoder wiring, decoded-pixel tag checks, `--view` and the
+  runtime tier remain. Every high-bit export now warns
+  `comp-output-precision`. [Decisions](./color-grading-cg8-decisions.md),
+  [results](./color-grading-cg8-results.json).
+
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
   A0–A1 merged to `main` as [PR #80](https://github.com/xxibcill/still-shift/pull/80) (1d52bc5e) and A2 as
   [PR #82](https://github.com/xxibcill/still-shift/pull/82) (b99b5d22): `comp auto-color` and `comp look apply` take
@@ -214,6 +222,39 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-01 — Start CG8: ACES 2.0 output transform and direct-path groundwork
+
+- **Agent / branch:** Claude Code on `codex/color-grading-cg8` (from `main`
+  `dfbb69d1`), worktree `.claude/worktrees/color-grading-cg8`.
+- **Scope:** CG8 (output transforms and high-bit delivery). Owner decisions:
+  "Direct path" (real high-bit pixels only for single-clip grading
+  compositions; others warn; float compositor deferred) and ACES 2.0 tone
+  mapping. Recorded in the [CG8 decisions](./color-grading-cg8-decisions.md).
+- **Done:** `98c89ec1` ACES 2.0 SDR 100-nit Rec.709 and RGC 1.3 ported in
+  float64 from OpenColorIO v2.4.2 (BSD-3-Clause), with OpenColorIO vectors
+  (`pnpm color:cg8-vectors`); `bdaf5f6b` `colorManagement.outputTransform`
+  and `gamutCompression`, applied at the source stage of scene-referred video
+  only; `4c21aa6b` direct-path eligibility from every frame's render graph,
+  16-bit stage output, and the `comp-output-precision` warning on every
+  high-bit export; `6ddf32d3` appearance closure regenerated.
+- **Results:** port vs OpenColorIO on 346 samples: encoded sRGB within
+  1.37e-5 (0.014 of a 10-bit code), XYZ within 1.9e-5, RGC within 7.9e-7
+  relative. S-Log3 through ACEScct: 18% grey renders 68 (clip 96), 90% white
+  193 (clip 255). Absent fields leave CG7 stages and cache keys unchanged.
+  The pinned Chromium has float16 2D canvases (probe only).
+- **Finding:** 10-bit export only adds levels where the source has them (log,
+  PQ, HLG, 10-bit). 8-bit Flow clips gain nothing visible from it.
+- **Rejected / do not repeat:** asserting that 16-bit output re-rounded to 8
+  bits equals the 8-bit render: double rounding moves values near a code
+  boundary by one. The guard compares the 8-bit stage output instead.
+- **Failed runs:** the first `check:fast` ran under Node 24.16.0 and failed
+  on the stale appearance closure; rerun under 22.23.1 after regenerating:
+  pass, 491 files / 5,133 tests.
+- **Open / next:** wire the direct path into the export worker (rgba64le to
+  the encoder), decoded-pixel tag checks per profile, the preview `--view`
+  transform, `check:runtime`, then the PR. Not run yet: runtime and browser
+  groups. [Results](./color-grading-cg8-results.json).
 
 ### 2026-12-01 — Review and fix PR #91
 

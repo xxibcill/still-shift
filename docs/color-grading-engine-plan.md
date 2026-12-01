@@ -256,7 +256,7 @@ These are recommendations to confirm at CG1, each with a fallback.
 | CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78) |
 | CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79) |
 | CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81) |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Proposed        |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | In progress     |
 | CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed        |
 | CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed        |
 | CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed        |
