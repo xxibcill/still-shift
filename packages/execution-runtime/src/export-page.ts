@@ -301,23 +301,30 @@ const exportComposition = async (
   >["rootStatistics"];
   const result = await renderFrames(
     scene.timeline.frameCount,
-    source2 ||
-      resources.media ||
-      resources.native3D ||
-      output?.work?.surfaceCache
+    // CG8 direct path: the capture computes the frame from its decoded
+    // source, so the frame is only prepared (its source made resident), not
+    // composited at 8 bits and discarded.
+    output?.directOutput
       ? async (frame) => {
           await preview.prepareFrame(frame);
-          return source3
-            ? (await renderCompositionFrameAsync(preview, frame))
-                .nativeObservationsV3
-            : source2
-              ? (await renderCompositionFrameAsync(preview, frame))
-                  .nativeObservationsV2
-              : preview.renderFrame(frame).nativeObservations;
         }
-      : (frame) => {
-          return preview.renderFrame(frame).nativeObservations;
-        },
+      : source2 ||
+          resources.media ||
+          resources.native3D ||
+          output?.work?.surfaceCache
+        ? async (frame) => {
+            await preview.prepareFrame(frame);
+            return source3
+              ? (await renderCompositionFrameAsync(preview, frame))
+                  .nativeObservationsV3
+              : source2
+                ? (await renderCompositionFrameAsync(preview, frame))
+                    .nativeObservationsV2
+                : preview.renderFrame(frame).nativeObservations;
+          }
+        : (frame) => {
+            return preview.renderFrame(frame).nativeObservations;
+          },
     () => {
       cacheStatistics = preview.surfaceCacheStatistics?.();
       sourceStatistics = preview.sourceCacheStatistics?.();
@@ -357,8 +364,8 @@ const exportComposition = async (
 };
 
 /**
- * CG8 direct high-bit capture: the frame's decoded source (resident after the
- * normal render prepared it) through the float64 source stage, rounded once
+ * CG8 direct high-bit capture: the frame's decoded source (resident once
+ * `prepareFrame` has run; the frame is not composited) through the float64 source stage, rounded once
  * to 16 bits, as little-endian RGBA64. Eligibility is re-decided here from
  * the same graph code, with the page's prepared LUTs.
  */

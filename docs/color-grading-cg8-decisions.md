@@ -182,9 +182,12 @@ rotated (frame 0)`). Output bytes are unchanged.
 eligible composition on a high-bit profile when `--transport` is omitted or
 `raw_rgba` (it forces raw transport, since PNG transport carries 8-bit
 frames). The page re-decides eligibility with its prepared LUTs and refuses a
-mismatch. It still renders each frame normally, which keeps media residency,
-statistics and memory accounting unchanged. It then captures from the
-resident decoded frame through the 16-bit stage and uploads `rgba64le`. The
+mismatch. Each frame is only prepared (`prepareFrame` makes its decoded
+source resident, under the same managed-memory accounting), not composited:
+the 8-bit composite would be discarded (review of PR #92, 2026-12-02), so
+the export statistics record no compositor submissions for direct frames.
+It then captures from the resident decoded frame through the 16-bit stage
+and uploads `rgba64le`. The
 worker expects 8 bytes per pixel and passes them to the encoder unchanged
 (its high-bit input was already `rgba64le`). The scene manifest's
 `outputProfile` and the export metrics both record `directOutput: true`.
