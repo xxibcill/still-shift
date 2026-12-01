@@ -1398,39 +1398,16 @@ still hold before relying on them.
 
 ### 2026-10-17 — Execute the safe download-cache batch
 
-- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; owner
-  explicitly approved the six cache groups. Unrelated working-tree edits kept.
-- **Done:** cleared 49 idle npx installations, 111 Homebrew cache entries, pip,
-  nvm installer and CocoaPods downloads. uv prune found no unused entries.
-- **Results:** cache allocation falls 7.42 GB; physical free space rises 6.99 GB
-  from 274.25 to 281.24 GB during execution. All 3,244 protected files and
-  130,808 installed-tree files verify; 98 Homebrew inventory rows are unchanged.
-- **Retained stop / narrowing:** new npx handles stopped cleanup after 40 entries;
-  kept the entire affected 1.14 GB installation and resumed only remaining idle
-  entries. Homebrew's installed versions/runtimes and automatic removal were
-  excluded. Sandbox process-query and missing venv pip probes remain recorded;
-  existing Homebrew pip was used without installation or upgrade.
-- **Next:** production caches, pnpm/Yarn, temporary dependencies, release/recovery
-  evidence and app data remain intact. No source build or release gate rerun.
-- **Records:** results,
-  report and detailed ledgers.
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`.
+- Owner-approved cleanup of machine-level download caches outside the project.
+  It touched no Still Shift source, dependencies, production caches or release
+  evidence. Details are in the owner's local backup.
 
 ### 2026-10-17 — Recheck System Data and identify further cache candidates
 
-- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; all
-  unrelated edits preserved. Read-only follow-up; no additional deletion.
-- **Results:** Storage settings finishes recalculating at 164.15 GB System Data
-  and 313.16 GB available; filesystem free space is about 283 GB. No Data-volume
-  snapshots exist. The previous cleanup's reduction is sustained.
-- **Candidates:** 50 npx tool caches occupy 6.29 GB (two GitNexus copies 2.31 GB);
-  Homebrew dry run identifies 669 MB. Pip/uv and optional Node/CocoaPods downloads
-  bring the upper candidate pool to 10.23 GB. The 8.50 GB pnpm store, 4.16 GB
-  attributed temporary dependencies and 6.58 GB app caches require further checks.
-- **Limits / next:** present allocations are not guaranteed physical recovery.
-  Retained the initial sandbox pip-query failure and successful read-only rerun;
-  Homebrew's skipped-formula warnings remain in evidence. No current cached-tool
-  commands or relevant npx/uv/pnpm handles were found; recheck before execution.
-- **Records:** report and evidence.
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`.
+- Read-only recheck of machine-level caches outside the project; nothing was
+  deleted. Details are in the owner's local backup.
 
 ### 2026-10-17 — Prune completed Still Shift development caches
 
@@ -1455,21 +1432,14 @@ still hold before relying on them.
 
 ### 2026-10-17 — Investigate machine System Data and plan safe pruning
 
-- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`; unrelated
-  working-tree edits preserved. This session changed no package source.
-- **Done:** read-only disk, snapshot, directory-allocation and open-file audit;
-  saved a staged plan, file-type evidence and an exact 102-file RGB manifest.
-  Follow-up refreshed both temp-root totals and expanded the report with grouped
-  contents, PNG counts, product caches and a measured raw-video size example.
-- **Results:** Storage settings reports 319.77 GB System Data; about 264 GB is
-  allocated under the two measured temp roots. Proposed compression and selected
-  download-cache cleanup could recover about 44–47 GB; no cleanup was executed.
-- **Limits / next:** initial sandbox disk queries failed, then read-only queries
-  succeeded outside it. Protected directories remain partly unmeasured; backup
-  verification failed and Docker's daemon was unavailable. Large PNG runs have
-  evidence references, so blanket temp/cache deletion was rejected. Revalidate
-  activity, identities, archival hashes and exact scope before approved removal.
-- **Records:** local report and evidence.
+- **Agent / branch:** Codex on existing `codex/roadmap-reconciliation`. This
+  session changed no package source.
+- Read-only audit of machine storage. Most of it sat in temporary roots holding
+  Still Shift test output, including an exact manifest of 102 raw RGB pixel-test
+  files. Large PNG runs there have evidence references, so blanket temp/cache
+  deletion was rejected; any removal must first recheck activity, identities,
+  archival hashes and exact scope. No cleanup was executed. Machine-level
+  details are in the owner's local backup.
 
 ### 2026-10-16 — Publish and verify 0.2.0
 
