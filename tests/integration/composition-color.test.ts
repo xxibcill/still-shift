@@ -93,7 +93,7 @@ const rms = (a: readonly Uint8Array[], b: readonly Uint8Array[]) => {
 };
 const solve = (frames: ColorFrame[]) => {
   const small = colorSolverFrames(frames);
-  return solveColorCorrection(small);
+  return solveColorCorrection(small, { engine: "legacy" });
 };
 
 describe("CGA measurement", () => {
@@ -262,7 +262,11 @@ describe("CGA adaptive solver", () => {
         rgba.set((i >> 2) % 2 ? [red, 200, 180, 255] : [70, 75, 80, 255], i);
       return [{ ordinal: 0, rgba }];
     };
-    const options = { whiteBalance: false, saturation: false };
+    const options = {
+      engine: "legacy",
+      whiteBalance: false,
+      saturation: false,
+    } as const;
     const fits = solveColorCorrection(
       { frames: frame(240), width: 32 },
       options,
@@ -337,10 +341,12 @@ describe("CGA adaptive solver", () => {
     expect(JSON.stringify(solve(read))).toBe(JSON.stringify(solve(read)));
     const small = colorSolverFrames(read);
     const none = solveColorCorrection(small, {
+      engine: "legacy",
       strength: 0,
     });
     expect(none.effects).toEqual([]);
     const off = solveColorCorrection(small, {
+      engine: "legacy",
       exposure: false,
       contrast: false,
     });
@@ -367,7 +373,7 @@ describe("CGA adaptive solver", () => {
       effect: string,
       name: string,
     ) => params(options, effect)[name]!;
-    const full = { whiteBalance: false } as const;
+    const full = { engine: "legacy", whiteBalance: false } as const;
     const half = { ...full, contrast: 0.5, saturation: 0.5 };
     expect(value(half, "color.levels", "inputBlack")).toBeCloseTo(
       value(full, "color.levels", "inputBlack") / 2,
@@ -380,11 +386,11 @@ describe("CGA adaptive solver", () => {
       value(full, "color.vibrance", "vibrance"),
     );
     // 0 is the same as false; 1 the same as true.
-    expect(solveColorCorrection(small, { saturation: 0 })).toEqual(
-      solveColorCorrection(small, { saturation: false }),
+    expect(solveColorCorrection(small, { ...full, saturation: 0 })).toEqual(
+      solveColorCorrection(small, { ...full, saturation: false }),
     );
-    expect(solveColorCorrection(small, { contrast: 1 })).toEqual(
-      solveColorCorrection(small, {}),
+    expect(solveColorCorrection(small, { ...full, contrast: 1 })).toEqual(
+      solveColorCorrection(small, full),
     );
   });
 });
@@ -475,6 +481,7 @@ describe("CGA look from an example", () => {
       const report = await autoColorClip({
         input: before[0]!,
         look: fitted,
+        engine: "legacy",
         ...(lookStrength === undefined ? {} : { lookStrength }),
         writeComposition: join(root, `look-${expected}`, "clip.json"),
         cacheDirectory: cache(),
@@ -615,6 +622,7 @@ describe("CGA one-command correction", () => {
     const report = await autoColorClip({
       input,
       output,
+      engine: "legacy",
       cacheDirectory: cache(),
     });
     expect(report.effects.map((effect) => effect.effect)).toEqual([
@@ -659,6 +667,7 @@ describe("CGA one-command correction", () => {
       await autoColorClip({
         input,
         writeComposition: path,
+        engine: "legacy",
         cacheDirectory: join(root, `compose-cache-${run}`),
       });
       const report = JSON.parse(
@@ -828,17 +837,45 @@ describe("CGA2 solver 2 (grade engine)", () => {
       "grade.primary",
     ]);
   });
-  it("auto-color --engine grade writes a valid grade.* composition and says so", async () => {
+  it("defaults to solver 2 in the library and preserves the explicit legacy engine", async () => {
     const frames = cgaDegradeAll(reference, flat);
     const input = join(root, "cga2-compose-input.mkv");
     await writeCgaClip(input, frames);
+    const clip = await openColorClip(input);
+    const samples = await readColorFrames(clip, [0, 5, 11], {
+      cacheDirectory: cache(),
+    });
+    const solverFrames = colorSolverFrames(samples);
+    const solution = solveColorCorrection(solverFrames);
+    expect(solution).toEqual(
+      solveColorCorrection(solverFrames, { engine: "grade" }),
+    );
+    expect(solution.version).toBe("still-shift-color-solver-2");
+    expect(
+      solveColorCorrection(solverFrames, { engine: "legacy" }).version,
+    ).toBe("still-shift-color-solver-1");
+
     const path = join(root, "cga2-compose", "clip.composition.json");
     const report = await autoColorClip({
       input,
       writeComposition: path,
+      cacheDirectory: cache(),
+    });
+    const explicitPath = join(
+      root,
+      "cga2-compose",
+      "explicit.composition.json",
+    );
+    await autoColorClip({
+      input,
+      writeComposition: explicitPath,
       engine: "grade",
       cacheDirectory: cache(),
     });
+    expect(await readFile(path, "utf8")).toBe(
+      await readFile(explicitPath, "utf8"),
+    );
+    expect(report.schemaVersion).toBe("still-shift-auto-color-report-2");
     expect(report.engine).toBe("grade");
     expect(report.solver).toBe("still-shift-color-solver-2");
     // look apply runs no solver, so the report names none.
@@ -846,7 +883,6 @@ describe("CGA2 solver 2 (grade engine)", () => {
       input,
       look: parseColorLook(cgaLookDocument()),
       writeComposition: join(root, "cga2-look", "clip.composition.json"),
-      engine: "grade",
       cacheDirectory: cache(),
     });
     expect(applied.adaptive).toBe(false);
@@ -863,10 +899,11 @@ describe("CGA2 solver 2 (grade engine)", () => {
       validation.diagnostics.filter((d) => d.severity === "error"),
     ).toEqual([]);
     expect(validation.ok).toBe(true);
-    // The legacy default keeps CGA's report shape (no engine fields).
+    // Explicit legacy keeps CGA's report shape (no engine fields).
     const legacy = await autoColorClip({
       input,
       writeComposition: join(root, "cga2-legacy", "clip.composition.json"),
+      engine: "legacy",
       cacheDirectory: cache(),
     });
     expect("engine" in legacy).toBe(false);
@@ -969,12 +1006,16 @@ describe("CGA2 A2 reports on scopes and --diff", () => {
   });
 
   it("legacy reports stay report 1 unless --scopes asks for report 2", async () => {
-    const legacy = await run("legacy", { input });
+    const legacy = await run("legacy", { input, engine: "legacy" });
     expect(legacy.schemaVersion).toBe("still-shift-auto-color-report-1");
     for (const key of ["engine", "solver", "scopes"])
       expect(key in legacy).toBe(false);
     expect(AutoColorReportSchema.safeParse(legacy).success).toBe(true);
-    const scoped = await run("legacy-scoped", { input, scopes: true });
+    const scoped = await run("legacy-scoped", {
+      input,
+      engine: "legacy",
+      scopes: true,
+    });
     expect(scoped.schemaVersion).toBe("still-shift-auto-color-report-2");
     expect(scoped.engine).toBe("legacy");
     expect(scoped.solver).toBe("still-shift-color-solver-1");
@@ -1007,7 +1048,7 @@ describe("CGA2 A2 reports on scopes and --diff", () => {
     };
     expect(AutoColorReportSchema.safeParse(mixed).success).toBe(false);
     try {
-      await run("grade-unscoped", { input, engine: "grade", scopes: false });
+      await run("grade-unscoped", { input, scopes: false });
       expect.fail("must reject");
     } catch (error) {
       expect(passageDiagnostics(error)[0]!.code).toBe("comp-auto-color-scopes");
@@ -1238,6 +1279,7 @@ describe("CGA2 A3 look 2", () => {
       autoColorClip({
         input: before[0]!,
         look,
+        engine: "legacy",
         writeComposition: join(root, "l2-legacy", "clip.composition.json"),
         cacheDirectory: cache(),
       }),

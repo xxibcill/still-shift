@@ -365,15 +365,20 @@ ordinary editable effects on a video layer
 Every frame is read through the composition media path, so BT.601 (`smpte170m`)
 sources decode correctly.
 
+`comp auto-color`, `comp look fit`, and `comp look apply` default to
+`--engine grade`. Automatic correction uses solver 2, and look fitting writes
+`still-shift-look-2`. Use `--engine legacy` to reproduce the CGA pipeline with
+solver 1, Look 1, and `color.*` effects.
+
 ```sh
 pnpm --silent still-shift comp color-stats --input clip.mp4 --frames 12
 pnpm --silent still-shift comp look fit --before raw-clips/ --after graded-edit.mp4 --output my.look.json
 pnpm --silent still-shift comp look apply --look my.look.json --input raw-clips/ --output fixed/ --strength 0.8
-pnpm --silent still-shift comp look fit --engine grade --before raw-clips/ --after graded-edit.mp4 --output my.look2.json
-pnpm --silent still-shift comp look export --look my.look2.json --cube my-look.cube
+pnpm --silent still-shift comp look export --look my.look.json --cube my-look.cube
+pnpm --silent still-shift comp look fit --engine legacy --before raw-clips/ --after graded-edit.mp4 --output my.look1.json
 pnpm --silent still-shift comp auto-color --input clip.mp4 --output fixed.mp4
 pnpm --silent still-shift comp auto-color --input clip.mp4 --write-composition clip.composition.json --white-balance false
-pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --engine grade --diff review/
+pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --diff review/
 ```
 
 - **`color-stats`** prints deterministic statistics of evenly sampled frames:
@@ -382,8 +387,9 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
 - **`look fit`** learns one look from your own grade. `--before` takes clips
   or folders (comma-separated); `--after` is the graded edit, which may be a
   concatenation of shots cut from those clips with the same framing. It detects
-  cuts, matches each shot to its source clip and frames, fits one encoded-sRGB
-  3×3 + offset transform and writes a `still-shift-look-1` file with per-pixel
+  cuts, matches each shot to its source clip and frames, and writes Look 2.
+  With `--engine legacy` it fits one encoded-sRGB 3×3 + offset transform and
+  writes `still-shift-look-1` with per-pixel
   and 4×4-block residuals, overall and with each shot held out (`null` when
   only one shot matched, so there is nothing to hold out), plus the graded
   edit's measured `targets` (median luma, median and 90% saturation). A graded edit
@@ -391,13 +397,11 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   as `comp render` writes it); `--after-interpretation media-path` reads it
   through the composition media path instead, which since decoder 3 (D-colour)
   gives the same code values for BT.709 and sRGB transfer.
-  With `--engine grade` (CGA2 A3) it writes a `still-shift-look-2` file
-  instead (below).
-- **`look apply`** applies a look through `color.matrix`. `--strength`
-  defaults to 0.6 (a learned look at full strength is usually heavy); use
-  `--strength 1` for the full transform. With `--engine grade` a look applies
-  as `grade.*` operators (look 1 as one `grade.rgb-mixer`).
-- **Look 2** (`look fit --engine grade`, CGA2 A3) is an ordered list of float
+- **`look apply`** applies a look as editable `grade.*` operators. The grade
+  engine reads Look 1 as a single `grade.rgb-mixer`. With `--engine legacy`,
+  a compatible look applies through `color.matrix`. `--strength` defaults
+  to 0.6. Use `--strength 1` for the full transform.
+- **Look 2** is an ordered list of float
   `grade.*` operators (a serial node list) with its fit report, targets,
   sources and any LUT asset pinned by SHA-256. `look fit` fits three models,
   each in encoded sRGB and in linear light (a 2.2 power applied by an
@@ -414,10 +418,11 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   beside the look as `<output stem>.cube` (refused if it exists). Table nodes
   no sample reaches keep `matrix-curves` and are counted in `fit.lut`
   (`filledFromModel3`); a pair rarely covers the gamut, so LUT looks are only
-  fitted on request. `--model` needs `--engine grade`. Applying a look-2 file
-  other than one encoded `grade.rgb-mixer` needs `--engine grade`
-  (`comp-look-engine` otherwise); its LUT is read relative to the look file
-  and checked against its pin (`comp-lut-checksum`). Below full strength, a
+  fitted on request. `--model` requires the grade engine. With
+  `--engine legacy`, the only compatible Look 2 is a single encoded
+  `grade.rgb-mixer` (`comp-look-engine` for other Look 2 models). For a LUT
+  look, the grade engine reads the LUT relative to the look file and checks
+  its pin (`comp-lut-checksum`). Below full strength, a
   one-operator look mixes by its own parameter (`strength`, `intensity`); a
   longer look sits behind a constant `grade.key` (`gain` = strength), closed
   by a neutral key when adaptive corrections follow.
@@ -429,12 +434,11 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   2-code bound); `--cdl <new.cc|.ccc|.cdl>` through `comp grade cdl-export`
   when the look is one encoded `grade.cdl` (otherwise `comp-look-export`).
 - **`auto-color`** solves one static correction per clip from its statistics:
-  white balance (`color.white-balance`, removing part of the near-neutral cast),
-  exposure and contrast (`color.levels`: white and black points, plus a gamma
-  that places the median in the 0.40–0.52 midtone range, raising it by at most
-  0.08 or lowering it by at most 0.05; and a median-pivoted `color.curves`
-  S-curve when the range stays narrow) and saturation (`color.vibrance`, which
-  protects strong colors and skin). Each correction is bounded, has a dead band
+  white balance removes part of the near-neutral cast. Exposure and contrast
+  adjust white and black points and use gamma to place the median in the
+  0.40–0.52 midtone range, raising it by at most 0.08 or lowering it by at most
+  0.05. A narrow range gets a median-pivoted S-curve. The saturation correction
+  boosts muted colors while protecting strong colors and skin. Each correction is bounded, has a dead band
   and a `--strength` scale; a balanced clip is left unchanged and a high-key
   clip (median luma ≥ 0.6) keeps its exposure, so its key is kept. `--exposure`, `--contrast`,
   `--saturation` and `--white-balance` take `true`, `false` or a 0–1 scale for
@@ -451,20 +455,18 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   (≤ 20–35) depending on how much the near-neutral pixels agree. When it cools
   a cast it cannot trust, it also lowers green slightly (magenta tint 0.4 × the
   cooling), so cream stays beige instead of turning yellow.
-- **`--engine grade`** (CGA2, both commands) writes the same correction as one
-  float `grade.*` run instead of 8-bit `color.*` effects, with one
-  quantization on exit: the white balance as `grade.curves` red/green/blue
-  curves holding the same linear-light gains, levels as an unclamped
-  `grade.cdl`, the S-curve as a `grade.curves` master curve that keeps its
-  straight segments, vibrance as `grade.primary` `colorBoost` behind a
-  pointwise `grade.key` (an HSL hue qualifier) that protects skin, and a look
-  as `grade.rgb-mixer`. The solver stages and defaults are the same (solver 2
-  re-measures each stage through the grade engine), and its renders stay
-  within 1 of 255 (4×4 block-mean RMS) and 3 (99th percentile per pixel) of
-  `--engine legacy` on the CGA fixtures. Its report is report 2 (below).
-  `--engine legacy` (the default for now) is CGA unchanged.
-- **`--protect-highlights true`** (CGA2 A4, `comp auto-color` with
-  `--engine grade`) tries a `grade.tonal` highlight roll-off before reducing
+- **Solver 2** writes automatic correction as one float `grade.*` run that
+  quantizes on exit. RGB `grade.curves` hold the white-balance gains,
+  unclamped `grade.cdl` handles levels, and a `grade.curves` master curve
+  holds the S-curve. `grade.primary` uses `colorBoost` behind an HSL
+  `grade.key` that protects skin. Solver 2 re-measures each stage through
+  the grade engine. On the synthetic CGA fixtures the automatic correction
+  meets the solver 1 equivalence bounds (4×4 block-mean RMS ≤ 1 and
+  per-pixel p99 ≤ 3, of 255). Explicit legacy emits the original
+  `color.white-balance`, `color.levels`, `color.curves`, and `color.vibrance`
+  effects as applicable. See the [equivalence results](../../docs/color-grading-cga2-results.json)
+  for measured differences on owner footage.
+- **`--protect-highlights true`** (grade engine with adaptive correction) tries a `grade.tonal` highlight roll-off before reducing
   the strength of adaptive corrections. It applies only when the predicted
   grade exceeds the 0.3% added-clipping budget, and keeps the roll-off when
   the new prediction fits the budget. The knee is 0.9 on each channel, so the
@@ -487,11 +489,11 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   global white-point and gamma moves with midtone exposure. The exposure
   stage leaves luma at or above 0.85 untouched and skips high-key clips.
   Both options default to `false`. These options and Bradford require
-  `--engine grade` and adaptive correction.
+  the grade engine and adaptive correction.
 - **`--per-shot true`** (CGA2 A5) detects hard cuts and holds one editable
   adaptive grade across each shot. Keys change on the first frame of the next
-  shot. Use it with `--engine grade` and, if applying a look, `--adaptive true`
-  or a correction switch. `--frames` is shared across shots, with up to three
+  shot. It requires the grade engine. If applying a look, also pass
+  `--adaptive true` or a correction switch. `--frames` is shared across shots, with up to three
   required samples per shot to include both sides of each cut and an interior
   sample, so `--frames` is a floor per shot rather than a total. A run that
   needs more than the larger of `--frames` and 96 full-resolution samples
@@ -510,9 +512,10 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --e
   histogram, the skin line and its deviation from 123°, false-color shares
   and exposure zones) of the sampled frames before and predicted after, and
   `change.absoluteSkinDeviation` (|after| − |before| deviation, degrees;
-  negative moves skin toward the line). Every `--engine grade` report is
-  report 2; a legacy report is report 1, byte for byte as before, unless
-  `--scopes true` asks for report 2. `--diff` writes `comp grade diff`'s split
+  negative moves skin toward the line). Grade always writes report 2.
+  Explicit legacy writes report 1 with the original bytes, or report 2
+  with `--scopes true`. Use `--scopes false` only with legacy.
+  `--diff` writes `comp grade diff`'s split
   still and contact sheet for each clip as `<stem>.still.png` and
   `<stem>.sheet.png` in the folder; after is the rendered output (exactly the
   images `comp grade diff` gives for input and output), or the exact

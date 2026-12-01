@@ -440,9 +440,9 @@ for the additional track/bus/filter/ducking workflow.
 
 Generated clips (for example from Google Flow) often come out flat and neutral.
 `comp auto-color` measures a clip through the media path and applies one static,
-bounded correction — white balance, exposure, contrast and vibrance — as editable
-effects, keeping the source audio. To reproduce your own grade instead, fit a
-look from one of your graded edits and apply it to new clips.
+bounded correction for white balance, exposure, contrast and vibrance. Solver 2
+writes editable float `grade.*` effects and keeps the source audio. To reproduce
+your own grade, fit a Look 2 from a graded edit and apply it to new clips.
 
 ```sh
 npx still-shift comp auto-color --input clip.mp4 --output fixed.mp4
@@ -453,14 +453,15 @@ npx still-shift comp look apply --look my.look.json --input raw-clips/ --output 
 The adaptive mode adds moderate vibrance, a gentle S-curve and a cooler white
 balance to flat clips, but it leaves a balanced clip alone, never brightens
 high-key footage and keeps each clip's correction constant. An applied look
-defaults to `--strength 0.6`; pass `--strength 1` for the full learned grade. Each run
-writes a before/after report; `--write-composition` saves the editable
-composition. See the [CLI reference](../tools/still-shift-cli/README.md#automatic-color-for-flat-clips)
-for options and folders. Review the result yourself: the report's numbers are not
-visual acceptance.
+defaults to `--strength 0.6`. Pass `--strength 1` for the full learned grade.
+The default report includes before and predicted-after scopes.
+Use `--write-composition` to save the editable composition and `--diff <folder>`
+to review before-and-after stills. Use `--engine legacy` for solver 1,
+Look 1, and CGA's original report format. The grade engine also opens existing
+Look 1 files. See the [CLI reference](../tools/still-shift-cli/README.md#automatic-color-for-flat-clips).
 
 For a file that cuts between shots with different color casts, add
-`--engine grade --per-shot true`. A saved composition holds the correction
+`--per-shot true`. A saved composition holds the correction
 within each detected shot and switches at the cut frame. With a fitted look,
 include `--adaptive true` to run per-shot correction after the look.
 Per-shot correction cannot take `--neutral-region`, because the rectangle

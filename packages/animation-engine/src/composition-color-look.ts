@@ -503,7 +503,7 @@ export function colorLookHeldOutSummary(heldOut: readonly ColorLookResidual[]) {
 }
 
 /**
- * Fit a look from raw `before` clips and one graded `after` edit, which may be
+ * Fit Look 1 from raw `before` clips and one graded `after` edit, which may be
  * a concatenation of shots cut from those clips (same framing).
  */
 export async function fitColorLook(
