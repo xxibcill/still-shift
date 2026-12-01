@@ -1,0 +1,778 @@
+{
+  "$schema": "../corpus-manifest.schema.json",
+  "schemaVersion": "0.1",
+  "corpusId": "g0-still-baseline",
+  "status": "incomplete",
+  "frozenAt": null,
+  "targetSize": {
+    "minimum": 30,
+    "maximum": 50
+  },
+  "sourcePolicy": {
+    "realExplainerWorkflowImagesRequired": true,
+    "privateImagesMayRemainUntracked": true
+  },
+  "review": {
+    "status": "approved",
+    "reviewedAt": "2026-11-30T00:00:00Z",
+    "reviewer": "project owner (chat approval)",
+    "evidenceRef": "docs/dev-log.md (2026-11-30 G0.2 entry)"
+  },
+  "evaluationGatesDocument": "../../docs/g0-still-baseline-plan.md#6-decision-rules-agree-before-rendering",
+  "outstandingRequirements": [
+    "Provenance: schema 0.1 only allows kind real_explainer_project, but every entry is a synthetic Seedream 5.5 still generated for G0 (projectRef starts with 'synthetic:'). Owner to accept this deviation or extend the schema.",
+    "Owner approval of G0 decision thresholds (plan section 6) before rendering."
+  ],
+  "entries": [
+    {
+      "id": "g0-pp-01",
+      "source": {
+        "path": "../corpus/g0/g0-pp-01.png",
+        "tracked": false,
+        "sha256": "sha256:211d47d9587ae1aa619e0daf96c16074b57bb5cd01fae38896469f420a04c6cc",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-pp-01; generation kXgjxsALPvQmETEwimlj (variant 1)"
+        }
+      },
+      "categories": ["portrait_person"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class push; placement: subject right third, mid-size; depth: moderate 3-band. Test intent: Clear subject with fine hand and net detail over a separable midground. Selection: Subject right of center (~0.7), boats behind; matches spec."
+    },
+    {
+      "id": "g0-pp-02",
+      "source": {
+        "path": "../corpus/g0/g0-pp-02.png",
+        "tracked": false,
+        "sha256": "sha256:003a2554e47df89d319a5da6f3a60fe40cc82e847ed605ff3c5262a5a43307ee",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-pp-02; generation Zims2G30eZxuysgbEglm (variant 1)"
+        }
+      },
+      "categories": ["portrait_person"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class lateral; placement: subject center-left, close-up; depth: shallow, baked bokeh. Test intent: Baked lens blur behind a close subject, flyaway hair against a soft background. Selection: Close subject left of center, strong bokeh, loose hair strands."
+    },
+    {
+      "id": "g0-pp-03",
+      "source": {
+        "path": "../corpus/g0/g0-pp-03.png",
+        "tracked": false,
+        "sha256": "sha256:2db81b5b578de77b57559a813cb232d6468a8ee2318dacb692c474192ddb0431",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-pp-03; generation DdJGRD830IWOgPMfyTRU (variant 1)"
+        }
+      },
+      "categories": ["portrait_person"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: small subject lower-left; depth: deep, wide. Test intent: Tiny subject against a vast deep scene; depth range is large. Selection: Small hiker lower-left third, deep layered valley."
+    },
+    {
+      "id": "g0-pp-04",
+      "source": {
+        "path": "../corpus/g0/g0-pp-04.png",
+        "tracked": false,
+        "sha256": "sha256:b580faf4a5772147336d59e9588b3392e6a89ae56d7f05a397662e119474f1b9",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-pp-04; generation H2p0tYpy3RcpgQyCVCLD (variant 1)"
+        }
+      },
+      "categories": ["portrait_person"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "illustrated flat vector; move class push; placement: two subjects centered; depth: flat. Test intent: Two subjects and furniture in flat colour shading with no tonal depth cues. Selection: Two subjects centered, flat shapes; a faint light-beam tint is the only tonal cue."
+    },
+    {
+      "id": "g0-pp-05",
+      "source": {
+        "path": "../corpus/g0/g0-pp-05.png",
+        "tracked": false,
+        "sha256": "sha256:e8580a17d7bfe1ab503bb559247896d60e56cfedca0e4623e58a6ee22e187696",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-pp-05; generation k3b8TtqInMy5OrjliXEG (variant 1)"
+        }
+      },
+      "categories": ["portrait_person"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "illustrated painterly; move class lateral; placement: subject left third; depth: moderate, candlelit. Test intent: Painted texture; depth implied only by light falloff. Selection: Scribe in left third, candlelit shelves fade to dark; page scribble is illegible, not a caption."
+    },
+    {
+      "id": "g0-le-01",
+      "source": {
+        "path": "../corpus/g0/g0-le-01.png",
+        "tracked": false,
+        "sha256": "sha256:e5900bfeee15516bdf459da88fccd46201ab0b4faebd865eb9a8e824df419dfa",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-le-01; generation ScebaLbiPrV6ds4eXiV9 (variant 1)"
+        }
+      },
+      "categories": ["landscape_environment"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: no single subject; foreground frame left; depth: strong 3-band. Test intent: Classic parallax layout: near trees, mid lake, far peaks. Selection: Near pines left, shoreline midground, reflected peaks far; thin branches over sky."
+    },
+    {
+      "id": "g0-le-02",
+      "source": {
+        "path": "../corpus/g0/g0-le-02.png",
+        "tracked": false,
+        "sha256": "sha256:6bdacd4ace666677b6528cc13fac33ae877926aef0c142d972c5c07ea342242c",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-le-02; generation 7dXegvHaB983GrPIvXGB (variant 1)"
+        }
+      },
+      "categories": ["landscape_environment"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class push; placement: path vanishing at center; depth: continuous gradient. Test intent: Continuous slanted ground plane; layer cuts must not slice the path. Selection: Path recedes to center into mist; ferns and roots frame both sides."
+    },
+    {
+      "id": "g0-le-03",
+      "source": {
+        "path": "../corpus/g0/g0-le-03.png",
+        "tracked": false,
+        "sha256": "sha256:0788d17fcc9df40802025e7059e2d69263c71119df768b80363762d3515c9cbb",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-le-03; generation 3ZeSHMtitJNmyUDq6iJg (variant 1)"
+        }
+      },
+      "categories": ["landscape_environment"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class lateral; placement: no subject; high viewpoint; depth: low separation. Test intent: Aerial-like view with little depth separation; large parallax would look wrong. Selection: High viewpoint into canyon, river bend; near rock walls give some side separation."
+    },
+    {
+      "id": "g0-le-04",
+      "source": {
+        "path": "../corpus/g0/g0-le-04.png",
+        "tracked": false,
+        "sha256": "sha256:3df2fa06cc5428868a7dc946ef8e3a1180db5d573a2ddccb8bf2805b96df1cd7",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-le-04; generation 3X7LyVhz0lEPnNyLXdBJ (variant 1)"
+        }
+      },
+      "categories": ["landscape_environment"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "illustrated anime background; move class float; placement: windmill right third; depth: sky-dominant. Test intent: Large sky area with big clouds over a shallow land band. Selection: Sky fills ~2/3, windmill on hill right third, near tree band at bottom."
+    },
+    {
+      "id": "g0-le-05",
+      "source": {
+        "path": "../corpus/g0/g0-le-05.png",
+        "tracked": false,
+        "sha256": "sha256:3f95aad3936a1364d23af5cf348cb84b0e9d9565ec38ea90a80f546ed8a38e4d",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-le-05; generation NlftqxRh2NukCgkYysu9 (variant 1)"
+        }
+      },
+      "categories": ["landscape_environment"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "illustrated watercolor; move class push; placement: many medium objects; depth: moderate, cluttered. Test intent: Many mid-size objects (ships, buildings) competing for depth layers. Selection: Crowded foreground ships, hillside town, lighthouse right; some sails partly open rather than furled (minor deviation)."
+    },
+    {
+      "id": "g0-ai-01",
+      "source": {
+        "path": "../corpus/g0/g0-ai-01.png",
+        "tracked": false,
+        "sha256": "sha256:2484d9751b03c013d23399e421fbc663029a2ba580a15169b1a06eb139b47728",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ai-01; generation LXAgNIrO3s8uTeFwGx4I (variant 1)"
+        }
+      },
+      "categories": ["architecture_interior"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class lateral; placement: symmetric, columns foreground; depth: deep, repeated verticals. Test intent: Repeated foreground columns occluding receding shelves. Selection: Foreground columns both edges, shelves recede to center, arched windows."
+    },
+    {
+      "id": "g0-ai-02",
+      "source": {
+        "path": "../corpus/g0/g0-ai-02.png",
+        "tracked": false,
+        "sha256": "sha256:1945b1ff4b0687920e6e0536c1785f2bb774005817ae2c5987cfbcf3909df776",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ai-02; generation nMRHNMBuwkT1UTqh5IQc (variant 1)"
+        }
+      },
+      "categories": ["architecture_interior"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: window right, counter left; depth: planar, straight lines. Test intent: Straight lines and flat surfaces that reveal any warping. Selection: Marble island and stools foreground, straight cabinet lines; window center-right rather than far right (minor)."
+    },
+    {
+      "id": "g0-ai-03",
+      "source": {
+        "path": "../corpus/g0/g0-ai-03.png",
+        "tracked": false,
+        "sha256": "sha256:8b5d2729ec0ab92cb85d500ec8b1c39d7010fa444ad15f057c7f7e37a13bf2db",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ai-03; generation xtGn8jbCjJvM90boSvwi (variant 1)"
+        }
+      },
+      "categories": ["architecture_interior"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "illustrated painted; move class push; placement: street vanishing center-right; depth: deep, arches. Test intent: Arched openings revealing deeper space behind them. Selection: Arcade left opens to deeper courtyard, temple right of center, small figures midground."
+    },
+    {
+      "id": "g0-ai-04",
+      "source": {
+        "path": "../corpus/g0/g0-ai-04.png",
+        "tracked": false,
+        "sha256": "sha256:f4e07ca88bcaedc8c2dbd16d481dce8893b36e72c768a7e822fc3b4ccbcda74d",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ai-04; generation 4AiOxpDJkjd0othQUfiJ (variant 1)"
+        }
+      },
+      "categories": ["architecture_interior"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class lateral; placement: machinery center; depth: deep, cluttered, thin rails. Test intent: Industrial clutter with thin catwalk rails and hanging chains. Selection: Hanging chains foreground left and diagonal, machines center, railed catwalks, light shafts."
+    },
+    {
+      "id": "g0-po-01",
+      "source": {
+        "path": "../corpus/g0/g0-po-01.png",
+        "tracked": false,
+        "sha256": "sha256:0357b53be6a3648137ce8451179bf15c8b96de7bcf1c3ffdc98418a678310c8e",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-po-01; generation 8HdAPxJ559nwewPHPbEv (variant 1)"
+        }
+      },
+      "categories": ["product_object"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: object left of center; depth: shallow, baked bokeh. Test intent: Small product with baked background blur and a reflective screen. Selection: Phone left of center with reflective screen, mug right, window blurred behind; no logo."
+    },
+    {
+      "id": "g0-po-02",
+      "source": {
+        "path": "../corpus/g0/g0-po-02.png",
+        "tracked": false,
+        "sha256": "sha256:e772b5f7f56e7af6d2f6bdf20af7b35fbd5a965f1c8787b8aff856f090482914",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-po-02; generation iIjwFcSMdWT0arIa7TKE (variant 1)"
+        }
+      },
+      "categories": ["product_object"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class push; placement: top-down centered; depth: flat. Test intent: Top-down flat lay with almost no depth; 2D motion should be preferred. Selection: Top-down flat lay, watch center, magnifier and compass; no legible map lettering."
+    },
+    {
+      "id": "g0-po-03",
+      "source": {
+        "path": "../corpus/g0/g0-po-03.png",
+        "tracked": false,
+        "sha256": "sha256:59682dde24329ac2e6f171357106290e976006504dca28d001d0807850ebe73f",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-po-03; generation NIbw2VCwjkEqBEPn0nXg (variant 1)"
+        }
+      },
+      "categories": ["product_object"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "illustrated 3D clay; move class lateral; placement: object center; depth: shallow studio. Test intent: Stylized 3D render with a seamless studio background. Selection: Clay piggy bank near center with coin stacks right, seamless studio background."
+    },
+    {
+      "id": "g0-po-04",
+      "source": {
+        "path": "../corpus/g0/g0-po-04.png",
+        "tracked": false,
+        "sha256": "sha256:43063edca588dad77c95e505b6839b97b2340572c76c4528b45cd3deba50d5a1",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-po-04; generation vTsLCHlahR5WS6XWXhe9 (variant 1)"
+        }
+      },
+      "categories": ["product_object"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: object right third; depth: shallow, transparent object. Test intent: Transparent glass with refraction; depth estimation through glass is unreliable. Selection: Backlit glass bottle at ~0.64 width (right of center), olives right, herbs and board left."
+    },
+    {
+      "id": "g0-ia-01",
+      "source": {
+        "path": "../corpus/g0/g0-ia-01.png",
+        "tracked": false,
+        "sha256": "sha256:6336c365377a8180f59b55d53f998aa9c4b0f6eba1e9e2c78c147773b18d53e9",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ia-01; generation URHi0HJlpwbu87vaTotK (variant 1)"
+        }
+      },
+      "categories": ["illustration_anime"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "anime; move class push; placement: subject right third, back view; depth: moderate, cityscape. Test intent: Anime character over a detailed city background. Selection: Back-view girl right third on ledge, power lines and water towers, dense skyline."
+    },
+    {
+      "id": "g0-ia-02",
+      "source": {
+        "path": "../corpus/g0/g0-ia-02.png",
+        "tracked": false,
+        "sha256": "sha256:ee37858b1edfc03f69be7fa2c825ed2ff3aefdbea9dd61d6a5d247b2bc2eb9bd",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ia-02; generation ydX7OQBH3qFlUHdg6BLJ (variant 3)"
+        }
+      },
+      "categories": ["illustration_anime"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "flat vector; move class lateral; placement: row of objects across frame; depth: flat layered. Test intent: Flat vector layers with no shading depth cues. Selection: Frontal flat row of buildings, trees, cars and balloon; no perspective depth. Rejected earlier variants: V1 and V2: street recedes in perspective, contradicting the flat-layer spec."
+    },
+    {
+      "id": "g0-ia-03",
+      "source": {
+        "path": "../corpus/g0/g0-ia-03.png",
+        "tracked": false,
+        "sha256": "sha256:2f12090b5612de500aa87becc9e36cc093aaa8ddd147057f00ec8dd1902c64c1",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ia-03; generation kEQLxWi0AytOcQgfhtlU (variant 1)"
+        }
+      },
+      "categories": ["illustration_anime"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "comic ink; move class float; placement: subject center; depth: moderate, rainy alley. Test intent: Heavy ink lines and halftone; rain streaks across the frame. Selection: Ink-and-halftone detective at ~0.4 width, lamp, rain streaks across frame, wet cobbles."
+    },
+    {
+      "id": "g0-ia-04",
+      "source": {
+        "path": "../corpus/g0/g0-ia-04.png",
+        "tracked": false,
+        "sha256": "sha256:5bb6bbae56eeac24b97054e8e62d065c21316494230bd230f54c0410b7bc2096",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-ia-04; generation WekvhWE4HEaww7GNhPIA (variant 1)"
+        }
+      },
+      "categories": ["illustration_anime"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "childrens book; move class push; placement: subject left of center; depth: moderate forest. Test intent: Soft textured children's-book art with foreground leaves. Selection: Fox left of center, foreground leaves at edges, stream and trees behind; textured illustration."
+    },
+    {
+      "id": "g0-td-01",
+      "source": {
+        "path": "../corpus/g0/g0-td-01.png",
+        "tracked": false,
+        "sha256": "sha256:42a7be957f870c7880703c2086bd6860627caab7e5bf201f1fd37e49951af33e",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-td-01; generation 0AxFUqetmxmoz15xBrRH (variant 1)"
+        }
+      },
+      "categories": ["text_heavy_diagram"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "infographic; move class lateral; placement: full-frame diagram; depth: flat. Test intent: Labels and arrows that must stay legible and undistorted. Selection: All four labels legible with small body text and title card; illustrated scene rather than plain white background."
+    },
+    {
+      "id": "g0-td-02",
+      "source": {
+        "path": "../corpus/g0/g0-td-02.png",
+        "tracked": false,
+        "sha256": "sha256:1ff5009b2f19705ed6e4a1daf179b859b48eddea2264b908784d6814e1fd8e67",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-td-02; generation WrpaFIHNe42g0ieFYa1D (variant 1)"
+        }
+      },
+      "categories": ["text_heavy_diagram"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal document; move class float; placement: angled document; depth: shallow tabletop. Test intent: Printed text on an angled plane; warp shows as bending text. Selection: Angled folded newspaper, legible headline and body columns, glasses left."
+    },
+    {
+      "id": "g0-td-03",
+      "source": {
+        "path": "../corpus/g0/g0-td-03.png",
+        "tracked": false,
+        "sha256": "sha256:7bfdffcedc64b9cea0246a949ecabb72be2870a0f8c8d7a121f5cac42415c6a6",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-td-03; generation r4l8iamQ12Ea6Ds284Mr (variant 1)"
+        }
+      },
+      "categories": ["text_heavy_diagram"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class push; placement: board fills frame; depth: flat with near desk. Test intent: Handwritten equations filling a flat board. Selection: Board fills frame with English equations and graph; desk, chalk and book in foreground."
+    },
+    {
+      "id": "g0-td-04",
+      "source": {
+        "path": "../corpus/g0/g0-td-04.png",
+        "tracked": false,
+        "sha256": "sha256:e3265c83fbdd48736ca817caf3869cdd1f4d6d8b0bd12818190b3d97d84df48b",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-td-04; generation y7oTGMgoaXRdwnd9AcgU (variant 1)"
+        }
+      },
+      "categories": ["text_heavy_diagram"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "flat slide; move class lateral; placement: timeline across frame; depth: flat. Test intent: Explainer slide with dates and short labels along a timeline. Selection: Four dated milestones with icons; adds an unrequested title, subtitle and body lines (in keeping with a text-heavy slide)."
+    },
+    {
+      "id": "g0-de-01",
+      "source": {
+        "path": "../corpus/g0/g0-de-01.png",
+        "tracked": false,
+        "sha256": "sha256:58e18a2d1aea6a6d0d972ba31cde1bdae834918ca7de2f05eef54874f06a8813",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-de-01; generation jaXhUhPy48dtDhVou70Y (variant 2)"
+        }
+      },
+      "categories": ["difficult_edges"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: subject center-right; depth: moderate, busy background. Test intent: Wind-blown curly hair over a busy street background. Selection: Curly hair over busy shopfronts, pedestrians and traffic; subject just right of center. Rejected earlier variants: V1: subject left of center (~0.4), contradicting center-right placement."
+    },
+    {
+      "id": "g0-de-02",
+      "source": {
+        "path": "../corpus/g0/g0-de-02.png",
+        "tracked": false,
+        "sha256": "sha256:a24b368eabadb019e83a34edc76e60389757ed458f68c3b016f27647fb368b79",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-de-02; generation 0fQAL4z64R5JPkCX1aUA (variant 1)"
+        }
+      },
+      "categories": ["difficult_edges"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class push; placement: fence full foreground; depth: two planes through mesh. Test intent: Chain-link mesh across the whole foreground over a deeper scene. Selection: Chain-link mesh across whole frame; two players, hoop and apartments behind."
+    },
+    {
+      "id": "g0-de-03",
+      "source": {
+        "path": "../corpus/g0/g0-de-03.png",
+        "tracked": false,
+        "sha256": "sha256:b9164cc4ef6abfaf5d010f8b687522d5ecc22883cc1db5405b59fe6b3a8476d4",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-de-03; generation Z1P1Ulft6ePlWu9VZbzY (variant 1)"
+        }
+      },
+      "categories": ["difficult_edges"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class lateral; placement: silhouette across frame; depth: thin structures on sky. Test intent: Thin branches and power lines silhouetted against sky. Selection: Branches and many power lines silhouetted on sunset; pole left, rooftops along bottom."
+    },
+    {
+      "id": "g0-de-04",
+      "source": {
+        "path": "../corpus/g0/g0-de-04.png",
+        "tracked": false,
+        "sha256": "sha256:7093e40ee8dd3fe3819839edf54efc2e561f61967371d9a29a374090c4cb9c9e",
+        "provenance": {
+          "kind": "real_explainer_project",
+          "projectRef": "synthetic:g0-still-baseline (Seedream 5.5, generated 2026-11-29)",
+          "evidenceRef": "benchmarks/g0/generation-log.json#g0-de-04; generation oYoo0wkaUVHxJ25299wX (variant 1)"
+        }
+      },
+      "categories": ["difficult_edges"],
+      "dimensions": {
+        "width": 2720,
+        "height": 1536
+      },
+      "rights": {
+        "status": "private_internal",
+        "usageNotes": "Generated 2026-11-29 with bytedance-seedream-5.5 through the owner's ElevenLabs creative account for private G0 evaluation. Check provider terms before any publication.",
+        "attribution": null
+      },
+      "expectedShotDurationMs": 5000,
+      "notes": "photoreal; move class float; placement: subject left of center; depth: fur in grass. Test intent: Fluffy fur merging with tall grass in front and behind. Selection: Backlit retriever left of center, grass blades and seed heads in front and behind."
+    }
+  ]
+}

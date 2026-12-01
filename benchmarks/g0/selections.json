@@ -1,0 +1,182 @@
+{
+  "g0-ai-01": {
+    "generationId": "LXAgNIrO3s8uTeFwGx4I",
+    "note": "Foreground columns both edges, shelves recede to center, arched windows.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-ai-02": {
+    "generationId": "nMRHNMBuwkT1UTqh5IQc",
+    "note": "Marble island and stools foreground, straight cabinet lines; window center-right rather than far right (minor).",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-ai-03": {
+    "generationId": "xtGn8jbCjJvM90boSvwi",
+    "note": "Arcade left opens to deeper courtyard, temple right of center, small figures midground.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-ai-04": {
+    "generationId": "4AiOxpDJkjd0othQUfiJ",
+    "note": "Hanging chains foreground left and diagonal, machines center, railed catwalks, light shafts.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-de-01": {
+    "generationId": "jaXhUhPy48dtDhVou70Y",
+    "note": "Curly hair over busy shopfronts, pedestrians and traffic; subject just right of center.",
+    "rejectedEarlier": "V1: subject left of center (~0.4), contradicting center-right placement.",
+    "variant": 2
+  },
+  "g0-de-02": {
+    "generationId": "0fQAL4z64R5JPkCX1aUA",
+    "note": "Chain-link mesh across whole frame; two players, hoop and apartments behind.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-de-03": {
+    "generationId": "Z1P1Ulft6ePlWu9VZbzY",
+    "note": "Branches and many power lines silhouetted on sunset; pole left, rooftops along bottom.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-de-04": {
+    "generationId": "oYoo0wkaUVHxJ25299wX",
+    "note": "Backlit retriever left of center, grass blades and seed heads in front and behind.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-ia-01": {
+    "generationId": "URHi0HJlpwbu87vaTotK",
+    "note": "Back-view girl right third on ledge, power lines and water towers, dense skyline.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-ia-02": {
+    "generationId": "ydX7OQBH3qFlUHdg6BLJ",
+    "note": "Frontal flat row of buildings, trees, cars and balloon; no perspective depth.",
+    "rejectedEarlier": "V1 and V2: street recedes in perspective, contradicting the flat-layer spec.",
+    "variant": 3
+  },
+  "g0-ia-03": {
+    "generationId": "kEQLxWi0AytOcQgfhtlU",
+    "note": "Ink-and-halftone detective at ~0.4 width, lamp, rain streaks across frame, wet cobbles.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-ia-04": {
+    "generationId": "WekvhWE4HEaww7GNhPIA",
+    "note": "Fox left of center, foreground leaves at edges, stream and trees behind; textured illustration.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-le-01": {
+    "generationId": "ScebaLbiPrV6ds4eXiV9",
+    "note": "Near pines left, shoreline midground, reflected peaks far; thin branches over sky.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-le-02": {
+    "generationId": "7dXegvHaB983GrPIvXGB",
+    "note": "Path recedes to center into mist; ferns and roots frame both sides.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-le-03": {
+    "generationId": "3ZeSHMtitJNmyUDq6iJg",
+    "note": "High viewpoint into canyon, river bend; near rock walls give some side separation.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-le-04": {
+    "generationId": "3X7LyVhz0lEPnNyLXdBJ",
+    "note": "Sky fills ~2/3, windmill on hill right third, near tree band at bottom.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-le-05": {
+    "generationId": "NlftqxRh2NukCgkYysu9",
+    "note": "Crowded foreground ships, hillside town, lighthouse right; some sails partly open rather than furled (minor deviation).",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-po-01": {
+    "generationId": "8HdAPxJ559nwewPHPbEv",
+    "note": "Phone left of center with reflective screen, mug right, window blurred behind; no logo.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-po-02": {
+    "generationId": "iIjwFcSMdWT0arIa7TKE",
+    "note": "Top-down flat lay, watch center, magnifier and compass; no legible map lettering.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-po-03": {
+    "generationId": "NIbw2VCwjkEqBEPn0nXg",
+    "note": "Clay piggy bank near center with coin stacks right, seamless studio background.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-po-04": {
+    "generationId": "vTsLCHlahR5WS6XWXhe9",
+    "note": "Backlit glass bottle at ~0.64 width (right of center), olives right, herbs and board left.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-pp-01": {
+    "generationId": "kXgjxsALPvQmETEwimlj",
+    "note": "Subject right of center (~0.7), boats behind; matches spec.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-pp-02": {
+    "generationId": "Zims2G30eZxuysgbEglm",
+    "note": "Close subject left of center, strong bokeh, loose hair strands.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-pp-03": {
+    "generationId": "DdJGRD830IWOgPMfyTRU",
+    "note": "Small hiker lower-left third, deep layered valley.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-pp-04": {
+    "generationId": "H2p0tYpy3RcpgQyCVCLD",
+    "note": "Two subjects centered, flat shapes; a faint light-beam tint is the only tonal cue.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-pp-05": {
+    "generationId": "k3b8TtqInMy5OrjliXEG",
+    "note": "Scribe in left third, candlelit shelves fade to dark; page scribble is illegible, not a caption.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-td-01": {
+    "generationId": "0AxFUqetmxmoz15xBrRH",
+    "note": "All four labels legible with small body text and title card; illustrated scene rather than plain white background.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-td-02": {
+    "generationId": "WrpaFIHNe42g0ieFYa1D",
+    "note": "Angled folded newspaper, legible headline and body columns, glasses left.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-td-03": {
+    "generationId": "r4l8iamQ12Ea6Ds284Mr",
+    "note": "Board fills frame with English equations and graph; desk, chalk and book in foreground.",
+    "rejectedEarlier": null,
+    "variant": 1
+  },
+  "g0-td-04": {
+    "generationId": "y7oTGMgoaXRdwnd9AcgU",
+    "note": "Four dated milestones with icons; adds an unrequested title, subtitle and body lines (in keeping with a text-heavy slide).",
+    "rejectedEarlier": null,
+    "variant": 1
+  }
+}
