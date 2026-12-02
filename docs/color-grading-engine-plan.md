@@ -1,12 +1,16 @@
 # Color grading engine: port and upgrade plan
 
-Date: 2026-11-16; re-checked against `main` 894c9d32 on 2026-11-20. Status
-(2026-11-24): **CGA merged on `main` (PR #70); the owner asked to continue the
-whole upgrade (2026-11-20); CG0–CG7 merged on `main`: CG0–CG2 as PR #77
-(d165aae1), CG3–CG5 as PR #78 (c3553e60), CG6 as PR #79 (a47fa6d0), CG7 as
-PR #81 (3fd7b207). CGA2 (CGA on the grade engine) A0–A3 merged as PRs #80,
-#82 and #83 (f25220fa). Next: CG8, and CGA2 A4–A6.** The
-owner's stated
+Date: 2026-11-16; re-checked against `main` 894c9d32 on 2026-11-20 and
+reconciled with `main` 258c64ae on 2026-12-02. Status (2026-12-02): **CGA,
+CGA2 A0–A6 and CG0–CG8 are merged on `main`.** CGA is PR #70. CG0–CG2 are
+PR #77 (d165aae1), CG3–CG5 PR #78 (c3553e60), CG6 PR #79 (a47fa6d0), CG7
+PR #81 (3fd7b207) and CG8 PR #92 (069883a5). CGA2 (CGA on the grade engine)
+is PRs #80, #82, #83, #87, #88 and #89, with the A3 review follow-ups in
+PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults. **Next, if the
+owner approves:
+[CGT](#cgt--product-targets-and-subject-selection-for-graded-reels), before
+CG9.** Owner reviews of the merged work are still open; see
+[reconciliation](#reconciliation-with-main-2026-12-02). The owner's stated
 minimum need was the [fast track (CGA)](#fast-track-the-minimum-need); CG0–CG15
 are the long-range upgrade, re-scoped in
 [re-check against `main`](#re-check-against-main-2026-11-20).
@@ -247,7 +251,8 @@ These are recommendations to confirm at CG1, each with a fallback.
 | ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status          |
 | ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------- |
 | CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70) |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | A0–A3 merged    |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)  |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Proposed        |
 | CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77) |
 | CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77) |
 | CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77) |
@@ -256,7 +261,7 @@ These are recommendations to confirm at CG1, each with a fallback.
 | CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78) |
 | CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79) |
 | CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81) |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | In progress     |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92) |
 | CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed        |
 | CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed        |
 | CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed        |
@@ -266,11 +271,20 @@ These are recommendations to confirm at CG1, each with a fallback.
 | CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed        |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
-re-estimate at entry against the then-current code.
+re-estimate at entry against the then-current code. "Merged" means the code
+is on `main` with its software checks recorded. It does not mean owner visual
+acceptance, which is open for CGA2 and CG8 (see
+[reconciliation](#reconciliation-with-main-2026-12-02)).
 
 Recommended order: CGA first, then stop and review. If the upgrade continues: CG0 → CG1 → CG2 → CG3 → CG4 → CG5 → CG6 → CG7 → CG8 → CG9 →
 CG10 → CG11 → CG15, with CG12–CG14 scheduled by need. CG3 can run in parallel
 with CG2; CG4 and CG5 can run in parallel after CG2.
+
+Revised on 2026-12-02 (proposed, for the owner to approve): CGT comes next,
+before CG9. The first graded Reels showed that the remaining limits on the
+owner's footage are selection and targets, which CG9–CG11 do not address. CGT
+delivers parts of CG10 and CG12, so those two start from it. After CGT:
+CG9 → CG10 → CG11 → CG15, with CG13 and CG14 by need.
 
 Useful stopping points:
 
@@ -280,7 +294,10 @@ Useful stopping points:
 - **After CG3:** an AI can measure what a grade did.
 - **After CG6:** secondary corrections (selected colors and regions) work.
 - **After CG8:** log and 10-bit footage is graded scene-referred and delivered
-  at 10 bits.
+  at 10 bits. As built, 10-bit delivery holds only for one full-frame clip
+  with pointwise grades.
+- **After CGT:** a product can be held to a measured colour target, and a
+  grade can treat skin, product and room separately.
 - **After CG11:** the complete code and AI workflow.
 
 ---
@@ -311,6 +328,79 @@ profiles plus correct tags, not new profiles.
 Estimates in the tracker are revised for CG2, CG3, CG7 and CG10 accordingly.
 Owner decisions 2 and 3 (license and parity rule) are still needed before CG1
 code; CG0 needs neither.
+
+## Reconciliation with `main` (2026-12-02)
+
+Checked against `main` 258c64ae. No package source changed and nothing was
+rendered for this reconciliation. The tracker and the status line above had
+stopped at CGA2 A3 and "CG8 in progress".
+
+**Merged since the last status (2026-11-24)**
+
+| Work                                                                                                                                               | PR  | Merge commit |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------ |
+| CGA2 A4: optional highlight protection, Bradford white balance, luma-only contrast, zone exposure, neutral from a region                           | #87 | f30e352f     |
+| CGA2 A5: per-shot correction (`--per-shot true`) with cut and neutral-drift guards                                                                 | #88 | 87fb49be     |
+| CGA2 A6: solver 2 and Look 2 are the defaults of `comp auto-color`, `comp look fit` and `comp look apply`; `--engine legacy` selects the old path  | #89 | 3852ba5b     |
+| CG8: ACES 2.0 SDR output transform, ACES 1.3 gamut compression, the direct high-bit path, `comp-output-precision`, preview-only `--view` transform | #92 | 069883a5     |
+| CGA2 A3 review follow-ups                                                                                                                          | #93 | 258c64ae     |
+
+**What the merged work changes in later milestones**
+
+| Delivered on `main`                                                                                                                                                                                                            | Affects   | Now                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Look 2 files (`still-shift-look-2`, an ordered `grade.*` list) and `comp look export --cube\|--cdl` (A3)                                                                                                                       | CG9       | Look 2 is the shipped look format. CG9 extends or migrates it; it does not define a second one.                                                                                                                                                                   |
+| CG1 decisions § 3: the builder lowers a `grade-1` graph to stacked atomic effects and adjustment layers; a nested parameter type is revisited only if lowering cannot express a needed graph                                   | CG9       | CG9's scope predates that decision. Rewrite it at CG9 entry, before any code, to say what is lowered and what, if anything, needs a nested type.                                                                                                                  |
+| The direct high-bit path takes one full-frame clip whose enabled effects are all pointwise `grade.*` (CG8 decisions § 4). A key with a window, a matte, a gradient or matte finesse ends the pointwise run (`takeSourceStage`) | CG9, CGT  | CG9 must say which lowered graphs stay eligible. Every matte-keyed grade in CGT renders on the 8-bit path. The CG8 record states that the direct path does not visibly reduce banding on an 8-bit source, so this costs the owner's Flow clips nothing.           |
+| Float compositor deferred by the owner (CG8 decisions)                                                                                                                                                                         | —         | Listed under [conditional future work](#conditional-future-work).                                                                                                                                                                                                 |
+| Per-shot solve with held keys; guards on the median-luma jump at a cut and on neutral chroma drift (A5). `--neutral-region` (A4)                                                                                               | CG10, CGT | These seed CG10's shot-to-shot mismatch and neutral-drift rules and its neutral-region solver. Each shot is solved on its own; no shot is matched to another. CGT T4 adds matching.                                                                               |
+| Skin protection is a pointwise `grade.key` with an HSL hue qualifier only (CGA2 decision 3)                                                                                                                                    | CGT       | It protects by hue, so beige and cream near the skin hue are protected too (recorded in the CGA2 plan). Separating skin from a product of the same hue needs a matte: CGT T2.                                                                                     |
+| `grade.key` takes an external matte from a layer slot, in alpha or luma mode, including a matte sequence (CG6)                                                                                                                 | CG12, CGT | The consumer side of CG12's "object mattes arrive as external matte sequences" exists. Nothing in the repository makes a matte. CG12 keeps the tracker; CGT T2 tests the slot with mattes from an outside tool, and T5 is CG12's conditional segmentation worker. |
+| OKLab conversion in `@still-shift/color-science`, used by the sampled 3D key (CG6) and by `comp probe` output (CG3)                                                                                                            | CGT       | No grade operator works in a perceptual space. `grade.primary` saturation mixes about Rec.709 luma on encoded values, and its colour boost weights by (max − min) / max. CGT T3 adds a perceptual chroma operator.                                                |
+| `comp probe` with qualifier and sampled-key suggestions (CG3, CG6)                                                                                                                                                             | CGT       | Reported from an owner production session on 258c64ae: `comp probe --for-key` on a video layer fails with `comp-media-not-ready`. Not reproduced in this repository. CGT T1 reproduces it first.                                                                  |
+
+**Open items carried from merged milestones** (none blocks CGT)
+
+- CG8, missed check: "more than 256 distinct levels" cannot occur on the CG0
+  S-Log3 ramp, which has 124 source codes. The owner decides whether to
+  revise the criterion or add a finer ramp
+  ([CG8 results](./color-grading-cg8-results.json), `misses`).
+- CG8: whether `pnpm release:check` adds an installed high-bit export.
+- CG8: owner visual review of ACES 2.0 on authorized log footage (needs
+  owner decision 7).
+- CGA2 A6: owner visual review of the default switch, including the 0.9
+  highlight knee. The review sheets exist; acceptance is not recorded.
+- [CG8 results](./color-grading-cg8-results.json) still reads
+  `"status": "in progress"`. The record is left as written at merge; this
+  plan is the status of record.
+
+**Evidence from the first graded Reels (owner production sessions, 2026-12-02)**
+
+The records are in the owner's production notes, outside this repository.
+The numbers below are quoted from them and were not re-measured here. They
+come from one six-shot Reel of cream trousers (LST121) graded with the house
+look on 258c64ae, and one earlier Reel (LST066).
+
+- The cream trousers and a warm wall measured the same colour, so no colour
+  qualifier could protect the product. The product key was left out.
+- On LST066 the skin key also selected a beret and the floor.
+- The house look added b\* +1.9 to +2.8 to the trousers on every room shot.
+  The automatic per-shot grade left them closer to the listing; the
+  production record describes that grade as pale.
+- The trousers' a\*/b\* distance to the listing photo was 4.3–6.3 on the
+  ungraded room shots and 2.3 on the one neutral studio shot. About 2–4 units
+  of the room distance is therefore the room's light, not the product.
+- The listing colour was recorded twice from the same photo, 1.1 apart.
+- The house look's skin key uses matte finesse (denoise and blur), so that
+  grade renders on the 8-bit path.
+- Product colour was measured with a script rewritten by hand for each video.
+
+These findings set CGT's order: measurement first, then selection, then
+operators and matching. They also remove two candidates. A high-bit path for
+keyed grades is not planned, for the reason in the table above; if a smooth
+pale area bands, dither at the 8-bit exit is the fix to test. More
+automatic-solve options are not planned either: the automatic grade was not
+the limit on this footage.
 
 ## CGA — Automatic exposure, contrast, saturation and white balance for flat SDR clips
 
@@ -478,6 +568,193 @@ a composition batch path is a follow-up if one is built.
 **Owner inputs:** five or more representative Flow clips (kept local unless
 licensed for the repository), and optionally one or two frames showing the
 amount of punch that looks right.
+
+## CGT — Product targets and subject selection for graded Reels
+
+**Status:** proposed 2026-12-02; not approved. Nothing in this section is
+built or tested.
+
+**Why:** the owner's grades are for product Reels. A grade must keep the
+product near its listing colour, keep the presenter's skin consistent, and
+still change the room. On the first graded Reels the engine could not do
+that, for the reasons in
+[reconciliation](#reconciliation-with-main-2026-12-02): keys select by
+colour, so they fail when the product, the skin or the room share one; no
+tool measures a product against a target; no tool compares one shot with
+another; and the saturation operators shift hue. The automatic solve was not
+the limit.
+
+Like CGA, CGT is ordered by the owner's need, not by the long-range plan.
+Each slice ends at a point where the work can stop. The
+[rules for every milestone](#rules-for-every-milestone) apply.
+
+| Slice | What                                         | Estimate (active days) | Delivers part of       |
+| ----- | -------------------------------------------- | ---------------------- | ---------------------- |
+| T1    | `comp probe` on video; product-colour report | 2–3                    | CG3 (fix), CG10 (rule) |
+| T2    | Subject-matte test through the existing slot | 2–3                    | CG12 (evidence)        |
+| T3    | Perceptual chroma operator                   | 2–4                    | CG2 (operator)         |
+| T4    | Match shots to a hero shot                   | 3–5                    | CG10 (solver)          |
+| T5    | Segmentation worker (only if T2 passes)      | 5–9                    | CG12 (conditional)     |
+
+Order: T1, then T2. T3 is independent and can run beside T2. T4's overall
+tone matching can start after T1; its skin matching waits for mattes that
+pass T2. T5 starts only on a recorded T2 pass and an approved model.
+
+### T1 — Measurement: `comp probe` on video and a product-colour report
+
+Every later slice is judged by measurement, so the measuring tools come
+first.
+
+**Scope**
+
+- Reproduce the reported `comp probe` and `comp probe --for-key` failure on a
+  native-video layer (`comp-media-not-ready`) with the CG0 clip. If it
+  reproduces, add the failing fixture, then fix it. If it does not, record
+  the composition that failed in production and close the report.
+- A product-colour report as a CLI command and a library function. Inputs:
+  a composition or clip, a region or matte for the product in each shot, and
+  a reference colour (CIELAB values, or an image with a region). Output: one
+  schema-validated JSON record per shot.
+- The report keeps two questions apart, because they have different causes:
+  - **Source:** how far the ungraded product is from the reference. This
+    judges the clip, and no grade is blamed for it.
+  - **Grade:** how far the grade moved the product, measured on the same
+    pixels before and after.
+- Each is reported as a\*/b\* distance, with ΔL\* in its own field. Lightness
+  is not part of the verdict: a grade may darken on purpose, and a listing
+  photo is lit differently from the scene.
+- The report samples several frames per shot and gives the spread, so a
+  tolerance can be set above the measurement noise.
+- Tolerances are inputs. The command ships no default pass or fail bounds
+  until the owner has calibrated them on reviewed frames.
+- The report gives no hue-angle verdict below a stated chroma. Near neutral,
+  hue angle swings on small a\*/b\* changes; the first production record made
+  this error.
+
+**Checks**
+
+- [ ] `comp probe` on a native-video layer exits 0 with measured pixels, or
+      the report is closed with the reason.
+- [ ] On a synthetic fixture with a known a\*/b\* offset, the report recovers
+      the offset within a stated bound, and source and grade distances add up
+      to the total.
+- [ ] Before and after are measured on identical pixels (tested with a grade
+      that would change a colour-defined mask).
+- [ ] The report validates against its schema, and a missing tolerance
+      produces measurements with no verdict.
+
+### T2 — Subject-matte test through the existing matte slot
+
+This is a test, not a feature. `grade.key` already takes an external matte
+(CG6). The unknown is whether mattes of generated fashion clips are stable
+enough to grade through.
+
+**Scope**
+
+- For one owner Reel, make matte sequences for the product, the skin and the
+  background with a tool outside this repository. The owner chooses the tool;
+  any paid tool needs the owner's cost approval first.
+- Bind the mattes to `grade.key` and build one grade that holds the product
+  at its source colour while the room takes the house look.
+- Measure matte stability (frame-to-frame change in area and in the edge
+  band), edge halo against the unmatted grade, and the product with the T1
+  report. Render review sheets at phone size for the owner.
+- Record whether a matte sequence stays frame-aligned with its clip through
+  time remapping and cuts.
+- No footage or matte is committed. Inputs are pinned by SHA-256.
+
+**Checks**
+
+- [ ] Pass bounds for stability and halo are written down before the first
+      render.
+- [ ] The T1 grade distance for the product is within noise of zero on every
+      shot while the room's change matches the unmatted grade.
+- [ ] The result is recorded as pass or fail with the measurements, and the
+      owner's view is recorded separately.
+
+**Stopping point:** a recorded answer to "can these clips be graded through
+mattes". A fail ends T5 and the skin half of T4.
+
+### T3 — Perceptual chroma operator
+
+**Scope**
+
+- One pointwise float operator in OKLCh: a chroma gain, and a chroma boost
+  weighted toward low-chroma pixels (the counterpart of `grade.primary`
+  colour boost). Lightness and hue are held. A value pushed outside the
+  working gamut is brought back by reducing chroma at constant lightness and
+  hue, and such pixels are counted.
+- It is a new operator. `grade.primary`, solver 2 and existing looks do not
+  change. Using it in the house look or the solver is a separate, versioned
+  decision after review.
+- Pointwise, so it stays in the source stage, keeps the direct high-bit path
+  and bakes to a LUT.
+
+**Checks**
+
+- [ ] Float64 reference, GPU kernel, neutral identity and reference vectors,
+      within the approved parity bound.
+- [ ] On the hue and saturation sweeps, OKLab lightness and hue of in-gamut
+      pixels stay within a stated bound; gamut-reduced pixels are counted,
+      not measured.
+- [ ] The same chroma change made with `grade.primary` and with the new
+      operator is compared on the CG0 chart and skin fixtures, and the hue
+      and lightness differences are recorded.
+
+A perceptual boost still raises the chroma of a pale product. It removes hue
+drift; it does not replace a product hold (T2).
+
+### T4 — Match shots to a hero shot
+
+**Scope**
+
+- A solver that aligns each shot's overall tone (luma percentiles, neutral
+  balance and chroma level) to one chosen shot, and writes held keys per shot
+  as A5 does. It reuses A5's cut detection, sampling and guards. This is
+  CG10's "match to a reference frame or clip".
+- Corrections are bounded. A shot from a deliberately different setting (a
+  high-key studio shot among room shots) is reported as outside the bound and
+  left closer to its source, not forced to match.
+- Skin matching, after T2 passes: align the skin region's a\*/b\* to a
+  reference still of the presenter, through a skin matte. Without a matte it
+  is offered only where the existing skin key is clean, and the report says
+  what else the key selected.
+
+**Checks**
+
+- [ ] A synthetic two-shot fixture with a known exposure and cast difference
+      is matched within a stated residual; a single-shot clip is unchanged.
+- [ ] A shot outside the bound is reported and not over-corrected.
+- [ ] Output is ordinary `grade.*` parameters that validate and render.
+- [ ] A5's cut and drift guards still pass on the matched result.
+
+### T5 — Segmentation worker (conditional)
+
+**Starts only if** T2 is recorded as a pass and the owner approves a model
+whose license allows the intended use.
+
+**Scope:** a local worker that writes matte sequences for a clip as
+content-addressed assets, following the depth worker's pattern (weights
+downloaded at runtime, none in the npm archive). The
+[market-gap plan](./market-gap-research-2026-11-24.md) proposes a
+plane-preparation worker with subject masks (G1) and names SAM 2, BiRefNet
+and LaMa as candidates with licenses still to verify. Build one worker for
+both uses, not two.
+
+**Checks**
+
+- [ ] The worker's mattes meet the T2 pass bounds on the T2 Reel.
+- [ ] A low-confidence or unstable matte is reported and not written.
+- [ ] The same input and model version give the same matte.
+
+### Not in CGT
+
+- A high-bit path for keyed grades or a float compositor (see
+  [conditional future work](#conditional-future-work)).
+- More automatic-solve options, and ACES for display-referred clips.
+- Local contrast for fabric: it is CG13's midtone detail.
+- A measured "fadedness" score calibrated on the owner's past picks: it
+  belongs to CG10, and needs those picks recorded first.
 
 ## CG0 — Fixtures, reference vectors and baseline
 
@@ -879,18 +1156,47 @@ written so the change stays visible.
 - A float compositor, which would give every composition high-bit output, is
   deferred.
 
-**Checks**
+**Checks** (merged 2026-12-02 as PR #92, 069883a5; numbers in
+[CG8 results](./color-grading-cg8-results.json), checks as decided in
+[CG8 decisions § 6](./color-grading-cg8-decisions.md))
 
-- [ ] Output tags match pixels on every profile (ffprobe plus a decoded-pixel
-      check on the ramp fixture).
-- [ ] Tone-mapped and gamut-compressed results match reference vectors; no
-      negative or non-finite values reach the encoder.
+- [x] Output tags match pixels on the high-bit profiles: `hevc10`,
+      `prores422hq` and `prores4444` tags by ffprobe, and decoded pixels
+      against `png16` on the ramp fixture. The decoded-pixel check was not
+      rerun on `png8`, `h264` and `vp9alpha`: their paths are unchanged and
+      stay covered by the existing output tests.
+- [x] Tone-mapped and gamut-compressed results match reference vectors
+      (ACES 2.0 and RGC against OpenColorIO 2.4.2, 346 samples, within the
+      recorded bound); no negative or non-finite values reach the encoder
+      (fuzzed).
 - [ ] 10-bit output of a smooth gradient has measurably fewer unique-step
-      artifacts than the 8-bit profile.
-- [ ] `pnpm release:check` scope is reviewed: any new output profile is added to
-      the installed-package verification.
+      artifacts than the 8-bit profile. **Missed as written, owner decision
+      open:** the decided criterion was more than 256 distinct levels, and
+      the CG0 S-Log3 ramp has only 124 source codes. The direct path keeps 97
+      of them in `png16` (8-bit path: 69) and 82 luma levels in `prores422hq`
+      (8-bit path: 69).
+- [x] `pnpm release:check` scope is reviewed: CG8 adds no profile, so nothing
+      joins the installed-package verification. Whether to add an installed
+      high-bit export is an open owner decision.
+
+Owner visual review of ACES 2.0 on authorized log footage has not happened
+(needs [owner decision](#owner-decisions) 7).
 
 ## CG9 — Node graph and reusable looks
+
+**To settle at entry (2026-12-02), before any code:**
+
+- The scope below predates
+  [CG1 decisions § 3](./color-grading-cg1-decisions.md), which chose the
+  fallback: the builder lowers a `grade-1` graph to stacked atomic effects
+  and adjustment layers, and a nested parameter type is revisited only if
+  lowering cannot express a needed graph (parallel or layer mixing of keyed
+  nodes). Rewrite this scope to say what is lowered and what, if anything,
+  needs a nested type.
+- Look 2 (`still-shift-look-2`, CGA2 A3) is the shipped look format. "Looks
+  as standalone files with versions" extends or migrates it.
+- State which lowered graphs keep the CG8 direct high-bit path. A key with a
+  window, a matte, a gradient or matte finesse ends the pointwise run.
 
 **Scope**
 
@@ -917,6 +1223,13 @@ written so the change stays visible.
       visible in the normalized JSON.
 
 ## CG10 — Grade lint and solvers
+
+**Already delivered (2026-12-02):** CGA2 A4 built white balance from a
+neutral region (`--neutral-region`). A5 built guards on the median-luma jump
+at a cut and on neutral drift within a shot; they run inside the per-shot
+solve and are not yet `comp lint` rules. If CGT is approved, T1 delivers a
+product-colour rule (a declared region against a target) and T4 the match to
+a reference shot. CG10 starts from these and does not rebuild them.
 
 **Scope**
 
@@ -966,6 +1279,11 @@ window follows through existing constraints; add confidence and failure
 reporting; then affine or planar tracking. Object mattes arrive as external
 matte sequences; an optional local segmentation worker (like the depth worker)
 is conditional on a model with an acceptable license.
+
+_Status (2026-12-02):_ the matte slot that receives those sequences exists
+(`grade.key`, CG6). The tracker is not started. The segmentation worker is
+[CGT T5](#t5--segmentation-worker-conditional), gated on the
+[T2 matte test](#t2--subject-matte-test-through-the-existing-matte-slot).
 
 **Checks**
 
@@ -1020,8 +1338,15 @@ grade by a person and one by an AI, reviewed by the owner.
 - HDR mastering delivery (HDR10, HLG) and HDR scopes.
 - Temporal noise reduction and optical-flow tools.
 - A hue-saturation mesh warper.
-- Local segmentation model for object mattes.
+- Local segmentation model for object mattes (CGT T5, gated on the T2 matte
+  test).
 - Baking OpenColorIO configurations to LUT assets offline.
+- A float compositor, which would give keyed, matted and multi-layer
+  compositions high-bit output. Deferred by the owner in CG8. It needs
+  high-bit sources to matter: on 8-bit sources the direct path does not
+  visibly reduce banding.
+- Dither at the 8-bit exit, only if banding is observed on a graded smooth
+  area.
 
 ## Out of scope
 
@@ -1042,6 +1367,9 @@ grade by a person and one by an AI, reviewed by the owner.
 | Structured effect parameters do not fit drivers and lint       | Proven in CG1; builder-lowering fallback                                      |
 | Scope too large for one stream of work                         | Stopping points after CG2, CG3, CG6, CG8; later milestones are independent    |
 | Mixed-license or unlicensed LUTs and footage enter the package | Assets are user-supplied and pinned; nothing third-party committed unrecorded |
+| Mattes of generated clips flicker or halo at the edges         | T2 tests this with outside mattes before any worker is built (T5 is gated)    |
+| A listing photo is treated as the product's true colour        | T1 reports source and grade apart; tolerances are owner-calibrated inputs     |
+| A tolerance is fitted to the grade it is meant to judge        | Bounds are set from owner-reviewed frames and the measured noise, before use  |
 
 ## Owner decisions
 
@@ -1068,3 +1396,15 @@ grade by a person and one by an AI, reviewed by the owner.
    dependency for pixel checks on video.
 9. What happens to chroma-node afterward: archive, keep as a separate app, or
    later rebuild its UI on this engine.
+10. Approve CGT, and its place before CG9 (proposed 2026-12-02). Open.
+11. Calibrate the product-colour tolerance (CGT T1) on reviewed frames: which
+    graded frames read as the product's colour, and which do not. Open.
+12. Choose the tool that makes the test mattes for CGT T2, and approve its
+    cost if it is paid. A local model needs its license checked. Open.
+13. CG8: revise the missed high-bit levels criterion or add a finer ramp;
+    and whether `pnpm release:check` adds an installed high-bit export. Open.
+14. Visual review of the merged work: the CGA2 A6 default switch (including
+    the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
+    decision 7). Open.
+
+Decisions 6, 7, 8 and 9 are also still open.

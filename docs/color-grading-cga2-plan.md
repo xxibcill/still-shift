@@ -1,11 +1,11 @@
 # CGA2: automatic color on the grade engine
 
 Date: 2026-11-23, against `main` a47fa6d0 (CG0–CG6 merged). As of
-2026-12-01, **A0–A5 are merged on `main`**. A0–A1 merged in PR #80
+2026-12-02, **A0–A6 are merged on `main`**. A0–A1 merged in PR #80
 (1d52bc5e), A2 in PR #82 (b99b5d22), A3 in PR #83 (f25220fa), A4 in
-PR #87 (f30e352f), and A5 in PR #88 (87fb49be). The A6 default switch
-is implemented and software-verified on `codex/cga2-a6`. The owner review
-sheets are ready. Visual acceptance is pending.
+PR #87 (f30e352f), A5 in PR #88 (87fb49be), and the A6 default switch in
+PR #89 (3852ba5b). The A3 review follow-ups merged in PR #93 (258c64ae).
+The owner review sheets are ready. Visual acceptance is pending.
 
 The owner approved implementation on 2026-11-23 and decided the default
 engine, the equivalence gate, and skin protection. The as-built notes
