@@ -73,18 +73,37 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
-- **CG8 in review (2026-12-02):** [PR #92](https://github.com/xxibcill/still-shift/pull/92)
-  from `codex/color-grading-cg8` (from `main` `dfbb69d1`), pushed. The 16
-  review findings and four second-review nits are fixed, one commit each.
-  Owner decisions pending:
-  - the missed high-bit levels check (the ramp has only 124 codes): revise
-    the criterion or add a finer ramp;
-  - whether `release:check` should add an installed high-bit export;
-  - visual acceptance of ACES 2.0 on authorized log footage.
+- **Color grading engine: plan reconciled, CGT proposed (2026-12-02):**
+  `main` 258c64ae holds CGA, CGA2 A0–A6 and CG0–CG8. The
+  [engine plan](./color-grading-engine-plan.md) now says so (tracker, status
+  line, CG8 checks, a
+  [reconciliation section](./color-grading-engine-plan.md#reconciliation-with-main-2026-12-02)).
+  It also proposes **CGT** before CG9: product-colour measurement, a
+  subject-matte test through the existing `grade.key` matte slot, a
+  perceptual chroma operator, hero-shot matching and a gated segmentation
+  worker. CGT is not approved and nothing in it is built. Owner decisions
+  pending (plan decisions 10–14):
+  - approve CGT and its place before CG9;
+  - calibrate the product-colour tolerance on reviewed frames;
+  - choose the tool for the T2 test mattes (cost or license);
+  - CG8: the missed high-bit levels check (the ramp has only 124 codes), and
+    whether `release:check` adds an installed high-bit export;
+  - visual review of the CGA2 A6 default switch and of ACES 2.0 on
+    authorized log footage.
 
-  ACES 2.0 costs about 3× the CG7 exit per 4K frame on the CPU (6.3 s vs
-  2.1 s); not optimised. [Decisions](./color-grading-cg8-decisions.md),
-  [results](./color-grading-cg8-results.json).
+  Not planned: a high-bit path for keyed grades, more automatic-solve
+  options. To settle at CG9 entry: its nested-graph scope against CG1
+  decisions § 3 (lowering), Look 2 as the look format, and direct-path
+  eligibility. Reported from a production session and not reproduced here:
+  `comp probe --for-key` fails on a video layer (`comp-media-not-ready`);
+  T1 starts by reproducing it.
+
+- **CG8 merged (2026-12-02):** [PR #92](https://github.com/xxibcill/still-shift/pull/92)
+  (069883a5). ACES 2.0 costs about 3× the CG7 exit per 4K frame on the CPU
+  (6.3 s vs 2.1 s); not optimised.
+  [Decisions](./color-grading-cg8-decisions.md),
+  [results](./color-grading-cg8-results.json) (its `status` field still
+  reads "in progress"; the plan is the status of record).
 
 - **CGA2 (2026-12-01):** [plan](./color-grading-cga2-plan.md), [results](./color-grading-cga2-results.json).
   A0–A1 merged to `main` as [PR #80](https://github.com/xxibcill/still-shift/pull/80) (1d52bc5e) and A2 as
@@ -123,8 +142,10 @@ still hold before relying on them.
   the solver's effect order. Fast checks, the full runtime tier, and CGA2
   browser parity passed on `15a9d40c`. The second review's fixes reject
   `--neutral-region` with `--per-shot` and cap per-shot samples.
-  **A6 in review** as [PR #89](https://github.com/xxibcill/still-shift/pull/89)
-  on `codex/cga2-a6`. Solver 2 and Look 2 are the defaults. Explicit legacy
+  **A6 merged (2026-12-01)** as [PR #89](https://github.com/xxibcill/still-shift/pull/89)
+  (`3852ba5b`); the A3 review follow-ups merged as
+  [PR #93](https://github.com/xxibcill/still-shift/pull/93) (`258c64ae`).
+  Solver 2 and Look 2 are the defaults. Explicit legacy
   retains the original CGA output. The local
   12-clip review index is `dist/cga2-a6-owner/index.html` in the A6 worktree.
   Owner visual acceptance and the highlight-knee decision are pending.
@@ -230,6 +251,37 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-02 — Reconcile the color grading engine plan; propose CGT
+
+- **Agent / branch:** Claude Code on `codex/color-plan-reconcile` (from
+  `258c64ae`).
+- **Scope:** documentation only. The engine plan's status line and tracker
+  had stopped at CGA2 A3 and "CG8 in progress"; the owner asked to reconcile
+  it after reviewing the first graded Reels.
+- **Done (one docs commit):**
+  - [engine plan](./color-grading-engine-plan.md): status line, tracker
+    (CGA2 and CG8 merged, CGT row), recommended order, a reconciliation
+    section, CG8 checks against its results, entry notes on CG9, CG10 and
+    CG12, risks, and owner decisions 10–14;
+  - new proposed milestone
+    [CGT](./color-grading-engine-plan.md#cgt--product-targets-and-subject-selection-for-graded-reels),
+    slices T1–T5;
+  - [CGA2 plan](./color-grading-cga2-plan.md) status line (A6 and PR #93
+    merged).
+- **Checked in code at `258c64ae`:** `takeSourceStage` ends the pointwise
+  run at a key with a window, matte, gradient or finesse; `grade.key` has an
+  external matte slot; OKLab exists only in keys and probe output;
+  `grade.primary` saturation and colour boost are not perceptual.
+- **Not checked:** the production measurements quoted in the plan (they are
+  in the owner's notes outside this repository), and the reported
+  `comp probe` failure on a video layer. Nothing was rendered and no test
+  was run; `prettier` 3.6.2 formatted the two plan files and this log.
+- **Rejected / do not repeat:** a high-bit path for keyed grades as a fix for
+  banding on Flow clips. The CG8 record already states that the direct path
+  does not visibly reduce banding on an 8-bit source.
+- **Open / next:** owner decisions 10–14 in the plan. If CGT is approved,
+  start with T1.
 
 ### 2026-12-02 — Port the unpushed PR #83 review fixes
 
