@@ -322,7 +322,7 @@ nothing else in this section is started.
 | 1     | [CGT T1](#t1--measurement-comp-probe-on-video-and-a-product-colour-report)      | 2–3                    | Fixes `comp probe` on video and builds the product-colour report. It replaces the measuring script rewritten by hand for every video, and every later step is judged with it.                                      |
 | 2     | [CGT T2](#t2--subject-matte-test-through-the-existing-matte-slot)               | 2–3                    | The only route to holding a product that shares the room's colour (LST121's cream trousers and wall). It also stops the skin key selecting other skin-hued things (LST066). A fail ends T5 and T4's skin matching. |
 | 3     | [CGT T4](#t4--match-shots-to-a-hero-shot)                                       | 3–5                    | Keeps a studio shot from sitting apart from the room shots. Once mattes pass T2, it matches Hana's skin to her reference, so she looks the same in every Reel.                                                     |
-| —     | Owner: calibrate the product-colour tolerance ([decision 11](#owner-decisions)) | —                      | Accept or reject graded frames (first: the LST121 F1+ S04 crop beside the listing). Without it the T1 report measures but passes or fails nothing.                                                                 |
+| —     | Owner: calibrate the product-colour tolerance ([decision 11](#owner-decisions)) | —                      | **Done 2026-12-08:** `addedDistance` pass ≤ 1.6, fail > 1.9 (see decision 11). The a\* (peach) range is still open.                                                                                                |
 | —     | Owner: visual review of the CGA2 A6 default ([decision 14](#owner-decisions))   | —                      | Solver 2 is now the default automatic grade, and nobody has signed off on how it looks, including the 0.9 highlight knee. The automatic grade read pale on LST121.                                                 |
 
 Conditional on a T2 pass: [CGT T5](#t5--segmentation-worker-conditional), the
@@ -734,8 +734,21 @@ Two additions beyond the scope, both from the LST121 production records
   review outside. The look review asked that "cream stays cream, not peach",
   which is a bound on a\*, not on distance.
 
-The tolerance stays uncalibrated until [decision 11](#owner-decisions).
-Nothing was run on owner footage.
+_Calibration (2026-12-08, [decision 11](#owner-decisions))._ Run on the
+LST121 footage, `comp product-color` agreed with the hand-written production
+script within about 0.5 Δab on every shot and grade row. The owner judged a
+blind sheet of 16 trousers crops (S04, a room shot, and S07, the studio look
+image; nine grade rows) against the listing. Distance to the listing did not
+fit those calls: an ungraded room frame 6.4 away was accepted while a studio
+frame 3.9 away was rejected, because the room's warm light, not the grade,
+moves the product. The calls fit how far the grade moved the product away
+from the listing, so the report now gives `grade.addedDistance` (graded
+distance minus source distance) with an `addedDistance` bound. On the
+calibration set the bound agrees with 14 of 16 calls; the two boundary
+crops (+1.64 accepted, +1.88 rejected) land in review. Frame-to-frame noise
+was measured on F1+ over five frames per shot: b\* varies by up to 2.8 in
+moving shots (S02 walk, S05 turn) and 0.5 or less in the others. Records:
+[results](./color-grading-cgt-results.json), `calibration`.
 
 ### T2 — Subject-matte test through the existing matte slot
 
@@ -1500,8 +1513,13 @@ grade by a person and one by an AI, reviewed by the owner.
 10. Approve CGT, and its place before CG9 (proposed 2026-12-02).
     **Decided 2026-12-07: approved** ("approve CGT, start T1").
 11. Calibrate the product-colour tolerance (CGT T1) on reviewed frames: which
-    graded frames read as the product's colour, and which do not. Open.
-    **Hana priority 1.**
+    graded frames read as the product's colour, and which do not.
+    **Decided 2026-12-08 (owner: "S04 up to D, S07 up to N"):**
+    `addedDistance` pass ≤ 1.6, review 1.6–1.9, fail > 1.9; no bound on
+    distance to the listing. Evidence: one Reel, cream trousers (LST121),
+    16 crops; recalibrate for a product unlike it (darker, saturated). Still
+    open: the graded a\* (peach) range, which this sheet could not separate
+    from b\*.
 12. Choose the tool that makes the test mattes for CGT T2, and approve its
     cost if it is paid. A local model needs its license checked. Open.
     **Hana priority 1** (needed before T2).

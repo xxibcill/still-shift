@@ -66,11 +66,18 @@ const BoundSchema = z
   .strict()
   .refine((b) => b.fail >= b.pass, "fail must be at least pass");
 
+/** A signed bound (added distance may be negative: moved closer). */
+const SignedBoundSchema = z
+  .object({ pass: z.number(), fail: z.number() })
+  .strict()
+  .refine((b) => b.fail >= b.pass, "fail must be at least pass");
+
 const ToleranceSchema = z
   .object({
     sourceDistance: BoundSchema.optional(),
     gradeShift: BoundSchema.optional(),
     totalDistance: BoundSchema.optional(),
+    addedDistance: SignedBoundSchema.optional(),
     gradedA: z
       .object({ min: z.number(), max: z.number() })
       .strict()
@@ -188,6 +195,7 @@ export const ProductColorReportSchema = z
               pixelShift: Pair,
               distance: z.number(),
               deltaL: z.number(),
+              addedDistance: z.number(),
             })
             .strict(),
           spread: z
@@ -197,6 +205,7 @@ export const ProductColorReportSchema = z
               gradedA: z.number(),
               gradedB: z.number(),
               gradeShift: z.number(),
+              addedDistance: z.number(),
             })
             .strict()
             .nullable(),
@@ -205,6 +214,7 @@ export const ProductColorReportSchema = z
               sourceDistance: Verdict,
               gradeShift: Verdict,
               totalDistance: Verdict,
+              addedDistance: Verdict,
               gradedA: Verdict,
             })
             .strict(),
@@ -441,6 +451,7 @@ export async function measureProductColor(
           pixelShift: roundAll(summary.grade.pixelShift),
           distance: round(summary.grade.distance),
           deltaL: round(summary.grade.deltaL),
+          addedDistance: round(summary.grade.addedDistance),
         },
         spread: summary.spread && {
           sourceA: round(summary.spread.sourceA),
@@ -448,6 +459,7 @@ export async function measureProductColor(
           gradedA: round(summary.spread.gradedA),
           gradedB: round(summary.spread.gradedB),
           gradeShift: round(summary.spread.gradeShift),
+          addedDistance: round(summary.spread.addedDistance),
         },
         verdicts: summary.verdicts,
       };

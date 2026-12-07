@@ -157,6 +157,7 @@ describe("comp product-color", () => {
       sourceDistance: "pass",
       gradeShift: "review",
       totalDistance: null,
+      addedDistance: null,
       gradedA: null,
     });
   });
@@ -285,7 +286,13 @@ describe("comp product-color", () => {
     for (const shot of report.shots) {
       expect(shot.pixels).toBe(64 * 64);
       expect(shot.spread).not.toBeNull();
-      expect(Object.values(shot.verdicts)).toEqual([null, null, null, null]);
+      expect(Object.values(shot.verdicts)).toEqual([
+        null,
+        null,
+        null,
+        null,
+        null,
+      ]);
       expect(shot.grade.distance).toBeGreaterThan(0);
     }
   });

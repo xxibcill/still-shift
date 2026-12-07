@@ -81,7 +81,8 @@ still hold before relying on them.
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
   first; next is T2. Owner decisions pending:
-  - calibrate the product-colour tolerance on reviewed frames (decision 11);
+  - the graded a\* (peach) range, still uncalibrated (decision 11 set the
+    distance bound on 2026-12-08);
   - choose the tool for the T2 test mattes, with cost or license (decision 12);
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);
@@ -248,6 +249,23 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-08 — Calibrate the product-colour tolerance (decision 11)
+
+- **Agent / branch:** Claude Code on `codex/cgt-t1-calibration` (from
+  `afbb9e34`).
+- **Done:** ran `comp product-color` on LST121 (clips rebuilt byte-identical
+  outside the repo): within about 0.5 Δab of the production script. The
+  owner judged a blind 16-crop sheet ("S04 up to D, S07 up to N").
+  Distance to the listing could not fit the calls; the distance a grade
+  adds could, so `grade.addedDistance` and an `addedDistance` bound were
+  added. Decision 11: pass ≤ 1.6, fail > 1.9.
+- **Results:** 14 of 16 calls agree; the two boundary crops land in review.
+  Every F1-family grade fails on the five LST121 room shots, including the
+  delivered F1+; this is a record, not a change to that delivery.
+- **Not done:** the a\* (peach) range; any Reel other than LST121.
+- **Records:** [plan, T1](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
+  [results](./color-grading-cgt-results.json) `calibration`.
 
 ### 2026-12-08 — CGT T1 merged
 
