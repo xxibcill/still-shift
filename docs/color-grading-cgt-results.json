@@ -83,10 +83,20 @@
     "targeted": {
       "command": "vitest run tests/integration/composition-scopes.test.ts tests/integration/composition-product-color.test.ts tests/unit/color-science-product-color.test.ts",
       "result": "pass: 11, 3 and 9 tests."
+    },
+    "checkRuntime": {
+      "command": "pnpm check:runtime (PR #96 review, S1), at 4e37f73c in a separate worktree",
+      "result": "failed in test:integration, so test:depth and test:browser:smoke did not run. toolchain:check passed; test:runtime passed 376 tests in 63 files; test:integration passed 400 of 440 in 68 files.",
+      "failures": [
+        "soundtrack.test.ts (31), soundtrack-api.test.ts (2), passage-native-audio.test.ts (2), passage-audio.test.ts (1): no soundtrack Python runtime is set up ('Cannot start soundtrack Python; run pnpm soundtrack:setup'). The same cause failed these files on main for PR #93.",
+        "depth-worker-protocol.test.ts (3): 5 s timeouts; composition-preview.test.ts (1): a watcher-recovery poll timed out. Both files passed when rerun alone, twice (22/22)."
+      ],
+      "colour": "Every colour integration file passed, including composition-scopes and composition-product-color.",
+      "log": "dist/cgt-t1/check-runtime.log (local, not committed)"
     }
   },
   "notRun": [
-    "check:runtime and the browser colour groups; the changed probe path is covered by tests/integration/composition-scopes.test.ts.",
+    "test:depth, test:browser:smoke and the browser colour groups (check:runtime stopped at the soundtrack failures above).",
     "Any measurement of owner footage (LST121 or other Reels)."
   ],
   "next": [
