@@ -6,10 +6,11 @@ CGA2 A0–A6 and CG0–CG8 are merged on `main`.** CGA is PR #70. CG0–CG2 are
 PR #77 (d165aae1), CG3–CG5 PR #78 (c3553e60), CG6 PR #79 (a47fa6d0), CG7
 PR #81 (3fd7b207) and CG8 PR #92 (069883a5). CGA2 (CGA on the grade engine)
 is PRs #80, #82, #83, #87, #88 and #89, with the A3 review follow-ups in
-PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults. **Next, if the
-owner approves:
-[CGT](#cgt--product-targets-and-subject-selection-for-graded-reels), before
-CG9.** Owner reviews of the merged work are still open; see
+PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults.
+Reprioritized 2026-12-07: **the [Hana grading plan](#hana-grading-plan)
+comes first**. It is CGT T1, T2 and T4, two owner reviews, then CGT T3, CG13
+midtone detail and CG10 grade lint. CGT is not yet approved, and nothing in
+the Hana plan is built. Owner reviews of the merged work are still open; see
 [reconciliation](#reconciliation-with-main-2026-12-02). The owner's stated
 minimum need was the [fast track (CGA)](#fast-track-the-minimum-need); CG0–CG15
 are the long-range upgrade, re-scoped in
@@ -248,27 +249,27 @@ These are recommendations to confirm at CG1, each with a fallback.
 
 ## Milestone tracker
 
-| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status          |
-| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------- |
-| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70) |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)  |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Proposed        |
-| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77) |
-| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77) |
-| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77) |
-| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78) |
-| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78) |
-| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78) |
-| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79) |
-| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81) |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92) |
-| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed        |
-| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed        |
-| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed        |
-| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed        |
-| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed        |
-| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed        |
-| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed        |
+| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status          | Hana priority      |
+| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------- | ------------------ |
+| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70) | —                  |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)  | 1 (A6 review)      |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Proposed        | 1–2 (by slice)     |
+| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77) | —                  |
+| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77) | —                  |
+| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77) | —                  |
+| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78) | —                  |
+| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78) | —                  |
+| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78) | —                  |
+| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79) | —                  |
+| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81) | —                  |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92) | Not for Hana       |
+| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed        | Later              |
+| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed        | 2 (lint rules)     |
+| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed        | Later              |
+| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed        | Later              |
+| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed        | 2 (midtone detail) |
+| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed        | Later              |
+| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed        | Not for Hana       |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
 re-estimate at entry against the then-current code. "Merged" means the code
@@ -280,11 +281,15 @@ Recommended order: CGA first, then stop and review. If the upgrade continues: CG
 CG10 → CG11 → CG15, with CG12–CG14 scheduled by need. CG3 can run in parallel
 with CG2; CG4 and CG5 can run in parallel after CG2.
 
-Revised on 2026-12-02 (proposed, for the owner to approve): CGT comes next,
-before CG9. The first graded Reels showed that the remaining limits on the
-owner's footage are selection and targets, which CG9–CG11 do not address. CGT
-delivers parts of CG10 and CG12, so those two start from it. After CGT:
-CG9 → CG10 → CG11 → CG15, with CG13 and CG14 by need.
+Revised on 2026-12-02, reprioritized 2026-12-07: the
+[Hana grading plan](#hana-grading-plan) comes first, then CG9 → CG11, with
+CG12, CG14 and CG15 by need. The first graded Reels showed that the remaining
+limits on the owner's footage are selection and targets, which CG9–CG11 do
+not address. CGT delivers parts of CG10 and CG12, so those two start from it.
+The **Hana priority** column above says what each milestone is worth for
+Hana's Reels: 1 matters a lot, 2 helps but is not urgent, "Later" and "Not
+for Hana" are scheduled by other needs, and "—" is merged with nothing left
+for Hana.
 
 Useful stopping points:
 
@@ -299,6 +304,48 @@ Useful stopping points:
 - **After CGT:** a product can be held to a measured colour target, and a
   grade can treat skin, product and room separately.
 - **After CG11:** the complete code and AI workflow.
+
+## Hana grading plan
+
+Set by the owner on 2026-12-07. Hana's Reels are the owner's production
+footage: six 3-second Google Flow clips per Reel, 8-bit SDR, graded with the
+house look, where a product must stay near its listing colour and Hana's skin
+must stay consistent from Reel to Reel. This section ranks the remaining work
+by what it does for those Reels. Nothing in it is built yet, and CGT still
+needs the owner's approval ([decision 10](#owner-decisions)).
+
+**Priority 1: matters a lot**
+
+| Order | Item                                                                            | Estimate (active days) | Why it matters for Hana                                                                                                                                                                                            |
+| ----- | ------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | [CGT T1](#t1--measurement-comp-probe-on-video-and-a-product-colour-report)      | 2–3                    | Fixes `comp probe` on video and builds the product-colour report. It replaces the measuring script rewritten by hand for every video, and every later step is judged with it.                                      |
+| 2     | [CGT T2](#t2--subject-matte-test-through-the-existing-matte-slot)               | 2–3                    | The only route to holding a product that shares the room's colour (LST121's cream trousers and wall). It also stops the skin key selecting other skin-hued things (LST066). A fail ends T5 and T4's skin matching. |
+| 3     | [CGT T4](#t4--match-shots-to-a-hero-shot)                                       | 3–5                    | Keeps a studio shot from sitting apart from the room shots. Once mattes pass T2, it matches Hana's skin to her reference, so she looks the same in every Reel.                                                     |
+| —     | Owner: calibrate the product-colour tolerance ([decision 11](#owner-decisions)) | —                      | Accept or reject graded frames (first: the LST121 F1+ S04 crop beside the listing). Without it the T1 report measures but passes or fails nothing.                                                                 |
+| —     | Owner: visual review of the CGA2 A6 default ([decision 14](#owner-decisions))   | —                      | Solver 2 is now the default automatic grade, and nobody has signed off on how it looks, including the 0.9 highlight knee. The automatic grade read pale on LST121.                                                 |
+
+Conditional on a T2 pass: [CGT T5](#t5--segmentation-worker-conditional), the
+segmentation worker (5–9 days), so mattes are made inside the engine.
+
+**Priority 2: helps, not urgent**
+
+| Item                                                                       | Estimate (active days)               | Why it matters for Hana                                                                                                              |
+| -------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [CGT T3](#t3--perceptual-chroma-operator)                                  | 2–4                                  | Stops the colour boost shifting hue, so the house look's "cream hold" patch matters less. It does not protect the product by itself. |
+| [CG13](#cg13--texture-and-finishing-operations) midtone detail only        | Not estimated separately (CG13: 4–7) | Pleats and fabric texture reading at phone size.                                                                                     |
+| [CG10](#cg10--grade-lint-and-solvers) grade lint, skin and shot rules only | Not estimated separately (CG10: 4–6) | Skin-tone deviation and shot-to-shot mismatch as automatic checks. CGT already covers the parts Hana needs most.                     |
+
+**Order:** T1 first. T2 next, with T3 beside it if there is capacity. T4's
+overall-tone matching can start after T1; its skin matching waits for a T2
+pass. The two owner calls can happen at any time; the tolerance is needed
+before T1 can give a verdict. Priority 2 follows priority 1. Priority 1 is
+about 7–11 active days, or 12–20 with T5.
+
+**Not for Hana:** CG8's open items and CG15 (10-bit log footage; Flow clips are
+8-bit), the CG9 node graph and CG14 lab workspace (conveniences; the house
+look already works), CG11 (agents already drive the CLI), the CG12 tracker
+(3-second shots, and mattes cover the need), and the float compositor and HDR
+(they help only high-bit or HDR sources).
 
 ---
 
@@ -572,7 +619,9 @@ amount of punch that looks right.
 ## CGT — Product targets and subject selection for graded Reels
 
 **Status:** proposed 2026-12-02; not approved. Nothing in this section is
-built or tested.
+built or tested. Part of the [Hana grading plan](#hana-grading-plan)
+(2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
+conditional on a T2 pass.
 
 **Why:** the owner's grades are for product Reels. A grade must keep the
 product near its listing colour, keep the presenter's skin consistent, and
@@ -588,13 +637,13 @@ Like CGA, CGT is ordered by the owner's need, not by the long-range plan.
 Each slice ends at a point where the work can stop. The
 [rules for every milestone](#rules-for-every-milestone) apply.
 
-| Slice | What                                         | Estimate (active days) | Delivers part of       |
-| ----- | -------------------------------------------- | ---------------------- | ---------------------- |
-| T1    | `comp probe` on video; product-colour report | 2–3                    | CG3 (fix), CG10 (rule) |
-| T2    | Subject-matte test through the existing slot | 2–3                    | CG12 (evidence)        |
-| T3    | Perceptual chroma operator                   | 2–4                    | CG2 (operator)         |
-| T4    | Match shots to a hero shot                   | 3–5                    | CG10 (solver)          |
-| T5    | Segmentation worker (only if T2 passes)      | 5–9                    | CG12 (conditional)     |
+| Slice | What                                         | Estimate (active days) | Delivers part of       | Hana priority |
+| ----- | -------------------------------------------- | ---------------------- | ---------------------- | ------------- |
+| T1    | `comp probe` on video; product-colour report | 2–3                    | CG3 (fix), CG10 (rule) | 1 (first)     |
+| T2    | Subject-matte test through the existing slot | 2–3                    | CG12 (evidence)        | 1 (second)    |
+| T3    | Perceptual chroma operator                   | 2–4                    | CG2 (operator)         | 2             |
+| T4    | Match shots to a hero shot                   | 3–5                    | CG10 (solver)          | 1 (third)     |
+| T5    | Segmentation worker (only if T2 passes)      | 5–9                    | CG12 (conditional)     | If T2 passes  |
 
 Order: T1, then T2. T3 is independent and can run beside T2. T4's overall
 tone matching can start after T1; its skin matching waits for mattes that
@@ -1224,6 +1273,10 @@ Owner visual review of ACES 2.0 on authorized log footage has not happened
 
 ## CG10 — Grade lint and solvers
 
+**Hana grading plan (2026-12-07): priority 2, for two rules only:**
+skin-tone deviation in a declared region and shot-to-shot mismatch between
+adjacent clips. The rest of CG10 is later.
+
 **Already delivered (2026-12-02):** CGA2 A4 built white balance from a
 neutral region (`--neutral-region`). A5 built guards on the median-luma jump
 at a cut and on neutral drift within a shot; they run inside the per-shot
@@ -1292,6 +1345,9 @@ _Status (2026-12-02):_ the matte slot that receives those sequences exists
 - [ ] Tracked window output is ordinary keys, editable and deterministic.
 
 ## CG13 — Texture and finishing operations
+
+**Hana grading plan (2026-12-07): priority 2, for midtone detail only**, so
+pleats and fabric texture read at phone size. The rest of CG13 is by need.
 
 **Scope:** key-aware blur, sharpen and midtone detail; spatial noise reduction;
 grain, halation, glow and vignette inside the float stage, reusing existing blur
@@ -1397,14 +1453,19 @@ grade by a person and one by an AI, reviewed by the owner.
 9. What happens to chroma-node afterward: archive, keep as a separate app, or
    later rebuild its UI on this engine.
 10. Approve CGT, and its place before CG9 (proposed 2026-12-02). Open.
+    **Hana priority 1:** it gates the whole Hana grading plan.
 11. Calibrate the product-colour tolerance (CGT T1) on reviewed frames: which
     graded frames read as the product's colour, and which do not. Open.
+    **Hana priority 1.**
 12. Choose the tool that makes the test mattes for CGT T2, and approve its
     cost if it is paid. A local model needs its license checked. Open.
+    **Hana priority 1** (needed before T2).
 13. CG8: revise the missed high-bit levels criterion or add a finer ramp;
     and whether `pnpm release:check` adds an installed high-bit export. Open.
+    Not for Hana.
 14. Visual review of the merged work: the CGA2 A6 default switch (including
     the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
-    decision 7). Open.
+    decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
+    review is not for Hana.
 
 Decisions 6, 7, 8 and 9 are also still open.
