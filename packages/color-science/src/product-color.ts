@@ -148,7 +148,7 @@ export function productVerdict(
   return value > bound.fail ? "fail" : "review";
 }
 
-const plane = (a: readonly number[], b: readonly number[]) =>
+const abDistance = (a: readonly number[], b: readonly number[]) =>
   Math.hypot(a[1]! - b[1]!, a[2]! - b[2]!);
 const mean = (values: number[]) =>
   values.reduce((sum, v) => sum + v, 0) / values.length;
@@ -180,7 +180,7 @@ export function summarizeProductShot(
       number,
       number,
     ],
-    distance: plane(lab, reference),
+    distance: abDistance(lab, reference),
     deltaL: lab[0] - reference[0]!,
   });
   const shift: [number, number] = [
@@ -193,7 +193,7 @@ export function summarizeProductShot(
     deltaL: graded[0] - source[0],
   };
   const tolerance = options.tolerance ?? {};
-  const totalDistance = plane(graded, reference);
+  const totalDistance = abDistance(graded, reference);
   return {
     pixels: Math.min(...frames.map((f) => f.pixels)),
     source: describe(source),
@@ -204,11 +204,11 @@ export function summarizeProductShot(
       sourceB: range(at("source", 2)),
       gradedA: range(at("graded", 1)),
       gradedB: range(at("graded", 2)),
-      gradeShift: range(frames.map((f) => plane(f.graded, f.source))),
+      gradeShift: range(frames.map((f) => abDistance(f.graded, f.source))),
     },
     verdicts: {
       sourceDistance: productVerdict(
-        plane(source, reference),
+        abDistance(source, reference),
         tolerance.sourceDistance,
       ),
       gradeShift: productVerdict(grade.distance, tolerance.gradeShift),
