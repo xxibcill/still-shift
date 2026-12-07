@@ -358,6 +358,24 @@ export type PixelCoordinates = {
   oklab: [number, number, number];
 };
 
+const LAB_E = (6 / 29) ** 3;
+const labF = (t: number) =>
+  t > LAB_E ? Math.cbrt(t) : t / (3 * (6 / 29) ** 2) + 4 / 29;
+
+/** CIELAB (D65) of linear BT.709 / sRGB light (the CIE 1976 formula). */
+export function linearToLab(
+  linear: readonly [number, number, number],
+): [number, number, number] {
+  const [rl, gl, bl] = linear;
+  const X = rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375;
+  const Y = rl * 0.2126729 + gl * 0.7151522 + bl * 0.072175;
+  const Z = rl * 0.0193339 + gl * 0.119192 + bl * 0.9503041;
+  const fx = labF(X / 0.95047),
+    fy = labF(Y),
+    fz = labF(Z / 1.08883);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
 /** Encoded 0–1 floats → every coordinate the probe reports. */
 export function pixelCoordinates(
   encoded: readonly [number, number, number],
@@ -379,21 +397,7 @@ export function pixelCoordinates(
     h = (((h * 60) % 360) + 360) % 360;
   }
   const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  const [rl, gl, bl] = linear;
-  const X = rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375;
-  const Y = rl * 0.2126729 + gl * 0.7151522 + bl * 0.072175;
-  const Z = rl * 0.0193339 + gl * 0.119192 + bl * 0.9503041;
-  const e = (6 / 29) ** 3;
-  const f = (t: number) =>
-    t > e ? Math.cbrt(t) : t / (3 * (6 / 29) ** 2) + 4 / 29;
-  const fx = f(X / 0.95047),
-    fy = f(Y),
-    fz = f(Z / 1.08883);
-  const lab: [number, number, number] = [
-    116 * fy - 16,
-    500 * (fx - fy),
-    200 * (fy - fz),
-  ];
+  const lab = linearToLab(linear);
   const oklab = [...linearToOklab(linear)] as [number, number, number];
   return {
     encoded: [r, g, b],

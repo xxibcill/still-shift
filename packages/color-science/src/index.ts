@@ -93,6 +93,7 @@ export {
   frameRegion,
   histograms,
   hsv,
+  linearToLab,
   lumaWaveform,
   pixelCoordinates,
   rgbParade,

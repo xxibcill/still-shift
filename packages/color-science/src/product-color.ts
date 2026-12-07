@@ -15,27 +15,17 @@
  * Tolerances are inputs: nothing here has a default pass or fail bound.
  */
 import { ColorScienceError } from "./errors.ts";
-import { SRGB_LINEAR_TABLE, type Region } from "./scopes.ts";
+import { linearToLab, SRGB_LINEAR_TABLE, type Region } from "./scopes.ts";
 
 export type Lab = [number, number, number];
 
-const LAB_E = (6 / 29) ** 3;
-const labF = (t: number) =>
-  t > LAB_E ? Math.cbrt(t) : t / (3 * (6 / 29) ** 2) + 4 / 29;
-
 /** CIELAB (D65) of an encoded sRGB byte triple; equals `pixelCoordinates`. */
-export function labOfBytes(r: number, g: number, b: number): Lab {
-  const rl = SRGB_LINEAR_TABLE[r]!,
-    gl = SRGB_LINEAR_TABLE[g]!,
-    bl = SRGB_LINEAR_TABLE[b]!;
-  const X = rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375;
-  const Y = rl * 0.2126729 + gl * 0.7151522 + bl * 0.072175;
-  const Z = rl * 0.0193339 + gl * 0.119192 + bl * 0.9503041;
-  const fx = labF(X / 0.95047),
-    fy = labF(Y),
-    fz = labF(Z / 1.08883);
-  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-}
+export const labOfBytes = (r: number, g: number, b: number): Lab =>
+  linearToLab([
+    SRGB_LINEAR_TABLE[r]!,
+    SRGB_LINEAR_TABLE[g]!,
+    SRGB_LINEAR_TABLE[b]!,
+  ]);
 
 export const labChroma = (lab: readonly number[]) =>
   Math.hypot(lab[1]!, lab[2]!);
