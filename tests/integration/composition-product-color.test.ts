@@ -143,6 +143,9 @@ describe("comp product-color", () => {
     expect(shot.pixels).toBe(patch.width * patch.height);
     expect(shot.sampledFrames).toEqual([0]);
     expect(report.reference.image?.pixels).toBe(patch.width * patch.height);
+    expect(report.reference.image?.spread).toEqual({ a: 0, b: 0 });
+    // One sampled frame (a one-frame composition): no spread.
+    expect(shot.spread).toBeNull();
     for (let c = 0; c < 3; c++) {
       expect(report.reference.lab[c]).toBeCloseTo(sourceLab[c]!, 3);
       expect(shot.source.lab[c]).toBeCloseTo(sourceLab[c]!, 3);
@@ -239,6 +242,7 @@ describe("comp product-color", () => {
     ]);
     for (const shot of report.shots) {
       expect(shot.pixels).toBe(64 * 64);
+      expect(shot.spread).not.toBeNull();
       expect(Object.values(shot.verdicts)).toEqual([null, null, null, null]);
       expect(shot.grade.distance).toBeGreaterThan(0);
     }

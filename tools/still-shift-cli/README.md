@@ -614,7 +614,9 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   (the graded median minus the source median, so source offset plus shift is
   exactly the graded offset) with the median per-pixel shift beside it
   (`pixelShift`; the two differ when pixels move unevenly), ΔL\*
-  apart (never judged), and the spread across sampled frames. Verdicts
+  apart (never judged), and the spread across sampled frames (null when only
+  one frame was sampled). A reference image region also reports its a\* and
+  b\* interquartile ranges. Verdicts
   appear only for bounds given in `tolerance`. A distance bound
   (`sourceDistance`, `gradeShift`, `totalDistance`, each `{ pass, fail }`)
   gives `pass` up to `pass`, `fail` above `fail` and `review` between. The

@@ -162,9 +162,9 @@ describe("measureProductFrame and summarizeProductShot", () => {
       frame(fill(shifted, 4)),
     );
     const shot = summarizeProductShot([a, b], reference, { hueMinChroma: 6 });
-    expect(shot.spread.sourceB).toBe(0);
-    expect(shot.spread.gradedB).toBeGreaterThan(3.5);
-    expect(shot.spread.gradeShift).toBeGreaterThan(3.5);
+    expect(shot.spread?.sourceB).toBe(0);
+    expect(shot.spread?.gradedB).toBeGreaterThan(3.5);
+    expect(shot.spread?.gradeShift).toBeGreaterThan(3.5);
     expect(() =>
       summarizeProductShot(
         [
@@ -190,6 +190,8 @@ describe("measureProductFrame and summarizeProductShot", () => {
     const shot = summarizeProductShot([measured], [82, -0.4, 3.8], {
       hueMinChroma: 6,
     });
+    // One sampled frame: no spread, rather than a spread of 0.
+    expect(shot.spread).toBeNull();
     expect(shot.source.chroma).toBeLessThan(6);
     expect(shot.source.hue).toBeNull();
     expect(Object.values(shot.verdicts)).toEqual([null, null, null, null]);
@@ -238,12 +240,25 @@ describe("referenceLab and productSampleFrames", () => {
     );
     expect(measured.pixels).toBe(2);
     expect(measured.lab).toEqual(labOfBytes(219, 217, 210));
+    expect(measured.spread).toEqual({ a: 0, b: 0 });
     expect(
       referenceLab(
         { width, height: 2, rgba },
         { x: 2, y: 1, width: 2, height: 1 },
       ).pixels,
     ).toBe(0);
+  });
+
+  it("reports how much the reference region's a* and b* vary", () => {
+    const warm = bytesOfLab([80, 2, 12]);
+    const cool = bytesOfLab([80, 0, 2]);
+    const rgba = frame([...fill(warm, 4), ...fill(cool, 4)]);
+    const measured = referenceLab(
+      { width: 8, height: 1, rgba },
+      { x: 0, y: 0, width: 8, height: 1 },
+    );
+    expect(measured.spread.b).toBeGreaterThan(9);
+    expect(measured.spread.a).toBeGreaterThan(1.5);
   });
 
   it("refuses a reference region outside the image instead of reading the next row", () => {

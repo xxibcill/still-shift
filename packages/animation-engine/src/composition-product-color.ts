@@ -158,6 +158,8 @@ export const ProductColorReportSchema = z
             sha256: z.string(),
             region: RegionSchema,
             pixels: z.number().int(),
+            /** a*, b* interquartile ranges of the region's pixels. */
+            spread: z.object({ a: z.number(), b: z.number() }).strict(),
           })
           .strict()
           .nullable(),
@@ -202,7 +204,8 @@ export const ProductColorReportSchema = z
               gradedB: z.number(),
               gradeShift: z.number(),
             })
-            .strict(),
+            .strict()
+            .nullable(),
           verdicts: z
             .object({
               sourceDistance: Verdict,
@@ -356,6 +359,10 @@ export async function measureProductColor(
         sha256: await compositionMediaChecksum(path, options.signal),
         region: r,
         pixels: measured.pixels,
+        spread: {
+          a: round(measured.spread.a),
+          b: round(measured.spread.b),
+        },
       };
     }
 
@@ -499,7 +506,7 @@ export async function measureProductColor(
           distance: round(summary.grade.distance),
           deltaL: round(summary.grade.deltaL),
         },
-        spread: {
+        spread: summary.spread && {
           sourceA: round(summary.spread.sourceA),
           sourceB: round(summary.spread.sourceB),
           gradedA: round(summary.spread.gradedA),

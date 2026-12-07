@@ -133,14 +133,16 @@ export function measureProductFrame(
 }
 
 /**
- * Median Lab of a region of a reference image (no gate). Only fully opaque
- * pixels count: a transparent background (often RGB 0, 0, 0) would pull the
- * reference towards black. `pixels` is 0 when the region has none.
+ * Median Lab of a region of a reference image (no gate), with the region's
+ * a* and b* interquartile ranges, so a region that mixes lit and shaded
+ * product shows it. Only fully opaque pixels count: a transparent background
+ * (often RGB 0, 0, 0) would pull the reference towards black. `pixels` is 0
+ * when the region has none.
  */
 export function referenceLab(
   frame: RgbaFrame,
   region: Region,
-): { lab: Lab; pixels: number } {
+): { lab: Lab; pixels: number; spread: { a: number; b: number } } {
   const area = frameRegion(frame, region);
   const row = area.width * 4;
   const bytes = new Uint8Array(row * area.height);
@@ -149,7 +151,28 @@ export function referenceLab(
     bytes.set(frame.rgba.subarray(from, from + row), y * row);
   }
   const measured = measureProductFrame(bytes, bytes);
-  return { lab: measured.source, pixels: measured.pixels };
+  const a: number[] = [],
+    b: number[] = [];
+  for (let i = 0; i < bytes.length; i += 4) {
+    if (bytes[i + 3] !== 255) continue;
+    const lab = labOfBytes(bytes[i]!, bytes[i + 1]!, bytes[i + 2]!);
+    a.push(lab[1]);
+    b.push(lab[2]);
+  }
+  return {
+    lab: measured.source,
+    pixels: measured.pixels,
+    spread: { a: interquartile(a), b: interquartile(b) },
+  };
+}
+
+/** p75 − p25 by nearest rank (0 for no values). */
+function interquartile(values: number[]) {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((x, y) => x - y);
+  const rank = (q: number) =>
+    sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]!;
+  return rank(0.75) - rank(0.25);
 }
 
 export type ProductBound = { pass: number; fail: number };
@@ -233,13 +256,19 @@ export function summarizeProductShot(
     source: describe(source),
     graded: describe(graded),
     grade,
-    spread: {
-      sourceA: range(at("source", 1)),
-      sourceB: range(at("source", 2)),
-      gradedA: range(at("graded", 1)),
-      gradedB: range(at("graded", 2)),
-      gradeShift: range(frames.map((f) => abDistance(f.graded, f.source))),
-    },
+    // One sampled frame has no spread to report (0 would read as no noise).
+    spread:
+      frames.length < 2
+        ? null
+        : {
+            sourceA: range(at("source", 1)),
+            sourceB: range(at("source", 2)),
+            gradedA: range(at("graded", 1)),
+            gradedB: range(at("graded", 2)),
+            gradeShift: range(
+              frames.map((f) => abDistance(f.graded, f.source)),
+            ),
+          },
     verdicts: {
       sourceDistance: productVerdict(
         abDistance(source, reference),
