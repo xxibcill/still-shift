@@ -117,6 +117,14 @@ describe("comp product-color", () => {
     ]);
     expect(result.code, result.stderr).toBe(0);
     const report = ProductColorReportSchema.parse(JSON.parse(result.stdout));
+    expect(report.tolerance).toEqual(spec.tolerance);
+    // The report's tolerance is checked as strictly as the spec's.
+    expect(
+      ProductColorReportSchema.safeParse({
+        ...report,
+        tolerance: { ...spec.tolerance, colour: 3 },
+      }).success,
+    ).toBe(false);
     const { rgba } = decodeCompositionRgbaPng(bytes);
     const at = (96 * 384 + 32) * 4;
     const source = [rgba[at]!, rgba[at + 1]!, rgba[at + 2]!];

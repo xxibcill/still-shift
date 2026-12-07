@@ -68,6 +68,19 @@ const BoundSchema = z
   .strict()
   .refine((b) => b.fail >= b.pass, "fail must be at least pass");
 
+const ToleranceSchema = z
+  .object({
+    sourceDistance: BoundSchema.optional(),
+    gradeShift: BoundSchema.optional(),
+    totalDistance: BoundSchema.optional(),
+    gradedA: z
+      .object({ min: z.number(), max: z.number() })
+      .strict()
+      .refine((r) => r.max >= r.min, "max must be at least min")
+      .optional(),
+  })
+  .strict();
+
 export const ProductColorSpecSchema = z
   .object({
     schema: z.literal(PRODUCT_COLOR_SPEC_VERSION),
@@ -107,19 +120,7 @@ export const ProductColorSpecSchema = z
       .strict()
       .default({}),
     hueMinChroma: z.number().min(0).default(PRODUCT_HUE_MIN_CHROMA),
-    tolerance: z
-      .object({
-        sourceDistance: BoundSchema.optional(),
-        gradeShift: BoundSchema.optional(),
-        totalDistance: BoundSchema.optional(),
-        gradedA: z
-          .object({ min: z.number(), max: z.number() })
-          .strict()
-          .refine((r) => r.max >= r.min, "max must be at least min")
-          .optional(),
-      })
-      .strict()
-      .optional(),
+    tolerance: ToleranceSchema.optional(),
   })
   .strict();
 export type ProductColorSpec = z.input<typeof ProductColorSpecSchema>;
@@ -170,7 +171,7 @@ export const ProductColorReportSchema = z
         hueMinChroma: z.number(),
       })
       .strict(),
-    tolerance: z.record(z.string(), z.unknown()).nullable(),
+    tolerance: ToleranceSchema.nullable(),
     shots: z.array(
       z
         .object({
