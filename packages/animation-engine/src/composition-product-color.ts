@@ -15,7 +15,8 @@
  *
  * The grade measured is the layer's own stack; a grade on an adjustment layer
  * or on another layer is not part of it. A reference image is decoded by
- * FFmpeg to sRGB bytes; an embedded ICC profile is not applied.
+ * FFmpeg to sRGB bytes; an embedded ICC profile is not applied, and only its
+ * fully opaque pixels are measured.
  */
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -330,6 +331,12 @@ export async function measureProductColor(
           { path: "reference.region" },
         );
       const measured = referenceLab(decoded, r);
+      if (!measured.pixels)
+        passageError(
+          "comp-product-color-reference",
+          `Reference region ${r.x},${r.y},${r.width},${r.height} has no fully opaque pixel`,
+          { path: "reference.region" },
+        );
       reference = measured.lab;
       image = {
         path: spec.reference.image,

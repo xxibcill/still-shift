@@ -102,7 +102,11 @@ export function measureProductFrame(
   };
 }
 
-/** Median Lab of a region of a reference image (no gate). */
+/**
+ * Median Lab of a region of a reference image (no gate). Only fully opaque
+ * pixels count: a transparent background (often RGB 0, 0, 0) would pull the
+ * reference towards black. `pixels` is 0 when the region has none.
+ */
 export function referenceLab(
   frame: RgbaFrame,
   region: Region,
@@ -114,7 +118,6 @@ export function referenceLab(
     const from = ((area.y + y) * frame.width + area.x) * 4;
     bytes.set(frame.rgba.subarray(from, from + row), y * row);
   }
-  for (let i = 3; i < bytes.length; i += 4) bytes[i] = 255;
   const measured = measureProductFrame(bytes, bytes);
   return { lab: measured.source, pixels: measured.pixels };
 }

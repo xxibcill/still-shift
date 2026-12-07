@@ -187,20 +187,27 @@ describe("productVerdict", () => {
 });
 
 describe("referenceLab and productSampleFrames", () => {
-  it("takes the median of a reference region, ignoring the image's alpha", () => {
+  it("takes the median of a reference region's opaque pixels only", () => {
     const width = 4;
+    // Row 1: two cream pixels, then two transparent black ones (a cut-out
+    // listing photo's background). They must not pull the reference to black.
     const rgba = frame([
-      ...fill([10, 10, 10, 0], 4),
-      [0, 0, 0, 0],
-      ...fill([219, 217, 210, 0], 2),
-      [0, 0, 0, 0],
+      ...fill([10, 10, 10, 255], 4),
+      ...fill([219, 217, 210, 255], 2),
+      ...fill([0, 0, 0, 0], 2),
     ]);
     const measured = referenceLab(
       { width, height: 2, rgba },
-      { x: 1, y: 1, width: 2, height: 1 },
+      { x: 0, y: 1, width: 4, height: 1 },
     );
     expect(measured.pixels).toBe(2);
     expect(measured.lab).toEqual(labOfBytes(219, 217, 210));
+    expect(
+      referenceLab(
+        { width, height: 2, rgba },
+        { x: 2, y: 1, width: 2, height: 1 },
+      ).pixels,
+    ).toBe(0);
   });
 
   it("refuses a reference region outside the image instead of reading the next row", () => {
