@@ -184,6 +184,12 @@ export type ProductTolerance = {
   /** a*b* distance of the graded product to the reference. */
   totalDistance?: ProductBound | undefined;
   /**
+   * How much farther from the reference the grade left the product: graded
+   * distance minus source distance (negative: the grade moved it closer).
+   * Unlike totalDistance it does not charge the scene's light to the grade.
+   */
+  addedDistance?: ProductBound | undefined;
+  /**
    * Allowed graded a* (towards red / peach above). A range has no fail band:
    * inside it is pass, outside it review.
    */
@@ -248,6 +254,8 @@ export function summarizeProductShot(
     ] as [number, number],
     distance: Math.hypot(shift[0], shift[1]),
     deltaL: graded[0] - source[0],
+    addedDistance:
+      abDistance(graded, reference) - abDistance(source, reference),
   };
   const tolerance = options.tolerance ?? {};
   const totalDistance = abDistance(graded, reference);
@@ -268,6 +276,13 @@ export function summarizeProductShot(
             gradeShift: range(
               frames.map((f) => abDistance(f.graded, f.source)),
             ),
+            addedDistance: range(
+              frames.map(
+                (f) =>
+                  abDistance(f.graded, reference) -
+                  abDistance(f.source, reference),
+              ),
+            ),
           },
     verdicts: {
       sourceDistance: productVerdict(
@@ -276,6 +291,10 @@ export function summarizeProductShot(
       ),
       gradeShift: productVerdict(grade.distance, tolerance.gradeShift),
       totalDistance: productVerdict(totalDistance, tolerance.totalDistance),
+      addedDistance: productVerdict(
+        grade.addedDistance,
+        tolerance.addedDistance,
+      ),
       gradedA: tolerance.gradedA
         ? graded[1] >= tolerance.gradedA.min &&
           graded[1] <= tolerance.gradedA.max

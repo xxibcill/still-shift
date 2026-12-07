@@ -618,11 +618,18 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   one frame was sampled). A reference image region also reports its a\* and
   b\* interquartile ranges. Verdicts
   appear only for bounds given in `tolerance`. A distance bound
-  (`sourceDistance`, `gradeShift`, `totalDistance`, each `{ pass, fail }`)
-  gives `pass` up to `pass`, `fail` above `fail` and `review` between. The
-  `gradedA` range (`{ min, max }` of graded a\*) gives `pass` inside it and
-  `review` outside; it never fails. No bound has a default, so calibrate
-  them on frames you have reviewed. The grade measured is the layer's own
+  (`sourceDistance`, `gradeShift`, `totalDistance`, `addedDistance`, each
+  `{ pass, fail }`) gives `pass` up to `pass`, `fail` above `fail` and
+  `review` between. `grade.addedDistance` is the graded distance to the
+  reference minus the source distance: how much farther the grade left the
+  product (negative when it moved it closer). It does not charge the scene's
+  own light to the grade, which `totalDistance` does, so prefer it for
+  judging a grade. The `gradedA` range (`{ min, max }` of graded a\*) gives
+  `pass` inside it and `review` outside; it never fails. No bound has a
+  default, so calibrate them on frames you have reviewed; the first owner
+  calibration (one Reel of cream trousers) is recorded in the
+  [engine plan](../../docs/color-grading-engine-plan.md#owner-decisions)
+  (decision 11). The grade measured is the layer's own
   stack, which may hold only colour effects (`grade.*` and `color.*`); any
   other enabled effect (a blur, a transform, grain) fails with
   `comp-product-color-effects`, because it moves or mixes pixels. A grade on

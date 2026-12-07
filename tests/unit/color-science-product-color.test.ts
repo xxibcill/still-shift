@@ -194,7 +194,13 @@ describe("measureProductFrame and summarizeProductShot", () => {
     expect(shot.spread).toBeNull();
     expect(shot.source.chroma).toBeLessThan(6);
     expect(shot.source.hue).toBeNull();
-    expect(Object.values(shot.verdicts)).toEqual([null, null, null, null]);
+    expect(Object.values(shot.verdicts)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
     const strict = summarizeProductShot([measured], [82, -0.4, 3.8], {
       hueMinChroma: 1,
       tolerance: {
@@ -208,8 +214,54 @@ describe("measureProductFrame and summarizeProductShot", () => {
       sourceDistance: "fail",
       gradeShift: "pass",
       totalDistance: null,
+      addedDistance: null,
       gradedA: shot.graded.lab[1] <= 0 ? "pass" : "review",
     });
+  });
+});
+
+describe("added distance", () => {
+  // CGT T1 calibration (2026-12-08): the owner's calls on LST121 fit the
+  // added distance, not the distance to the listing: a warm room leaves the
+  // ungraded product far from the listing, and that is not the grade's doing.
+  const reference = [80, 0, 4] as const;
+  const shot = (source: number[], graded: number[]) =>
+    summarizeProductShot(
+      [
+        measureProductFrame(
+          frame(fill(bytesOfLab(source), 16)),
+          frame(fill(bytesOfLab(graded), 16)),
+        ),
+      ],
+      [...reference] as [number, number, number],
+      {
+        hueMinChroma: 6,
+        tolerance: { addedDistance: { pass: 1.6, fail: 1.9 } },
+      },
+    );
+
+  it("is negative when the grade moves the product closer, and passes", () => {
+    const closer = shot([78, 1.5, 10], [78, 1.5, 7]);
+    expect(closer.grade.addedDistance).toBeLessThan(-2.5);
+    expect(closer.grade.distance).toBeGreaterThan(2.5);
+    expect(closer.verdicts.addedDistance).toBe("pass");
+  });
+
+  it("charges only what the grade adds, whatever the scene's own distance", () => {
+    // A warm room (far from the listing) and a studio (close to it), each
+    // pushed about 2.5 farther by the grade: both fail, though only the room
+    // is far from the listing in total.
+    const room = shot([78, 1.5, 10], [78, 2, 12.5]);
+    const studio = shot([86, 0.9, 5.4], [86, 1.4, 7.9]);
+    for (const s of [room, studio]) {
+      expect(s.grade.addedDistance).toBeGreaterThan(1.9);
+      expect(s.verdicts.addedDistance).toBe("fail");
+      expect(s.grade.addedDistance).toBeCloseTo(
+        s.graded.distance - s.source.distance,
+        12,
+      );
+    }
+    expect(room.graded.distance - studio.graded.distance).toBeGreaterThan(3);
   });
 });
 
