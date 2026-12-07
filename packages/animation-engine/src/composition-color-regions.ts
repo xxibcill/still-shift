@@ -1,0 +1,134 @@
+/**
+ * Shared by `comp probe` (CG3) and `comp product-color` (CGT T1): render
+ * composition variants in the pinned browser and read one region per
+ * requested frame, either as RGBA8 bytes or as per-channel sums (which keep
+ * large regions of many stages from leaving the page whole).
+ *
+ * Each variant loads its resources once; every requested frame prepares its
+ * native media before it draws (CGT T1: drawing without preparing failed with
+ * comp-media-not-ready on video layers).
+ */
+import type * as Renderer from "@still-shift/renderer-core";
+import {
+  PassageError,
+  type PassageDiagnostic,
+} from "@still-shift/renderer-core";
+import type { Composition } from "@still-shift/scene-contract";
+import type { Region } from "@still-shift/color-science";
+import {
+  withRendererPage,
+  type RendererPageOptions,
+} from "./composition-browser-page.ts";
+import type { loadMeasuredComposition } from "./composition-color-isolate.ts";
+
+export type RegionVariant = {
+  composition: Composition;
+  /** Keep a transparent root (pixels outside the layer stay alpha 0). */
+  preserveAlpha: boolean;
+  /** "bytes": the region's RGBA8; "sums": its R, G, B sums only. */
+  read: "bytes" | "sums";
+};
+export type RegionRequest = { frame: number; region: Region };
+/** Per variant, per request: RGBA8 bytes, or [R, G, B] sums. */
+export type RegionReadings = (Buffer | [number, number, number])[][];
+
+export async function renderLayerRegions(
+  loaded: Pick<
+    Awaited<ReturnType<typeof loadMeasuredComposition>>,
+    "assetPaths" | "preparedMedia"
+  >,
+  variants: readonly RegionVariant[],
+  requests: readonly RegionRequest[],
+  backend: "canvas2d" | "webgl2",
+  options: RendererPageOptions,
+): Promise<RegionReadings> {
+  const result = await withRendererPage(loaded.assetPaths, options, (page) =>
+    page.evaluate(
+      async ({ docs, preparedMedia, backend, requests }) => {
+        const renderer = (
+          globalThis as typeof globalThis & {
+            __stillShiftLintRenderer: typeof Renderer;
+          }
+        ).__stillShiftLintRenderer;
+        // No named functions in here: tsx would wrap them in __name.
+        const out: (string | number[])[][] = [];
+        try {
+          for (const doc of docs) {
+            const comp = JSON.parse(doc.json) as Composition;
+            const resources = await renderer.loadCompositionResources(
+              comp,
+              (id: string) => `/_lint/assets/${encodeURIComponent(id)}`,
+              preparedMedia ? { preparedMedia } : {},
+            );
+            const preview = renderer.createCompositionPreview(
+              document.createElement("canvas"),
+              comp,
+              resources,
+              doc.preserveAlpha
+                ? { backend, preserveAlpha: true }
+                : { backend },
+            );
+            const readings: (string | number[])[] = [];
+            try {
+              for (const { frame, region } of requests) {
+                await preview.prepareFrame(frame);
+                await renderer.renderCompositionFrameAsync(preview, frame);
+                const pixels = preview.readPixels();
+                const row = region.width * 4;
+                const bytes = new Uint8Array(row * region.height);
+                for (let y = 0; y < region.height; y++) {
+                  const from = ((region.y + y) * comp.width + region.x) * 4;
+                  bytes.set(pixels.subarray(from, from + row), y * row);
+                }
+                if (doc.read === "sums") {
+                  const sum = [0, 0, 0];
+                  for (let i = 0; i < bytes.length; i += 4) {
+                    sum[0]! += bytes[i]!;
+                    sum[1]! += bytes[i + 1]!;
+                    sum[2]! += bytes[i + 2]!;
+                  }
+                  readings.push(sum);
+                  continue;
+                }
+                let binary = "";
+                for (let i = 0; i < bytes.length; i += 0x8000)
+                  binary += String.fromCharCode(
+                    ...bytes.subarray(i, i + 0x8000),
+                  );
+                readings.push(btoa(binary));
+              }
+            } finally {
+              preview.dispose();
+            }
+            out.push(readings);
+          }
+          return { ok: true as const, out };
+        } catch (error) {
+          return {
+            ok: false as const,
+            diagnostics: renderer.passageDiagnostics(error),
+          };
+        }
+      },
+      {
+        docs: variants.map((v) => ({
+          json: JSON.stringify(v.composition),
+          preserveAlpha: v.preserveAlpha,
+          read: v.read,
+        })),
+        preparedMedia: loaded.preparedMedia,
+        backend,
+        requests: requests.map((r) => ({ frame: r.frame, region: r.region })),
+      },
+    ),
+  );
+  if (!result.ok)
+    throw new PassageError(result.diagnostics as PassageDiagnostic[]);
+  return result.out.map((readings) =>
+    readings.map((reading) =>
+      typeof reading === "string"
+        ? Buffer.from(reading, "base64")
+        : (reading as [number, number, number]),
+    ),
+  );
+}

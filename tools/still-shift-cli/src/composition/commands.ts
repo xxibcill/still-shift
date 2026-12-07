@@ -604,7 +604,12 @@ export async function runCompositionCommand(
         args[1] === "cdl-import")
     )
       return await runInterchangeCommand(args, io);
-    if (command === "scopes" || command === "probe" || command === "grade")
+    if (
+      command === "scopes" ||
+      command === "probe" ||
+      command === "product-color" ||
+      command === "grade"
+    )
       return await runScopeCommand(args, io);
     programError(
       "comp-program-command",

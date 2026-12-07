@@ -74,6 +74,13 @@ export const native3DAppearanceModules: readonly {
     url: new URL("../../../color-science/src/primaries.ts", import.meta.url),
   },
   {
+    name: "color-science/src/product-color.ts",
+    url: new URL(
+      "../../../color-science/src/product-color.ts",
+      import.meta.url,
+    ),
+  },
+  {
     name: "color-science/src/scopes.ts",
     url: new URL("../../../color-science/src/scopes.ts", import.meta.url),
   },

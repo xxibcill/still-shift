@@ -12,6 +12,7 @@ import {
   measureColorScopes,
 } from "../../packages/animation-engine/src/composition-color-scopes.ts";
 import { decodeCompositionRgbaPng } from "../../packages/animation-engine/src/composition-media-color.ts";
+import { probeCompositionVideo } from "../../packages/animation-engine/src/composition-media-probe.ts";
 import { compositionEffectDefinition } from "@still-shift/scene-contract";
 import {
   floatGradeBytes,
@@ -164,6 +165,94 @@ describe("comp scopes", () => {
 });
 
 describe("comp probe", () => {
+  // CGT T1: a native-video layer failed with comp-media-not-ready, because
+  // the probe drew each stage without preparing the frame's media first.
+  it("probes a native-video layer at the requested frame, with key suggestions", async () => {
+    const media = await probeCompositionVideo(clip);
+    const composition = {
+      schemaVersion: "composition-1",
+      id: "cgt-probe-video",
+      width: media.width,
+      height: media.height,
+      fps: 24,
+      frameCount: media.frameCount,
+      background: "#000000",
+      assets: [
+        {
+          id: "clip",
+          type: "video",
+          path: clip,
+          sha256: media.sourceHash,
+          width: media.width,
+          height: media.height,
+          frameCount: media.frameCount,
+          frameRate: media.frameRate,
+          color: media.color,
+        },
+      ],
+      layers: [
+        {
+          id: "clip",
+          type: "video",
+          asset: "clip",
+          size: [media.width, media.height],
+          fit: "stretch",
+          transform: { anchor: [0, 0] },
+          effects: [
+            {
+              id: "key",
+              effect: "grade.key",
+              params: { qualifier: 3, luminanceMin: 0.2 },
+            },
+            {
+              id: "lift",
+              effect: "grade.primary",
+              params: { gainMaster: 1.2 },
+            },
+          ],
+        },
+      ],
+    };
+    const input = join(root, "probe-video.json");
+    await writeFile(input, JSON.stringify(composition));
+    const probe = async (frame: number, extra: string[] = []) => {
+      const result = await run([
+        "probe",
+        "--input",
+        input,
+        "--layer",
+        "clip",
+        "--at",
+        "324,198",
+        "--radius",
+        "2",
+        "--frame",
+        String(frame),
+        ...extra,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      return JSON.parse(result.stdout);
+    };
+    // The disc's centre at frame 24 (see the CG0 manifest); background at 0.
+    const [start, middle] = [await probe(0), await probe(24)];
+    for (const report of [start, middle])
+      expect(report.stages.map((s: { stage: string }) => s.stage)).toEqual([
+        "input",
+        "effects[key]",
+        "effects[lift]",
+      ]);
+    const distance = (a: number[], b: number[]) =>
+      Math.max(...a.map((v, i) => Math.abs(v - b[i]!)));
+    expect(
+      distance(start.stages[0].bytes, middle.stages[0].bytes),
+    ).toBeGreaterThan(20);
+    expect(middle.gradeKey).not.toBeNull();
+    expect(middle.gradeKeySampled).not.toBeNull();
+    const forKey = await probe(24, ["--for-key", "key"]);
+    expect(forKey.suggestionStage).toBe("input");
+    expect(forKey.gradeKey).not.toBeNull();
+  });
+
   it("reports a graded pixel before and after each stage, matching the float64 reference", async () => {
     const chart = join(root, "chart-24.png");
     await copyFile(join(fixtures, "stills/chart-24.png"), chart);

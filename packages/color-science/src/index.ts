@@ -93,6 +93,7 @@ export {
   frameRegion,
   histograms,
   hsv,
+  linearToLab,
   lumaWaveform,
   pixelCoordinates,
   rgbParade,
@@ -111,6 +112,24 @@ export type {
   Region,
   RgbaFrame,
 } from "./scopes.ts";
+export {
+  labChroma,
+  labHue,
+  labOfBytes,
+  measureProductFrame,
+  productSampleFrames,
+  productVerdict,
+  referenceLab,
+  summarizeProductShot,
+} from "./product-color.ts";
+export type {
+  Lab,
+  ProductBound,
+  ProductFrameMeasure,
+  ProductGate,
+  ProductTolerance,
+  ProductVerdict,
+} from "./product-color.ts";
 export {
   applyGradeCurves,
   applyGradeHueCurves,

@@ -73,13 +73,15 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
-- **Color grading engine: Hana grading plan first (2026-12-07):** the owner
-  reprioritized the [engine plan](./color-grading-engine-plan.md#hana-grading-plan)
-  around Hana's Reels. Priority 1: CGT T1 (`comp probe` on video, product-colour
-  report), T2 (subject-matte test), T4 (hero-shot matching), and two owner
-  calls: the product-colour tolerance and the CGA2 A6 visual review.
-  Priority 2: CGT T3, CG13 midtone detail, CG10 skin and shot lint rules.
-  T5 only if T2 passes. Not built; CGT still needs approval (decision 10).
+- **Color grading engine: CGT approved, T1 built (2026-12-07):** on
+  `codex/cgt-t1` from `main` 48ad15f8. `comp probe` now works on video layers
+  (it failed with `comp-media-not-ready`), and `comp product-color` measures a
+  product per shot against a reference colour, source and grade apart
+  ([plan](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
+  [results](./color-grading-cgt-results.json)). Next in the
+  [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan): T2.
+  Owner decisions pending: the product-colour tolerance (decision 11), the
+  T2 matte tool (decision 12), and the CGA2 A6 visual review.
 
 - **Color grading engine: plan reconciled, CGT proposed (2026-12-02):**
   `main` 258c64ae holds CGA, CGA2 A0–A6 and CG0–CG8. The
@@ -259,6 +261,40 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-07 — CGT T1: comp probe on video, product-colour report
+
+- **Agent / branch:** Claude Code on `codex/cgt-t1` (from `48ad15f8`).
+- **Scope:** the owner approved CGT and asked to start T1.
+- **Done:**
+  - `2260cec2`: `comp probe` prepares native media before each stage. The
+    reported production failure reproduced on the CG0 clip
+    (`comp-media-not-ready`) before the fix.
+  - `comp product-color` / `measureProductColor`, with the measurement in
+    `@still-shift/color-science` (`product-color.ts`): per shot, source and
+    graded CIELAB on the same pixels, a\*b\* distance to a reference
+    (Lab values or an image region), the grade's shift, ΔL\* apart, and the
+    spread across sampled frames. Verdicts only for tolerances given.
+  - CLI README, skill text, plan checks, results file.
+- **Results:** all four T1 checks pass (see
+  [results](./color-grading-cgt-results.json)); on a chart patch the report
+  equals the float64 grade reference to three decimals. `check:fast` first
+  failed on a stale native appearance closure; regenerated and rerun.
+- **Not run:** `check:runtime`, browser colour groups, and any owner footage.
+- **Deviations:** region plus gate, no matte input (left to T2); composition
+  input only, measuring one layer's own stack.
+- **Open / next:** owner decisions 11 (tolerance) and 12 (matte tool); then T2.
+- **Review of [PR #96](https://github.com/xxibcill/still-shift/pull/96)
+  (same day):** 19 findings (standards S1–S11, spec P1–P8) posted as inline
+  comments, each fixed in its own commit. Behaviour changes: pixels are
+  selected from the source render alone and a graded render that loses
+  coverage fails; only `grade.*`/`color.*` effects may be measured; a
+  reference image counts opaque pixels only and reports its spread;
+  `grade.pixelShift` is added; one-frame spread is null. Corrected: "distances
+  add up to the total" cannot hold (offsets add by definition), and its test
+  checked nothing. `check:fast` passed (5,162 tests). `check:runtime`: runtime
+  376 passed; integration 40/440 failed (36 missing soundtrack Python, 4
+  timeouts that passed alone); every colour file passed.
 
 ### 2026-12-07 — Reprioritize the color grading plan for Hana's Reels
 

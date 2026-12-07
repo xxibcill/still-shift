@@ -9,8 +9,8 @@ is PRs #80, #82, #83, #87, #88 and #89, with the A3 review follow-ups in
 PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults.
 Reprioritized 2026-12-07: **the [Hana grading plan](#hana-grading-plan)
 comes first**. It is CGT T1, T2 and T4, two owner reviews, then CGT T3, CG13
-midtone detail and CG10 grade lint. CGT is not yet approved, and nothing in
-the Hana plan is built. Owner reviews of the merged work are still open; see
+midtone detail and CG10 grade lint. The owner approved CGT on 2026-12-07;
+T1 is built on `codex/cgt-t1` and the rest of the Hana plan is not started. Owner reviews of the merged work are still open; see
 [reconciliation](#reconciliation-with-main-2026-12-02). The owner's stated
 minimum need was the [fast track (CGA)](#fast-track-the-minimum-need); CG0–CG15
 are the long-range upgrade, re-scoped in
@@ -253,7 +253,7 @@ These are recommendations to confirm at CG1, each with a fallback.
 | ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------- | ------------------ |
 | CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70) | —                  |
 | CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)  | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Proposed        | 1–2 (by slice)     |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 built        | 1–2 (by slice)     |
 | CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77) | —                  |
 | CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77) | —                  |
 | CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77) | —                  |
@@ -311,8 +311,9 @@ Set by the owner on 2026-12-07. Hana's Reels are the owner's production
 footage: six 3-second Google Flow clips per Reel, 8-bit SDR, graded with the
 house look, where a product must stay near its listing colour and Hana's skin
 must stay consistent from Reel to Reel. This section ranks the remaining work
-by what it does for those Reels. Nothing in it is built yet, and CGT still
-needs the owner's approval ([decision 10](#owner-decisions)).
+by what it does for those Reels. CGT was approved on 2026-12-07
+([decision 10](#owner-decisions)). T1 is built (see its checks); nothing else
+in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -618,8 +619,9 @@ amount of punch that looks right.
 
 ## CGT — Product targets and subject selection for graded Reels
 
-**Status:** proposed 2026-12-02; not approved. Nothing in this section is
-built or tested. Part of the [Hana grading plan](#hana-grading-plan)
+**Status:** proposed 2026-12-02; approved by the owner 2026-12-07 ("approve
+CGT, start T1"). T1 is built on `codex/cgt-t1`
+([results](./color-grading-cgt-results.json)); T2–T5 are not started. Part of the [Hana grading plan](#hana-grading-plan)
 (2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
 conditional on a T2 pass.
 
@@ -682,15 +684,57 @@ first.
 
 **Checks**
 
-- [ ] `comp probe` on a native-video layer exits 0 with measured pixels, or
-      the report is closed with the reason.
-- [ ] On a synthetic fixture with a known a\*/b\* offset, the report recovers
-      the offset within a stated bound, and source and grade distances add up
-      to the total.
-- [ ] Before and after are measured on identical pixels (tested with a grade
-      that would change a colour-defined mask).
-- [ ] The report validates against its schema, and a missing tolerance
-      produces measurements with no verdict.
+- [x] `comp probe` on a native-video layer exits 0 with measured pixels.
+      Reproduced on the CG0 clip: `comp-media-not-ready`, because the probe
+      drew each stage without preparing the frame's media. The failing test
+      and the fix share one commit, so the failure is recorded in the
+      [results](./color-grading-cgt-results.json) (rerun against `main`'s
+      probe), not shown in history. Fixed as
+      `comp grade key` already does; the test probes frames 0 and 24 and
+      asks for key suggestions with and without `--for-key`.
+- [x] On a synthetic fixture with a known a\*/b\* offset, the report recovers
+      the offset and the grade shift within 0.5 (8-bit rounding of the
+      fixture). **Corrected 2026-12-07 (review of PR #96, P4):** the check
+      as first written, "source and grade distances add up to the total",
+      cannot hold: distances do not add (an offset of (0, 6) plus a shift of
+      (6, 0) gives 6 + 6, but a total of 8.49). The offsets add instead, by
+      construction (the shift is the graded median minus the source median),
+      so that is stated in the report's definition and not tested; the test
+      asserts only the triangle inequality.
+- [x] Before and after are measured on identical pixels: a grade that
+      saturates the cream patch and greys the red one leaves the selection
+      (made on the source with a chroma gate) on the cream patch.
+- [x] The report validates against its schema (`ProductColorReportSchema`),
+      and a spec without a tolerance produces measurements with every
+      verdict null.
+
+_As built (2026-12-07):_ `comp product-color --input comp.json --spec
+product.json`, and `measureProductColor` in the library. On a chart patch the
+measured source and graded CIELAB equal the float64 grade reference to three
+decimals. Two departures from the scope above:
+
+- **Region and gate, no matte yet.** A shot selects the product with a
+  region plus an optional gate on the source pixels (an L\* range and a C\*
+  ceiling). Matte selection is left to T2, which first tests whether mattes
+  of the owner's clips hold up.
+- **Composition input only.** The grade measured is one layer's own effect
+  stack (source: the layer with no effects; graded: with all of them). A
+  clip can be measured by wrapping it in a composition; a grade on an
+  adjustment layer, or two rendered files, are not compared.
+
+Two additions beyond the scope, both from the LST121 production records
+(review of PR #96, P8):
+
+- **A source gate** (`gate.lightness`, an L\* range, and `gate.chromaMax`, a
+  C\* ceiling). The production script masked the trousers by lightness,
+  chroma and hue; without a matte, a region alone cannot exclude a shadow or
+  a strongly coloured belt inside it.
+- **A graded a\* range** (`tolerance.gradedA`), giving pass inside it and
+  review outside. The look review asked that "cream stays cream, not peach",
+  which is a bound on a\*, not on distance.
+
+The tolerance stays uncalibrated until [decision 11](#owner-decisions).
+Nothing was run on owner footage.
 
 ### T2 — Subject-matte test through the existing matte slot
 
@@ -1452,8 +1496,8 @@ grade by a person and one by an AI, reviewed by the owner.
    dependency for pixel checks on video.
 9. What happens to chroma-node afterward: archive, keep as a separate app, or
    later rebuild its UI on this engine.
-10. Approve CGT, and its place before CG9 (proposed 2026-12-02). Open.
-    **Hana priority 1:** it gates the whole Hana grading plan.
+10. Approve CGT, and its place before CG9 (proposed 2026-12-02).
+    **Decided 2026-12-07: approved** ("approve CGT, start T1").
 11. Calibrate the product-colour tolerance (CGT T1) on reviewed frames: which
     graded frames read as the product's colour, and which do not. Open.
     **Hana priority 1.**
