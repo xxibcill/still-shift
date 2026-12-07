@@ -24,12 +24,6 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { z } from "zod";
 import { CompositionNodeMemory } from "@still-shift/execution-runtime/export";
-import type * as Renderer from "@still-shift/renderer-core";
-import {
-  PassageError,
-  type PassageDiagnostic,
-} from "@still-shift/renderer-core";
-import type { Composition } from "@still-shift/scene-contract";
 import {
   measureProductFrame,
   productSampleFrames,
@@ -38,13 +32,13 @@ import {
   type Lab,
 } from "@still-shift/color-science";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
-import { withRendererPage } from "./composition-browser-page.ts";
 import { ffmpegBytes } from "./composition-color-ffmpeg.ts";
 import {
   keyInputComposition,
   loadMeasuredComposition,
 } from "./composition-color-isolate.ts";
 import { MAX_PROBE_REGION_PIXELS } from "./composition-color-probe.ts";
+import { renderLayerRegions } from "./composition-color-regions.ts";
 import { roundTo } from "./composition-color-round.ts";
 import { decodeCompositionRgbaPng } from "./composition-media-color.ts";
 import { compositionMediaChecksum } from "./composition-media-probe.ts";
@@ -386,75 +380,17 @@ export async function measureProductColor(
     const requests = shots.flatMap((shot) =>
       shot.sampled.map((frame) => ({ frame, region: shot.region })),
     );
-    const result = await withRendererPage(
-      loaded.assetPaths,
+    const [sources, gradeds] = await renderLayerRegions(
+      loaded,
+      variants.map((composition) => ({
+        composition,
+        preserveAlpha: true,
+        read: "bytes" as const,
+      })),
+      requests,
+      backend,
       { ...options, cacheDirectoryPrefix: "composition-product-color-vite-" },
-      (page) =>
-        page.evaluate(
-          async ({ docs, preparedMedia, backend, requests }) => {
-            const renderer = (
-              globalThis as typeof globalThis & {
-                __stillShiftLintRenderer: typeof Renderer;
-              }
-            ).__stillShiftLintRenderer;
-            // No named functions in here: tsx would wrap them in __name.
-            const encoded: string[][] = [[], []];
-            try {
-              for (let d = 0; d < docs.length; d++) {
-                const comp = JSON.parse(docs[d]!) as Composition;
-                const resources = await renderer.loadCompositionResources(
-                  comp,
-                  (id: string) => `/_lint/assets/${encodeURIComponent(id)}`,
-                  preparedMedia ? { preparedMedia } : {},
-                );
-                const preview = renderer.createCompositionPreview(
-                  document.createElement("canvas"),
-                  comp,
-                  resources,
-                  // A transparent root: pixels outside the layer stay alpha 0.
-                  { backend, preserveAlpha: true },
-                );
-                try {
-                  for (const { frame, region } of requests) {
-                    // Native media must be decoded before the frame draws.
-                    await preview.prepareFrame(frame);
-                    await renderer.renderCompositionFrameAsync(preview, frame);
-                    const pixels = preview.readPixels();
-                    const row = region.width * 4;
-                    const bytes = new Uint8Array(row * region.height);
-                    for (let y = 0; y < region.height; y++) {
-                      const from = ((region.y + y) * comp.width + region.x) * 4;
-                      bytes.set(pixels.subarray(from, from + row), y * row);
-                    }
-                    let binary = "";
-                    for (let i = 0; i < bytes.length; i += 0x8000)
-                      binary += String.fromCharCode(
-                        ...bytes.subarray(i, i + 0x8000),
-                      );
-                    encoded[d]!.push(btoa(binary));
-                  }
-                } finally {
-                  preview.dispose();
-                }
-              }
-              return { ok: true as const, encoded };
-            } catch (error) {
-              return {
-                ok: false as const,
-                diagnostics: renderer.passageDiagnostics(error),
-              };
-            }
-          },
-          {
-            docs: variants.map((v) => JSON.stringify(v)),
-            preparedMedia: loaded.preparedMedia,
-            backend,
-            requests,
-          },
-        ),
     );
-    if (!result.ok)
-      throw new PassageError(result.diagnostics as PassageDiagnostic[]);
 
     let next = 0;
     const tolerance = spec.tolerance;
@@ -462,8 +398,8 @@ export async function measureProductColor(
       const frames = shot.sampled.map((frame) => {
         const k = next++;
         const measured = measureProductFrame(
-          Buffer.from(result.encoded[0]![k]!, "base64"),
-          Buffer.from(result.encoded[1]![k]!, "base64"),
+          sources![k] as Buffer,
+          gradeds![k] as Buffer,
           spec.gate,
         );
         if (measured.gradedUncovered)

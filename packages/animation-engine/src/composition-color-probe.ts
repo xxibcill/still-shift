@@ -18,11 +18,6 @@
  * background, counting only pixels the layer covers.
  */
 import { CompositionNodeMemory } from "@still-shift/execution-runtime/export";
-import type * as Renderer from "@still-shift/renderer-core";
-import {
-  PassageError,
-  type PassageDiagnostic,
-} from "@still-shift/renderer-core";
 import type { Composition } from "@still-shift/scene-contract";
 import {
   KEY_QUALIFIERS,
@@ -32,12 +27,12 @@ import {
   type Region,
 } from "@still-shift/color-science";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
-import { withRendererPage } from "./composition-browser-page.ts";
 import {
   isolateLayer,
   keyInputComposition,
   loadMeasuredComposition,
 } from "./composition-color-isolate.ts";
+import { renderLayerRegions } from "./composition-color-regions.ts";
 import { roundTo } from "./composition-color-round.ts";
 
 /**
@@ -126,95 +121,27 @@ export async function probeCompositionFile(
         effects.slice(0, sampled),
       ),
     ];
-    const result = await withRendererPage(
-      loaded.assetPaths,
+    // Stage variants are read as channel sums; the suggestion's variant
+    // keeps its transparent root and is read whole.
+    const readings = await renderLayerRegions(
+      loaded,
+      variants.map((composition, k) =>
+        k === variants.length - 1
+          ? { composition, preserveAlpha: true, read: "bytes" as const }
+          : { composition, preserveAlpha: false, read: "sums" as const },
+      ),
+      [{ frame, region }],
+      backend,
       { ...options, cacheDirectoryPrefix: "composition-probe-vite-" },
-      (page) =>
-        page.evaluate(
-          async ({ variants, preparedMedia, backend, frame, region }) => {
-            const renderer = (
-              globalThis as typeof globalThis & {
-                __stillShiftLintRenderer: typeof Renderer;
-              }
-            ).__stillShiftLintRenderer;
-            // Per stage only the channel sums leave the page; the last
-            // variant's region leaves as base64 bytes, for the suggestions.
-            const sums: number[][] = [];
-            let last = "";
-            try {
-              for (let k = 0; k < variants.length; k++) {
-                const comp = JSON.parse(variants[k]!) as Composition;
-                const resources = await renderer.loadCompositionResources(
-                  comp,
-                  (id: string) => `/_lint/assets/${encodeURIComponent(id)}`,
-                  preparedMedia ? { preparedMedia } : {},
-                );
-                const preview = renderer.createCompositionPreview(
-                  document.createElement("canvas"),
-                  comp,
-                  resources,
-                  // The suggestion's variant keeps its transparent root, so
-                  // pixels outside the layer are not sampled.
-                  k === variants.length - 1
-                    ? { backend, preserveAlpha: true }
-                    : { backend },
-                );
-                try {
-                  // Native media must be decoded before the frame draws
-                  // (CGT T1: without this a video layer failed with
-                  // comp-media-not-ready).
-                  await preview.prepareFrame(frame);
-                  await renderer.renderCompositionFrameAsync(preview, frame);
-                  const pixels = preview.readPixels();
-                  const row = region.width * 4;
-                  const bytes = new Uint8Array(row * region.height);
-                  for (let y = 0; y < region.height; y++) {
-                    const from = ((region.y + y) * comp.width + region.x) * 4;
-                    bytes.set(pixels.subarray(from, from + row), y * row);
-                  }
-                  if (k === variants.length - 1) {
-                    let binary = "";
-                    for (let i = 0; i < bytes.length; i += 0x8000)
-                      binary += String.fromCharCode(
-                        ...bytes.subarray(i, i + 0x8000),
-                      );
-                    last = btoa(binary);
-                    continue;
-                  }
-                  const sum = [0, 0, 0];
-                  for (let i = 0; i < bytes.length; i += 4) {
-                    sum[0]! += bytes[i]!;
-                    sum[1]! += bytes[i + 1]!;
-                    sum[2]! += bytes[i + 2]!;
-                  }
-                  sums.push(sum);
-                } finally {
-                  preview.dispose();
-                }
-              }
-              return { ok: true as const, sums, last };
-            } catch (error) {
-              return {
-                ok: false as const,
-                diagnostics: renderer.passageDiagnostics(error),
-              };
-            }
-          },
-          {
-            variants: variants.map((v) => JSON.stringify(v)),
-            preparedMedia: loaded.preparedMedia,
-            backend,
-            frame,
-            region,
-          },
-        ),
     );
-    if (!result.ok)
-      throw new PassageError(result.diagnostics as PassageDiagnostic[]);
+    const sums = readings
+      .slice(0, -1)
+      .map((r) => r[0] as [number, number, number]);
+    const last = readings.at(-1)![0] as Buffer;
     const count = region.width * region.height;
     const stageName = (k: number) =>
       k === 0 ? "input" : `effects[${effects[k - 1]!.id}]`;
-    const stages = result.sums.map((sum, k) => {
+    const stages = sums.map((sum, k) => {
       const mean = sum.map((value) => value / count);
       const coordinates = pixelCoordinates(
         mean.map((v) => v / 255) as [number, number, number],
@@ -235,7 +162,7 @@ export async function probeCompositionFile(
     const pixels = {
       width: region.width,
       height: region.height,
-      rgba: Buffer.from(result.last, "base64"),
+      rgba: last,
     };
     // No suggestions when the region holds none of the layer's pixels (a
     // probe of the background still reports its stages).
