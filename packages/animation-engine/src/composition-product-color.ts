@@ -216,7 +216,7 @@ export type ProductColorOptions = {
   nodeMemory?: CompositionNodeMemory | undefined;
 };
 
-const round = (value: number) => roundTo(value, 4);
+const round = (value: number) => roundTo(value, 6);
 const roundAll = <T extends number[]>(values: T) => values.map(round) as T;
 
 /** Parse a spec, reporting the first problem as a passage diagnostic. */

@@ -156,7 +156,7 @@ describe("comp product-color", () => {
             shot.source.offset[c]! -
             shot.grade.shift[c]!,
         ),
-      ).toBeLessThan(2e-4);
+      ).toBeLessThan(2e-6);
   });
 
   it("samples a video shot inside its cuts and reports no verdict without a tolerance", async () => {
