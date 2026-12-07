@@ -722,6 +722,17 @@ decimals. Two departures from the scope above:
   clip can be measured by wrapping it in a composition; a grade on an
   adjustment layer, or two rendered files, are not compared.
 
+Two additions beyond the scope, both from the LST121 production records
+(review of PR #96, P8):
+
+- **A source gate** (`gate.lightness`, an L\* range, and `gate.chromaMax`, a
+  C\* ceiling). The production script masked the trousers by lightness,
+  chroma and hue; without a matte, a region alone cannot exclude a shadow or
+  a strongly coloured belt inside it.
+- **A graded a\* range** (`tolerance.gradedA`), giving pass inside it and
+  review outside. The look review asked that "cream stays cream, not peach",
+  which is a bound on a\*, not on distance.
+
 The tolerance stays uncalibrated until [decision 11](#owner-decisions).
 Nothing was run on owner footage.
 
