@@ -159,15 +159,6 @@ describe("comp product-color", () => {
       totalDistance: null,
       gradedA: null,
     });
-    // Source plus grade is the total, to the report's rounding.
-    for (let c = 0; c < 2; c++)
-      expect(
-        Math.abs(
-          shot.graded.offset[c]! -
-            shot.source.offset[c]! -
-            shot.grade.shift[c]!,
-        ),
-      ).toBeLessThan(2e-6);
   });
 
   it("measures the same pixels when a rendered grade pushes them out of the gate", async () => {

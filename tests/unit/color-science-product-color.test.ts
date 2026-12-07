@@ -68,7 +68,7 @@ describe("measureProductFrame and summarizeProductShot", () => {
   const cream = [219, 217, 210];
   const reference = labOfBytes(cream[0]!, cream[1]!, cream[2]!);
 
-  it("recovers a known a*/b* offset within 0.5, and source plus grade adds up to the total", () => {
+  it("recovers a known a*/b* offset and grade shift within 0.5", () => {
     const warmLab = [reference[0], reference[1] + 2, reference[2] + 6];
     const warm = bytesOfLab(warmLab);
     const warmer = bytesOfLab([warmLab[0]!, warmLab[1]! + 1, warmLab[2]! + 3]);
@@ -85,11 +85,11 @@ describe("measureProductFrame and summarizeProductShot", () => {
     expect(Math.abs(shot.source.offset[1] - 6)).toBeLessThan(0.5);
     expect(Math.abs(shot.grade.shift[0] - 1)).toBeLessThan(0.5);
     expect(Math.abs(shot.grade.shift[1] - 3)).toBeLessThan(0.5);
-    for (let c = 0; c < 2; c++)
-      expect(shot.graded.offset[c]).toBeCloseTo(
-        shot.source.offset[c]! + shot.grade.shift[c]!,
-        12,
-      );
+    // Offsets add by construction (both come from the same medians), so
+    // that is not tested here; distances do not add (PR #96, finding P4).
+    expect(shot.graded.distance).toBeLessThan(
+      shot.source.distance + shot.grade.distance + 1e-12,
+    );
   });
 
   it("reports the per-pixel median shift beside the difference of medians", () => {

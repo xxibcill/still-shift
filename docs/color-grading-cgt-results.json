@@ -40,7 +40,7 @@
     "offsetRecovery": {
       "fixture": "Uniform 64-pixel patches built from a cream reference (#dbd9d2) offset by a* +2, b* +6 (source) and a further +1, +3 (graded), rounded to bytes.",
       "bound": 0.5,
-      "result": "pass: source offset and grade shift each recovered within 0.5; graded offset = source offset + grade shift to 1e-12."
+      "result": "pass: source offset and grade shift each recovered within 0.5. Corrected (PR #96 review, P4): the first record also claimed graded offset = source offset + grade shift to 1e-12; that holds by construction, so the assertion tested nothing and was removed. Distances do not add."
     },
     "samePixels": {
       "fixture": "10 cream + 10 red pixels; the grade saturates cream and greys red; gate chromaMax 25.",

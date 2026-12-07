@@ -690,9 +690,14 @@ first.
       `comp grade key` already does; the test probes frames 0 and 24 and
       asks for key suggestions with and without `--for-key`.
 - [x] On a synthetic fixture with a known a\*/b\* offset, the report recovers
-      the offset within 0.5 (8-bit rounding of the fixture), and the graded
-      offset equals the source offset plus the grade shift (to 1e-12 in the
-      library; to the report's 4-decimal rounding end to end).
+      the offset and the grade shift within 0.5 (8-bit rounding of the
+      fixture). **Corrected 2026-12-07 (review of PR #96, P4):** the check
+      as first written, "source and grade distances add up to the total",
+      cannot hold: distances do not add (an offset of (0, 6) plus a shift of
+      (6, 0) gives 6 + 6, but a total of 8.49). The offsets add instead, by
+      construction (the shift is the graded median minus the source median),
+      so that is stated in the report's definition and not tested; the test
+      asserts only the triangle inequality.
 - [x] Before and after are measured on identical pixels: a grade that
       saturates the cream patch and greys the red one leaves the selection
       (made on the source with a chroma gate) on the cream patch.
