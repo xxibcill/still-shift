@@ -160,7 +160,11 @@ export async function probeCompositionFile(
                     : { backend },
                 );
                 try {
-                  preview.renderFrame(frame);
+                  // Native media must be decoded before the frame draws
+                  // (CGT T1: without this a video layer failed with
+                  // comp-media-not-ready).
+                  await preview.prepareFrame(frame);
+                  await renderer.renderCompositionFrameAsync(preview, frame);
                   const pixels = preview.readPixels();
                   const row = region.width * 4;
                   const bytes = new Uint8Array(row * region.height);
