@@ -98,7 +98,10 @@ export const ProductColorSpecSchema = z
     samples: z.number().int().min(1).max(MAX_PRODUCT_SAMPLES).default(3),
     gate: z
       .object({
-        lightness: z.tuple([z.number(), z.number()]).optional(),
+        lightness: z
+          .tuple([z.number(), z.number()])
+          .refine(([min, max]) => max >= min, "lightness must be [min, max]")
+          .optional(),
         chromaMax: z.number().min(0).optional(),
       })
       .strict()

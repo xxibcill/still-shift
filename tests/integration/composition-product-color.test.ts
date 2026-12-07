@@ -268,6 +268,15 @@ describe("comp product-color", () => {
     expect(failure(empty.stderr).diagnostics[0]!.code).toBe(
       "comp-product-color-empty",
     );
+    // A reversed gate is the spec's fault, not an empty region's.
+    const reversed = await write("reversed.json", {
+      ...base,
+      gate: { lightness: [80, 20] },
+    });
+    expect(failure(reversed.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-product-color-spec",
+      path: "gate.lightness",
+    });
     const layer = await write("layer.json", { ...base, layer: "missing" });
     expect(failure(layer.stderr).diagnostics[0]!.code).toBe(
       "comp-product-color-layer",
