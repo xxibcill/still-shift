@@ -151,7 +151,7 @@ const range = (values: number[]) => Math.max(...values) - Math.min(...values);
  */
 export function summarizeProductShot(
   frames: readonly ProductFrameMeasure[],
-  reference: readonly number[],
+  reference: Readonly<Lab>,
   options: { hueMinChroma: number; tolerance?: ProductTolerance | undefined },
 ) {
   if (!frames.length || frames.some((f) => f.pixels === 0))
