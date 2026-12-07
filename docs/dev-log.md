@@ -73,40 +73,27 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
-- **Color grading engine: CGT approved, T1 built (2026-12-07):** on
-  `codex/cgt-t1` from `main` 48ad15f8. `comp probe` now works on video layers
-  (it failed with `comp-media-not-ready`), and `comp product-color` measures a
+- **Color grading engine (2026-12-08):** `main` 0201a452 holds CGA, CGA2
+  A0–A6, CG0–CG8 and CGT T1 ([PR #96](https://github.com/xxibcill/still-shift/pull/96)):
+  `comp probe` works on video layers, and `comp product-color` measures a
   product per shot against a reference colour, source and grade apart
   ([plan](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
-  [results](./color-grading-cgt-results.json)). Next in the
-  [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan): T2.
-  Owner decisions pending: the product-colour tolerance (decision 11), the
-  T2 matte tool (decision 12), and the CGA2 A6 visual review.
+  [results](./color-grading-cgt-results.json)). The
+  [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
+  first; next is T2. Owner decisions pending:
+  - calibrate the product-colour tolerance on reviewed frames (decision 11);
+  - choose the tool for the T2 test mattes, with cost or license (decision 12);
+  - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
+    authorized log footage (decision 14);
+  - CG8: the missed high-bit levels check, and whether `release:check` adds
+    an installed high-bit export (decision 13).
 
-- **Color grading engine: plan reconciled, CGT proposed (2026-12-02):**
-  `main` 258c64ae holds CGA, CGA2 A0–A6 and CG0–CG8. The
-  [engine plan](./color-grading-engine-plan.md) now says so (tracker, status
-  line, CG8 checks, a
-  [reconciliation section](./color-grading-engine-plan.md#reconciliation-with-main-2026-12-02)).
-  It also proposes **CGT** before CG9: product-colour measurement, a
-  subject-matte test through the existing `grade.key` matte slot, a
-  perceptual chroma operator, hero-shot matching and a gated segmentation
-  worker. CGT is not approved and nothing in it is built. Owner decisions
-  pending (plan decisions 10–14):
-  - approve CGT and its place before CG9;
-  - calibrate the product-colour tolerance on reviewed frames;
-  - choose the tool for the T2 test mattes (cost or license);
-  - CG8: the missed high-bit levels check (the ramp has only 124 codes), and
-    whether `release:check` adds an installed high-bit export;
-  - visual review of the CGA2 A6 default switch and of ACES 2.0 on
-    authorized log footage.
-
+  Not run on owner footage yet: rerunning the LST121 product-colour numbers
+  with `comp product-color` would check it against the hand-written script.
   Not planned: a high-bit path for keyed grades, more automatic-solve
   options. To settle at CG9 entry: its nested-graph scope against CG1
   decisions § 3 (lowering), Look 2 as the look format, and direct-path
-  eligibility. Reported from a production session and not reproduced here:
-  `comp probe --for-key` fails on a video layer (`comp-media-not-ready`);
-  T1 starts by reproducing it.
+  eligibility.
 
 - **CG8 merged (2026-12-02):** [PR #92](https://github.com/xxibcill/still-shift/pull/92)
   (069883a5). ACES 2.0 costs about 3× the CG7 exit per 4K frame on the CPU
@@ -261,6 +248,17 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-08 — CGT T1 merged
+
+- **Agent / branch:** Claude Code on `codex/cgt-t1-merged-status` (from
+  `0201a452`).
+- **Done:** [PR #96](https://github.com/xxibcill/still-shift/pull/96) merged
+  as 0201a452, pinned to the tested head 2ba0a6db. The plan's status line,
+  tracker and CGT status, the results file and **Current state** now say T1
+  is merged; the two colour-engine state bullets became one. The `cgt-t1`
+  worktree and branch are removed.
+- **Open / next:** owner decisions 11 and 12, then T2.
 
 ### 2026-12-07 — CGT T1: comp probe on video, product-colour report
 
