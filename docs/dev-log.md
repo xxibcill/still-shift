@@ -73,6 +73,14 @@ still hold before relying on them.
   [G0 plan § 4.1](./g0-still-baseline-plan.md#41-g02-setup-record-2026-11-30),
   [calibration record](./g0-calibration-results-2026-11-30.json).
 
+- **Color grading engine: Hana grading plan first (2026-12-07):** the owner
+  reprioritized the [engine plan](./color-grading-engine-plan.md#hana-grading-plan)
+  around Hana's Reels. Priority 1: CGT T1 (`comp probe` on video, product-colour
+  report), T2 (subject-matte test), T4 (hero-shot matching), and two owner
+  calls: the product-colour tolerance and the CGA2 A6 visual review.
+  Priority 2: CGT T3, CG13 midtone detail, CG10 skin and shot lint rules.
+  T5 only if T2 passes. Not built; CGT still needs approval (decision 10).
+
 - **Color grading engine: plan reconciled, CGT proposed (2026-12-02):**
   `main` 258c64ae holds CGA, CGA2 A0–A6 and CG0–CG8. The
   [engine plan](./color-grading-engine-plan.md) now says so (tracker, status
@@ -251,6 +259,23 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-07 — Reprioritize the color grading plan for Hana's Reels
+
+- **Agent / branch:** Claude Code on `codex/hana-grading-plan` (from
+  `9c48136d`).
+- **Scope:** documentation only. The owner asked to reprioritize the
+  [engine plan](./color-grading-engine-plan.md) by what matters for Hana's
+  Reels and mark that set as the Hana grading plan.
+- **Done:** a [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan)
+  section (priority 1, priority 2, conditional, and not for Hana); a "Hana
+  priority" column in the milestone tracker and the CGT slice table; the
+  recommended order and status line put the Hana plan first; Hana notes on
+  CG10, CG13 and owner decisions 10–14.
+- **Not done:** nothing in the Hana plan is built. Estimates for the CG10 and
+  CG13 parts are not split from their milestones. Nothing was rendered and
+  no test was run.
+- **Open / next:** owner decision 10 (approve CGT); then T1.
 
 ### 2026-12-02 — Reconcile the color grading engine plan; propose CGT
 
