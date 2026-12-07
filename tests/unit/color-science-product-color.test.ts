@@ -108,6 +108,19 @@ describe("measureProductFrame and summarizeProductShot", () => {
     expect(measured.source).toEqual(reference);
   });
 
+  it("keeps the source selection when the graded image loses coverage, and counts those pixels", () => {
+    const source = frame(fill(cream, 6));
+    // A stack that is not a pure colour change (a blur, a transform) can
+    // leave pixels partly transparent in the graded render.
+    const graded = frame([
+      ...fill(cream, 4),
+      ...fill([cream[0]!, cream[1]!, cream[2]!, 128], 2),
+    ]);
+    const measured = measureProductFrame(source, graded);
+    expect(measured.pixels).toBe(6);
+    expect(measured.gradedUncovered).toBe(2);
+  });
+
   it("skips pixels outside the lightness gate or not fully covered", () => {
     const dark = [30, 30, 30];
     const source = frame([
@@ -139,7 +152,14 @@ describe("measureProductFrame and summarizeProductShot", () => {
     expect(shot.spread.gradeShift).toBeGreaterThan(3.5);
     expect(() =>
       summarizeProductShot(
-        [{ pixels: 0, source: [0, 0, 0], graded: [0, 0, 0] }],
+        [
+          {
+            pixels: 0,
+            gradedUncovered: 0,
+            source: [0, 0, 0],
+            graded: [0, 0, 0],
+          },
+        ],
         reference,
         { hueMinChroma: 6 },
       ),

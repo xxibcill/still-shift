@@ -49,8 +49,13 @@ export type ProductGate = {
 };
 
 export type ProductFrameMeasure = {
-  /** Pixels selected (covered in both images and inside the gate). */
+  /** Pixels selected: fully covered in the source and inside the gate. */
   pixels: number;
+  /**
+   * Selected pixels the graded image does not fully cover (alpha < 255).
+   * They stay selected; a caller should refuse a measurement with any.
+   */
+  gradedUncovered: number;
   /** Per-channel medians of L*, a*, b* over the selected pixels. */
   source: Lab;
   graded: Lab;
@@ -63,9 +68,10 @@ function median(values: Float64Array, count: number) {
 }
 
 /**
- * One frame: the selection is made from the source pixels alone (covered,
- * alpha 255, in both images, and inside the gate), so a grade cannot change
- * which pixels are measured.
+ * One frame: the selection is made from the source pixels alone (alpha 255
+ * and inside the gate), so a grade cannot change which pixels are measured.
+ * Selected pixels the graded image does not fully cover are counted in
+ * `gradedUncovered`, not dropped.
  */
 export function measureProductFrame(
   source: Uint8Array | Uint8ClampedArray,
@@ -80,12 +86,14 @@ export function measureProductFrame(
   const channels = Array.from({ length: 6 }, () => new Float64Array(n));
   const [lo, hi] = gate.lightness ?? [-Infinity, Infinity];
   const chromaMax = gate.chromaMax ?? Infinity;
-  let count = 0;
+  let count = 0,
+    gradedUncovered = 0;
   for (let p = 0; p < n; p++) {
     const i = p * 4;
-    if (source[i + 3] !== 255 || graded[i + 3] !== 255) continue;
+    if (source[i + 3] !== 255) continue;
     const s = labOfBytes(source[i]!, source[i + 1]!, source[i + 2]!);
     if (s[0] < lo || s[0] > hi || labChroma(s) > chromaMax) continue;
+    if (graded[i + 3] !== 255) gradedUncovered++;
     const g = labOfBytes(graded[i]!, graded[i + 1]!, graded[i + 2]!);
     for (let c = 0; c < 3; c++) {
       channels[c]![count] = s[c]!;
@@ -93,10 +101,17 @@ export function measureProductFrame(
     }
     count++;
   }
-  if (!count) return { pixels: 0, source: [0, 0, 0], graded: [0, 0, 0] };
+  if (!count)
+    return {
+      pixels: 0,
+      gradedUncovered: 0,
+      source: [0, 0, 0],
+      graded: [0, 0, 0],
+    };
   const m = channels.map((values) => median(values, count));
   return {
     pixels: count,
+    gradedUncovered,
     source: [m[0]!, m[1]!, m[2]!],
     graded: [m[3]!, m[4]!, m[5]!],
   };

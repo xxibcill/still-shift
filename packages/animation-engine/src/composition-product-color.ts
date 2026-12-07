@@ -9,8 +9,9 @@
  * isolated (its parents and, for a group, its content kept), fully opaque
  * with the normal blend, no background; once with no effects (source) and
  * once with its whole effect stack (graded). The shot's region is measured on
- * the same pixels in both: pixels the layer fully covers in both renders and
- * that pass the gate on the source. See `@still-shift/color-science`
+ * the same pixels in both: pixels the layer fully covers in the source render
+ * and that pass the gate there. If the graded render does not fully cover
+ * every one of them, the measurement is refused. See `@still-shift/color-science`
  * `product-color.ts` for the measurement and the verdict rule.
  *
  * The grade measured is the layer's own stack; a grade on an adjustment layer
@@ -438,6 +439,12 @@ export async function measureProductColor(
           Buffer.from(result.encoded[1]![k]!, "base64"),
           spec.gate,
         );
+        if (measured.gradedUncovered)
+          passageError(
+            "comp-product-color-coverage",
+            `Shot "${shot.id}" frame ${frame}: the graded layer does not fully cover ${measured.gradedUncovered} of the ${measured.pixels} selected pixels, so before and after would not be the same pixels`,
+            { path: `shots.${index}.region` },
+          );
         if (!measured.pixels)
           passageError(
             "comp-product-color-empty",

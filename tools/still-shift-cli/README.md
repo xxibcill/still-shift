@@ -605,7 +605,9 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   `tolerance`. Each sampled frame is rendered twice with the layer isolated
   as a key reads it: with no effects (source) and with its whole stack
   (graded). Pixels are selected from the source only (fully covered and
-  inside the gate), so the grade cannot change which pixels are measured.
+  inside the gate), so the grade cannot change which pixels are measured; if
+  the graded render does not fully cover every selected pixel, the run fails
+  with `comp-product-color-coverage`.
   Per shot the report (`still-shift-product-color-1`) gives, as means of the
   frames' per-channel medians: the source and graded L\*a\*b\*, chroma, hue,
   offset and a\*b\* distance to the reference, the grade's a\*b\* shift
