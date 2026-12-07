@@ -549,6 +549,7 @@ visual acceptance: review the result yourself.
 These commands measure what a grade does, so a person or an AI can check a
 change by numbers
 ([CG3 plan](../../docs/color-grading-engine-plan.md#cg3--scopes-probes-and-machine-readable-measurement)).
+`probe` and `product-color` render native-video layers as well as images.
 Reports are deterministic JSON; outputs are never overwritten.
 
 ```sh
@@ -556,6 +557,7 @@ pnpm --silent still-shift comp scopes --input clip.mp4 --frames 12 --images scop
 pnpm --silent still-shift comp scopes --input clip.mp4 --frame-range 48:96 --region 400,300,200,200
 pnpm --silent still-shift comp probe --input graded.composition.json --layer clip --at 512,300 --radius 2 --frame 24
 pnpm --silent still-shift comp grade diff --before raw.mp4 --after graded.mp4 --still split.png --sheet sheet.png
+pnpm --silent still-shift comp product-color --input graded.composition.json --spec product.json
 ```
 
 - **`scopes`** reads a clip through the composition media path (the pixels the
@@ -588,6 +590,32 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   changes (luma percentiles, saturation, neutral cast), a split still of the
   middle sampled frame (before left, after right) and a contact sheet (one row
   per sampled frame, before | after).
+- **`product-color`** measures a product's colour per shot against a
+  reference colour, before and after one layer's grade
+  ([CGT T1](../../docs/color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report)).
+  The `--spec` file (`still-shift-product-color-spec-1`) names the `layer`;
+  the `reference` as CIELAB values (`{ "lab": [L, a, b] }`) or a region of an
+  image (`{ "image": "listing.jpg", "region": {…} }`, relative to the spec,
+  decoded by FFmpeg as sRGB; an embedded ICC profile is not applied); and the
+  `shots`, each an `id`, its `frames` `[start, end)` and the product's
+  `region`. Optional: `samples` per shot (default 3, at bin centres inside
+  the shot, away from its cuts), a `gate` on the source pixels (`lightness`
+  `[min, max]` L\*, `chromaMax` C\*), `hueMinChroma` (default 6: below it no
+  hue angle is reported, because it is unstable near neutral) and a
+  `tolerance`. Each sampled frame is rendered twice with the layer isolated
+  as a key reads it: with no effects (source) and with its whole stack
+  (graded). Pixels are selected from the source only (fully covered and
+  inside the gate), so the grade cannot change which pixels are measured.
+  Per shot the report (`still-shift-product-color-1`) gives, as means of the
+  frames' per-channel medians: the source and graded L\*a\*b\*, chroma, hue,
+  offset and a\*b\* distance to the reference, the grade's a\*b\* shift
+  (graded − source; source offset plus shift is the graded offset), ΔL\*
+  apart (never judged), and the spread across sampled frames. Verdicts
+  (`pass` ≤ `pass`, `fail` > `fail`, otherwise `review`) appear only for
+  bounds given in `tolerance` (`sourceDistance`, `gradeShift`,
+  `totalDistance`, and a `gradedA` range); no bound has a default, so
+  calibrate them on frames you have reviewed. The grade measured is the
+  layer's own stack: a grade on an adjustment layer is not included.
 
 ## Grade interchange: LUTs and ASC CDL
 

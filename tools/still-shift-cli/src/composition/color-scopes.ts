@@ -1,6 +1,7 @@
 /**
  * CG3 measurement commands: `comp scopes`, `comp probe` and `comp grade diff`;
- * CG6 `comp grade key` (matte views and the matte-stability metric).
+ * CG6 `comp grade key` (matte views and the matte-stability metric); CGT T1
+ * `comp product-color` (a product's colour per shot against a reference).
  * Reports are deterministic JSON; outputs (report, images, stills) are never
  * overwritten.
  */
@@ -9,6 +10,7 @@ import {
   GRADE_KEY_VIEWS,
   measureColorScopes,
   measureGradeKey,
+  measureProductColor,
   probeCompositionFile,
 } from "@still-shift/animation-engine";
 import { parseNamedArguments, requireArgument } from "../named-options.ts";
@@ -155,6 +157,23 @@ export async function runScopeCommand(
         isolate: flag(values, "isolate"),
         forKey: values.get("for-key"),
       },
+    );
+    await emit(io, report, output);
+    return 0;
+  }
+  if (command === "product-color") {
+    const values = parseNamedArguments(args.slice(1), [
+      "input",
+      "spec",
+      "backend",
+      "isolate",
+      "output",
+    ]);
+    const output = await optionalOutput(values, "output");
+    const report = await measureProductColor(
+      requireArgument(values, "input"),
+      requireArgument(values, "spec"),
+      { backend: backend(values), isolate: flag(values, "isolate") },
     );
     await emit(io, report, output);
     return 0;
