@@ -618,8 +618,11 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   gives `pass` up to `pass`, `fail` above `fail` and `review` between. The
   `gradedA` range (`{ min, max }` of graded a\*) gives `pass` inside it and
   `review` outside; it never fails. No bound has a default, so calibrate
-  them on frames you have reviewed. The grade measured is the
-  layer's own stack: a grade on an adjustment layer is not included.
+  them on frames you have reviewed. The grade measured is the layer's own
+  stack, which may hold only colour effects (`grade.*` and `color.*`); any
+  other enabled effect (a blur, a transform, grain) fails with
+  `comp-product-color-effects`, because it moves or mixes pixels. A grade on
+  an adjustment layer is not included.
 
 ## Grade interchange: LUTs and ASC CDL
 

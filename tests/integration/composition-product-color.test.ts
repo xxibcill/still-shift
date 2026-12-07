@@ -276,6 +276,28 @@ describe("comp product-color", () => {
     expect(failure(empty.stderr).diagnostics[0]!.code).toBe(
       "comp-product-color-empty",
     );
+    // A blur is not a grade: it would measure different content.
+    const blurred = JSON.parse(await readFile(input, "utf8"));
+    blurred.layers[0].effects.push({
+      id: "soft",
+      effect: "blur.primitive",
+      params: { radius: 2 },
+    });
+    const blurredInput = join(root, "chart-blurred.json");
+    await writeFile(blurredInput, JSON.stringify(blurred));
+    const basePath = join(root, "base.json");
+    await writeFile(basePath, JSON.stringify(base));
+    const notColour = await run([
+      "product-color",
+      "--input",
+      blurredInput,
+      "--spec",
+      basePath,
+    ]);
+    expect(failure(notColour.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-product-color-effects",
+      path: "layers.chart.effects.1",
+    });
     // A reversed gate is the spec's fault, not an empty region's.
     const reversed = await write("reversed.json", {
       ...base,

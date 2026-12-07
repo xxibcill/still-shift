@@ -14,8 +14,9 @@
  * every one of them, the measurement is refused. See `@still-shift/color-science`
  * `product-color.ts` for the measurement and the verdict rule.
  *
- * The grade measured is the layer's own stack; a grade on an adjustment layer
- * or on another layer is not part of it. A reference image is decoded by
+ * The grade measured is the layer's own stack, which must hold only colour
+ * effects (`grade.*`, `color.*`); a grade on an adjustment layer or on another
+ * layer is not part of it. A reference image is decoded by
  * FFmpeg to sRGB bytes; an embedded ICC profile is not applied, and only its
  * fully opaque pixels are measured.
  */
@@ -53,6 +54,8 @@ export const PRODUCT_COLOR_REPORT_VERSION = "still-shift-product-color-1";
 /** Shots per report, sampled frames per shot. */
 export const MAX_PRODUCT_SHOTS = 64;
 export const MAX_PRODUCT_SAMPLES = 16;
+/** Effects that change colour only: what a "grade" means here. */
+const COLOUR_EFFECT = /^(grade|color)\./;
 /** The default chroma below which no hue angle is reported. */
 export const PRODUCT_HUE_MIN_CHROMA = 6;
 
@@ -352,6 +355,18 @@ export async function measureProductColor(
     }
 
     const effects = layer!.effects ?? [];
+    // The grade is the layer's colour effects. Anything else (a blur, a
+    // transform, grain) mixes or moves pixels, so the same pixel before and
+    // after would no longer hold the same part of the product.
+    const moving = effects.findIndex(
+      (e) => e.enabled !== false && !COLOUR_EFFECT.test(e.effect),
+    );
+    if (moving >= 0)
+      passageError(
+        "comp-product-color-effects",
+        `Layer "${layer!.id}" effect "${effects[moving]!.id}" (${effects[moving]!.effect}) is not a colour effect; product colour measures grade.* and color.* stacks only`,
+        { path: `layers.${layer!.id}.effects.${moving}` },
+      );
     const variants = [
       keyInputComposition(comp, layer!.id, options.isolate, []),
       keyInputComposition(comp, layer!.id, options.isolate, effects),
