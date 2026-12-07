@@ -35,7 +35,8 @@
       "reproduced": "comp probe --layer clip --at 324,198 --radius 2 --frame 0 on a composition of benchmarks/fixtures/color/cg0/media/moving-disc.mp4: exit 1, comp-media-not-ready ('Prepare the complete native media frame before drawing', path 0).",
       "cause": "The probe called preview.renderFrame without awaiting preview.prepareFrame; comp grade key and quality rendering prepare first.",
       "afterFix": "Frames 0 and 24 measured; the input stage differs by more than 20 codes where the disc moves in; gradeKey and gradeKeySampled present, and --for-key key samples the input stage.",
-      "test": "tests/integration/composition-scopes.test.ts ('probes a native-video layer …'); the file's 11 tests pass."
+      "test": "tests/integration/composition-scopes.test.ts ('probes a native-video layer …'); the file's 11 tests pass.",
+      "reproductionRecord": "PR #96 review, P7: the failing test and the fix landed in one commit (2260cec2), so git history does not show the failure first. Rerun on 2026-12-07 to record it: the test file from 2260cec2 run against main 48ad15f8 (the pre-fix probe, in a throwaway worktree) fails with comp-media-not-ready, 'Prepare the complete native media frame before drawing', path 0. The pushed branch's history is not rewritten."
     },
     "offsetRecovery": {
       "fixture": "Uniform 64-pixel patches built from a cream reference (#dbd9d2) offset by a* +2, b* +6 (source) and a further +1, +3 (graded), rounded to bytes.",

@@ -685,8 +685,11 @@ first.
 **Checks**
 
 - [x] `comp probe` on a native-video layer exits 0 with measured pixels.
-      Reproduced first on the CG0 clip: `comp-media-not-ready`, because the
-      probe drew each stage without preparing the frame's media. Fixed as
+      Reproduced on the CG0 clip: `comp-media-not-ready`, because the probe
+      drew each stage without preparing the frame's media. The failing test
+      and the fix share one commit, so the failure is recorded in the
+      [results](./color-grading-cgt-results.json) (rerun against `main`'s
+      probe), not shown in history. Fixed as
       `comp grade key` already does; the test probes frames 0 and 24 and
       asks for key suggestions with and without `--for-key`.
 - [x] On a synthetic fixture with a known a\*/b\* offset, the report recovers
