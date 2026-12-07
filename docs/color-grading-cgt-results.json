@@ -3,7 +3,7 @@
   "milestone": "CGT T1",
   "title": "Measurement: comp probe on video and a product-colour report",
   "date": "2026-12-07",
-  "status": "T1 built; T2–T5 not started",
+  "status": "T1 merged to main as PR #96 (0201a452, 2026-12-08); T2–T5 not started",
   "branch": "codex/cgt-t1",
   "base": "main 48ad15f8",
   "plan": "docs/color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report",
@@ -118,5 +118,12 @@
       "A reference image counts only its fully opaque pixels (comp-product-color-reference) and reports its a*/b* interquartile ranges.",
       "Reports add grade.pixelShift; spread is null with one sampled frame; values round to 6 decimals; a reversed lightness gate is refused."
     ]
+  },
+  "merged": {
+    "pr": "https://github.com/xxibcill/still-shift/pull/96",
+    "mergeCommit": "0201a452",
+    "head": "2ba0a6db",
+    "date": "2026-12-08",
+    "note": "Merged with a merge commit pinned to the head check:fast passed on; main's tree equals that head."
   }
 }

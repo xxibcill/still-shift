@@ -10,7 +10,7 @@ PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults.
 Reprioritized 2026-12-07: **the [Hana grading plan](#hana-grading-plan)
 comes first**. It is CGT T1, T2 and T4, two owner reviews, then CGT T3, CG13
 midtone detail and CG10 grade lint. The owner approved CGT on 2026-12-07;
-T1 is built on `codex/cgt-t1` and the rest of the Hana plan is not started. Owner reviews of the merged work are still open; see
+T1 merged as PR #96 (0201a452); the rest of the Hana plan is not started. Owner reviews of the merged work are still open; see
 [reconciliation](#reconciliation-with-main-2026-12-02). The owner's stated
 minimum need was the [fast track (CGA)](#fast-track-the-minimum-need); CG0–CG15
 are the long-range upgrade, re-scoped in
@@ -253,7 +253,7 @@ These are recommendations to confirm at CG1, each with a fallback.
 | ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------- | ------------------ |
 | CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70) | —                  |
 | CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)  | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 built        | 1–2 (by slice)     |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 merged (#96) | 1–2 (by slice)     |
 | CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77) | —                  |
 | CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77) | —                  |
 | CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77) | —                  |
@@ -312,8 +312,8 @@ footage: six 3-second Google Flow clips per Reel, 8-bit SDR, graded with the
 house look, where a product must stay near its listing colour and Hana's skin
 must stay consistent from Reel to Reel. This section ranks the remaining work
 by what it does for those Reels. CGT was approved on 2026-12-07
-([decision 10](#owner-decisions)). T1 is built (see its checks); nothing else
-in this section is started.
+([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks);
+nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -620,7 +620,8 @@ amount of punch that looks right.
 ## CGT — Product targets and subject selection for graded Reels
 
 **Status:** proposed 2026-12-02; approved by the owner 2026-12-07 ("approve
-CGT, start T1"). T1 is built on `codex/cgt-t1`
+CGT, start T1"). T1 merged as PR #96 (0201a452, 2026-12-08), after a
+review whose 19 findings were each fixed in its own commit
 ([results](./color-grading-cgt-results.json)); T2–T5 are not started. Part of the [Hana grading plan](#hana-grading-plan)
 (2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
 conditional on a T2 pass.
