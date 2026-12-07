@@ -170,6 +170,57 @@ describe("comp product-color", () => {
       ).toBeLessThan(2e-6);
   });
 
+  it("measures the same pixels when a rendered grade pushes them out of the gate", async () => {
+    const { input } = await chartComposition();
+    // A region across a coloured patch (row 2) and a grey one (row 3); the
+    // gate keeps the grey. The grade warms grey far past the gate, so a
+    // selection made on the graded render would lose it.
+    const region = { x: 12, y: 150, width: 40, height: 80 };
+    const warm = JSON.parse(await readFile(input, "utf8"));
+    warm.layers[0].effects = [
+      {
+        id: "warm",
+        effect: "grade.primary",
+        params: { gainR: 1.6, gainB: 0.6 },
+      },
+    ];
+    const none = structuredClone(warm);
+    none.layers[0].effects = [];
+    const spec = {
+      schema: "still-shift-product-color-spec-1",
+      layer: "chart",
+      reference: { lab: [50, 0, 0] },
+      shots: [{ id: "S1", frames: [0, 1], region }],
+      gate: { chromaMax: 8 },
+    };
+    const specPath = join(root, "gate-spec.json");
+    await writeFile(specPath, JSON.stringify(spec));
+    const measure = async (name: string, composition: unknown) => {
+      const path = join(root, name);
+      await writeFile(path, JSON.stringify(composition));
+      const result = await run([
+        "product-color",
+        "--input",
+        path,
+        "--spec",
+        specPath,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      return ProductColorReportSchema.parse(JSON.parse(result.stdout))
+        .shots[0]!;
+    };
+    const [graded, ungraded] = [
+      await measure("gate-warm.json", warm),
+      await measure("gate-none.json", none),
+    ];
+    expect(ungraded.pixels).toBeGreaterThan(0);
+    expect(ungraded.pixels).toBeLessThan(region.width * region.height);
+    expect(graded.pixels).toBe(ungraded.pixels);
+    expect(graded.source.lab).toEqual(ungraded.source.lab);
+    expect(ungraded.grade.distance).toBe(0);
+    expect(graded.graded.chroma).toBeGreaterThan(8);
+  });
+
   it("samples a video shot inside its cuts and reports no verdict without a tolerance", async () => {
     const clip = join(fixtures, "media/moving-disc.mp4");
     const media = await probeCompositionVideo(clip);
