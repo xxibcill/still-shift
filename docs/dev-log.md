@@ -284,6 +284,17 @@ still hold before relying on them.
 - **Deviations:** region plus gate, no matte input (left to T2); composition
   input only, measuring one layer's own stack.
 - **Open / next:** owner decisions 11 (tolerance) and 12 (matte tool); then T2.
+- **Review of [PR #96](https://github.com/xxibcill/still-shift/pull/96)
+  (same day):** 19 findings (standards S1–S11, spec P1–P8) posted as inline
+  comments, each fixed in its own commit. Behaviour changes: pixels are
+  selected from the source render alone and a graded render that loses
+  coverage fails; only `grade.*`/`color.*` effects may be measured; a
+  reference image counts opaque pixels only and reports its spread;
+  `grade.pixelShift` is added; one-frame spread is null. Corrected: "distances
+  add up to the total" cannot hold (offsets add by definition), and its test
+  checked nothing. `check:fast` passed (5,162 tests). `check:runtime`: runtime
+  376 passed; integration 40/440 failed (36 missing soundtrack Python, 4
+  timeouts that passed alone); every colour file passed.
 
 ### 2026-12-07 — Reprioritize the color grading plan for Hana's Reels
 

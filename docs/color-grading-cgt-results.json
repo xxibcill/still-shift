@@ -93,6 +93,10 @@
       ],
       "colour": "Every colour integration file passed, including composition-scopes and composition-product-color.",
       "log": "dist/cgt-t1/check-runtime.log (local, not committed)"
+    },
+    "checkFastAfterReview": {
+      "command": "pnpm check:fast",
+      "result": "pass at the last review fix: 492 test files, 5,162 tests. Log kept locally: dist/cgt-t1/check-fast-review.log."
     }
   },
   "notRun": [
@@ -103,5 +107,16 @@
     "Owner: calibrate the product-colour tolerance on reviewed frames (plan decision 11).",
     "Owner: choose the tool for the T2 test mattes (decision 12).",
     "Optional: rerun the LST121 product-colour report with comp product-color to replace the hand-written script."
-  ]
+  ],
+  "review": {
+    "pr": "https://github.com/xxibcill/still-shift/pull/96",
+    "date": "2026-12-07",
+    "findings": "19 (standards S1–S11, spec P1–P8), each posted as an inline comment and fixed in its own commit.",
+    "behaviourChanges": [
+      "Pixels are selected from the source render alone; graded pixels that lose coverage fail the run (comp-product-color-coverage).",
+      "Only grade.* and color.* effects may be in the measured stack (comp-product-color-effects).",
+      "A reference image counts only its fully opaque pixels (comp-product-color-reference) and reports its a*/b* interquartile ranges.",
+      "Reports add grade.pixelShift; spread is null with one sampled frame; values round to 6 decimals; a reversed lightness gate is refused."
+    ]
+  }
 }
