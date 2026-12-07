@@ -187,7 +187,12 @@ export const ProductColorReportSchema = z
           source: Side,
           graded: Side,
           grade: z
-            .object({ shift: Pair, distance: z.number(), deltaL: z.number() })
+            .object({
+              shift: Pair,
+              pixelShift: Pair,
+              distance: z.number(),
+              deltaL: z.number(),
+            })
             .strict(),
           spread: z
             .object({
@@ -490,6 +495,7 @@ export async function measureProductColor(
         graded: side(summary.graded),
         grade: {
           shift: roundAll(summary.grade.shift),
+          pixelShift: roundAll(summary.grade.pixelShift),
           distance: round(summary.grade.distance),
           deltaL: round(summary.grade.deltaL),
         },

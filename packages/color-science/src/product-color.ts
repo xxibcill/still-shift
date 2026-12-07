@@ -3,6 +3,11 @@
  * same pixels before and after a grade, in CIELAB (D65, from encoded sRGB /
  * BT.709, as `pixelCoordinates`), and compared with a reference colour.
  *
+ * Lab values are per-channel medians, and the grade's shift is the graded
+ * median minus the source median, so the source offset plus the shift is
+ * exactly the graded offset. The median of the per-pixel shift is reported
+ * beside it (`pixelShift`); the two differ when pixels move unevenly.
+ *
  * Two questions are kept apart because they have different causes:
  * - source: how far the ungraded product is from the reference (judges the
  *   clip; no grade is blamed for it);
@@ -59,6 +64,11 @@ export type ProductFrameMeasure = {
   /** Per-channel medians of L*, a*, b* over the selected pixels. */
   source: Lab;
   graded: Lab;
+  /**
+   * Median of the per-pixel a*, b* change (graded − source). It differs from
+   * `graded − source` (a difference of medians) when pixels move unevenly.
+   */
+  pixelShift: [number, number];
 };
 
 function median(values: Float64Array, count: number) {
@@ -83,7 +93,8 @@ export function measureProductFrame(
       "Source and graded regions must be RGBA8 of the same size",
     );
   const n = source.length / 4;
-  const channels = Array.from({ length: 6 }, () => new Float64Array(n));
+  // L*, a*, b* of the source, then of the graded image, then Δa*, Δb*.
+  const channels = Array.from({ length: 8 }, () => new Float64Array(n));
   const [lo, hi] = gate.lightness ?? [-Infinity, Infinity];
   const chromaMax = gate.chromaMax ?? Infinity;
   let count = 0,
@@ -99,6 +110,8 @@ export function measureProductFrame(
       channels[c]![count] = s[c]!;
       channels[c + 3]![count] = g[c]!;
     }
+    channels[6]![count] = g[1] - s[1];
+    channels[7]![count] = g[2] - s[2];
     count++;
   }
   if (!count)
@@ -107,6 +120,7 @@ export function measureProductFrame(
       gradedUncovered: 0,
       source: [0, 0, 0],
       graded: [0, 0, 0],
+      pixelShift: [0, 0],
     };
   const m = channels.map((values) => median(values, count));
   return {
@@ -114,6 +128,7 @@ export function measureProductFrame(
     gradedUncovered,
     source: [m[0]!, m[1]!, m[2]!],
     graded: [m[3]!, m[4]!, m[5]!],
+    pixelShift: [m[6]!, m[7]!],
   };
 }
 
@@ -204,6 +219,10 @@ export function summarizeProductShot(
   ];
   const grade = {
     shift,
+    pixelShift: [
+      mean(frames.map((f) => f.pixelShift[0])),
+      mean(frames.map((f) => f.pixelShift[1])),
+    ] as [number, number],
     distance: Math.hypot(shift[0], shift[1]),
     deltaL: graded[0] - source[0],
   };

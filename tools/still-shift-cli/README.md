@@ -611,7 +611,9 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   Per shot the report (`still-shift-product-color-1`) gives, as means of the
   frames' per-channel medians: the source and graded L\*a\*b\*, chroma, hue,
   offset and a\*b\* distance to the reference, the grade's a\*b\* shift
-  (graded − source; source offset plus shift is the graded offset), ΔL\*
+  (the graded median minus the source median, so source offset plus shift is
+  exactly the graded offset) with the median per-pixel shift beside it
+  (`pixelShift`; the two differ when pixels move unevenly), ΔL\*
   apart (never judged), and the spread across sampled frames. Verdicts
   appear only for bounds given in `tolerance`. A distance bound
   (`sourceDistance`, `gradeShift`, `totalDistance`, each `{ pass, fail }`)

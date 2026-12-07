@@ -92,6 +92,21 @@ describe("measureProductFrame and summarizeProductShot", () => {
       );
   });
 
+  it("reports the per-pixel median shift beside the difference of medians", () => {
+    // Source a* 0, 0, 10; graded 0, 10, 10: the medians move by 10, but the
+    // typical pixel does not move at all.
+    const at = (a: number) => bytesOfLab([70, a, 0]);
+    const measured = measureProductFrame(
+      frame([at(0), at(0), at(10)]),
+      frame([at(0), at(10), at(10)]),
+    );
+    const shot = summarizeProductShot([measured], [70, 0, 0], {
+      hueMinChroma: 6,
+    });
+    expect(Math.abs(shot.grade.shift[0] - 10)).toBeLessThan(0.6);
+    expect(Math.abs(shot.grade.pixelShift[0])).toBeLessThan(0.6);
+  });
+
   it("selects pixels from the source, so a grade cannot change the mask", () => {
     const red = [200, 40, 40];
     const source = frame([...fill(cream, 10), ...fill(red, 10)]);
@@ -158,6 +173,7 @@ describe("measureProductFrame and summarizeProductShot", () => {
             gradedUncovered: 0,
             source: [0, 0, 0],
             graded: [0, 0, 0],
+            pixelShift: [0, 0],
           },
         ],
         reference,
