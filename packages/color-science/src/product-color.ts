@@ -15,7 +15,13 @@
  * Tolerances are inputs: nothing here has a default pass or fail bound.
  */
 import { ColorScienceError } from "./errors.ts";
-import { linearToLab, SRGB_LINEAR_TABLE, type Region } from "./scopes.ts";
+import {
+  frameRegion,
+  linearToLab,
+  SRGB_LINEAR_TABLE,
+  type Region,
+  type RgbaFrame,
+} from "./scopes.ts";
 
 export type Lab = [number, number, number];
 
@@ -98,17 +104,15 @@ export function measureProductFrame(
 
 /** Median Lab of a region of a reference image (no gate). */
 export function referenceLab(
-  rgba: Uint8Array | Uint8ClampedArray,
-  width: number,
+  frame: RgbaFrame,
   region: Region,
 ): { lab: Lab; pixels: number } {
-  const bytes = new Uint8Array(region.width * region.height * 4);
-  for (let y = 0; y < region.height; y++) {
-    const from = ((region.y + y) * width + region.x) * 4;
-    bytes.set(
-      rgba.subarray(from, from + region.width * 4),
-      y * region.width * 4,
-    );
+  const area = frameRegion(frame, region);
+  const row = area.width * 4;
+  const bytes = new Uint8Array(row * area.height);
+  for (let y = 0; y < area.height; y++) {
+    const from = ((area.y + y) * frame.width + area.x) * 4;
+    bytes.set(frame.rgba.subarray(from, from + row), y * row);
   }
   for (let i = 3; i < bytes.length; i += 4) bytes[i] = 255;
   const measured = measureProductFrame(bytes, bytes);

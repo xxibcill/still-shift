@@ -195,14 +195,22 @@ describe("referenceLab and productSampleFrames", () => {
       ...fill([219, 217, 210, 0], 2),
       [0, 0, 0, 0],
     ]);
-    const measured = referenceLab(rgba, width, {
-      x: 1,
-      y: 1,
-      width: 2,
-      height: 1,
-    });
+    const measured = referenceLab(
+      { width, height: 2, rgba },
+      { x: 1, y: 1, width: 2, height: 1 },
+    );
     expect(measured.pixels).toBe(2);
     expect(measured.lab).toEqual(labOfBytes(219, 217, 210));
+  });
+
+  it("refuses a reference region outside the image instead of reading the next row", () => {
+    const rgba = frame(fill([219, 217, 210], 8));
+    expect(() =>
+      referenceLab(
+        { width: 4, height: 2, rgba },
+        { x: 3, y: 0, width: 2, height: 1 },
+      ),
+    ).toThrow(/inside the 4x2 frame/);
   });
 
   it("samples bin centres inside a shot, never more frames than it has", () => {

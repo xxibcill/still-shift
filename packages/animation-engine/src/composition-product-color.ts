@@ -329,7 +329,7 @@ export async function measureProductColor(
           `Reference region ${r.x},${r.y},${r.width},${r.height} must lie inside the ${decoded.width}x${decoded.height} image`,
           { path: "reference.region" },
         );
-      const measured = referenceLab(decoded.rgba, decoded.width, r);
+      const measured = referenceLab(decoded, r);
       reference = measured.lab;
       image = {
         path: spec.reference.image,
