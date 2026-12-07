@@ -130,12 +130,15 @@ export type ProductTolerance = {
   gradeShift?: ProductBound | undefined;
   /** a*b* distance of the graded product to the reference. */
   totalDistance?: ProductBound | undefined;
-  /** Allowed graded a* (towards red / peach above). */
+  /**
+   * Allowed graded a* (towards red / peach above). A range has no fail band:
+   * inside it is pass, outside it review.
+   */
   gradedA?: { min: number; max: number } | undefined;
 };
 export type ProductVerdict = "pass" | "review" | "fail";
 
-/** ≤ pass: pass; > fail: fail; otherwise review. */
+/** A distance bound: ≤ pass: pass; > fail: fail; otherwise review. */
 export function productVerdict(
   value: number,
   bound: ProductBound | undefined,

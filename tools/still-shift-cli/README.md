@@ -611,10 +611,12 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   offset and a\*b\* distance to the reference, the grade's a\*b\* shift
   (graded − source; source offset plus shift is the graded offset), ΔL\*
   apart (never judged), and the spread across sampled frames. Verdicts
-  (`pass` ≤ `pass`, `fail` > `fail`, otherwise `review`) appear only for
-  bounds given in `tolerance` (`sourceDistance`, `gradeShift`,
-  `totalDistance`, and a `gradedA` range); no bound has a default, so
-  calibrate them on frames you have reviewed. The grade measured is the
+  appear only for bounds given in `tolerance`. A distance bound
+  (`sourceDistance`, `gradeShift`, `totalDistance`, each `{ pass, fail }`)
+  gives `pass` up to `pass`, `fail` above `fail` and `review` between. The
+  `gradedA` range (`{ min, max }` of graded a\*) gives `pass` inside it and
+  `review` outside; it never fails. No bound has a default, so calibrate
+  them on frames you have reviewed. The grade measured is the
   layer's own stack: a grade on an adjustment layer is not included.
 
 ## Grade interchange: LUTs and ASC CDL
