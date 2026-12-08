@@ -262,16 +262,30 @@
       "areaFlicker": {
         "verdict": "pass",
         "product": {
-          "S02": [0.0073, 0.0106],
-          "S04": [0.0065, 0.0486],
-          "S01": [0.0078, 0.0104],
-          "S03": [0.0006, 0.0056],
-          "S05": [0.0056, 0.0117],
-          "S07": [0.0025, 0.02]
+          "S02": [0.0073, 0.0106, 0.788],
+          "S04": [0.0065, 0.0486, 0.911],
+          "S01": [0.0078, 0.0104, 0.945],
+          "S03": [0.0006, 0.0056, 0.995],
+          "S05": [0.0056, 0.0117, 0.881],
+          "S07": [0.0025, 0.02, 0.904]
         },
-        "skinWorst": 0.03,
-        "personWorst": 0.0248,
-        "note": "Values are [p95, worst]. The prompt-frame outliers are gone; the trousers' worst is 4.86% (S04, last frame)."
+        "skin": {
+          "S02": [0.008, 0.0112, 0.909],
+          "S04": [0.0049, 0.011, 0.951],
+          "S01": [0.0096, 0.015, 0.947],
+          "S03": [0.0018, 0.006, 0.974],
+          "S05": [0.0133, 0.022, 0.93],
+          "S07": [0.0121, 0.03, 0.885]
+        },
+        "person": {
+          "S02": [0.0033, 0.0046, 0.848],
+          "S04": [0.0053, 0.0248, 0.938],
+          "S01": [0.0068, 0.0133, 0.95],
+          "S03": [0.0003, 0.004, 0.993],
+          "S05": [0.0017, 0.0023, 0.965],
+          "S07": [0.0016, 0.0055, 0.954]
+        },
+        "note": "Values are [p95, worst, lowest frame over the shot median], from dist/cgt-t2/measure-mattes-r2.json. The prompt-frame outliers are gone; the trousers' worst is 4.86% (S04, last frame), skin's 3.0% (S07) and person's 2.48% (S04); every p95 is at most 1.33% and no frame falls below 0.78 of its shot median."
       },
       "edgeJitterRaw": {
         "verdict": "fail",

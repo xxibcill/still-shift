@@ -886,14 +886,14 @@ both ways, so no shot has a prompt frame at its edge. Jitter was also
 measured with motion compensation: RAFT optical flow warps the neighbouring
 mattes into each frame before comparing.
 
-| Bound                           | Retry result                                                                                                           |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Product hold, room, halo        | **Pass**, as in the first run                                                                                          |
-| Skin selects skin               | **Pass:** 0.0 % in both cores                                                                                          |
-| Area flicker                    | **Pass:** trousers worst 4.86 %; skin and person within bounds                                                         |
-| Edge jitter, raw                | **Fail:** unchanged                                                                                                    |
-| Edge jitter, motion-compensated | **Fail:** trousers median 0.16 (S03) and 0.36 (S04) px, 0.82–1.44 px on the moving shots; p95 under 1.0 px only on S03 |
-| Alignment                       | **Partial:** as before; the source-clip test was not run                                                               |
+| Bound                           | Retry result                                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Product hold, room, halo        | **Pass**, as in the first run                                                                                                  |
+| Skin selects skin               | **Pass:** 0.0 % in both cores                                                                                                  |
+| Area flicker                    | **Pass:** worst frame 4.86 % trousers, 3.0 % skin, 2.48 % person; every p95 ≤ 1.33 %; no frame below 0.78 of its shot's median |
+| Edge jitter, raw                | **Fail:** unchanged                                                                                                            |
+| Edge jitter, motion-compensated | **Fail:** trousers median 0.16 (S03) and 0.36 (S04) px, 0.82–1.44 px on the moving shots; p95 under 1.0 px only on S03         |
+| Alignment                       | **Partial:** as before; the source-clip test was not run                                                                       |
 
 Two further measurements bear on the jitter result. A colour-keyed shirt
 matte, which follows the footage with no model, gives 0.65–1.02 px
