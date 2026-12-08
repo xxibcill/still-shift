@@ -93,8 +93,10 @@ still hold before relying on them.
   - CG8: the missed high-bit levels check, and whether `release:check` adds
     an installed high-bit export (decision 13).
 
-  Not run on owner footage yet: rerunning the LST121 product-colour numbers
-  with `comp product-color` would check it against the hand-written script.
+  `comp product-color` has now measured LST121's F1+ grade on owner footage
+  (T2: 1.66–3.20 Δab per shot). T2's script, which repeats its region, gate
+  and CIELAB, agrees within 0.1 on five shots and 0.48 on S05. The older
+  hand-written LST121 numbers were not rerun.
   Not planned: a high-bit path for keyed grades, more automatic-solve
   options. To settle at CG9 entry: its nested-graph scope against CG1
   decisions § 3 (lowering), Look 2 as the look format, and direct-path
