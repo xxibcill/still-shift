@@ -59,12 +59,26 @@
     "renders": "comp render --format png8 --backend canvas2d --transport png_pipe for ungraded, f1p and held; all rendered first try with 422 frames. Output sha256: ungraded f7636642fc3d4e74283d500f8da68e1e2c945ab0a091bc5a7395edf79fd5689d, f1p c2387432c5a141f1b90097f9c34ff3781e71b9830e0246619a6a33455829f3be, held 2dac523133ff3b15c6b06271feba8135240a1ae112b896e9734e59643102e5bf. The held render warns comp-matte-not-adjacent (valid layout).",
     "productMeasure": "comp product-color cannot measure the composite (it compares one layer's own effect stack). The test script applies the same region and gate (spec-final.json) and the same CIELAB constants to the rendered PNGs, on the frames comp product-color sampled. Check against the tool on F1+: grade distance within 0.1 on five shots and 0.48 on S05 (the script pools pixels over the five frames). Deviation: the hold is therefore not shown with the T1 tool, and the deciding script is outside the repository (pinned by hash only). Both read the same per-pixel differences, which are near zero in the held render, so the pooling difference cannot lift a held distance of at most 0.12 to the 0.5 bound."
   },
+  "deviations": [
+    "Hold: an ungraded layer shown through the product matte (luma track matte), not the mattes bound to grade.key, so the grade.key matte slot was not tested (method.hold).",
+    "Measurement: the product hold was measured by a test script that repeats comp product-color's region, gate and CIELAB on the rendered frames, not by the T1 tool (method.productMeasure).",
+    "Matte objects: a person matte (room = 1 - person) instead of a background matte; in S01 it misses the hair (promptCorrections).",
+    "Halo wording, changed after the ungraded and F1+ renders and before the held render: The halo rings were first described as catching a matte that is too large or too small. They measure the held-to-graded transition against the matte's own 0.5 contour, so they find spill past the matte's edge, not a misplaced edge (the trousers and wall share one colour). The wording was corrected before the held render; misplacement is judged on the 2x edge crops.",
+    "Verdict: the written edge-jitter bound fails raw and motion-compensated; the owner replaced it, for T2 only, with the added-edge-flicker evidence (ownerDecisions[2]).",
+    "Order: the setup, bounds and retry rule were committed with the results in one commit; git cannot show they came before the first render."
+  ],
   "promptCorrections": [
     "Before any measurement: the first-frame trousers matte of S02 covered the shirt at about 25% (frame 0 only). A negative point on the shirt was added to the trousers prompt of every shot and all shots were rerun.",
     "Before any measurement: S07's hand point selected the bag and strap as skin. The hand prompt was moved and negative points were added on the strap and bag; S07 was rerun. The first attempt's S07 mattes are kept in dist/cgt-t2/mattes-r1-s07.",
     "Not corrected: in S01 the person matte misses the hair, so the hair counts as room. No trousers matte is there, so the room comparison is unaffected."
   ],
-  "boundChangeBeforeHeldRender": "The halo rings were first described as catching a matte that is too large or too small. They measure the held-to-graded transition against the matte's own 0.5 contour, so they find spill past the matte's edge, not a misplaced edge (the trousers and wall share one colour). The wording was corrected before the held render; misplacement is judged on the 2x edge crops.",
+  "failedRunsAndReruns": [
+    {
+      "run": "Retry hold measurement (first attempt)",
+      "result": "measure.py still named 'held' in one place, so it read the first run's held render; its values matched the first run's, as they would.",
+      "action": "Fixed (the RD parameter) and rerun; the wrong output was overwritten."
+    }
+  ],
   "results": {
     "productHold": {
       "bound": "grade distance <= 0.5 dab on every shot",
@@ -162,6 +176,18 @@
     }
   },
   "verdict": "PASS with deviation: the clips can be graded through SAM 2.1 mattes. The trousers hold, room, halo, skin-selection and area-flicker bounds pass; the written edge-jitter bound fails and was replaced by the owner's decision with the evidence that the hold adds no measurable edge flicker. Alignment through a trim (the source-clip test) was not tested.",
+  "notRun": [
+    "The source-clip alignment test (a matte made on a source clip and bound through the cut's trim) and any time-remap test.",
+    "Binding the mattes to grade.key (the hold used a luma track matte).",
+    "The product hold measured with comp product-color itself (it cannot measure the composite).",
+    "A skin-matted grade: no skin was graded through a matte.",
+    "The owner's separate visual view of the review files."
+  ],
+  "next": [
+    "Owner: plan decision 15 - the jitter bound T5's mattes must meet, and whether T4's skin matching needs skin-edge evidence first.",
+    "Owner: approve T5's model (SAM 2.1 is the tested candidate); T5's first check is the trim and remap alignment test.",
+    "T4's overall-tone matching can start."
+  ],
   "openQuestions": [
     "The recorded pass does not cover alignment: the source-clip test (a matte made on a source clip and bound through the cut's trim, IoU >= 0.98) was not run, and a time remap was not tested. T5 runs it as its first check, before any worker is built; a fail stops T5.",
     "T5 needs the owner's approval of its model; SAM 2.1 (Apache 2.0) is the tested candidate.",
@@ -380,9 +406,6 @@
         "detail": "As in the first run: 422 frames, no IoU drop inside a shot; the source-clip test was not run."
       }
     },
-    "failedRunsAndReruns": [
-      "The first retry hold measurement read the first run's held render: measure.py still named 'held' in one place. Fixed (the RD parameter) and rerun; the wrong output was overwritten. Its values matched the first run's, as they would."
-    ],
     "verdict": "FAIL as written on edge jitter, with alignment partial (source-clip test not run); recorded as PASS with deviation by the owner (see ownerDecisions)."
   }
 }
