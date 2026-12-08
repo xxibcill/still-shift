@@ -82,12 +82,13 @@ still hold before relying on them.
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
   first; T2 passed with deviation on 2026-12-08, so next are T4's
   overall-tone matching and, with the owner's model approval, T5. T4's skin
-  matching waits for skin-edge evidence or the owner (decision 15). Owner decisions pending:
+  matching waits for skin-edge evidence or the owner (decision 15). Owner
+  decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
   - T5's model and the jitter bound its mattes must meet (decision 15);
-    T5 first runs T2's untested trim and remap alignment check. T2 passed with deviation on
-    `codex/cgt-t2` (uncommitted) using SAM 2.1, the tested candidate;
+    SAM 2.1 is the tested candidate ([PR #99](https://github.com/xxibcill/still-shift/pull/99)).
+    T5 first runs T2's untested trim and remap alignment check;
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);
   - CG8: the missed high-bit levels check, and whether `release:check` adds
@@ -268,7 +269,7 @@ still hold before relying on them.
   deviation's evidence covers the trousers' edge only. T5 may start once the owner
   approves its model (SAM 2.1 is the tested candidate) and takes over the
   untested alignment through a trim.
-- **Not done:** nothing committed.
+- **Not done:** the owner's separate visual view (none recorded).
 - **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
   [results](./color-grading-cgt-t2-results.json).
 
@@ -293,7 +294,6 @@ still hold before relying on them.
 - **Open:** the owner decides whether the edge-flicker evidence replaces
   the jitter bound (pass with deviation) or the written fail stands (ends T5
   and T4's skin half). Owner view of `dist/cgt-t2/review-r2-*` pending.
-  Nothing committed.
 - **Records:** [results](./color-grading-cgt-t2-results.json) (`retry`).
 
 ### 2026-12-08 — CGT T2 first run with SAM 2.1 (decision 12)
@@ -314,7 +314,7 @@ still hold before relying on them.
   not `grade.key`, because F1+'s skin key adds a 0.4 offset after its
   matte. Two prompt mistakes were fixed before measuring.
 - **Not done:** owner's view of the review sheets; the source-clip
-  alignment test; the retry. Nothing committed; no footage or matte in git.
+  alignment test; the retry. No footage or matte in git.
 - **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
   [results](./color-grading-cgt-t2-results.json). Review files are in the
   main checkout's `dist/cgt-t2/`.
