@@ -84,7 +84,8 @@ still hold before relying on them.
   the owner's model approval, T5. Owner decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
-  - T5's model (decision for T5 entry): T2 passed with deviation on
+  - T5's model and the jitter bound its mattes must meet (decision 15);
+    T5 first runs T2's untested trim and remap alignment check. T2 passed with deviation on
     `codex/cgt-t2` (uncommitted) using SAM 2.1, the tested candidate;
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);

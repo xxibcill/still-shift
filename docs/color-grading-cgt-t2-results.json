@@ -159,8 +159,9 @@
   },
   "verdict": "PASS with deviation: the clips can be graded through SAM 2.1 mattes. The trousers hold, room, halo, skin-selection and area-flicker bounds pass; the written edge-jitter bound fails and was replaced by the owner's decision with the evidence that the hold adds no measurable edge flicker. Alignment through a trim (the source-clip test) was not tested.",
   "openQuestions": [
-    "The source-clip alignment test (a matte made on a source clip and bound through the cut's trim) was not run; T5 should cover it.",
+    "The recorded pass does not cover alignment: the source-clip test (a matte made on a source clip and bound through the cut's trim, IoU >= 0.98) was not run, and a time remap was not tested. T5 runs it as its first check, before any worker is built; a fail stops T5.",
     "T5 needs the owner's approval of its model; SAM 2.1 (Apache 2.0) is the tested candidate.",
+    "Which edge-jitter bound T5's mattes must meet (plan decision 15): the written T2 bound fails for SAM 2.1, and the owner's replacement applies to T2 only.",
     "Future matte tests need a jitter bound the measurement can resolve, or the added-edge-flicker measure in its place.",
     "Whether grade.key should be able to hold a product through an external matte (an offset applied after the matte defeats it) is a question for CG6/CG12; T2 did not test the slot."
   ],

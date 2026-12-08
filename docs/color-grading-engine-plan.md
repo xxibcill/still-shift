@@ -889,8 +889,11 @@ the edge's pixel movement changes almost nothing visible.
 **Recorded verdict: pass, with deviation** (owner, 2026-12-08: "Pass, with
 deviation"). The clips can be graded through SAM 2.1 mattes. The deviation:
 for this verdict the written edge-jitter bound is replaced by the evidence
-that the hold adds no measurable flicker at the trousers' edge. Not tested:
-alignment through a trim (the source-clip test), which T5 takes over. Matte
+that the hold adds no measurable flicker at the trousers' edge. The pass
+does not cover alignment: the source-clip bound (IoU ≥ 0.98) was not run,
+and a time remap was not tested, so whether a matte stays aligned through
+a trim or a remap is still unanswered. T5 runs that test first, before its
+worker is built. Matte
 tests after this one should use a jitter bound the measurement can resolve,
 or the added-edge-flicker measure in its place. Records:
 [results](./color-grading-cgt-t2-results.json).
@@ -956,8 +959,9 @@ drift; it does not replace a product hold (T2).
 **Starts only if** T2 is recorded as a pass and the owner approves a model
 whose license allows the intended use. T2 passed (with deviation) on
 2026-12-08 using SAM 2.1 (Apache 2.0 code and weights), the tested
-candidate; the model approval is still the owner's. T5 also takes over
-T2's untested alignment through a trim.
+candidate; the model approval is still the owner's. That pass does not
+cover alignment through a trim or a time remap, so T5's first check runs
+that test before any worker is built, and a fail there stops T5.
 
 **Scope:** a local worker that writes matte sequences for a clip as
 content-addressed assets, following the depth worker's pattern (weights
@@ -969,7 +973,12 @@ both uses, not two.
 
 **Checks**
 
-- [ ] The worker's mattes meet the T2 pass bounds on the T2 Reel.
+- [ ] Before the worker is built: a SAM 2.1 matte made on a source clip,
+      bound through the cut's trim and through a time remap, matches the cut
+      matte (IoU ≥ 0.98 per frame). A fail stops T5.
+- [ ] The worker's mattes meet the T2 pass bounds on the T2 Reel, with the
+      edge-jitter bound the owner sets for T5 ([decision 15](#owner-decisions)):
+      SAM 2.1 fails the written one.
 - [ ] A low-confidence or unstable matte is reported and not written.
 - [ ] The same input and model version give the same matte.
 
@@ -1652,5 +1661,12 @@ grade by a person and one by an AI, reviewed by the owner.
     the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
     decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
     review is not for Hana.
+
+15. Matte bounds after CGT T2: which edge-jitter bound T5's mattes must
+    meet. The written T2 bound (median ≤ 0.5 px, p95 ≤ 1.0 px) fails for
+    SAM 2.1, raw and motion-compensated; T2's pass replaced it, for T2
+    only, with the added-edge-flicker evidence. Options: that evidence, a
+    bound the measurement can resolve, or the written bound. Open. Needed
+    at T5 entry.
 
 Decisions 6, 7, 8 and 9 are also still open.
