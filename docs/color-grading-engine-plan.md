@@ -313,12 +313,9 @@ house look, where a product must stay near its listing colour and Hana's skin
 must stay consistent from Reel to Reel. This section ranks the remaining work
 by what it does for those Reels. CGT was approved on 2026-12-07
 ([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
-T2 fails as written on edge jitter and was recorded as a pass by the owner
-on 2026-12-08, with a deviation (the jitter bound, replaced after the results
-by edge-flicker evidence). That evidence covers the trousers' edge
-only, so T4's skin matching waits for skin-edge evidence or an owner
-decision ([decision 15](#owner-decisions)), and T5 waits for the owner's
-model approval. Nothing else in this section is started.
+T2 fails as written and was recorded as a pass by the owner on 2026-12-08
+([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). T4's skin matching waits on
+[decision 15](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -627,7 +624,7 @@ amount of punch that looks right.
 **Status:** proposed 2026-12-02; approved by the owner 2026-12-07 ("approve
 CGT, start T1"). T1 merged as PR #96 (0201a452, 2026-12-08), after a
 review whose 19 findings were each fixed in its own commit
-([results](./color-grading-cgt-results.json)); T2 fails as written on edge jitter and was recorded as a pass by the owner on 2026-12-08, with a deviation ([results](./color-grading-cgt-t2-results.json)); T3–T5 are not started, and T5 needs the owner's model approval. Part of the [Hana grading plan](#hana-grading-plan)
+([results](./color-grading-cgt-results.json)); T2 fails as written, owner pass, 2026-12-08 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)); T3–T5 are not started, and T5 needs the owner's model approval. Part of the [Hana grading plan](#hana-grading-plan)
 (2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
 conditional on a T2 pass.
 
