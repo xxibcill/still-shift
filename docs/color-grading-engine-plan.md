@@ -782,11 +782,13 @@ enough to grade through.
 - Grade: F1+ (`final-F1p`, the Reel's chosen grade), unchanged, so the room
   can be compared with the unmatted grade. The only addition is a hold on
   the product through its matte (the inverted product matte bound to
-  `grade.key` in luma mode), so the trousers keep their source colour.
+  `grade.key` in luma mode), so the trousers keep their source colour. Not
+  run this way: the hold used a luma track matte (see _As run_ below).
 - Three matte sequences per frame: product (the trousers), skin (face, neck,
   arms and hands), room (everything else). Mattes are made on the assembled
   cut. One shot is also matted from its source clip and bound through the
-  cut's trim, to test alignment through a cut.
+  cut's trim, to test alignment through a cut. Not run (see _As run_ and
+  the recorded verdict below).
 - Measured with `comp product-color` (T1 spec `spec-final.json`, five frames
   per shot) and a throwaway script for the matte and halo measures below.
 
