@@ -850,7 +850,12 @@ key that adds an offset after the matte cannot hold a product. A hold needs
 a separate held layer, as here, or a key with no offset. `comp product-color` cannot measure that composite, so the
 test script repeats its region, gate and CIELAB on the rendered frames. On
 F1+ the script agrees with the tool within 0.1 Δab on five shots and 0.48
-on S05.
+on S05 (3.06 against 2.58), where the script pools pixels over the five
+frames. So the product hold is not shown with the T1 tool, as the scope
+asks, and the script that decides it is not in the repository; it is
+pinned by hash only. The margin still holds: both read the same per-pixel
+differences, which are near zero in the held render, so the way they pool
+cannot lift a held distance of at most 0.12 to the 0.5 bound.
 
 | Bound             | Result                                                                                                                                                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
