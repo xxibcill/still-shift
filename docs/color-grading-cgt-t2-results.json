@@ -1,0 +1,380 @@
+{
+  "schema": "color-grading-milestone-results-1",
+  "milestone": "CGT T2",
+  "title": "Subject-matte test through an external matte",
+  "date": "2026-12-08",
+  "status": "PASS with deviation (owner, 2026-12-08). Every written bound passes after the retry except edge jitter, which the owner replaced for this verdict with the added-edge-flicker evidence. T5 may start once the owner approves its model; T4's skin matching is no longer blocked.",
+  "branch": "codex/cgt-t2",
+  "base": "main f6dedc40",
+  "plan": "docs/color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot",
+  "ownerDecisions": [
+    {
+      "date": "2026-12-08",
+      "question": "Which tool should make the T2 mattes (plan decision 12)?",
+      "answer": "use SAM 2.1 locally",
+      "meaning": "SAM 2.1 (Apache 2.0 code and weights), run on the owner's Mac; the owner approved its downloads. The owner did not change the proposed pass bounds."
+    },
+    {
+      "date": "2026-12-08",
+      "question": "Run the one allowed retry, with flicker measured net of motion?",
+      "answer": "Yes, run the retry",
+      "meaning": "Retry with mid-shot seeds propagated both ways; jitter also measured with RAFT motion compensation (download of raft_large_C_T_SKHT_V2-ff5fadd5.pth, 21,106,607 bytes, sha256 ff5fadd56d26b40647388883af1547351ea17868b765c05b27231e72dd16a322, from download.pytorch.org, approved)."
+    },
+    {
+      "date": "2026-12-08",
+      "question": "After watching the retry video, how should T2 be recorded?",
+      "answer": "Pass, with deviation",
+      "meaning": "T2 is recorded as a pass. Deviation: the written edge-jitter bound (median <= 0.5 px, p95 <= 1.0 px), which fails raw and motion-compensated, is replaced for this verdict by the added-edge-flicker evidence (the hold adds -0.20 to +0.01 dab at the median edge pixel, at most +0.39 on the worst frame). The answer was given to a question asked after the retry review files; no separate statement of the owner's visual view was made."
+    }
+  ],
+  "visualAcceptance": "The owner chose 'Pass, with deviation' when asked, after the retry review files, how T2 should be recorded. No separate visual statement was recorded, and none is inferred from the software checks.",
+  "environment": {
+    "machine": "Apple M5 Pro, 24 GB, macOS (arm64)",
+    "sam2": "facebookresearch/sam2 at 2b90b9f5ceec907a1c18123530e92e794ad901a4, installed with SAM2_BUILD_CUDA=0 in a uv environment (Python 3.12.11) outside the repository",
+    "checkpoint": "sam2.1_hiera_base_plus.pt (config sam2.1_hiera_b+), 323,606,802 bytes, sha256 a2345aede8715ab1d5d31b4a509fb160c5a4af1970f199d9054ccfb746c004c5, from dl.fbaipublicfiles.com",
+    "torch": "2.15.0 on MPS (PYTORCH_ENABLE_MPS_FALLBACK=1); SAM's optional CUDA hole-filling step was skipped",
+    "node": "22.23.1",
+    "pnpm": "10.29.3",
+    "ffmpeg": "8.0.1"
+  },
+  "inputs": {
+    "footage": "LST121 cut (owner production, not committed): motion.mp4, 1080x1920, 24 fps, 422 frames, H.264 smpte170m, sha256 4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
+    "grade": "F1+ (final-F1p.composition.json from the T1 calibration folder), unchanged; composition sha256 066f0f8eebb6a3420445219061fce76c248e289c5813d5966712e8e33ad4a71b",
+    "productMatteManifest": "sha256 f88baafc1b977dc7347f0055331a57596182bd2011f3f5a502544c49bb742e2d (422 PNGs, composition-sequence-1)",
+    "scripts": {
+      "make_mattes.py": "746dffa7b694d74d634c8dcd408f1ea254ae82b2f52329ffb302c9976481977a",
+      "build_comps.py": "fccd36a6bdd820294947e53ec2394d0cd9d29c09ba8465ee439f9eeee481247e",
+      "measure.py": "3e4058afb43ade9c03330011c956cfcd856dc9ade357db20e3332e76f6d815aa",
+      "overlay.py": "5b8fbfb5d93b4e7f2d19bb527e99859d5fece1f41f911fcc49ae44ea1445c96c",
+      "sheets.py": "504b7d92b8404244195d3b804da51d42f3dd776e1a890a851e21bcc855131daa"
+    },
+    "scriptLocation": "~/still-shift-t2-tools/scripts (outside the repository; throwaway test scripts)"
+  },
+  "method": {
+    "mattes": "Per shot, point prompts on the shot's first frame and forward propagation. Objects: trousers; skin parts (face and neck, hands, forearms, merged by maximum); the whole person with carried bag and phone (room = 1 - person). Soft mattes are the sigmoid of SAM's full-resolution logits, written as 8-bit PNGs numbered by the cut's frame. About 105-180 s per 72-frame shot.",
+    "hold": "Deviation from the plan: the product is held by an ungraded copy of the clip above the F1+ layer, shown through the product matte (luma track matte), not by binding the matte to grade.key. F1+'s skin key adds offset 0.4 after its matte (Key = clamp(gain*Q*W*G*M + offset)), so a matte bound to it leaves 40% of the boost on the trousers. The composite gives P*source + (1-P)*F1+ per pixel, the same mix a key of 1-P over the whole stack would give.",
+    "renders": "comp render --format png8 --backend canvas2d --transport png_pipe for ungraded, f1p and held; all rendered first try with 422 frames. Output sha256: ungraded f7636642fc3d4e74283d500f8da68e1e2c945ab0a091bc5a7395edf79fd5689d, f1p c2387432c5a141f1b90097f9c34ff3781e71b9830e0246619a6a33455829f3be, held 2dac523133ff3b15c6b06271feba8135240a1ae112b896e9734e59643102e5bf. The held render warns comp-matte-not-adjacent (valid layout).",
+    "productMeasure": "comp product-color cannot measure the composite (it compares one layer's own effect stack). The test script applies the same region and gate (spec-final.json) and the same CIELAB constants to the rendered PNGs, on the frames comp product-color sampled. Check against the tool on F1+: grade distance within 0.1 on five shots and 0.48 on S05 (the script pools pixels over the five frames)."
+  },
+  "promptCorrections": [
+    "Before any measurement: the first-frame trousers matte of S02 covered the shirt at about 25% (frame 0 only). A negative point on the shirt was added to the trousers prompt of every shot and all shots were rerun.",
+    "Before any measurement: S07's hand point selected the bag and strap as skin. The hand prompt was moved and negative points were added on the strap and bag; S07 was rerun. The first attempt's S07 mattes are kept in dist/cgt-t2/mattes-r1-s07.",
+    "Not corrected: in S01 the person matte misses the hair, so the hair counts as room. No trousers matte is there, so the room comparison is unaffected."
+  ],
+  "boundChangeBeforeHeldRender": "The halo rings were first described as catching a matte that is too large or too small. They measure the held-to-graded transition against the matte's own 0.5 contour, so they find spill past the matte's edge, not a misplaced edge (the trousers and wall share one colour). The wording was corrected before the held render; misplacement is judged on the 2x edge crops.",
+  "results": {
+    "productHold": {
+      "bound": "grade distance <= 0.5 dab on every shot",
+      "verdict": "pass",
+      "shots": {
+        "S02": {
+          "held": 0.009,
+          "f1p": 1.578,
+          "toolF1p": 1.663
+        },
+        "S04": {
+          "held": 0.003,
+          "f1p": 2.018,
+          "toolF1p": 2.081
+        },
+        "S01": {
+          "held": 0.122,
+          "f1p": 2.371,
+          "toolF1p": 2.421
+        },
+        "S03": {
+          "held": 0.096,
+          "f1p": 2.507,
+          "toolF1p": 2.49
+        },
+        "S05": {
+          "held": 0.024,
+          "f1p": 3.063,
+          "toolF1p": 2.583
+        },
+        "S07": {
+          "held": 0.011,
+          "f1p": 3.136,
+          "toolF1p": 3.198
+        }
+      }
+    },
+    "roomUnchanged": {
+      "bound": "mean <= 0.5 code, p99 <= 2 codes per channel in the room-matte core",
+      "verdict": "pass",
+      "detail": "Mean 0.0 and p99 0 on every shot; largest difference 1 code. Every third frame (141 frames)."
+    },
+    "edgeJitter": {
+      "bound": "median <= 0.5 px and p95 <= 1.0 px per matte per shot",
+      "verdict": "fail",
+      "productMedianP95Px": {
+        "S02": [1.821, 3.62],
+        "S04": [0.411, 3.273],
+        "S01": [2.309, 3.829],
+        "S03": [0.242, 0.632],
+        "S05": [1.858, 9.911],
+        "S07": [1.99, 3.875]
+      },
+      "skinMedianP95Px": {
+        "S02": [2.024, 3.998],
+        "S04": [2.351, 10.576],
+        "S01": [1.4, 3.647],
+        "S03": [0.392, 1.37],
+        "S05": [1.355, 8.84],
+        "S07": [3.305, 6.088]
+      },
+      "personMedianP95Px": {
+        "S02": [1.972, 3.223],
+        "S04": [1.046, 6.057],
+        "S01": [1.803, 2.772],
+        "S03": [0.364, 2.088],
+        "S05": [1.516, 5.734],
+        "S07": [1.957, 3.767]
+      },
+      "limitation": "The measure is the second difference of the matte in time per contour length. Steady motion cancels, but accelerating legs and fabric (walking, turning, swaying) do not, so it cannot separate real movement from matte wobble. Only the two near-still shots (S03, S04 medians) come under 0.5 px. A motion-compensated measure (optical flow) would be needed to attribute the moving-shot values."
+    },
+    "areaFlicker": {
+      "bound": "residual against the centred 5-frame median: p95 <= 2%, worst <= 5%; no frame below half the shot median",
+      "verdict": "fail",
+      "product": "p95 0.09-0.88% on all shots; worst 5.01% on S04 (frame 143, the shot's last frame), otherwise <= 4.6%; lowest frame 0.785 of the median (S02).",
+      "skin": "fails on S04 (worst 19.8%, frame 72), S03 (worst 84.2%, frame 216) and S05 (p95 2.43%, worst 8.8%, frame 288).",
+      "person": "fails on S02 (worst 5.32%, frame 0) and S04 (worst 10.0%, frame 72).",
+      "note": "Most worst frames are a shot's first frame, the frame the prompts are placed on, whose mask comes from the points alone rather than from SAM's memory."
+    },
+    "halo": {
+      "bound": "median dab <= 1.0 in the rings 3-10 px outside (held vs F1+) and inside (held vs source) the trousers contour",
+      "verdict": "pass",
+      "detail": "0.0 on every shot: SAM's edges are nearly hard, so the transition stays within 3 px of the contour. The 2x edge crops show no rim on any shot."
+    },
+    "skinSelectsSkin": {
+      "bound": "skin-matte mean <= 1% in the trousers core and in the room core",
+      "verdict": "pass",
+      "detail": "Trousers core 0-0.96% (S03 highest); room core <= 0.01%."
+    },
+    "alignment": {
+      "bound": "422 frames at 1080x1920; IoU drops below 0.5 only at the cuts; source-clip matte vs cut matte IoU >= 0.98",
+      "verdict": "partial",
+      "detail": "422 frames at 1080x1920 for each matte. Inside shots the trousers IoU never falls below 0.816 (S05 turn). Across cuts it is 0.37, 0.46, 0.22, 0.72 and 0.31: the S03-to-S05 cut stays above 0.5 because the trousers fill a similar area, which is not a misalignment. The source-clip test was not run, so alignment through a trim is not established."
+    }
+  },
+  "verdict": "PASS with deviation: the clips can be graded through SAM 2.1 mattes. The trousers hold, room, halo, skin-selection and area-flicker bounds pass; the written edge-jitter bound fails and was replaced by the owner's decision with the evidence that the hold adds no measurable edge flicker. Alignment through a trim (the source-clip test) was not tested.",
+  "openQuestions": [
+    "The source-clip alignment test (a matte made on a source clip and bound through the cut's trim) was not run; T5 should cover it.",
+    "T5 needs the owner's approval of its model; SAM 2.1 (Apache 2.0) is the tested candidate.",
+    "Future matte tests need a jitter bound the measurement can resolve, or the added-edge-flicker measure in its place."
+  ],
+  "reviewFiles": {
+    "phoneSheet": "dist/cgt-t2/review-phone-sheet.jpg (sha256 875a33b0674b899a87d7b4d222b308e22626bd18396ee46f63011b0b2ed90b1d)",
+    "edgeCrops": "dist/cgt-t2/review-edge-crops-2x.png (sha256 59a65ee1adc33f41624a2064973e9c1c89b21a01437a2ff9d137207cfcfd7bdc)",
+    "sideBySide": "dist/cgt-t2/review-f1p-vs-held-left-F1plus-right-held.mp4 (sha256 4b2c25098cd3a26c65c5e60bb8bd85e7fe9ed0a69c2552007088b2f10299d7bc)",
+    "location": "Main checkout's dist folder; not committed (owner footage).",
+    "retry": {
+      "phoneSheet": "dist/cgt-t2/review-r2-phone-sheet.jpg (sha256 567ac4c6cc6d3124f241300ef00ad40c9f15b269f424b222348efc4c9dec71b4; frames 12, 92, 160, 235, 305, 410, none a seed frame)",
+      "edgeCrops": "dist/cgt-t2/review-r2-edge-crops-2x.png (sha256 e5940c505f73326b514b0048c6d7d3c23b8f2329d9e04d65be940b8108f69c12)",
+      "sideBySide": "dist/cgt-t2/review-r2-left-F1plus-right-held.mp4 (sha256 1cfd37c3602966bf780f0f42b43bad009302c0946d42af448e5b73cae5288e3b)"
+    }
+  },
+  "retry": {
+    "date": "2026-12-08",
+    "change": "Each object seeded on the shot's middle frame with the first run's matte there (thresholded at 0.5; that frame came from SAM's memory in the first run), propagated forward and backward. The seed frame keeps the first run's soft matte. No other setting changed. About 90-105 s per shot.",
+    "scripts": {
+      "make_mattes_r2.py": "a70efe4a44c66b416d6cdb809e3f92b7ddeb5a69a4b4f54b8090ae09b3cacf8c",
+      "jitter_mc.py": "eba15cc65fae4d66a21661b8876f11d4ee00a1bacd5b965b2ae8983a729823e6",
+      "edge_flicker.py": "2c86ae4ff374052c30213ff0c6091f27a010e081c5f384c74481356c6886d763",
+      "measure.py": "b8aed001eafa72bf255228dd419adc43ead3436ed6542144f060acf80e4c080f (folder parameters added; with defaults it measures as the first run's version did)",
+      "sheets_r2.py": "7b541c16c7df423001b9e5f778456efba5179595684e8635f1c2b87c956345ee"
+    },
+    "inputs": {
+      "productMatteManifest": "sha256 51e0378573684b9fb69be0fe9bb9dbeb217a02e721a7d0e8689410a49efd1d56",
+      "heldComposition": "sha256 1695417fc1d06cf467dc2cee5b2884ad65bac1bbc4fb22c185daed53e1c8fd59",
+      "heldRenderOutput": "sha256 1a8d2c9adf94bfd6c39ed752b246daa72f1f7875f67915edea8da3afcda503b6 (rendered first try; comp-matte-not-adjacent warning only)"
+    },
+    "results": {
+      "productHold": {
+        "verdict": "pass",
+        "heldDistance": {
+          "S02": 0.009,
+          "S04": 0.003,
+          "S01": 0.122,
+          "S03": 0.096,
+          "S05": 0.02,
+          "S07": 0.011
+        }
+      },
+      "roomUnchanged": {
+        "verdict": "pass",
+        "detail": "Mean 0.0 and p99 0 codes on every shot; largest difference 1 code."
+      },
+      "halo": {
+        "verdict": "pass",
+        "detail": "0.0 in both rings on every shot; the 2x crops on non-seed frames show no rim."
+      },
+      "skinSelectsSkin": {
+        "verdict": "pass",
+        "detail": "0.0% in the trousers core and the room core on every shot."
+      },
+      "areaFlicker": {
+        "verdict": "pass",
+        "product": {
+          "S02": [0.0073, 0.0106],
+          "S04": [0.0065, 0.0486],
+          "S01": [0.0078, 0.0104],
+          "S03": [0.0006, 0.0056],
+          "S05": [0.0056, 0.0117],
+          "S07": [0.0025, 0.02]
+        },
+        "skinWorst": 0.03,
+        "personWorst": 0.0248,
+        "note": "Values are [p95, worst]. The prompt-frame outliers are gone; the trousers' worst is 4.86% (S04, last frame)."
+      },
+      "edgeJitterRaw": {
+        "verdict": "fail",
+        "productMedianP95Px": {
+          "S02": [1.785, 3.53],
+          "S04": [0.47, 3.522],
+          "S01": [2.279, 3.841],
+          "S03": [0.235, 0.674],
+          "S05": [1.824, 10.011],
+          "S07": [1.959, 3.91]
+        }
+      },
+      "edgeJitterMotionCompensated": {
+        "verdict": "fail",
+        "productMedianP95Px": {
+          "S02": [1.06, 2.116],
+          "S04": [0.362, 1.975],
+          "S01": [1.442, 2.456],
+          "S03": [0.16, 0.426],
+          "S05": [1.351, 3.664],
+          "S07": [0.824, 2.506]
+        },
+        "firstRunProductMedianP95Px": {
+          "S02": [1.07, 2.152],
+          "S04": [0.361, 2.122],
+          "S01": [1.479, 2.598],
+          "S03": [0.166, 0.418],
+          "S05": [1.373, 3.681],
+          "S07": [0.903, 2.623]
+        },
+        "skinMedianP95Px": {
+          "S02": [0.885, 1.625],
+          "S04": [0.94, 5.843],
+          "S01": [0.782, 2.401],
+          "S03": [0.27, 0.509],
+          "S05": [0.849, 2.953],
+          "S07": [1.198, 3.36]
+        },
+        "personMedianP95Px": {
+          "S02": [1.16, 1.851],
+          "S04": [0.718, 3.621],
+          "S01": [1.253, 1.969],
+          "S03": [0.254, 0.923],
+          "S05": [0.832, 3.126],
+          "S07": [1.02, 2.141]
+        },
+        "method": "RAFT flow at 544x960 on the ungraded render, scaled to full size; neighbouring mattes warped into frame t; no occlusion handling.",
+        "note": "Motion compensation roughly halves the moving shots' values; the trousers pass the median only on S03 and S04 and the p95 only on S03."
+      },
+      "measurementFloorControl": {
+        "what": "A colour-keyed matte of the blue shirt (hue 195-250 degrees, saturation > 0.10, blurred and thresholded): it follows the footage with no model, so its jitter is the measurement's own floor plus key noise.",
+        "motionCompensatedMedianP95Px": {
+          "S02": [0.989, 1.69],
+          "S04": [1.238, 2.871],
+          "S01": [0.651, 1.109],
+          "S03": [0.59, 0.866],
+          "S05": [1.017, 3.863],
+          "S07": [1.019, 1.615]
+        },
+        "limitation": "The key is patchy (stripes and low saturation), so it overstates the floor; it is indicative, not proof. On moving shots it gives 0.65-1.24 px median, the same range as SAM's trousers."
+      },
+      "addedEdgeFlicker": {
+        "what": "Within 6 px of the trousers contour, the motion-compensated temporal residual of the rendered picture in dab, held minus F1+, every third frame. Added after the first run with the owner's approval of a motion-compensated measure; there is no written bound for it.",
+        "retry": {
+          "S02": {
+            "addedMedianDab": -0.051,
+            "addedWorstFrameDab": -0.006,
+            "addedP95PixelsDab": -0.04,
+            "heldMedianDab": 0.971,
+            "f1pMedianDab": 1.03
+          },
+          "S04": {
+            "addedMedianDab": 0.007,
+            "addedWorstFrameDab": 0.393,
+            "addedP95PixelsDab": -0.015,
+            "heldMedianDab": 0.641,
+            "f1pMedianDab": 0.644
+          },
+          "S01": {
+            "addedMedianDab": -0.033,
+            "addedWorstFrameDab": 0.032,
+            "addedP95PixelsDab": 0.231,
+            "heldMedianDab": 0.802,
+            "f1pMedianDab": 0.884
+          },
+          "S03": {
+            "addedMedianDab": -0.013,
+            "addedWorstFrameDab": 0.016,
+            "addedP95PixelsDab": -0.099,
+            "heldMedianDab": 0.646,
+            "f1pMedianDab": 0.655
+          },
+          "S05": {
+            "addedMedianDab": -0.041,
+            "addedWorstFrameDab": 0.044,
+            "addedP95PixelsDab": 0.455,
+            "heldMedianDab": 1.076,
+            "f1pMedianDab": 1.112
+          },
+          "S07": {
+            "addedMedianDab": -0.195,
+            "addedWorstFrameDab": -0.015,
+            "addedP95PixelsDab": -0.498,
+            "heldMedianDab": 1.042,
+            "f1pMedianDab": 1.127
+          }
+        },
+        "firstRun": {
+          "S02": {
+            "addedMedianDab": -0.048,
+            "addedWorstFrameDab": 0.008,
+            "addedP95PixelsDab": -0.044
+          },
+          "S04": {
+            "addedMedianDab": 0.015,
+            "addedWorstFrameDab": 0.513,
+            "addedP95PixelsDab": -0.026
+          },
+          "S01": {
+            "addedMedianDab": -0.034,
+            "addedWorstFrameDab": 0.046,
+            "addedP95PixelsDab": 0.228
+          },
+          "S03": {
+            "addedMedianDab": -0.009,
+            "addedWorstFrameDab": 0.071,
+            "addedP95PixelsDab": -0.093
+          },
+          "S05": {
+            "addedMedianDab": -0.04,
+            "addedWorstFrameDab": 0.039,
+            "addedP95PixelsDab": 0.435
+          },
+          "S07": {
+            "addedMedianDab": -0.191,
+            "addedWorstFrameDab": -0.012,
+            "addedP95PixelsDab": -0.496
+          }
+        },
+        "reading": "The hold adds -0.20 to +0.01 dab at the median edge pixel, at most +0.39 on the worst frame and at most +0.46 on the worst 5% of edge pixels. The trousers and the wall are close in colour, so a 1-2 px edge movement changes almost nothing visible."
+      },
+      "alignment": {
+        "verdict": "partial",
+        "detail": "As in the first run: 422 frames, no IoU drop inside a shot; the source-clip test was not run."
+      }
+    },
+    "failedRunsAndReruns": [
+      "The first retry hold measurement read the first run's held render: measure.py still named 'held' in one place. Fixed (the RD parameter) and rerun; the wrong output was overwritten. Its values matched the first run's, as they would."
+    ],
+    "verdict": "FAIL as written on edge jitter; recorded as PASS with deviation by the owner (see ownerDecisions)."
+  }
+}

@@ -249,27 +249,27 @@ These are recommendations to confirm at CG1, each with a fallback.
 
 ## Milestone tracker
 
-| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status          | Hana priority      |
-| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------- | ------------------ |
-| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70) | —                  |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)  | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 merged (#96) | 1–2 (by slice)     |
-| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77) | —                  |
-| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77) | —                  |
-| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77) | —                  |
-| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78) | —                  |
-| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78) | —                  |
-| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78) | —                  |
-| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79) | —                  |
-| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81) | —                  |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92) | Not for Hana       |
-| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed        | Later              |
-| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed        | 2 (lint rules)     |
-| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed        | Later              |
-| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed        | Later              |
-| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed        | 2 (midtone detail) |
-| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed        | Later              |
-| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed        | Not for Hana       |
+| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                         | Hana priority      |
+| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | ------------------------------ | ------------------ |
+| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                | —                  |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                 | 1 (A6 review)      |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 merged; T2 pass (deviation) | 1–2 (by slice)     |
+| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                | —                  |
+| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                | —                  |
+| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                | —                  |
+| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                | —                  |
+| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                | —                  |
+| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                | —                  |
+| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                | —                  |
+| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                | —                  |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                | Not for Hana       |
+| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                       | Later              |
+| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                       | 2 (lint rules)     |
+| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                       | Later              |
+| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                       | Later              |
+| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed                       | 2 (midtone detail) |
+| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                       | Later              |
+| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                       | Not for Hana       |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
 re-estimate at entry against the then-current code. "Merged" means the code
@@ -312,8 +312,10 @@ footage: six 3-second Google Flow clips per Reel, 8-bit SDR, graded with the
 house look, where a product must stay near its listing colour and Hana's skin
 must stay consistent from Reel to Reel. This section ranks the remaining work
 by what it does for those Reels. CGT was approved on 2026-12-07
-([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks);
-nothing else in this section is started.
+([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
+T2 passed on 2026-12-08 with a recorded deviation (the jitter bound,
+replaced by edge-flicker evidence); T4's skin matching is unblocked and T5
+waits for the owner's model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -622,7 +624,7 @@ amount of punch that looks right.
 **Status:** proposed 2026-12-02; approved by the owner 2026-12-07 ("approve
 CGT, start T1"). T1 merged as PR #96 (0201a452, 2026-12-08), after a
 review whose 19 findings were each fixed in its own commit
-([results](./color-grading-cgt-results.json)); T2–T5 are not started. Part of the [Hana grading plan](#hana-grading-plan)
+([results](./color-grading-cgt-results.json)); T2 passed on 2026-12-08 with a deviation the owner recorded ([results](./color-grading-cgt-t2-results.json)); T3–T5 are not started, and T5 needs the owner's model approval. Part of the [Hana grading plan](#hana-grading-plan)
 (2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
 conditional on a T2 pass.
 
@@ -770,14 +772,125 @@ enough to grade through.
   time remapping and cuts.
 - No footage or matte is committed. Inputs are pinned by SHA-256.
 
+**Test setup (proposed 2026-12-08)**
+
+- Reel: LST121, the 422-frame 1080×1920 24 fps cut used for the T1
+  calibration (six shots: frames 0, 72, 144, 216, 288, 360 to 422).
+- Grade: F1+ (`final-F1p`, the Reel's chosen grade), unchanged, so the room
+  can be compared with the unmatted grade. The only addition is a hold on
+  the product through its matte (the inverted product matte bound to
+  `grade.key` in luma mode), so the trousers keep their source colour.
+- Three matte sequences per frame: product (the trousers), skin (face, neck,
+  arms and hands), room (everything else). Mattes are made on the assembled
+  cut. One shot is also matted from its source clip and bound through the
+  cut's trim, to test alignment through a cut.
+- Measured with `comp product-color` (T1 spec `spec-final.json`, five frames
+  per shot) and a throwaway script for the matte and halo measures below.
+
+**Pass bounds (written 2026-12-08, before any render; the owner chose the tool without changing them)**
+
+These are set from the T1 calibration: grade shifts are resolved to about
+±0.3 Δab on still shots, and the owner's `addedDistance` pass bound is 1.6.
+"Core" means more than 10 px inside a matte's 0.5 contour. Frames whose
+neighbour is in another shot are left out of the frame-to-frame measures.
+
+| Measure           | Definition                                                                                                                            | Pass, on every shot                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Product hold      | `grade.distance` of the trousers in `comp product-color` (graded against source, same pixels)                                         | ≤ 0.5 Δab                                                                                                      |
+| Room unchanged    | Matted grade against unmatted F1+, room-matte core pixels                                                                             | Mean ≤ 0.5 code, 99th percentile ≤ 2 codes, per channel                                                        |
+| Edge jitter       | Σ\|mₜ − (mₜ₋₁ + mₜ₊₁)/2\| over the frame, divided by the 0.5-contour length: wobble of the edge in pixels (steady motion cancels)     | Median ≤ 0.5 px, 95th percentile ≤ 1.0 px, for each matte                                                      |
+| Area flicker      | Matte area against the centred 5-frame median                                                                                         | 95th percentile ≤ 2 %, worst frame ≤ 5 %; no frame below half the shot's median                                |
+| Outer halo        | Matted grade against unmatted F1+, ring 3–10 px outside the product matte's own 0.5 contour (spill of the hold past the matte's edge) | Median Δab ≤ 1.0                                                                                               |
+| Inner halo        | Matted grade against source, ring 3–10 px inside the product matte's own 0.5 contour (grade leaking into the held product)            | Median Δab ≤ 1.0                                                                                               |
+| Skin selects skin | Skin-matte mean inside the product core and the room core                                                                             | ≤ 1 % each                                                                                                     |
+| Alignment         | Matte frame count and size; frames where frame-to-frame matte overlap (IoU) drops below 0.5                                           | 422 frames at 1080×1920; drops only at the five cuts; source-clip matte against cut matte IoU ≥ 0.98 per frame |
+
+**Verdict:** pass if every bound holds on all six shots. Fail if a
+product-hold, halo or jitter bound fails on any shot after at most one
+recorded retry of the tool's settings. Every retry and its numbers are kept.
+The owner reviews the phone-size sheets separately, and that view is
+recorded apart from the verdict.
+
+The halo rows were reworded before the held render. They are measured from
+the matte's own contour, so they find spill past its edge but cannot show
+an edge in the wrong place: the trousers and the wall share one colour. A
+misplaced edge is judged on the 2× edge crops.
+
 **Checks**
 
-- [ ] Pass bounds for stability and halo are written down before the first
+- [x] Pass bounds for stability and halo are written down before the first
       render.
-- [ ] The T1 grade distance for the product is within noise of zero on every
+- [x] The T1 grade distance for the product is within noise of zero on every
       shot while the room's change matches the unmatted grade.
-- [ ] The result is recorded as pass or fail with the measurements, and the
-      owner's view is recorded separately.
+- [x] The result is recorded as pass or fail with the measurements, and the
+      owner's view is recorded separately. The owner answered "Pass, with
+      deviation" after the retry review files; no separate visual statement
+      was made, and none is inferred.
+
+_As run (2026-12-08, first attempt):_ the owner chose SAM 2.1 run locally
+(decision 12). Mattes came from point prompts on each shot's first frame,
+propagated forward, about 2 minutes per shot on the owner's Mac. Two prompt
+mistakes were corrected before anything was measured (a trousers matte on
+the shirt in S02's first frame; S07's hand point selecting the bag). One
+departure from the setup: the trousers are held by an ungraded copy of the
+clip above the F1+ layer, shown through the product matte (a luma track
+matte), not through `grade.key`. F1+'s skin key adds its 0.4 offset after
+the matte, so a matte bound to that key leaves 40 % of the colour boost on
+the trousers. `comp product-color` cannot measure that composite, so the
+test script repeats its region, gate and CIELAB on the rendered frames. On
+F1+ the script agrees with the tool within 0.1 Δab on five shots and 0.48
+on S05.
+
+| Bound             | Result                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product hold      | **Pass:** 0.003–0.12 Δab held, against 1.6–3.1 for F1+                                                                                                   |
+| Room unchanged    | **Pass:** mean 0.0 codes, largest 1 code                                                                                                                 |
+| Edge jitter       | **Fail:** trousers median 0.24 (S03) and 0.41 (S04) px; 1.8–2.3 px on the moving shots; p95 above 1.0 px on every shot but S03. Skin and person fail too |
+| Area flicker      | **Fail:** trousers worst 5.01 % (S04, limit 5 %); skin and person fail on shots' first frames, where the prompts are                                     |
+| Halo              | **Pass:** 0.0; SAM's edges are nearly hard. The 2× crops show no rim                                                                                     |
+| Skin selects skin | **Pass:** at most 0.96 % in the trousers core                                                                                                            |
+| Alignment         | **Partial:** 422 frames at 1080×1920, no IoU drop inside a shot; the source-clip test was not run                                                        |
+
+First-run verdict as written: fail, on edge jitter. The hold itself
+worked, but the jitter measure could not separate real leg and fabric
+movement from matte wobble, and most area outliers were the prompt frames.
+
+_Retry (2026-12-08, the one allowed; owner: "Yes, run the retry"):_ each
+object was seeded mid-shot with the first run's matte there and propagated
+both ways, so no shot has a prompt frame at its edge. Jitter was also
+measured with motion compensation: RAFT optical flow warps the neighbouring
+mattes into each frame before comparing.
+
+| Bound                           | Retry result                                                                                                           |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Product hold, room, halo        | **Pass**, as in the first run                                                                                          |
+| Skin selects skin               | **Pass:** 0.0 % in both cores                                                                                          |
+| Area flicker                    | **Pass:** trousers worst 4.86 %; skin and person within bounds                                                         |
+| Edge jitter, raw                | **Fail:** unchanged                                                                                                    |
+| Edge jitter, motion-compensated | **Fail:** trousers median 0.16 (S03) and 0.36 (S04) px, 0.82–1.44 px on the moving shots; p95 under 1.0 px only on S03 |
+| Alignment                       | **Partial:** as before; the source-clip test was not run                                                               |
+
+Two further measurements bear on the jitter result. A colour-keyed shirt
+matte, which follows the footage with no model, gives 0.65–1.24 px
+motion-compensated on the moving shots: the same range as SAM's trousers,
+so the 0.5 px bound sits at or below what this measurement can resolve on
+this footage (the key is patchy, so this is indicative, not proof). And the
+flicker the hold adds to the picture within 6 px of the trousers' edge,
+held against F1+ after motion compensation, is −0.20 to +0.01 Δab at the
+median pixel, at most +0.39 Δab on the worst frame and +0.46 Δab on the
+worst 5 % of edge pixels. The trousers and the wall are close in colour, so
+the edge's pixel movement changes almost nothing visible.
+
+**Verdict after the retry, as written: fail**, on edge jitter only.
+
+**Recorded verdict: pass, with deviation** (owner, 2026-12-08: "Pass, with
+deviation"). The clips can be graded through SAM 2.1 mattes. The deviation:
+for this verdict the written edge-jitter bound is replaced by the evidence
+that the hold adds no measurable flicker at the trousers' edge. Not tested:
+alignment through a trim (the source-clip test), which T5 takes over. Matte
+tests after this one should use a jitter bound the measurement can resolve,
+or the added-edge-flicker measure in its place. Records:
+[results](./color-grading-cgt-t2-results.json).
 
 **Stopping point:** a recorded answer to "can these clips be graded through
 mattes". A fail ends T5 and the skin half of T4.
@@ -838,7 +951,10 @@ drift; it does not replace a product hold (T2).
 ### T5 — Segmentation worker (conditional)
 
 **Starts only if** T2 is recorded as a pass and the owner approves a model
-whose license allows the intended use.
+whose license allows the intended use. T2 passed (with deviation) on
+2026-12-08 using SAM 2.1 (Apache 2.0 code and weights), the tested
+candidate; the model approval is still the owner's. T5 also takes over
+T2's untested alignment through a trim.
 
 **Scope:** a local worker that writes matte sequences for a clip as
 content-addressed assets, following the depth worker's pattern (weights
@@ -1521,8 +1637,11 @@ grade by a person and one by an AI, reviewed by the owner.
     open: the graded a\* (peach) range, which this sheet could not separate
     from b\*.
 12. Choose the tool that makes the test mattes for CGT T2, and approve its
-    cost if it is paid. A local model needs its license checked. Open.
-    **Hana priority 1** (needed before T2).
+    cost if it is paid. A local model needs its license checked. **Decided
+    2026-12-08:** "use SAM 2.1 locally" (Apache 2.0 code and weights, free,
+    on the owner's Mac). The retry was run (owner: "Yes, run the retry"),
+    and T2 is recorded as a pass with deviation (owner: "Pass, with
+    deviation").
 13. CG8: revise the missed high-bit levels criterion or add a finer ramp;
     and whether `pnpm release:check` adds an installed high-bit export. Open.
     Not for Hana.

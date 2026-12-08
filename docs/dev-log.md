@@ -80,10 +80,12 @@ still hold before relying on them.
   ([plan](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
-  first; next is T2. Owner decisions pending:
+  first; T2 passed with deviation on 2026-12-08, so next are T4 and, with
+  the owner's model approval, T5. Owner decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
-  - choose the tool for the T2 test mattes, with cost or license (decision 12);
+  - T5's model (decision for T5 entry): T2 passed with deviation on
+    `codex/cgt-t2` (uncommitted) using SAM 2.1, the tested candidate;
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);
   - CG8: the missed high-bit levels check, and whether `release:check` adds
@@ -249,6 +251,66 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-08 — CGT T2 recorded as a pass with deviation
+
+- **Agent / branch:** Claude Code on `codex/cgt-t2`.
+- **Decision:** after the retry review files, the owner answered "Pass, with
+  deviation". The written edge-jitter bound is replaced, for this verdict,
+  by the evidence that the hold adds no measurable edge flicker. No
+  separate visual statement was made; none is inferred.
+- **Effect:** T4's skin matching is unblocked. T5 may start once the owner
+  approves its model (SAM 2.1 is the tested candidate) and takes over the
+  untested alignment through a trim.
+- **Not done:** nothing committed.
+- **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
+  [results](./color-grading-cgt-t2-results.json).
+
+### 2026-12-08 — CGT T2 retry with motion-compensated measures
+
+- **Agent / branch:** Claude Code on `codex/cgt-t2`.
+- **Scope:** the owner approved the one allowed retry ("Yes, run the
+  retry"), including the RAFT optical-flow download (21 MB,
+  download.pytorch.org).
+- **Done:** reseeded every matte mid-shot from the first run and propagated
+  both ways; rendered the held cut again; measured jitter with motion
+  compensation; added a colour-keyed shirt matte as a measurement-floor
+  control, and the flicker the hold adds at the trousers' edge.
+- **Results:** every bound passes except edge jitter, raw and
+  motion-compensated (trousers 0.82–1.44 px median on moving shots against
+  0.5). The shirt control reads 0.65–1.24 px, so the bound sits at the
+  measurement's floor. The hold adds −0.20 to +0.01 Δab of edge flicker
+  (worst frame +0.39).
+- **Failed run:** the first retry hold measurement read the first run's
+  render (a hard-coded name); fixed and rerun.
+- **Open:** the owner decides whether the edge-flicker evidence replaces
+  the jitter bound (pass with deviation) or the written fail stands (ends T5
+  and T4's skin half). Owner view of `dist/cgt-t2/review-r2-*` pending.
+  Nothing committed.
+- **Records:** [results](./color-grading-cgt-t2-results.json) (`retry`).
+
+### 2026-12-08 — CGT T2 first run with SAM 2.1 (decision 12)
+
+- **Agent / branch:** Claude Code on `codex/cgt-t2` (from `f6dedc40`).
+- **Done:** wrote T2's setup and pass bounds before any render; researched
+  matte tools. The owner chose "use SAM 2.1 locally". Installed it outside
+  the repo (`~/still-shift-t2-tools`, base-plus checkpoint), made trousers,
+  skin and person mattes for LST121, rendered ungraded, F1+ and F1+ with
+  the trousers held, and measured against the bounds.
+- **Results:** the hold works: trousers move 0.003–0.12 Δab against 1.6–3.1
+  for F1+, and the room is unchanged. **Fails as written on edge jitter**
+  (1.8–2.3 px median on moving shots; under 0.5 px only on the two
+  near-still shots); area flicker also misses, mostly on prompt frames.
+  The jitter measure cannot separate leg and fabric motion from matte
+  wobble.
+- **Deviation:** the hold uses an ungraded layer through a luma track matte,
+  not `grade.key`, because F1+'s skin key adds a 0.4 offset after its
+  matte. Two prompt mistakes were fixed before measuring.
+- **Not done:** owner's view of the review sheets; the source-clip
+  alignment test; the retry. Nothing committed; no footage or matte in git.
+- **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
+  [results](./color-grading-cgt-t2-results.json). Review files are in the
+  main checkout's `dist/cgt-t2/`.
 
 ### 2026-12-08 — Calibrate the product-colour tolerance (decision 11)
 
