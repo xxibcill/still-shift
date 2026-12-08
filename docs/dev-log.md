@@ -257,67 +257,29 @@ still hold before relying on them.
 
 ## Entries
 
-### 2026-12-08 — CGT T2 recorded as a pass with deviation
+### 2026-12-08 — CGT T2 matte test: fails as written, owner pass with deviation
 
-- **Agent / branch:** Claude Code on `codex/cgt-t2`.
-- **Decision:** after the retry review files, the owner answered "Pass, with
-  deviation". The written edge-jitter bound is replaced, for this verdict,
-  by the evidence that the hold adds no measurable edge flicker. No
-  separate visual statement was made; none is inferred.
-- **Effect:** T4's overall-tone matching can go ahead. Its skin matching
-  waits for skin-edge evidence or the owner (plan decision 15): the
-  deviation's evidence covers the trousers' edge only. T5 may start once the owner
-  approves its model (SAM 2.1 is the tested candidate) and takes over the
-  untested alignment through a trim.
-- **Not done:** the owner's separate visual view (none recorded).
+- **Agent / branch:** Claude Code on `codex/cgt-t2` (from `f6dedc40`), [PR #99](https://github.com/xxibcill/still-shift/pull/99).
+- **Done:** drafted T2's setup and bounds; the owner chose "use SAM 2.1
+  locally" (decision 12), installed outside the repo. Made trousers, skin and
+  person mattes for LST121, rendered ungraded, F1+ and F1+ with the trousers
+  held, then ran the one allowed retry (mid-shot seeds, RAFT motion
+  compensation, a shirt-key floor control, added edge flicker).
+- **Results:** the hold works (trousers 0.003–0.12 Δab against 1.6–3.1 for
+  F1+; room unchanged). Edge jitter fails raw and motion-compensated
+  (0.82–1.44 px on moving shots against 0.5; the shirt control reads
+  0.65–1.02). Alignment stays partial: the trim test was not run.
+- **Deviation:** the hold is a luma track matte, not `grade.key` (F1+'s skin
+  key adds a 0.4 offset after its matte), so the slot is untested.
+- **Decision:** the owner answered "Pass, with deviation": edge flicker
+  replaces the jitter bound for T2 only. No separate visual view recorded.
+  T4's skin matching and T5's jitter bound wait on decision 15; T5 first runs
+  the trim test.
+- **Failed run:** the first retry hold measurement read the old render; fixed
+  and rerun.
 - **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
-  [results](./color-grading-cgt-t2-results.json).
-
-### 2026-12-08 — CGT T2 retry with motion-compensated measures
-
-- **Agent / branch:** Claude Code on `codex/cgt-t2`.
-- **Scope:** the owner approved the one allowed retry ("Yes, run the
-  retry"), including the RAFT optical-flow download (21 MB,
-  download.pytorch.org).
-- **Done:** reseeded every matte mid-shot from the first run and propagated
-  both ways; rendered the held cut again; measured jitter with motion
-  compensation; added a colour-keyed shirt matte as a measurement-floor
-  control, and the flicker the hold adds at the trousers' edge.
-- **Results:** every bound passes except edge jitter, raw and
-  motion-compensated, and alignment, which stays partial (the source-clip
-  test was not run) (trousers 0.82–1.44 px median on moving shots against
-  0.5). The shirt control reads 0.65–1.02 px on the moving shots (0.59–1.24
-  px on all six), so the bound sits below the measurement's floor. The hold adds −0.20 to +0.01 Δab of edge flicker
-  (worst frame +0.39).
-- **Failed run:** the first retry hold measurement read the first run's
-  render (a hard-coded name); fixed and rerun.
-- **Open:** the owner decides whether the edge-flicker evidence replaces
-  the jitter bound (pass with deviation) or the written fail stands (ends T5
-  and T4's skin half). Owner view of `dist/cgt-t2/review-r2-*` pending.
-- **Records:** [results](./color-grading-cgt-t2-results.json) (`retry`).
-
-### 2026-12-08 — CGT T2 first run with SAM 2.1 (decision 12)
-
-- **Agent / branch:** Claude Code on `codex/cgt-t2` (from `f6dedc40`).
-- **Done:** wrote T2's setup and pass bounds before any render; researched
-  matte tools. The owner chose "use SAM 2.1 locally". Installed it outside
-  the repo (`~/still-shift-t2-tools`, base-plus checkpoint), made trousers,
-  skin and person mattes for LST121, rendered ungraded, F1+ and F1+ with
-  the trousers held, and measured against the bounds.
-- **Results:** the hold works: trousers move 0.003–0.12 Δab against 1.6–3.1
-  for F1+, and the room is unchanged. **Fails as written on edge jitter**
-  (1.8–2.3 px median on moving shots; under 0.5 px only on the two
-  near-still shots); area flicker also misses, mostly on prompt frames.
-  The jitter measure cannot separate leg and fabric motion from matte
-  wobble.
-- **Deviation:** the hold uses an ungraded layer through a luma track matte,
-  not `grade.key`, because F1+'s skin key adds a 0.4 offset after its
-  matte. Two prompt mistakes were fixed before measuring.
-- **Not done:** owner's view of the review sheets; the source-clip
-  alignment test; the retry. No footage or matte in git.
-- **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
-  [results](./color-grading-cgt-t2-results.json). Review files are in the
-  main checkout's `dist/cgt-t2/`.
+  [results](./color-grading-cgt-t2-results.json); review files in the main
+  checkout's `dist/cgt-t2/`.
 
 ### 2026-12-08 — Calibrate the product-colour tolerance (decision 11)
 
