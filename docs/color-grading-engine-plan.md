@@ -894,10 +894,11 @@ mattes into each frame before comparing.
 | Alignment                       | **Partial:** as before; the source-clip test was not run                                                               |
 
 Two further measurements bear on the jitter result. A colour-keyed shirt
-matte, which follows the footage with no model, gives 0.65–1.24 px
-motion-compensated on the moving shots: the same range as SAM's trousers,
-so the 0.5 px bound sits at or below what this measurement can resolve on
-this footage (the key is patchy, so this is indicative, not proof). And the
+matte, which follows the footage with no model, gives 0.65–1.02 px
+motion-compensated on the moving shots (S02, S01, S05, S07), a little
+below SAM's trousers there (0.82–1.44 px), and 0.59–1.24 px across all
+six shots. So the 0.5 px bound sits below what this measurement reads for
+a model-free matte on this footage (the key is patchy, so this is indicative, not proof). And the
 flicker the hold adds to the picture within 6 px of the trousers' edge,
 held against F1+ after motion compensation, is −0.20 to +0.01 Δab at the
 median pixel, at most +0.39 Δab on the worst frame and +0.46 Δab on the

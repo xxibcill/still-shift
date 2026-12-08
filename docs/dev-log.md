@@ -283,8 +283,8 @@ still hold before relying on them.
 - **Results:** every bound passes except edge jitter, raw and
   motion-compensated, and alignment, which stays partial (the source-clip
   test was not run) (trousers 0.82–1.44 px median on moving shots against
-  0.5). The shirt control reads 0.65–1.24 px, so the bound sits at the
-  measurement's floor. The hold adds −0.20 to +0.01 Δab of edge flicker
+  0.5). The shirt control reads 0.65–1.02 px on the moving shots (0.59–1.24
+  px on all six), so the bound sits below the measurement's floor. The hold adds −0.20 to +0.01 Δab of edge flicker
   (worst frame +0.39).
 - **Failed run:** the first retry hold measurement read the first run's
   render (a hard-coded name); fixed and rerun.
