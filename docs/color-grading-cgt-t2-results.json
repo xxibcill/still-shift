@@ -52,7 +52,7 @@
   },
   "method": {
     "mattes": "Per shot, point prompts on the shot's first frame and forward propagation. Objects: trousers; skin parts (face and neck, hands, forearms, merged by maximum); the whole person with carried bag and phone (room = 1 - person). Soft mattes are the sigmoid of SAM's full-resolution logits, written as 8-bit PNGs numbered by the cut's frame. About 105-180 s per 72-frame shot.",
-    "hold": "Deviation from the plan: the product is held by an ungraded copy of the clip above the F1+ layer, shown through the product matte (luma track matte), not by binding the matte to grade.key. F1+'s skin key adds offset 0.4 after its matte (Key = clamp(gain*Q*W*G*M + offset)), so a matte bound to it leaves 40% of the boost on the trousers. The composite gives P*source + (1-P)*F1+ per pixel, the same mix a key of 1-P over the whole stack would give.",
+    "hold": "Deviation from the plan: the product is held by an ungraded copy of the clip above the F1+ layer, shown through the product matte (luma track matte), not by binding the matte to grade.key. F1+'s skin key adds offset 0.4 after its matte (Key = clamp(gain*Q*W*G*M + offset)), so a matte bound to it leaves 40% of the boost on the trousers. The composite gives P*source + (1-P)*F1+ per pixel, the same mix a key of 1-P over the whole stack would give. So the plan's 'bind the mattes to grade.key' was not tested. The finding about the slot is negative: a matte bound to a key that adds an offset after the matte cannot hold a product.",
     "renders": "comp render --format png8 --backend canvas2d --transport png_pipe for ungraded, f1p and held; all rendered first try with 422 frames. Output sha256: ungraded f7636642fc3d4e74283d500f8da68e1e2c945ab0a091bc5a7395edf79fd5689d, f1p c2387432c5a141f1b90097f9c34ff3781e71b9830e0246619a6a33455829f3be, held 2dac523133ff3b15c6b06271feba8135240a1ae112b896e9734e59643102e5bf. The held render warns comp-matte-not-adjacent (valid layout).",
     "productMeasure": "comp product-color cannot measure the composite (it compares one layer's own effect stack). The test script applies the same region and gate (spec-final.json) and the same CIELAB constants to the rendered PNGs, on the frames comp product-color sampled. Check against the tool on F1+: grade distance within 0.1 on five shots and 0.48 on S05 (the script pools pixels over the five frames)."
   },
@@ -161,7 +161,8 @@
   "openQuestions": [
     "The source-clip alignment test (a matte made on a source clip and bound through the cut's trim) was not run; T5 should cover it.",
     "T5 needs the owner's approval of its model; SAM 2.1 (Apache 2.0) is the tested candidate.",
-    "Future matte tests need a jitter bound the measurement can resolve, or the added-edge-flicker measure in its place."
+    "Future matte tests need a jitter bound the measurement can resolve, or the added-edge-flicker measure in its place.",
+    "Whether grade.key should be able to hold a product through an external matte (an offset applied after the matte defeats it) is a question for CG6/CG12; T2 did not test the slot."
   ],
   "reviewFiles": {
     "phoneSheet": "dist/cgt-t2/review-phone-sheet.jpg (sha256 875a33b0674b899a87d7b4d222b308e22626bd18396ee46f63011b0b2ed90b1d)",
