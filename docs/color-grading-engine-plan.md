@@ -790,7 +790,7 @@ enough to grade through.
 - Measured with `comp product-color` (T1 spec `spec-final.json`, five frames
   per shot) and a throwaway script for the matte and halo measures below.
 
-**Pass bounds (written 2026-12-08, before any render; the owner chose the tool without changing them)**
+**Pass bounds (drafted 2026-12-08 before any render, committed with the results; the owner chose the tool without changing them)**
 
 These are set from the T1 calibration: grade shifts are resolved to about
 ±0.3 Δab on still shots, and the owner's `addedDistance` pass bound is 1.6.
@@ -814,7 +814,14 @@ recorded retry of the tool's settings. Every retry and its numbers are kept.
 The owner reviews the phone-size sheets separately, and that view is
 recorded apart from the verdict.
 
-The halo rows were reworded before the held render. They are measured from
+Git cannot show this order. The setup, these bounds and the retry rule were
+committed with the results, in one commit (PR #99), and the session's record
+is the only evidence that they came first. The retry rule is this plan's,
+not the scope's. The motion-compensated jitter, the shirt-key control and
+the added edge flicker were added after the first run. None of them has a
+written bound, and none is part of the rule above.
+
+The halo rows were reworded after the ungraded and F1+ renders, before the held render. They are measured from
 the matte's own contour, so they find spill past its edge but cannot show
 an edge in the wrong place: the trousers and the wall share one colour. A
 misplaced edge is judged on the 2× edge crops. The rings also leave out the
