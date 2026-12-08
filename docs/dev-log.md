@@ -80,8 +80,9 @@ still hold before relying on them.
   ([plan](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
-  first; T2 passed with deviation on 2026-12-08, so next are T4 and, with
-  the owner's model approval, T5. Owner decisions pending:
+  first; T2 passed with deviation on 2026-12-08, so next are T4's
+  overall-tone matching and, with the owner's model approval, T5. T4's skin
+  matching waits for skin-edge evidence or the owner (decision 15). Owner decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
   - T5's model and the jitter bound its mattes must meet (decision 15);
@@ -260,7 +261,9 @@ still hold before relying on them.
   deviation". The written edge-jitter bound is replaced, for this verdict,
   by the evidence that the hold adds no measurable edge flicker. No
   separate visual statement was made; none is inferred.
-- **Effect:** T4's skin matching is unblocked. T5 may start once the owner
+- **Effect:** T4's overall-tone matching can go ahead. Its skin matching
+  waits for skin-edge evidence or the owner (plan decision 15): the
+  deviation's evidence covers the trousers' edge only. T5 may start once the owner
   approves its model (SAM 2.1 is the tested candidate) and takes over the
   untested alignment through a trim.
 - **Not done:** nothing committed.

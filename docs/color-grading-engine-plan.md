@@ -314,8 +314,10 @@ must stay consistent from Reel to Reel. This section ranks the remaining work
 by what it does for those Reels. CGT was approved on 2026-12-07
 ([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
 T2 passed on 2026-12-08 with a recorded deviation (the jitter bound,
-replaced by edge-flicker evidence); T4's skin matching is unblocked and T5
-waits for the owner's model approval. Nothing else in this section is started.
+replaced by edge-flicker evidence). That evidence covers the trousers' edge
+only, so T4's skin matching waits for skin-edge evidence or an owner
+decision ([decision 15](#owner-decisions)), and T5 waits for the owner's
+model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -895,7 +897,11 @@ that the hold adds no measurable flicker at the trousers' edge. The pass
 does not cover alignment: the source-clip bound (IoU ≥ 0.98) was not run,
 and a time remap was not tested, so whether a matte stays aligned through
 a trim or a remap is still unanswered. T5 runs that test first, before its
-worker is built. Matte
+worker is built.
+The evidence covers the trousers' edge only, against a wall of almost the
+same colour. The skin mattes fail jitter too (motion-compensated p95 up to
+5.84 px on S04), and no skin was graded through a matte. So this pass does
+not by itself clear T4's skin matching (decision 15). Matte
 tests after this one should use a jitter bound the measurement can resolve,
 or the added-edge-flicker measure in its place. Records:
 [results](./color-grading-cgt-t2-results.json).
@@ -943,7 +949,8 @@ drift; it does not replace a product hold (T2).
 - Corrections are bounded. A shot from a deliberately different setting (a
   high-key studio shot among room shots) is reported as outside the bound and
   left closer to its source, not forced to match.
-- Skin matching, after T2 passes: align the skin region's a\*/b\* to a
+- Skin matching, after T2 passes and skin-matte edges are shown not to
+  flicker in the grade ([decision 15](#owner-decisions)): align the skin region's a\*/b\* to a
   reference still of the presenter, through a skin matte. Without a matte it
   is offered only where the existing skin key is clean, and the report says
   what else the key selected.
@@ -1664,11 +1671,13 @@ grade by a person and one by an AI, reviewed by the owner.
     decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
     review is not for Hana.
 
-15. Matte bounds after CGT T2: which edge-jitter bound T5's mattes must
-    meet. The written T2 bound (median ≤ 0.5 px, p95 ≤ 1.0 px) fails for
+15. Matte bounds after CGT T2. (a) Which edge-jitter bound T5's mattes must
+    meet. (b) Whether T4's skin matching needs skin-edge evidence first: the
+    added-edge-flicker measure on a skin-matted grade, since the skin mattes
+    fail jitter and T2 graded no skin through a matte. On (a): The written T2 bound (median ≤ 0.5 px, p95 ≤ 1.0 px) fails for
     SAM 2.1, raw and motion-compensated; T2's pass replaced it, for T2
     only, with the added-edge-flicker evidence. Options: that evidence, a
-    bound the measurement can resolve, or the written bound. Open. Needed
-    at T5 entry.
+    bound the measurement can resolve, or the written bound. Open. (a) is
+    needed at T5 entry, (b) before T4's skin matching.
 
 Decisions 6, 7, 8 and 9 are also still open.

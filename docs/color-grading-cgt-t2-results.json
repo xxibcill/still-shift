@@ -3,7 +3,7 @@
   "milestone": "CGT T2",
   "title": "Subject-matte test through an external matte",
   "date": "2026-12-08",
-  "status": "PASS with deviation (owner, 2026-12-08). Every written bound passes after the retry except edge jitter, which the owner replaced for this verdict with the added-edge-flicker evidence. T5 may start once the owner approves its model; T4's skin matching is no longer blocked.",
+  "status": "PASS with deviation (owner, 2026-12-08). Every written bound passes after the retry except edge jitter, which the owner replaced for this verdict with the added-edge-flicker evidence. T5 may start once the owner approves its model; T4's skin matching waits for skin-edge evidence or an owner decision (plan decision 15): the deviation's evidence covers the trousers' edge only, and the skin mattes fail jitter too.",
   "branch": "codex/cgt-t2",
   "base": "main f6dedc40",
   "plan": "docs/color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot",
