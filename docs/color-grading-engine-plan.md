@@ -822,10 +822,12 @@ misplaced edge is judged on the 2× edge crops.
       render.
 - [x] The T1 grade distance for the product is within noise of zero on every
       shot while the room's change matches the unmatted grade.
-- [x] The result is recorded as pass or fail with the measurements, and the
-      owner's view is recorded separately. The owner answered "Pass, with
-      deviation" after the retry review files; no separate visual statement
-      was made, and none is inferred.
+- [ ] The result is recorded as pass or fail with the measurements, and the
+      owner's view is recorded separately. Partly done: the result is
+      recorded (the owner answered "Pass, with deviation" after the retry
+      review files). The owner's view is not recorded separately: no visual
+      statement on `dist/cgt-t2/review-r2-*` was made, and none is inferred.
+      Open.
 
 _As run (2026-12-08, first attempt):_ the owner chose SAM 2.1 run locally
 (decision 12). Mattes came from point prompts on each shot's first frame,

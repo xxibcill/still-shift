@@ -27,7 +27,7 @@
       "meaning": "T2 is recorded as a pass. Deviation: the written edge-jitter bound (median <= 0.5 px, p95 <= 1.0 px), which fails raw and motion-compensated, is replaced for this verdict by the added-edge-flicker evidence (the hold adds -0.20 to +0.01 dab at the median edge pixel, at most +0.39 on the worst frame). The answer was given to a question asked after the retry review files; no separate statement of the owner's visual view was made."
     }
   ],
-  "visualAcceptance": "The owner chose 'Pass, with deviation' when asked, after the retry review files, how T2 should be recorded. No separate visual statement was recorded, and none is inferred from the software checks.",
+  "visualAcceptance": "Not recorded. The owner chose 'Pass, with deviation' when asked, after the retry review files, how T2 should be recorded; that answer set the verdict and is not a separate view. No visual statement on dist/cgt-t2/review-r2-* was recorded, and none is inferred from the software checks. The plan's check 'the owner's view is recorded separately' stays open.",
   "environment": {
     "machine": "Apple M5 Pro, 24 GB, macOS (arm64)",
     "sam2": "facebookresearch/sam2 at 2b90b9f5ceec907a1c18123530e92e794ad901a4, installed with SAM2_BUILD_CUDA=0 in a uv environment (Python 3.12.11) outside the repository",
