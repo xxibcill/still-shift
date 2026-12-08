@@ -904,7 +904,7 @@ median pixel, at most +0.39 Δab on the worst frame and +0.46 Δab on the
 worst 5 % of edge pixels. The trousers and the wall are close in colour, so
 the edge's pixel movement changes almost nothing visible.
 
-**Verdict after the retry, as written: fail**, on edge jitter only.
+**Verdict after the retry, as written: fail**, on edge jitter; alignment through a trim is also unmet (partial: the source-clip test was not run).
 
 **Recorded verdict: pass, with deviation** (owner, 2026-12-08: "Pass, with
 deviation"). The clips can be graded through SAM 2.1 mattes. The deviation:

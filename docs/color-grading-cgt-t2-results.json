@@ -3,7 +3,7 @@
   "milestone": "CGT T2",
   "title": "Subject-matte test through an external matte",
   "date": "2026-12-08",
-  "status": "PASS with deviation (owner, 2026-12-08). Every written bound passes after the retry except edge jitter, which the owner replaced for this verdict with the added-edge-flicker evidence. T5 may start once the owner approves its model; T4's skin matching waits for skin-edge evidence or an owner decision (plan decision 15): the deviation's evidence covers the trousers' edge only, and the skin mattes fail jitter too.",
+  "status": "PASS with deviation (owner, 2026-12-08). After the retry, every written bound passes except edge jitter, which the owner replaced for this verdict with the added-edge-flicker evidence, and alignment, which stays partial because the source-clip test was not run. T5 may start once the owner approves its model; T4's skin matching waits for skin-edge evidence or an owner decision (plan decision 15): the deviation's evidence covers the trousers' edge only, and the skin mattes fail jitter too.",
   "branch": "codex/cgt-t2",
   "base": "main f6dedc40",
   "plan": "docs/color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot",
@@ -383,6 +383,6 @@
     "failedRunsAndReruns": [
       "The first retry hold measurement read the first run's held render: measure.py still named 'held' in one place. Fixed (the RD parameter) and rerun; the wrong output was overwritten. Its values matched the first run's, as they would."
     ],
-    "verdict": "FAIL as written on edge jitter; recorded as PASS with deviation by the owner (see ownerDecisions)."
+    "verdict": "FAIL as written on edge jitter, with alignment partial (source-clip test not run); recorded as PASS with deviation by the owner (see ownerDecisions)."
   }
 }

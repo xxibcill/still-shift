@@ -281,7 +281,8 @@ still hold before relying on them.
   compensation; added a colour-keyed shirt matte as a measurement-floor
   control, and the flicker the hold adds at the trousers' edge.
 - **Results:** every bound passes except edge jitter, raw and
-  motion-compensated (trousers 0.82–1.44 px median on moving shots against
+  motion-compensated, and alignment, which stays partial (the source-clip
+  test was not run) (trousers 0.82–1.44 px median on moving shots against
   0.5). The shirt control reads 0.65–1.24 px, so the bound sits at the
   measurement's floor. The hold adds −0.20 to +0.01 Δab of edge flicker
   (worst frame +0.39).
