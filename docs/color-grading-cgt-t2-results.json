@@ -41,6 +41,9 @@
     "footage": "LST121 cut (owner production, not committed): motion.mp4, 1080x1920, 24 fps, 422 frames, H.264 smpte170m, sha256 4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
     "grade": "F1+ (final-F1p.composition.json from the T1 calibration folder), unchanged; composition sha256 066f0f8eebb6a3420445219061fce76c248e289c5813d5966712e8e33ad4a71b",
     "productMatteManifest": "sha256 f88baafc1b977dc7347f0055331a57596182bd2011f3f5a502544c49bb742e2d (422 PNGs, composition-sequence-1)",
+    "skinMatteDigest": "sha256 8b9708a27c81ad77deec69f6a56dc04294fddcdb71d870e172f648b0f12c103f (422 PNGs, dist/cgt-t2/mattes/skin)",
+    "personMatteDigest": "sha256 b4a7b477a8d5d380da5f56f10a6260265bca6ff1dd9bb871b4c892748f912ad9 (422 PNGs, dist/cgt-t2/mattes/person)",
+    "matteDigestMethod": "The skin and person sequences have no manifest. Their digest is the SHA-256 of the 'shasum -a 256 m.*.png' listing in file-name order (422 lines), computed during the PR #99 review from the sequences in dist/cgt-t2; the PNGs predate the measurements that read them.",
     "scripts": {
       "make_mattes.py": "746dffa7b694d74d634c8dcd408f1ea254ae82b2f52329ffb302c9976481977a",
       "build_comps.py": "fccd36a6bdd820294947e53ec2394d0cd9d29c09ba8465ee439f9eeee481247e",
@@ -188,6 +191,8 @@
     },
     "inputs": {
       "productMatteManifest": "sha256 51e0378573684b9fb69be0fe9bb9dbeb217a02e721a7d0e8689410a49efd1d56",
+      "skinMatteDigest": "sha256 ebe82fce92116b865653ee4506bd83b005a7890a842b2711427647047478b6ab (422 PNGs, dist/cgt-t2/mattes-r2/skin; method as inputs.matteDigestMethod)",
+      "personMatteDigest": "sha256 42a4c2aeebbf3d8c431039c04045ba455ac5a96148e5e84918869f18f83a7a7b (422 PNGs, dist/cgt-t2/mattes-r2/person)",
       "heldComposition": "sha256 1695417fc1d06cf467dc2cee5b2884ad65bac1bbc4fb22c185daed53e1c8fd59",
       "heldRenderOutput": "sha256 1a8d2c9adf94bfd6c39ed752b246daa72f1f7875f67915edea8da3afcda503b6 (rendered first try; comp-matte-not-adjacent warning only)"
     },
