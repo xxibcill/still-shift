@@ -817,7 +817,10 @@ recorded apart from the verdict.
 The halo rows were reworded before the held render. They are measured from
 the matte's own contour, so they find spill past its edge but cannot show
 an edge in the wrong place: the trousers and the wall share one colour. A
-misplaced edge is judged on the 2× edge crops.
+misplaced edge is judged on the 2× edge crops. The rings also leave out the
+first 3 px on each side of the contour, which is where a hard edge's
+transition and 1–2 px of jitter fall. So a halo bound of 0.0 rules out
+wide spill only, and the 2× crops are the only evidence for that band.
 
 **Checks**
 
@@ -849,15 +852,15 @@ test script repeats its region, gate and CIELAB on the rendered frames. On
 F1+ the script agrees with the tool within 0.1 Δab on five shots and 0.48
 on S05.
 
-| Bound             | Result                                                                                                                                                   |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product hold      | **Pass:** 0.003–0.12 Δab held, against 1.6–3.1 for F1+                                                                                                   |
-| Room unchanged    | **Pass:** mean 0.0 codes, largest 1 code                                                                                                                 |
-| Edge jitter       | **Fail:** trousers median 0.24 (S03) and 0.41 (S04) px; 1.8–2.3 px on the moving shots; p95 above 1.0 px on every shot but S03. Skin and person fail too |
-| Area flicker      | **Fail:** trousers worst 5.01 % (S04, limit 5 %); skin and person fail on shots' first frames, where the prompts are                                     |
-| Halo              | **Pass:** 0.0; SAM's edges are nearly hard. The 2× crops show no rim                                                                                     |
-| Skin selects skin | **Pass:** at most 0.96 % in the trousers core                                                                                                            |
-| Alignment         | **Partial:** 422 frames at 1080×1920, no IoU drop inside a shot; the source-clip test was not run                                                        |
+| Bound             | Result                                                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product hold      | **Pass:** 0.003–0.12 Δab held, against 1.6–3.1 for F1+                                                                                                                                                                                      |
+| Room unchanged    | **Pass:** mean 0.0 codes, largest 1 code                                                                                                                                                                                                    |
+| Edge jitter       | **Fail:** trousers median 0.24 (S03) and 0.41 (S04) px; 1.8–2.3 px on the moving shots; p95 above 1.0 px on every shot but S03. Skin and person fail too                                                                                    |
+| Area flicker      | **Fail:** trousers worst 5.01 % (S04, limit 5 %); skin and person fail on shots' first frames, where the prompts are                                                                                                                        |
+| Halo              | **Pass** by construction: 0.0. SAM's edges are nearly hard, so the transition and the 1–2 px jitter stay inside the 3 px the rings leave out. The bound rules out wide spill only; the 0–3 px band rests on the 2× crops, which show no rim |
+| Skin selects skin | **Pass:** at most 0.96 % in the trousers core                                                                                                                                                                                               |
+| Alignment         | **Partial:** 422 frames at 1080×1920, no IoU drop inside a shot; the source-clip test was not run                                                                                                                                           |
 
 First-run verdict as written: fail, on edge jitter. The hold itself
 worked, but the jitter measure could not separate real leg and fabric

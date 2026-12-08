@@ -147,7 +147,8 @@
     "halo": {
       "bound": "median dab <= 1.0 in the rings 3-10 px outside (held vs F1+) and inside (held vs source) the trousers contour",
       "verdict": "pass",
-      "detail": "0.0 on every shot: SAM's edges are nearly hard, so the transition stays within 3 px of the contour. The 2x edge crops show no rim on any shot."
+      "detail": "0.0 on every shot: SAM's edges are nearly hard, so the transition stays within 3 px of the contour. The 2x edge crops show no rim on any shot.",
+      "limitation": "0.0 by construction: both rings start 3 px from the contour, and with nearly hard edges the transition and the 1-2 px edge jitter fall inside those 3 px. The bound rules out wide spill only; the 0-3 px band rests on the 2x edge crops."
     },
     "skinSelectsSkin": {
       "bound": "skin-matte mean <= 1% in the trousers core and in the room core",
