@@ -257,6 +257,21 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-08 — PR #99 review: 20 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t2`, reviewing [PR #99](https://github.com/xxibcill/still-shift/pull/99).
+- **Done:** posted 20 findings as PR comments and fixed them on the branch,
+  one commit per finding; finding 16 (the PR body's verification record)
+  was fixed in the PR body.
+- **Changed meaning:** T2 is shown as "fails as written, owner pass".
+  Alignment is a second unmet bound, and T5 runs the trim test first. The
+  `grade.key` slot is recorded as untested. The owner-view check is open
+  again. T4's skin matching waits on new decision 15.
+- **Not done:** no measurement rerun. Skin and person mattes were pinned
+  afterwards from `dist/cgt-t2`.
+- **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
+  [results](./color-grading-cgt-t2-results.json).
+
 ### 2026-12-08 — CGT T2 matte test: fails as written, owner pass with deviation
 
 - **Agent / branch:** Claude Code on `codex/cgt-t2` (from `f6dedc40`), [PR #99](https://github.com/xxibcill/still-shift/pull/99).
