@@ -81,7 +81,8 @@ still hold before relying on them.
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
   first; T2 passed with deviation on 2026-12-08. T4's overall-tone matching
-  (`--match-frame`) is built on `codex/cgt-t4` (2026-12-09, uncommitted;
+  (`--match-frame`) is in review on `codex/cgt-t4`
+  ([PR #100](https://github.com/xxibcill/still-shift/pull/100), 2026-12-09;
   [results](./color-grading-cgt-t4-results.json)); its LST121 sheet awaits
   the owner's look. T4's skin matching waits for skin-edge evidence or the
   owner (decision 15). Owner decisions pending:
@@ -275,8 +276,8 @@ still hold before relying on them.
 - **Rejected:** matching the 5th/50th/95th luma percentiles. On LST121 the
   outer percentiles followed what was in frame and drove the cut guard to
   25 % strength; luma is now the median.
-- **Not done:** skin matching; owner review of the LST121 sheet; nothing
-  committed.
+- **Not done:** skin matching; owner review of the LST121 sheet. Committed
+  and opened as [PR #100](https://github.com/xxibcill/still-shift/pull/100).
 - **Records:** [plan](./color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot),
   [results](./color-grading-cgt-t4-results.json).
 
