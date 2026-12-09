@@ -1134,6 +1134,105 @@ describe("CGT T4 hero-shot tone matching", () => {
     }
   }, 60_000);
 
+  it("matches an earlier shot to a later hero, and measures both after a look", async () => {
+    // PR #100 review: every other test used shot 0 as the hero and no look.
+    const reportOf = async (name: string) => {
+      const report = AutoColorReportSchema.parse(
+        JSON.parse(
+          await readFile(
+            join(root, `${name}.composition.auto-color.json`),
+            "utf8",
+          ),
+        ),
+      );
+      if (report.schemaVersion !== "still-shift-auto-color-report-2")
+        throw Error("Expected report 2");
+      return report;
+    };
+    // Shot 0 is darker and warmer; the hero is shot 1 (frame 7).
+    const later = join(root, "match-later.mkv");
+    await writeCgaClip(later, [
+      ...cgaDegradeAll(cgaMirror(reference.slice(0, 5)), [
+        { kind: "exposure", stops: -0.35 },
+        { kind: "white-balance", temperature: 12, tint: 4 },
+      ]),
+      ...reference.slice(5, 12),
+    ]);
+    const result = await run([
+      ...matchArgs(later, "match-later"),
+      "--match-frame",
+      "7",
+      "--frames",
+      "6",
+    ]);
+    expect(result.code, result.stderr).toBe(0);
+    const report = await reportOf("match-later");
+    const match = report.temporal!.match!;
+    expect(match).toMatchObject({ heroFrame: 7, heroShot: 1 });
+    expect(match.shots.map(({ hero }) => hero)).toEqual([false, true]);
+    expect(match.shots[0]!.matched).toEqual(
+      expect.arrayContaining(["luma", "neutral"]),
+    );
+    expect(
+      Math.abs(
+        match.shots[0]!.predicted.luma[1] - match.shots[0]!.target.luma[1],
+      ),
+    ).toBeLessThanOrEqual(0.01);
+    expect(report.temporal!.shots[0]!.effects).toMatchObject([
+      { id: "auto-shot-match", effect: "grade.cdl" },
+    ]);
+    expect(report.temporal!.shots[1]!.effects).toEqual([]);
+
+    // With a look, the hero is measured look-then-reduce and other shots
+    // reduce-then-look. A shot of the hero's own pixels must still need no
+    // correction, so the two measurements agree.
+    const before = join(root, "match-look-before.mkv");
+    const after = join(root, "match-look-after.mkv");
+    const contrast = { kind: "contrast", black: 0.1, white: 0.85 } as const;
+    await writeCgaClip(before, cgaDegrade(reference.slice(0, 6), contrast));
+    await writeCgaClip(after, reference.slice(0, 6));
+    const look = join(root, "match.look.json");
+    const fit = await run([
+      "look",
+      "fit",
+      "--before",
+      before,
+      "--after",
+      after,
+      "--output",
+      look,
+    ]);
+    expect(fit.code, fit.stderr).toBe(0);
+    const graded = join(root, "match-look.mkv");
+    await writeCgaClip(graded, [
+      ...cgaDegrade(reference.slice(0, 5), contrast),
+      ...cgaMirror(cgaDegrade(reference.slice(5, 12), contrast)),
+    ]);
+    const withLook = await run([
+      ...matchArgs(graded, "match-look"),
+      "--look",
+      look,
+      "--adaptive",
+      "true",
+      "--match-frame",
+      "7",
+      "--frames",
+      "6",
+    ]);
+    expect(withLook.code, withLook.stderr).toBe(0);
+    const lookReport = await reportOf("match-look");
+    expect(lookReport.effects.length).toBeGreaterThan(0);
+    expect(lookReport.temporal!.match!.heroShot).toBe(1);
+    expect(lookReport.temporal!.shots.map(({ effects }) => effects)).toEqual([
+      [],
+      [],
+    ]);
+    const [shot, hero] = lookReport.temporal!.match!.shots;
+    expect(Math.abs(shot!.before.luma[1] - hero!.before.luma[1])).toBeLessThan(
+      0.004,
+    );
+  }, 60_000);
+
   it("leaves a single-shot clip unchanged: its one shot is the hero", async () => {
     const input = join(root, "match-single.mkv");
     await writeCgaClip(input, reference);
