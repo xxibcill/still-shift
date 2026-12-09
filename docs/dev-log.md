@@ -80,17 +80,24 @@ still hold before relying on them.
   ([plan](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
-  first; next is T2. Owner decisions pending:
+  first; T2 passed with deviation on 2026-12-08, so next are T4's
+  overall-tone matching and, with the owner's model approval, T5. T4's skin
+  matching waits for skin-edge evidence or the owner (decision 15). Owner
+  decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
-  - choose the tool for the T2 test mattes, with cost or license (decision 12);
+  - T5's model and the jitter bound its mattes must meet (decision 15);
+    SAM 2.1 is the tested candidate ([PR #99](https://github.com/xxibcill/still-shift/pull/99)).
+    T5 first runs T2's untested trim and remap alignment check;
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);
   - CG8: the missed high-bit levels check, and whether `release:check` adds
     an installed high-bit export (decision 13).
 
-  Not run on owner footage yet: rerunning the LST121 product-colour numbers
-  with `comp product-color` would check it against the hand-written script.
+  `comp product-color` has now measured LST121's F1+ grade on owner footage
+  (T2: 1.66–3.20 Δab per shot). T2's script, which repeats its region, gate
+  and CIELAB, agrees within 0.1 on five shots and 0.48 on S05. The older
+  hand-written LST121 numbers were not rerun.
   Not planned: a high-bit path for keyed grades, more automatic-solve
   options. To settle at CG9 entry: its nested-graph scope against CG1
   decisions § 3 (lowering), Look 2 as the look format, and direct-path
@@ -249,6 +256,45 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-08 — PR #99 review: 20 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t2`, reviewing [PR #99](https://github.com/xxibcill/still-shift/pull/99).
+- **Done:** posted 20 findings as PR comments and fixed them on the branch,
+  one commit per finding; finding 16 (the PR body's verification record)
+  was fixed in the PR body.
+- **Changed meaning:** T2 is shown as "fails as written, owner pass".
+  Alignment is a second unmet bound, and T5 runs the trim test first. The
+  `grade.key` slot is recorded as untested. The owner-view check is open
+  again. T4's skin matching waits on new decision 15.
+- **Not done:** no measurement rerun. Skin and person mattes were pinned
+  afterwards from `dist/cgt-t2`.
+- **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
+  [results](./color-grading-cgt-t2-results.json).
+
+### 2026-12-08 — CGT T2 matte test: fails as written, owner pass with deviation
+
+- **Agent / branch:** Claude Code on `codex/cgt-t2` (from `f6dedc40`), [PR #99](https://github.com/xxibcill/still-shift/pull/99).
+- **Done:** drafted T2's setup and bounds; the owner chose "use SAM 2.1
+  locally" (decision 12), installed outside the repo. Made trousers, skin and
+  person mattes for LST121, rendered ungraded, F1+ and F1+ with the trousers
+  held, then ran the one allowed retry (mid-shot seeds, RAFT motion
+  compensation, a shirt-key floor control, added edge flicker).
+- **Results:** the hold works (trousers 0.003–0.12 Δab against 1.6–3.1 for
+  F1+; room unchanged). Edge jitter fails raw and motion-compensated
+  (0.82–1.44 px on moving shots against 0.5; the shirt control reads
+  0.65–1.02). Alignment stays partial: the trim test was not run.
+- **Deviation:** the hold is a luma track matte, not `grade.key` (F1+'s skin
+  key adds a 0.4 offset after its matte), so the slot is untested.
+- **Decision:** the owner answered "Pass, with deviation": edge flicker
+  replaces the jitter bound for T2 only. No separate visual view recorded.
+  T4's skin matching and T5's jitter bound wait on decision 15; T5 first runs
+  the trim test.
+- **Failed run:** the first retry hold measurement read the old render; fixed
+  and rerun.
+- **Records:** [T2 plan](./color-grading-engine-plan.md#t2--subject-matte-test-through-the-existing-matte-slot),
+  [results](./color-grading-cgt-t2-results.json); review files in the main
+  checkout's `dist/cgt-t2/`.
 
 ### 2026-12-08 — Calibrate the product-colour tolerance (decision 11)
 
