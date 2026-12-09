@@ -22,7 +22,9 @@ import {
 import { runCli } from "../../tools/still-shift-cli/src/cli.ts";
 import {
   cgaDegrade,
+  cgaDegradeAll,
   cgaHighlightProtectionFrame,
+  cgaMirror,
   cgaReferenceFrames,
   cgaTungstenFrame,
   cgaTwoShotFrames,
@@ -915,5 +917,166 @@ describe("CGA2 A5 per-shot correction", () => {
     const keys = JSON.stringify(layers[0]!.effects);
     expect(keys).toContain('"frame":5');
     expect(keys).toContain('"interpolation":"hold"');
+  }, 30_000);
+});
+
+describe("CGT T4 hero-shot tone matching", () => {
+  const matchArgs = (input: string, name: string, extra: string[] = []) => [
+    "auto-color",
+    "--input",
+    input,
+    "--engine",
+    "grade",
+    "--per-shot",
+    "true",
+    "--write-composition",
+    join(root, `${name}.composition.json`),
+    ...extra,
+  ];
+
+  it("refuses --match-frame without per-shot, past the clip or on a folder", async () => {
+    const input = join(root, "match-options.mkv");
+    await writeCgaClip(input, reference.slice(0, 3));
+    const perShot = ["--per-shot", "true"];
+    for (const [args, code] of [
+      [["--match-frame", "0", "--engine", "grade"], "comp-auto-color-match"],
+      [
+        ["--match-frame", "0", "--engine", "legacy", ...perShot],
+        "comp-auto-color-match",
+      ],
+      [
+        ["--match-frame", "3", "--engine", "grade", ...perShot],
+        "comp-auto-color-match",
+      ],
+      [
+        ["--match-frame", "-1", "--engine", "grade", ...perShot],
+        "comp-program-option",
+      ],
+    ] as const) {
+      const result = await run([
+        "auto-color",
+        "--input",
+        input,
+        "--write-composition",
+        join(root, "unused-match.json"),
+        ...args,
+      ]);
+      expect(result.code, args.join(" ")).not.toBe(0);
+      expect(failure(result.stderr).diagnostics[0]).toMatchObject({
+        code,
+        path: "match-frame",
+      });
+    }
+    const folder = join(root, "match-folder");
+    await mkdir(folder);
+    await writeCgaClip(join(folder, "a.mkv"), reference.slice(0, 3));
+    const result = await run([
+      "auto-color",
+      "--input",
+      folder,
+      "--write-composition",
+      join(root, "match-folder-out"),
+      "--engine",
+      "grade",
+      "--per-shot",
+      "true",
+      "--match-frame",
+      "0",
+    ]);
+    expect(result.code).not.toBe(0);
+    expect(failure(result.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-program-option",
+      path: "match-frame",
+    });
+  });
+
+  it("matches the second shot to the hero with a held grade.cdl and renders", async () => {
+    // Shot 2 is the hero's own pixels, mirrored (another layout, so a cut),
+    // darker and warmer by known amounts.
+    const input = join(root, "match.mkv");
+    await writeCgaClip(input, [
+      ...reference.slice(0, 5),
+      ...cgaDegradeAll(cgaMirror(reference.slice(5, 12)), [
+        { kind: "exposure", stops: -0.35 },
+        { kind: "white-balance", temperature: 12, tint: 4 },
+      ]),
+    ]);
+    const output = join(root, "match.mp4");
+    const result = await run([
+      ...matchArgs(input, "match", ["--output", output]),
+      "--match-frame",
+      "1",
+      "--frames",
+      "6",
+    ]);
+    expect(result.code, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      shots: 2,
+      strengthScale: 1,
+      match: { heroShot: 0, outside: [[], []] },
+    });
+    const report = AutoColorReportSchema.parse(
+      JSON.parse(await readFile(join(root, "match.auto-color.json"), "utf8")),
+    );
+    if (report.schemaVersion !== "still-shift-auto-color-report-2")
+      throw Error("Expected report 2");
+    expect(report.solver).toBe("still-shift-shot-match-1");
+    const match = report.temporal!.match!;
+    expect(match.shots[0]).toMatchObject({ hero: true, matched: [] });
+    // The warm cast also moved saturation, so all three are matched.
+    expect(match.shots[1]!.matched).toEqual(
+      expect.arrayContaining(["luma", "neutral"]),
+    );
+    const { predicted, target, before } = match.shots[1]!;
+    expect(Math.abs(before.luma[1] - target.luma[1])).toBeGreaterThan(0.03);
+    expect(Math.abs(predicted.luma[1] - target.luma[1])).toBeLessThanOrEqual(
+      0.01,
+    );
+    predicted.neutral!.forEach((value, i) =>
+      expect(Math.abs(Math.log(value / target.neutral![i]!))).toBeLessThan(
+        0.01,
+      ),
+    );
+    // The hero keeps no correction; the match is held from the cut.
+    expect(report.temporal!.shots[0]!.effects).toEqual([]);
+    expect(report.temporal!.shots[1]!.effects).toMatchObject([
+      { id: "auto-shot-match", effect: "grade.cdl" },
+    ]);
+    const { layers } = CompositionSchema.parse(
+      JSON.parse(await readFile(join(root, "match.composition.json"), "utf8")),
+    );
+    expect(layers[0]!.effects).toEqual(report.temporal!.tracks);
+    const keys = JSON.stringify(layers[0]!.effects);
+    expect(keys).toContain('"frame":5');
+    expect(keys).toContain('"interpolation":"hold"');
+    expect(report.output?.frameCount).toBe(12);
+    expect(report.output?.predictedRms).toBeLessThan(5);
+  }, 60_000);
+
+  it("leaves a single-shot clip unchanged: its one shot is the hero", async () => {
+    const input = join(root, "match-single.mkv");
+    await writeCgaClip(input, reference);
+    const result = await run([
+      ...matchArgs(input, "match-single"),
+      "--match-frame",
+      "4",
+    ]);
+    expect(result.code, result.stderr).toBe(0);
+    const report = AutoColorReportSchema.parse(
+      JSON.parse(
+        await readFile(
+          join(root, "match-single.composition.auto-color.json"),
+          "utf8",
+        ),
+      ),
+    );
+    if (report.schemaVersion !== "still-shift-auto-color-report-2")
+      throw Error("Expected report 2");
+    expect(report.effects).toEqual([]);
+    expect(report.temporal?.tracks).toEqual([]);
+    expect(report.temporal?.match?.shots).toMatchObject([
+      { hero: true, matched: [], outside: [] },
+    ]);
+    expect(report.change.medianLuma).toBe(0);
   }, 30_000);
 });

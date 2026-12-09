@@ -105,6 +105,19 @@ export const count = (
     );
   return value;
 };
+/** A 0-based source frame number. */
+const frameNumber = (values: Map<string, string>, name: string) => {
+  const text = values.get(name);
+  if (text === undefined) return undefined;
+  const value = Number(text);
+  if (!/^\d+$/.test(text.trim()) || !Number.isSafeInteger(value))
+    programError(
+      "comp-program-option",
+      `--${name} must be a source frame number from 0`,
+      name,
+    );
+  return value;
+};
 export const backend = (values: Map<string, string>) => {
   const value = values.get("backend") ?? "canvas2d";
   if (value !== "canvas2d" && value !== "webgl2")
@@ -265,6 +278,16 @@ async function runClips(
           ? {
               shots: report.temporal.shots.length,
               strengthScale: report.temporal.strengthScale,
+              ...(report.temporal.match
+                ? {
+                    match: {
+                      heroShot: report.temporal.match.heroShot,
+                      outside: report.temporal.match.shots.map(
+                        ({ outside }) => outside,
+                      ),
+                    },
+                  }
+                : {}),
             }
           : {}),
         change: report.change,
@@ -289,6 +312,12 @@ async function runClips(
       "comp-program-option",
       "--report names one file; a folder writes one report per clip",
       "report",
+    );
+  if (base.matchFrame !== undefined)
+    programError(
+      "comp-program-option",
+      "--match-frame names a frame of one clip; give one clip, not a folder",
+      "match-frame",
     );
   const summaryPath = await newOutput(
     join(resolve(output ?? composition!), "auto-color-summary.json"),
@@ -563,6 +592,7 @@ export async function runColorCommand(
       "luma-contrast",
       "zone-exposure",
       "per-shot",
+      "match-frame",
       "protect-highlights",
       "write-composition",
       "report",
@@ -599,6 +629,7 @@ export async function runColorCommand(
         lumaContrast: flag(values, "luma-contrast"),
         zoneExposure: flag(values, "zone-exposure"),
         perShot: flag(values, "per-shot"),
+        matchFrame: frameNumber(values, "match-frame"),
         toggles: Object.fromEntries(
           Object.entries(toggles).filter(([, value]) => value !== undefined),
         ),
