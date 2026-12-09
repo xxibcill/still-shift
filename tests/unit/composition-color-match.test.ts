@@ -122,6 +122,23 @@ describe("T4 hero-shot tone matching", () => {
     expect(halfMove).toBeLessThan(fullMove * 0.7);
   });
 
+  it("bounds each neutral ratio at exactly ±10 % of the hero's", () => {
+    // PR #100 review: a log difference admitted +10.5 % and refused −9.6 %.
+    const same = shot([]);
+    const tone = measureShotTone(same);
+    const heroAt = (ratio: number): ShotTone => ({
+      ...tone,
+      neutral: [tone.neutral![0] / ratio, tone.neutral![1]],
+    });
+    expect(solveShotMatch(same, heroAt(1.103)).match.outside).toEqual([
+      "neutral",
+    ]);
+    expect(solveShotMatch(same, heroAt(0.904)).match.outside).toEqual([]);
+    expect(solveShotMatch(same, heroAt(0.904)).match.matched).toContain(
+      "neutral",
+    );
+  });
+
   it("does not trust neutral balance without enough near-neutral pixels", () => {
     const colorful: Uint8Array[] = cgaReferenceFrames(0)
       .slice(0, 2)

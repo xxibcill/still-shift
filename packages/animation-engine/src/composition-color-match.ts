@@ -129,7 +129,9 @@ function differences(shot: ShotTone, hero: ShotTone): Differences {
       shot.neutral && hero.neutral
         ? Math.max(
             ...shot.neutral.map((value, i) =>
-              Math.abs(Math.log(hero.neutral![i]! / value)),
+              // The shot's ratio relative to the hero's, so the bound is
+              // exactly ±10 % (a log difference admitted +10.5 % / −9.5 %).
+              Math.abs(value / hero.neutral![i]! - 1),
             ),
           )
         : null,
