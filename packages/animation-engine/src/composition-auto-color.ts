@@ -95,6 +95,7 @@ import {
   SHOT_MATCH_VERSION,
   solveShotMatch,
   type ShotMatchDetail,
+  type ShotMatchDimension,
   type ShotTone,
 } from "./composition-color-match.ts";
 
@@ -732,6 +733,16 @@ function predictColorFrames(
   }));
 }
 
+/** A correction setting as a 0–1 scale: unset is `fallback`, true 1, false 0. */
+const toggleScale = (value: boolean | number | undefined, fallback = 1) =>
+  value === undefined
+    ? fallback
+    : value === true
+      ? 1
+      : value === false
+        ? 0
+        : Math.max(0, Math.min(1, value));
+
 const roundTone = (tone: ShotTone): ShotTone => ({
   luma: tone.luma.map((v) => round(v, 6)) as ShotTone["luma"],
   neutral: tone.neutral
@@ -750,6 +761,10 @@ function heroMatch(
   samples: readonly ColorFrame[][],
   heroFrame: number,
   prefix: readonly ColorCorrectionEffect[],
+  settings: {
+    strength: number;
+    dimensions: Partial<Record<ShotMatchDimension, number>>;
+  },
 ) {
   const heroShot = shots.findIndex(
     ([start, end]) => start <= heroFrame && heroFrame < end,
@@ -773,7 +788,7 @@ function heroMatch(
       });
       return {
         version: COLOR_SOLVER_2_VERSION,
-        strength: scale,
+        strength: settings.strength * scale,
         effects: [],
         decisions: [
           {
@@ -788,7 +803,11 @@ function heroMatch(
     const { match, ...solution } = solveShotMatch(
       colorSolverFrames(group),
       hero,
-      { prefix, strength: scale },
+      {
+        prefix,
+        strength: settings.strength * scale,
+        dimensions: settings.dimensions,
+      },
     );
     details.set(group, match);
     return solution;
@@ -884,6 +903,22 @@ export async function autoColorClip(
       "--match-frame must be a source frame number from 0",
       { path: "match-frame" },
     );
+  // The matcher fits one CDL to the hero's tone: the A4 solver's own
+  // options have nothing to act on, so they fail rather than pass unused.
+  if (request.matchFrame !== undefined)
+    for (const [enabled, path] of [
+      [toggleScale(request.toggles?.contrast, 0) > 0, "contrast"],
+      [request.protectHighlights, "protect-highlights"],
+      [request.whiteBalanceModel === "adaptation", "white-balance-model"],
+      [request.lumaContrast, "luma-contrast"],
+      [request.zoneExposure, "zone-exposure"],
+    ] as const)
+      if (enabled)
+        passageError(
+          "comp-auto-color-match",
+          `--${path} does not apply with --match-frame: contrast is not matched, and the match is one CDL fitted to the hero's tone`,
+          { path },
+        );
   if (engine === "grade" && request.scopes === false)
     passageError(
       "comp-auto-color-scopes",
@@ -1010,7 +1045,16 @@ export async function autoColorClip(
     const match =
       request.matchFrame === undefined
         ? undefined
-        : heroMatch(shots, samples, request.matchFrame, effects);
+        : heroMatch(shots, samples, request.matchFrame, effects, {
+            strength,
+            // --exposure, --white-balance and --saturation switch or scale
+            // the dimension they name.
+            dimensions: {
+              luma: toggleScale(request.toggles?.exposure),
+              neutral: toggleScale(request.toggles?.whiteBalance),
+              saturation: toggleScale(request.toggles?.saturation),
+            },
+          });
     const { solutions, strengthScale, rejected } = solveTemporalColor(
       samples,
       effects,

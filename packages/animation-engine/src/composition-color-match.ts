@@ -100,11 +100,21 @@ function cdlEffect(cdl: Cdl): ColorCorrectionEffect[] {
     : [];
 }
 
-/** Move a CDL toward identity (geometric: every parameter is a factor). */
-const scaleCdl = (cdl: Cdl, s: number): Cdl => ({
-  slope: cdl.slope.map((value) => value ** s) as Cdl["slope"],
-  power: cdl.power ** s,
-  saturation: cdl.saturation ** s,
+/**
+ * Move a CDL toward identity (geometric: every parameter is a factor), each
+ * part by its dimension's scale: slopes carry neutral, power luma, and the
+ * CDL saturation saturation.
+ */
+const scaleCdl = (
+  cdl: Cdl,
+  s: number,
+  dimensions: Record<ShotMatchDimension, number>,
+): Cdl => ({
+  slope: cdl.slope.map(
+    (value) => value ** (s * dimensions.neutral),
+  ) as Cdl["slope"],
+  power: cdl.power ** (s * dimensions.luma),
+  saturation: cdl.saturation ** (s * dimensions.saturation),
 });
 
 type Differences = {
@@ -149,6 +159,8 @@ export type ShotMatchDetail = {
  * the neutral ratios through the slopes (luma-weighted gain held at 1),
  * colour strength through the CDL saturation. Contrast is not matched.
  * Dimensions outside the bound or inside the dead band are not fitted.
+ * `dimensions` scales each one 0–1 (the `--exposure`, `--white-balance` and
+ * `--saturation` settings); 0 turns it off.
  */
 export function solveShotMatch(
   set: ColorFrameSet,
@@ -156,10 +168,32 @@ export function solveShotMatch(
   options: {
     prefix?: readonly ColorCorrectionEffect[];
     strength?: number;
+    dimensions?: Partial<Record<ShotMatchDimension, number>> | undefined;
   } = {},
 ): ColorSolution & { match: ShotMatchDetail } {
   const prefix = options.prefix ?? [];
-  const strength = Math.max(0, Math.min(1, options.strength ?? 1));
+  const unit = (value: number | undefined) =>
+    Math.max(0, Math.min(1, value ?? 1));
+  const strength = unit(options.strength);
+  const dimensions: Record<ShotMatchDimension, number> = {
+    luma: unit(options.dimensions?.luma),
+    neutral: unit(options.dimensions?.neutral),
+    saturation: unit(options.dimensions?.saturation),
+  };
+  const decisions: ColorSolveDecision[] = [];
+  const settingOf = {
+    luma: "--exposure",
+    neutral: "--white-balance",
+    saturation: "--saturation",
+  } as const;
+  const turnedOff = (
+    dimension: ShotMatchDimension,
+    correction: ColorSolveDecision["correction"],
+  ): ColorSolveDecision => ({
+    correction,
+    applied: false,
+    reason: `${dimension} not matched: turned off by ${settingOf[dimension]}`,
+  });
   const measureWith = (effects: readonly ColorCorrectionEffect[]) =>
     measureColorFrames(
       {
@@ -174,11 +208,11 @@ export function solveShotMatch(
   const sourceStats = measureWith([]);
   const source = shotTone(sourceStats);
   const diff = differences(source, hero);
-  const decisions: ColorSolveDecision[] = [];
   const outside: ShotMatchDimension[] = [];
   const active = { luma: false, neutral: false, saturation: false };
 
-  if (diff.luma > L.luma) {
+  if (!dimensions.luma) decisions.push(turnedOff("luma", "exposure"));
+  else if (diff.luma > L.luma) {
     outside.push("luma");
     decisions.push({
       correction: "exposure",
@@ -193,7 +227,8 @@ export function solveShotMatch(
     });
   else active.luma = true;
 
-  if (diff.neutral === null)
+  if (!dimensions.neutral) decisions.push(turnedOff("neutral", "whiteBalance"));
+  else if (diff.neutral === null)
     decisions.push({
       correction: "whiteBalance",
       applied: false,
@@ -214,7 +249,12 @@ export function solveShotMatch(
     });
   else active.neutral = true;
 
-  if (diff.saturation < L.saturation[0] || diff.saturation > L.saturation[1]) {
+  if (!dimensions.saturation)
+    decisions.push(turnedOff("saturation", "saturation"));
+  else if (
+    diff.saturation < L.saturation[0] ||
+    diff.saturation > L.saturation[1]
+  ) {
     outside.push("saturation");
     decisions.push({
       correction: "saturation",
@@ -267,7 +307,7 @@ export function solveShotMatch(
 
   // Added clipping beyond A4's budget scales the whole match back.
   let scale = strength;
-  let effects = cdlEffect(scaleCdl(cdl, scale));
+  let effects = cdlEffect(scaleCdl(cdl, scale, dimensions));
   let predictedStats = measureWith(effects);
   const budget = COLOR_SOLVER_LIMITS.clippedBudget;
   for (
@@ -292,7 +332,7 @@ export function solveShotMatch(
       reason: `the match added ${round(added * 100, 2)}% clipped pixels (budget ${budget * 100}%); scaled ×0.75`,
     });
     scale *= 0.75;
-    effects = cdlEffect(scaleCdl(cdl, scale));
+    effects = cdlEffect(scaleCdl(cdl, scale, dimensions));
     predictedStats = measureWith(effects);
   }
   const predicted = shotTone(predictedStats);
@@ -311,7 +351,7 @@ export function solveShotMatch(
         correction: correctionOf[dimension],
         applied,
         reason: applied
-          ? `${dimension} matched to the hero shot at ×${round(scale, 3)}: ${describeTone(source)} → ${describeTone(predicted)} (hero ${describeTone(hero)})`
+          ? `${dimension} matched to the hero shot at ×${round(scale * dimensions[dimension], 3)}: ${describeTone(source)} → ${describeTone(predicted)} (hero ${describeTone(hero)})`
           : `${dimension}: the match was scaled to nothing`,
       });
   const order = ["exposure", "whiteBalance", "saturation", "clipping"];

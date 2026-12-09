@@ -1053,6 +1053,87 @@ describe("CGT T4 hero-shot tone matching", () => {
     expect(report.output?.predictedRms).toBeLessThan(5);
   }, 60_000);
 
+  it("scales the match with --adaptive-strength and the correction settings, and refuses A4-only options", async () => {
+    // PR #100 review: these options were accepted and ignored.
+    const input = join(root, "match-settings.mkv");
+    await writeCgaClip(input, [
+      ...reference.slice(0, 5),
+      ...cgaDegradeAll(cgaMirror(reference.slice(5, 12)), [
+        { kind: "exposure", stops: -0.35 },
+        { kind: "white-balance", temperature: 12, tint: 4 },
+      ]),
+    ]);
+    const cdlOf = async (name: string, extra: string[]) => {
+      const result = await run([
+        ...matchArgs(input, name),
+        "--match-frame",
+        "1",
+        "--frames",
+        "6",
+        ...extra,
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      const report = AutoColorReportSchema.parse(
+        JSON.parse(
+          await readFile(
+            join(root, `${name}.composition.auto-color.json`),
+            "utf8",
+          ),
+        ),
+      );
+      if (report.schemaVersion !== "still-shift-auto-color-report-2")
+        throw Error("Expected report 2");
+      return {
+        params: (report.temporal!.shots[1]!.effects[0]?.params ?? {}) as Record<
+          string,
+          number
+        >,
+        decisions: report.temporal!.shots[1]!.decisions,
+        match: report.temporal!.match!.shots[1]!,
+      };
+    };
+    const full = await cdlOf("match-full", []);
+    const weak = await cdlOf("match-weak", ["--adaptive-strength", "0.4"]);
+    // Geometric scaling: each factor's log shrinks with the strength.
+    expect(Math.log(weak.params.powerG!)).toBeCloseTo(
+      Math.log(full.params.powerG!) * 0.4,
+      2,
+    );
+    const noBalance = await cdlOf("match-no-wb", ["--white-balance", "false"]);
+    expect(noBalance.params).not.toHaveProperty("slopeR");
+    expect(noBalance.params).not.toHaveProperty("slopeB");
+    expect(noBalance.params.powerG).toBeDefined();
+    expect(noBalance.match.matched).not.toContain("neutral");
+    expect(
+      noBalance.decisions.find((d) => d.correction === "whiteBalance"),
+    ).toMatchObject({
+      applied: false,
+      reason: expect.stringContaining("--white-balance"),
+    });
+    const noExposure = await cdlOf("match-no-exposure", ["--exposure", "0"]);
+    expect(noExposure.params).not.toHaveProperty("powerG");
+    expect(noExposure.match.matched).not.toContain("luma");
+    for (const args of [
+      ["--contrast", "true"],
+      ["--protect-highlights", "true"],
+      ["--white-balance-model", "adaptation"],
+      ["--luma-contrast", "true"],
+      ["--zone-exposure", "true"],
+    ]) {
+      const result = await run([
+        ...matchArgs(input, "match-refused"),
+        "--match-frame",
+        "1",
+        ...args,
+      ]);
+      expect(result.code, args.join(" ")).not.toBe(0);
+      expect(failure(result.stderr).diagnostics[0]).toMatchObject({
+        code: "comp-auto-color-match",
+        path: args[0]!.slice(2),
+      });
+    }
+  }, 60_000);
+
   it("leaves a single-shot clip unchanged: its one shot is the hero", async () => {
     const input = join(root, "match-single.mkv");
     await writeCgaClip(input, reference);

@@ -529,7 +529,12 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
   the hero and, per shot, the tone before, the target and the prediction;
   `solver` is `still-shift-shot-match-1`. A clip with one detected shot is
   its own hero and is left unchanged. `--match-frame` takes one clip, not a
-  folder.
+  folder. `--adaptive-strength` (or `--strength` without a look) scales the
+  match, and `--exposure`, `--white-balance` and `--saturation` switch or
+  scale the luma, neutral and saturation matches. `--contrast`,
+  `--protect-highlights`, `--white-balance-model adaptation`,
+  `--luma-contrast` and `--zone-exposure` are A4 solver options and fail
+  with `--match-frame`.
 - **`--scopes`** and **`--diff <folder>`** (CGA2, both commands) measure the
   correction on scopes. Report 2 (`still-shift-auto-color-report-2`) adds
   `engine`, `solver` (when the solver ran; not for `look apply`) and a
