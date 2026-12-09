@@ -259,6 +259,29 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-09 — PR #100 review: 4 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4`, reviewing
+  [PR #100](https://github.com/xxibcill/still-shift/pull/100); each finding
+  is an inline comment on the PR.
+- **Fixed:** (1) `--match-frame` ignored `--adaptive-strength`/`--strength`
+  and the `--exposure`, `--white-balance` and `--saturation` settings; they
+  now scale or switch the luma, neutral and saturation matches, and the
+  A4-only options fail with `comp-auto-color-match`. (2) The neutral bound
+  was a log difference (+10.5 % / −9.5 %); it is now exactly ±10 %.
+  (3) Tests now cover a later hero shot and a run with `--look`.
+  (4) The T4 dev-log status said uncommitted.
+- **Open:** S02's ×0.316 on LST121 is the last clipping attempt (0.75⁴).
+  Whether it stayed over the 0.3 % budget needs the uncommitted LST121
+  report; keeping an over-budget correction is A4's existing behaviour.
+  No LST121 shot's neutral ratio lies near ±10 %, so the bound change does
+  not alter its recorded result; the run was not repeated.
+- **Checks:** `pnpm check:fast` first failed on the shell's Node 24.23.0:
+  one last-digit float difference in the CE9 bake demo
+  (`composition-bake.test.ts`), which also fails on the PR's original
+  source. On the pinned Node 22.23.1 it passes (493 files, 5,170 tests),
+  with no source changed between runs. `check:runtime` was not rerun.
+
 ### 2026-12-09 — CGT T4 tone matching to a hero shot
 
 - **Agent / branch:** Claude Code on `codex/cgt-t4` (from `22fbc2f4`).
