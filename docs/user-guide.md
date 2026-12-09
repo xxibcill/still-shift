@@ -467,6 +467,14 @@ include `--adaptive true` to run per-shot correction after the look.
 Per-shot correction cannot take `--neutral-region`, because the rectangle
 would cover different content in each shot.
 
+To make every shot look like one chosen shot instead, add
+`--match-frame <n>` with `--per-shot true`. The shot containing frame `n` is
+the hero; each other shot gets a held `grade.cdl` that matches the hero's
+brightness, neutral balance and colour strength. A shot that differs by more
+than the match bounds on one of these, such as a high-key studio shot among
+room shots, keeps that one at source, and the report lists it. See the
+[CLI reference](../tools/still-shift-cli/README.md#automatic-color-for-flat-clips).
+
 ### Mesh warp and puppet animation
 
 Choose `distort.mesh-warp` for a bounded animated grid, or `distort.puppet` for

@@ -511,6 +511,30 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
   The report's `temporal` block lists frame ranges (end exclusive), each
   shot's effects and decisions, the authored tracks, and any strength
   reductions for neutral drift or cut mismatch.
+- **`--match-frame <n>`** (CGT T4, with `--per-shot true`) matches every
+  detected shot to the hero shot, the one containing source frame `n`
+  (0-based), instead of correcting each shot toward the solver's defaults.
+  Each other shot gets one editable `grade.cdl` (`auto-shot-match`), held
+  from its cut, that matches the hero's median luma (through the power, so
+  black and white stay put), neutral balance (red/green and blue/green of
+  the near-neutral pixels, through the slopes) and mean saturation, after
+  any look. Contrast is not matched: the darkest and brightest pixels depend
+  on what is in frame. The hero gets no correction. A dimension is matched
+  only inside its bound: median luma within ±0.12 of the hero's, each
+  neutral ratio within ±10 %, and a saturation ratio of 0.8–1.25. Outside
+  it, that dimension stays at source and is listed under `outside`, so a
+  deliberately different shot (a high-key studio shot among room shots) is
+  not forced to match. The added-clipping budget and the per-shot cut and
+  drift safeguards still apply. The report's `temporal.match` block gives
+  the hero and, per shot, the tone before, the target and the prediction;
+  `solver` is `still-shift-shot-match-1`. A clip with one detected shot is
+  its own hero and is left unchanged. `--match-frame` takes one clip, not a
+  folder. `--adaptive-strength` (or `--strength` without a look) scales the
+  match, and `--exposure`, `--white-balance` and `--saturation` switch or
+  scale the luma, neutral and saturation matches. `--contrast`,
+  `--protect-highlights`, `--white-balance-model adaptation`,
+  `--luma-contrast` and `--zone-exposure` are A4 solver options and fail
+  with `--match-frame`.
 - **`--scopes`** and **`--diff <folder>`** (CGA2, both commands) measure the
   correction on scopes. Report 2 (`still-shift-auto-color-report-2`) adds
   `engine`, `solver` (when the solver ran; not for `look apply`) and a

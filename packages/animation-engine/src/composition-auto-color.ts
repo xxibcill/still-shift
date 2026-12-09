@@ -69,9 +69,11 @@ import {
 import {
   applyColorEffects,
   colorSolverFrames,
+  COLOR_SOLVER_2_VERSION,
   colorSolverVersion,
   solveColorCorrection,
   type ColorCorrectionEffect,
+  type ColorSolution,
   type ColorSolveDecision,
   type ColorSolveSettings,
 } from "./composition-color-solve.ts";
@@ -79,6 +81,7 @@ import {
 import {
   colorLumaProxies,
   detectAdaptiveColorShots,
+  type ColorShot,
 } from "./composition-color-shots.ts";
 import {
   groupColorShotFrames,
@@ -87,6 +90,14 @@ import {
   temporalSampleOrdinals,
   type TemporalColorRejection,
 } from "./composition-color-temporal.ts";
+import {
+  measureShotTone,
+  SHOT_MATCH_VERSION,
+  solveShotMatch,
+  type ShotMatchDetail,
+  type ShotMatchDimension,
+  type ShotTone,
+} from "./composition-color-match.ts";
 
 /** CGA's report, unchanged: `--engine legacy` without `--scopes`. */
 export const AUTO_COLOR_REPORT_VERSION = "still-shift-auto-color-report-1";
@@ -131,6 +142,12 @@ export type AutoColorRequest = ColorFrameOptions & {
   zoneExposure?: boolean | undefined;
   /** Apply one held adaptive grade per detected hard-cut range. */
   perShot?: boolean | undefined;
+  /**
+   * CGT T4: match every detected shot's overall tone to the shot containing
+   * this source frame (0-based), with one held `grade.cdl` per shot. Needs
+   * `perShot`; replaces the adaptive solve.
+   */
+  matchFrame?: number | undefined;
   /**
    * Legacy only: write report 2 with the scopes block (grade reports always
    * have it). Default false, so legacy reports stay report 1 byte for byte.
@@ -214,6 +231,35 @@ const ColorDecisionSchema = z
 
 const frameOrdinal = z.number().int().nonnegative();
 const strengthScale = z.number().min(0).max(1);
+const ShotToneSchema = z
+  .object({
+    luma: z.tuple([z.number(), z.number(), z.number()]),
+    neutral: z.tuple([z.number(), z.number()]).nullable(),
+    saturation: z.number(),
+  })
+  .strict();
+const matchDimension = z.enum(["luma", "neutral", "saturation"]);
+/** CGT T4: the hero shot and each shot's match. */
+const ShotMatchReportSchema = z
+  .object({
+    version: z.literal(SHOT_MATCH_VERSION),
+    heroFrame: frameOrdinal,
+    heroShot: z.number().int().nonnegative(),
+    shots: z.array(
+      z
+        .object({
+          hero: z.boolean(),
+          outside: z.array(matchDimension),
+          matched: z.array(matchDimension),
+          before: ShotToneSchema,
+          target: ShotToneSchema,
+          predicted: ShotToneSchema,
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+type ShotMatchReport = z.infer<typeof ShotMatchReportSchema>;
 const TemporalColorReportSchema = z
   .object({
     strengthScale,
@@ -250,13 +296,15 @@ const TemporalColorReportSchema = z
           .strict(),
       )
       .min(1),
+    match: ShotMatchReportSchema.optional(),
   })
   .strict();
 
 type TemporalColorReport = Omit<
   z.infer<typeof TemporalColorReportSchema>,
-  "shots" | "rejected"
+  "shots" | "rejected" | "match"
 > & {
+  match?: ShotMatchReport | undefined;
   rejected: TemporalColorRejection[];
   shots: {
     start: number;
@@ -685,6 +733,108 @@ function predictColorFrames(
   }));
 }
 
+/** A correction setting as a 0–1 scale: unset is `fallback`, true 1, false 0. */
+const toggleScale = (value: boolean | number | undefined, fallback = 1) =>
+  value === undefined
+    ? fallback
+    : value === true
+      ? 1
+      : value === false
+        ? 0
+        : Math.max(0, Math.min(1, value));
+
+const roundTone = (tone: ShotTone): ShotTone => ({
+  luma: tone.luma.map((v) => round(v, 6)) as ShotTone["luma"],
+  neutral: tone.neutral
+    ? (tone.neutral.map((v) => round(v, 6)) as [number, number])
+    : null,
+  saturation: round(tone.saturation, 6),
+});
+
+/**
+ * CGT T4: the hero is the shot containing `heroFrame`. Every other shot is
+ * matched to its tone after the fixed look, at the temporal ladder's
+ * strength; the hero gets no correction.
+ */
+function heroMatch(
+  shots: readonly ColorShot[],
+  samples: readonly ColorFrame[][],
+  heroFrame: number,
+  prefix: readonly ColorCorrectionEffect[],
+  settings: {
+    strength: number;
+    dimensions: Partial<Record<ShotMatchDimension, number>>;
+  },
+) {
+  const heroShot = shots.findIndex(
+    ([start, end]) => start <= heroFrame && heroFrame < end,
+  );
+  const solverFrames = (group: readonly ColorFrame[]) =>
+    colorSolverFrames(predictColorFrames(group, prefix));
+  const hero = measureShotTone(solverFrames(samples[heroShot]!));
+  const details = new Map<readonly ColorFrame[], ShotMatchDetail>();
+  const solve = (
+    group: readonly ColorFrame[],
+    scale: number,
+  ): ColorSolution => {
+    if (group === samples[heroShot]) {
+      const predicted = measureColorFrames(solverFrames(group), { step: 1 });
+      details.set(group, {
+        outside: [],
+        matched: [],
+        before: hero,
+        hero,
+        predicted: hero,
+      });
+      return {
+        version: COLOR_SOLVER_2_VERSION,
+        strength: settings.strength * scale,
+        effects: [],
+        decisions: [
+          {
+            correction: "exposure" as const,
+            applied: false,
+            reason: "the hero shot: other shots are matched to it",
+          },
+        ],
+        predicted,
+      };
+    }
+    const { match, ...solution } = solveShotMatch(
+      colorSolverFrames(group),
+      hero,
+      {
+        prefix,
+        strength: settings.strength * scale,
+        dimensions: settings.dimensions,
+      },
+    );
+    details.set(group, match);
+    return solution;
+  };
+  return {
+    solve,
+    report: (
+      solutions: readonly { effects: unknown[] }[],
+    ): ShotMatchReport => ({
+      version: SHOT_MATCH_VERSION,
+      heroFrame,
+      heroShot,
+      shots: samples.map((group, i) => {
+        const detail = details.get(group)!;
+        return {
+          hero: i === heroShot,
+          outside: detail.outside,
+          matched: solutions[i]!.effects.length ? detail.matched : [],
+          before: roundTone(detail.before),
+          target: roundTone(hero),
+          predicted: roundTone(detail.predicted),
+        };
+      }),
+    }),
+  };
+}
+
 export async function autoColorClip(
   request: AutoColorRequest,
 ): Promise<AutoColorReport> {
@@ -710,6 +860,7 @@ export async function autoColorClip(
     ],
     [request.lumaContrast, "luma-contrast", "comp-auto-color-grade-option"],
     [request.zoneExposure, "zone-exposure", "comp-auto-color-grade-option"],
+    [request.matchFrame !== undefined, "match-frame", "comp-auto-color-match"],
     [request.perShot, "per-shot", "comp-auto-color-per-shot"],
   ] as const)
     if (enabled && (engine !== "grade" || !adaptive))
@@ -737,6 +888,37 @@ export async function autoColorClip(
       "--neutral-region cannot be combined with --per-shot: one rectangle cannot mark a neutral in every shot",
       { path: "neutral-region" },
     );
+  if (request.matchFrame !== undefined && !request.perShot)
+    passageError(
+      "comp-auto-color-match",
+      "--match-frame requires --per-shot true: the hero is a detected shot",
+      { path: "match-frame" },
+    );
+  if (
+    request.matchFrame !== undefined &&
+    !(Number.isInteger(request.matchFrame) && request.matchFrame >= 0)
+  )
+    passageError(
+      "comp-auto-color-match",
+      "--match-frame must be a source frame number from 0",
+      { path: "match-frame" },
+    );
+  // The matcher fits one CDL to the hero's tone: the A4 solver's own
+  // options have nothing to act on, so they fail rather than pass unused.
+  if (request.matchFrame !== undefined)
+    for (const [enabled, path] of [
+      [toggleScale(request.toggles?.contrast, 0) > 0, "contrast"],
+      [request.protectHighlights, "protect-highlights"],
+      [request.whiteBalanceModel === "adaptation", "white-balance-model"],
+      [request.lumaContrast, "luma-contrast"],
+      [request.zoneExposure, "zone-exposure"],
+    ] as const)
+      if (enabled)
+        passageError(
+          "comp-auto-color-match",
+          `--${path} does not apply with --match-frame: contrast is not matched, and the match is one CDL fitted to the hero's tone`,
+          { path },
+        );
   if (engine === "grade" && request.scopes === false)
     passageError(
       "comp-auto-color-scopes",
@@ -781,6 +963,15 @@ export async function autoColorClip(
         { path: option },
       );
   const clip = await openColorClip(request.input, request);
+  if (
+    request.matchFrame !== undefined &&
+    request.matchFrame >= clip.probe.frameCount
+  )
+    passageError(
+      "comp-auto-color-match",
+      `--match-frame ${request.matchFrame} is past the last source frame (${clip.probe.frameCount - 1})`,
+      { path: "match-frame" },
+    );
   // The probe gives the source size, so a neutral region outside it fails
   // before any frame is decoded or any folder made.
   if (request.neutralRegion)
@@ -851,12 +1042,25 @@ export async function autoColorClip(
   let predictedFrames: ColorFrame[];
   if (temporal) {
     const samples = groupColorShotFrames(shots, frames);
+    const match =
+      request.matchFrame === undefined
+        ? undefined
+        : heroMatch(shots, samples, request.matchFrame, effects, {
+            strength,
+            // --exposure, --white-balance and --saturation switch or scale
+            // the dimension they name.
+            dimensions: {
+              luma: toggleScale(request.toggles?.exposure),
+              neutral: toggleScale(request.toggles?.whiteBalance),
+              saturation: toggleScale(request.toggles?.saturation),
+            },
+          });
     const { solutions, strengthScale, rejected } = solveTemporalColor(
       samples,
       effects,
       // Per-shot runs reject --neutral-region, so the guard uses its
       // automatic near-neutral mask.
-      { signal: request.signal, solve },
+      { signal: request.signal, solve: match?.solve ?? solve },
     );
     const tracks = temporalColorTracks(shots, solutions);
     temporalReport = {
@@ -869,10 +1073,52 @@ export async function autoColorClip(
         effects: solutions[i]!.effects,
         decisions: solutions[i]!.decisions,
       })),
+      ...(match ? { match: match.report(solutions) } : {}),
     };
     predictedFrames = samples.flatMap((group, i) =>
       predictColorFrames(group, [...effects, ...solutions[i]!.effects]),
     );
+  } else if (request.matchFrame !== undefined) {
+    // One detected shot: it is the hero, so nothing is matched.
+    const tone = roundTone(
+      measureShotTone(colorSolverFrames(predictColorFrames(frames, effects))),
+    );
+    decisions = [
+      {
+        correction: "exposure",
+        applied: false,
+        reason: "one detected shot: it is the hero shot, so nothing is matched",
+      },
+    ];
+    temporalReport = {
+      strengthScale: 1,
+      rejected: [],
+      tracks: [],
+      shots: [
+        {
+          start: 0,
+          endExclusive: clip.probe.frameCount,
+          effects: [],
+          decisions,
+        },
+      ],
+      match: {
+        version: SHOT_MATCH_VERSION,
+        heroFrame: request.matchFrame,
+        heroShot: 0,
+        shots: [
+          {
+            hero: true,
+            outside: [],
+            matched: [],
+            before: tone,
+            target: tone,
+            predicted: tone,
+          },
+        ],
+      },
+    };
+    predictedFrames = predictColorFrames(frames, effects);
   } else {
     if (adaptive) {
       const solution = solve(frames, 1);
@@ -984,7 +1230,14 @@ export async function autoColorClip(
       ...head,
       engine,
       // The solver is named only when one ran (`look apply` runs none).
-      ...(adaptive ? { solver: colorSolverVersion(engine) } : {}),
+      ...(adaptive
+        ? {
+            solver:
+              request.matchFrame === undefined
+                ? colorSolverVersion(engine)
+                : SHOT_MATCH_VERSION,
+          }
+        : {}),
       ...body,
       scopes: {
         schema: COLOR_SCOPES_VERSION,

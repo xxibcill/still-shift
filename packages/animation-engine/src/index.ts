@@ -214,6 +214,7 @@ export * from "./composition-color-look2.ts";
 export * from "./composition-color-shots.ts";
 export * from "./composition-color-matrix-fit.ts";
 export * from "./composition-color-solve.ts";
+export * from "./composition-color-match.ts";
 export * from "./composition-color-engine.ts";
 export * from "./composition-color-equivalence.ts";
 export * from "./composition-auto-color.ts";

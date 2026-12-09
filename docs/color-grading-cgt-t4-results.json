@@ -1,0 +1,151 @@
+{
+  "schema": "color-grading-milestone-results-1",
+  "milestone": "CGT T4 (tone matching)",
+  "title": "Match shots to a hero shot: overall tone",
+  "date": "2026-12-09",
+  "status": "Tone matching implemented on codex/cgt-t4; check:fast and check:runtime pass. Skin matching (T4's second half) not started. Owner review of the LST121 sheet not requested yet.",
+  "branch": "codex/cgt-t4",
+  "base": "main 22fbc2f4",
+  "plan": "docs/color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot",
+  "ownerDecisions": [
+    {
+      "date": "2026-12-09",
+      "question": "Which should start next?",
+      "answer": "T4 tone matching",
+      "meaning": "Start T4's overall-tone half; skin matching stays for later."
+    }
+  ],
+  "visualAcceptance": "Not requested and not inferred.",
+  "delivered": [
+    "packages/animation-engine/src/composition-color-match.ts: measureShotTone, solveShotMatch, SHOT_MATCH_LIMITS (still-shift-shot-match-1).",
+    "comp auto-color --match-frame <n> (with --engine grade --per-shot true): one held grade.cdl (auto-shot-match) per non-hero shot; report temporal.match; solver still-shift-shot-match-1.",
+    "benchmarks/fixtures/color/cga-synthetic.ts: cgaMirror (same pixels, different layout).",
+    "Docs: CLI README, user guide, compose skill (generated), plan design and revision."
+  ],
+  "designRevision": "First try matched the 5th, 50th and 95th luma percentiles with slope, offset and power, bounded on all three. On LST121 three room shots (medians within 0.06 of the hero) fell outside the bound on the 5th percentile, which follows what is in frame, and the walking shot's fit moved its median away from the hero, so the cut guard scaled every shot to 25% (cutLuma at frame 72: 0.013 -> 0.109). Luma is now the median through the CDL power; saturation is the mean; the offset was removed. Recorded in the plan.",
+  "checks": {
+    "syntheticMatch": "pass: a shot of the hero's own pixels, mirrored, 0.35 stop darker, warmer (12/4) and 0.88 saturation is matched: median luma within 0.01, neutral ratios within 1%, saturation within 2% (unit test); and through the CLI on a lossless two-shot clip with the cut detected at frame 5 (integration test).",
+    "singleShot": "pass: one detected shot is its own hero; no effects, median-luma change 0.",
+    "outsideBound": "pass: a shot 0.85 stop brighter is reported outside the luma bound and keeps its luma within 0.01 while its cast moves at least halfway to the hero's (unit test). On LST121 the studio shot S07 is outside all three bounds and left at source.",
+    "ordinaryEffects": "pass: the composition parses, its layer effects equal the report's tracks (grade.cdl with hold keys at the cut), and it renders (12 frames, predicted-vs-rendered RMS under 5 through MP4).",
+    "a5Guards": "pass: strength scale 1 with no rejection on the synthetic clip and on LST121 after the revision.",
+    "strengthScaling": "pass: strength 0 gives no effect; 0.5 moves the median 30-70% of the full move.",
+    "neutralTrust": "pass: under 5% near-neutral pixels gives no neutral estimate."
+  },
+  "lst121Try": {
+    "footage": "LST121 motion.mp4 (owner production, not committed), sha256 4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
+    "command": "comp auto-color --engine grade --per-shot true --match-frame 100 --frames 18 --write-composition <new> --diff <folder> (hero S04)",
+    "shotsDetected": 6,
+    "strengthScale": 1,
+    "rejected": [],
+    "shots": {
+      "S02": {
+        "frames": [0, 72],
+        "hero": false,
+        "outside": [],
+        "matched": ["luma", "neutral", "saturation"],
+        "scale": 0.316,
+        "medianLuma": [0.739683, 0.733333],
+        "neutral": [
+          [1.129077, 0.850101],
+          [1.122448, 0.854391]
+        ],
+        "saturation": [0.162478, 0.165846]
+      },
+      "S04": {
+        "frames": [72, 144],
+        "hero": true,
+        "outside": [],
+        "matched": [],
+        "scale": null,
+        "medianLuma": [0.719902, 0.719902],
+        "neutral": [
+          [1.140618, 0.873937],
+          [1.140618, 0.873937]
+        ],
+        "saturation": [0.176848, 0.176848]
+      },
+      "S01": {
+        "frames": [144, 216],
+        "hero": false,
+        "outside": [],
+        "matched": ["luma", "neutral", "saturation"],
+        "scale": 0.75,
+        "medianLuma": [0.657875, 0.703785],
+        "neutral": [
+          [1.088531, 0.864272],
+          [1.127809, 0.871352]
+        ],
+        "saturation": [0.1673, 0.174338]
+      },
+      "S03": {
+        "frames": [216, 288],
+        "hero": false,
+        "outside": [],
+        "matched": ["luma", "neutral", "saturation"],
+        "scale": 1.0,
+        "medianLuma": [0.666178, 0.719414],
+        "neutral": [
+          [1.105478, 0.894649],
+          [1.140068, 0.873954]
+        ],
+        "saturation": [0.196755, 0.177121]
+      },
+      "S05": {
+        "frames": [288, 360],
+        "hero": false,
+        "outside": [],
+        "matched": ["luma", "neutral", "saturation"],
+        "scale": 0.75,
+        "medianLuma": [0.662027, 0.706716],
+        "neutral": [
+          [1.086064, 0.896325],
+          [1.126698, 0.878774]
+        ],
+        "saturation": [0.148884, 0.169617]
+      },
+      "S07": {
+        "frames": [360, 422],
+        "hero": false,
+        "outside": ["luma", "neutral", "saturation"],
+        "matched": [],
+        "scale": null,
+        "medianLuma": [0.904762, 0.904762],
+        "neutral": [
+          [1.007374, 1.015004],
+          [1.007374, 1.015004]
+        ],
+        "saturation": [0.045591, 0.045591]
+      }
+    },
+    "reading": "S03 is matched in full. S01 and S05 are matched at x0.75 and S02 at x0.316, each scaled back by A4's 0.3% added-clipping budget (the saturation boost pushes near-white pixels over). S07, the studio shot, is outside every bound and unchanged. Values are measured on the sampled frames at the solver's quarter resolution.",
+    "reviewFiles": "dist/cgt-t4/diff-s04/ (motion.sheet.png, motion.still.png, sheet-tiled.jpg) in the T4 worktree; not committed."
+  },
+  "limitations": [
+    "Contrast is not matched.",
+    "The clipping budget can leave a bright shot partly matched (S02 at x0.316).",
+    "Bounds and dead bands are the design's first values; only LST121 has been tried.",
+    "Skin matching is not in this slice."
+  ],
+  "failedRunsAndReruns": [
+    {
+      "run": "pnpm check:fast (first)",
+      "result": "failed on Prettier formatting in five files",
+      "action": "prettier --write, rerun"
+    },
+    {
+      "run": "LST121 first try",
+      "result": "design flaw (see designRevision)",
+      "action": "luma matched on the median; rerun at strength 1 with no rejection"
+    },
+    {
+      "run": "pnpm check:runtime (first)",
+      "result": "failed: 39 of 444 integration tests in five files (soundtrack, soundtrack API, passage audio, passage native audio, depth worker protocol). The new worktree had no CE16 soundtrack runtime (benchmarks/results/composition-ce16/runtime is git-ignored and local), and the depth worker tests timed out at 5 s on their first cold run.",
+      "action": "Linked the main checkout's local CE16 runtime into the worktree and reran the whole tier; every group passed. No source was changed between the runs."
+    }
+  ],
+  "verification": {
+    "checkFast": "pnpm check:fast: pass on the rerun, 493 test files, 5,169 tests.",
+    "checkRuntime": "pnpm check:runtime: pass on the rerun: 376 runtime, 444 integration and 14 Python tests, and the browser smoke workflows."
+  }
+}

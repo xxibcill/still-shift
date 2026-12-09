@@ -82,6 +82,8 @@ export type ColorCorrectionEffect = {
 const VIBRANCE_STAGE_ID = "auto-vibrance";
 /** The solver and held tracks evaluate adaptive effects in this order. */
 export const AUTO_COLOR_STAGE_IDS = {
+  /** CGT T4: one ASC CDL matching a shot to the hero shot. */
+  shotMatch: "auto-shot-match",
   whiteBalance: "auto-white-balance",
   levels: "auto-levels",
   zoneExposure: "auto-zone-exposure",

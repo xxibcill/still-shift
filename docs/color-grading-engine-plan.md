@@ -249,27 +249,27 @@ These are recommendations to confirm at CG1, each with a fallback.
 
 ## Milestone tracker
 
-| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                                     | Hana priority      |
-| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | ------------------------------------------ | ------------------ |
-| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                            | —                  |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                             | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 merged; T2 fails as written, owner pass | 1–2 (by slice)     |
-| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                            | —                  |
-| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                            | —                  |
-| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                            | —                  |
-| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                            | —                  |
-| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                            | —                  |
-| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                            | —                  |
-| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                            | —                  |
-| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                            | —                  |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                            | Not for Hana       |
-| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                                   | Later              |
-| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                                   | 2 (lint rules)     |
-| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                                   | Later              |
-| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                                   | Later              |
-| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed                                   | 2 (midtone detail) |
-| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                                   | Later              |
-| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                                   | Not for Hana       |
+| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                                  | Hana priority      |
+| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | --------------------------------------- | ------------------ |
+| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                         | —                  |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                          | 1 (A6 review)      |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1 merged; T2 owner pass; T4 tone built | 1–2 (by slice)     |
+| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                         | —                  |
+| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                         | —                  |
+| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                         | —                  |
+| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                         | —                  |
+| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                         | —                  |
+| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                         | —                  |
+| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                         | —                  |
+| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                         | —                  |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                         | Not for Hana       |
+| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                                | Later              |
+| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                                | 2 (lint rules)     |
+| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                                | Later              |
+| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                                | Later              |
+| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed                                | 2 (midtone detail) |
+| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                                | Later              |
+| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                                | Not for Hana       |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
 re-estimate at entry against the then-current code. "Merged" means the code
@@ -973,11 +973,56 @@ drift; it does not replace a product hold (T2).
 
 **Checks**
 
-- [ ] A synthetic two-shot fixture with a known exposure and cast difference
+- [x] A synthetic two-shot fixture with a known exposure and cast difference
       is matched within a stated residual; a single-shot clip is unchanged.
-- [ ] A shot outside the bound is reported and not over-corrected.
-- [ ] Output is ordinary `grade.*` parameters that validate and render.
-- [ ] A5's cut and drift guards still pass on the matched result.
+- [x] A shot outside the bound is reported and not over-corrected.
+- [x] Output is ordinary `grade.*` parameters that validate and render.
+- [x] A5's cut and drift guards still pass on the matched result.
+
+The four checks above cover tone matching only (2026-12-09,
+[results](./color-grading-cgt-t4-results.json)); skin matching has not
+started.
+
+_Tone matching design (2026-12-09, written before implementation; the owner
+chose to start it):_
+
+- **Command:** `comp auto-color --engine grade --per-shot true
+--match-frame <n>`. The hero is the detected shot containing frame `n`.
+  Matching replaces A4's adaptive solve; a look (`--look`) still applies
+  first, so shots are matched as they look after it.
+- **Operator:** one `grade.cdl` per shot (stage `auto-shot-match`), held
+  from its cut as A5 holds its effects: per-channel slope, a shared power,
+  and saturation. ASC CDL is the standard shot-matching tool,
+  edits in any grading application and bakes to a LUT. The hero shot gets
+  none.
+- **What is matched**, measured as the auto-color statistics on the sampled
+  frames after the look: median luma (through the power, so black and white
+  stay put), neutral balance (red/green and blue/green of the near-neutral
+  pixels' linear mean, when at least 5 % of pixels are near-neutral; through
+  the slopes, with the luma-weighted gain held at 1) and colour strength
+  (mean HSV saturation). Contrast is not matched. The fit iterates on the
+  exact prediction.
+- **Bounds, per dimension:** a shot is matched on a dimension only when
+  its difference from the hero is inside the bound; outside it, that
+  dimension stays at source and the report says so. Luma: the median within
+  ±0.12. Neutral: each ratio within ±10 %.
+  Saturation: ratio within 0.8–1.25. Dead bands (no change): 0.004 luma,
+  0.5 % neutral, 1 % saturation. Parameter limits: slope 0.5–2, power
+  0.6–1.6, saturation 0.7–1.4.
+- **Safeguards:** A4's 0.3 % added-clipping budget (corrections scaled
+  ×0.75 up to four times), then A5's cut and drift guards with their
+  strength ladder (1, 0.5, 0.25, then none).
+- **Residual for the synthetic check:** median luma within 0.01, each
+  neutral ratio within 1 %, saturation within 2 %.
+- **Revised after the first LST121 try (2026-12-09):** the design first
+  matched the 5th, 50th and 95th luma percentiles with slope, offset and
+  power, bounded on all three. On LST121 the outer percentiles followed what
+  was in frame (shoes, floor): three room shots with medians within 0.06 of
+  the hero fell outside the bound, and the walking shot's fit moved its
+  median away from the hero, so the cut guard scaled every shot to 25 %.
+  Luma is now the median only, and saturation is the mean, which moves
+  smoothly with the fit; the bounds were otherwise unchanged.
+- **Not in this slice:** skin matching (the second half of T4).
 
 ### T5 — Segmentation worker (conditional)
 

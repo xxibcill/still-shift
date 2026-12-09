@@ -114,6 +114,25 @@ export function cgaReferenceFrames(variant: 0 | 1 = 0): Uint8Array[] {
   });
 }
 
+/**
+ * Frames mirrored left to right: the same pixels, so the same statistics,
+ * in a different layout that cut detection sees as a new shot (CGT T4).
+ */
+export function cgaMirror(frames: readonly Uint8Array[]): Uint8Array[] {
+  const { width } = CGA_SYNTHETIC;
+  return frames.map((frame) => {
+    const out = new Uint8Array(frame.length);
+    const rows = frame.length / 4 / width;
+    for (let y = 0; y < rows; y++)
+      for (let x = 0; x < width; x++)
+        out.set(
+          frame.subarray((y * width + x) * 4, (y * width + x) * 4 + 4),
+          (y * width + width - 1 - x) * 4,
+        );
+    return out;
+  });
+}
+
 /** Distinct spatial layouts and opposing casts, with a cut at source ordinal 5. */
 export function cgaTwoShotFrames(): Uint8Array[] {
   return [
