@@ -80,10 +80,11 @@ still hold before relying on them.
   ([plan](./color-grading-engine-plan.md#t1--measurement-comp-probe-on-video-and-a-product-colour-report),
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
-  first; T2 passed with deviation on 2026-12-08, so next are T4's
-  overall-tone matching and, with the owner's model approval, T5. T4's skin
-  matching waits for skin-edge evidence or the owner (decision 15). Owner
-  decisions pending:
+  first; T2 passed with deviation on 2026-12-08. T4's overall-tone matching
+  (`--match-frame`) is built on `codex/cgt-t4` (2026-12-09, uncommitted;
+  [results](./color-grading-cgt-t4-results.json)); its LST121 sheet awaits
+  the owner's look. T4's skin matching waits for skin-edge evidence or the
+  owner (decision 15). Owner decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
   - T5's model and the jitter bound its mattes must meet (decision 15);
@@ -256,6 +257,28 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-09 — CGT T4 tone matching to a hero shot
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4` (from `22fbc2f4`).
+- **Scope:** the owner chose "T4 tone matching".
+- **Done:** `comp auto-color --engine grade --per-shot true --match-frame
+<n>` matches every detected shot to the shot containing frame `n` with
+  one held `grade.cdl` per shot: median luma (power), neutral balance
+  (slopes, luma-weighted gain 1) and mean saturation, each only inside its
+  bound. Report `temporal.match`; docs and the compose skill updated.
+- **Results:** synthetic exposure, cast and saturation differences are
+  matched within the stated residual; a single-shot clip is unchanged. On
+  LST121 with S04 as hero, S03 matches in full, S01 and S05 at ×0.75 and
+  S02 at ×0.316 (the added-clipping budget), and the studio shot S07 is
+  left at source, outside every bound.
+- **Rejected:** matching the 5th/50th/95th luma percentiles. On LST121 the
+  outer percentiles followed what was in frame and drove the cut guard to
+  25 % strength; luma is now the median.
+- **Not done:** skin matching; owner review of the LST121 sheet; nothing
+  committed.
+- **Records:** [plan](./color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot),
+  [results](./color-grading-cgt-t4-results.json).
 
 ### 2026-12-08 — PR #99 review: 20 findings, one commit each
 
