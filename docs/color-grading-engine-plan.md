@@ -1768,8 +1768,14 @@ grade by a person and one by an AI, reviewed by the owner.
     **(b) decided (2026-12-09): yes**, skin-edge evidence comes first. (a)
     is still open.
 
-16. A key offset that leaks through a matte (skin-tone research question 4).
-    **Decided 2026-12-09: fix it.** Done as `grade.key` 1.1.0 `offsetMode`;
-    see the CG6 follow-up.
+16. A key offset that leaks through a matte. A 1.0.0 `grade.key` adds its
+    `offset` after W · G · M, so a matte bound to a key with an offset
+    cannot hold a region. CGT T2 found this with F1+'s skin key (offset
+    0.4), which left 40% of the boost on the trousers, and held the product
+    with an ungraded copy instead
+    ([T2 results](./color-grading-cgt-t2-results.json), `method.hold`). The
+    question was raised as question 4 of the skin-tone research note, which
+    is not yet in the repository. **Decided 2026-12-09: fix it.** Done as
+    `grade.key` 1.1.0 `offsetMode`; see the CG6 follow-up.
 
 Decisions 6, 7, 8 and 9 are also still open.
