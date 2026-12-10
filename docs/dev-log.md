@@ -43,6 +43,18 @@ still hold before relying on them.
 
 ## Current state
 
+- **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
+  skin matte adds about no flicker at the skin edge against F1+, far below
+  a ±2 px wobble control. It passes the written bounds, but those bounds
+  also pass the wobble control. The control is likely a worst case for the
+  measure (T2 measured this matte's own jitter at up to 5.84 px p95), and
+  4 Δab covers only the within-Reel skin gap, not the untested distance to
+  the presenter's reference still.
+  Waiting on the owner: a look at the review videos, and the proposed 15(a)
+  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab; skin only, random per-frame
+  wobble only, not yet checked against T2's accepted trousers hold). See the
+  [results](color-grading-cgt-t4-skin-edge-results.json).
+
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
   region fully ([PR #101](https://github.com/xxibcill/still-shift/pull/101)).
   It unblocks a skin hold that protects garments. It is the owner's decision
@@ -57,9 +69,9 @@ still hold before relying on them.
     allowed but no hue change.
   - Q4: fix the key offset leak; done as `grade.key` 1.1.0 (above).
 
-  Q2, Q5–Q9 and decision 15(a) are still open. Next: the skin-edge flicker
-  evidence for 15(b), then the skin report (S1), skin fixtures (S2) and skin
-  hold (S3).
+  Q2, Q5–Q9 and decision 15(a) are still open. The skin-edge flicker
+  evidence for 15(b) is recorded (T4, above). Next: the skin report (S1),
+  skin fixtures (S2) and skin hold (S3).
 
 - **A6 default look (decision 14, 2026-12-09):** Solver 2 stays the default
   ([results](color-grading-cga2-a6-review-results.json)).
@@ -279,6 +291,96 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — PR #103 re-review: 4 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge`, re-reviewing
+  [PR #103](https://github.com/xxibcill/still-shift/pull/103) after the
+  first round; each finding is an inline comment on the PR.
+- **Fixed:**
+  - (1) 4 Δab covers the within-Reel shot-to-shot gap only; T4 matches skin
+    to a reference still, whose distance was not measured;
+  - (2) T2 measured the skin matte's own jitter at 0.51–5.84 px p95, so the
+    ±2 px control is likely a worst case for the measure (inferred), and the
+    proposed bound covers random per-frame wobble only;
+  - (3) the renderer reads calmer than the numpy control at the edge, cause
+    unknown;
+  - (4) the control-real median gap is 0.03–0.05 Δab, not 0.02–0.05.
+- **Checks:** every new value recomputed from the T4 and T2 results files.
+  Prettier passes on the changed files and the JSON parses. Docs only: no
+  software check covers these files.
+- **Open / next:** owner's view of the review videos and the 15(a) bound;
+  the Reel-to-reference skin distance; merge of PR #103.
+
+### 2026-12-11 — PR #103 review: 5 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge`, reviewing
+  [PR #103](https://github.com/xxibcill/still-shift/pull/103); each finding
+  is an inline comment on the PR. `main` was merged first (`dbaf6dc9`) to
+  resolve the dev-log conflict after PR #102.
+- **Fixed:**
+  - (1) the numpy control uses the same SAM matte, so it is not a no-wobble
+    reference; the result now rests on added flicker against F1+ and the
+    gap to the wobble control, and the table shows the numpy control;
+  - (2) the proposed 15(a) bound is skin-only and unchecked against T2's
+    accepted trousers hold (T2 did not record the metric);
+  - (3) the priorities intro says T4 skin matching now waits on the owner's
+    view of the review videos;
+  - (4) the table shows the median-frame 95th percentile, with the likely
+    (untested) cause of its negative values;
+  - (5) `grade.key` 1.0.0 with offset 0, so the result carries to 1.1.0.
+- **Checks:** every table value and ratio recomputed from the results file.
+  Prettier passes on the changed files, the JSON parses, and relative links
+  resolve. Docs only: no software check covers these files.
+- **Open / next:** owner's view of the review videos and the 15(a) bound;
+  merge of PR #103.
+
+### 2026-12-11 — T4 skin-edge evidence (decision 15(b)): pass, with a looser-than-useful bound
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge` (from `e286024e`).
+- **Scope:** decision 15(b)'s evidence before T4 skin matching. A test, with
+  no engine change.
+- **Done:**
+  - On LST121, F1+ plus a skin correction through T2's SAM 2.1 skin matte.
+    The correction was a `grade.key` matte slot scoping a `grade.cdl` of
+    4 Δab, mostly less red. That covers the Reel's 3.7 Δab largest
+    shot-to-shot skin gap, but T4 matches skin to a reference still, and
+    the Reel's distance to it was not measured.
+  - Variants: feathered, and an 8 Δab stress case.
+  - Pass bounds written before any render (hash `bed355c0`).
+  - T2's added-edge-flicker measure on every frame.
+- **Results:**
+  - At 4 Δab the real matte adds −0.01 to +0.01 Δab at the median and at
+    most +0.25 at the worst frame's 95th percentile. The written bounds pass
+    on every render.
+  - A positive control was added after measuring, because some values were
+    negative. A matte wobbled ±2 px adds +1.72 to +2.43 at that percentile,
+    so the measure sees wobble. But the control also passes the written
+    bounds: they do not discriminate.
+  - The result rests on the real matte adding about nothing against F1+,
+    far below the wobble control. T2 measured this matte's own jitter at
+    0.51–5.84 px p95, so the control is likely a worst case for this
+    measure (random per-frame wobble), not proof the edge is stable
+    (inferred, not tested). A numpy control through the same matte
+    carries the matte's own wobble, so it checks the renderer, not the
+    edge's stability. The renderer reads calmer than it at the edge (worst
+    frame p95 0.02–0.06 against 0.20–0.36 on five shots), cause unknown.
+  - Proposed 15(a) bound: worst-frame 95th percentile ≤ 0.5 Δab at 4 Δab.
+    It separates the real matte from the control on every shot. At 8 Δab
+    the hard matte fails it on S01 and S07 and the feathered one passes.
+    Calibrated on skin only; T2 did not record this metric, so it is
+    unchecked against the trousers hold the owner accepted (S04's worst
+    frame already added +0.39 at the median).
+- **Open / next:**
+  - Owner's view of `dist/cgt-t4-skin-edge/review-face-4up.mp4` and
+    `review-phone-3up.mp4`.
+  - Owner: adopt or change the 15(a) bound.
+  - Measure the Reel-to-reference skin distance; above about 4 Δab the
+    8 Δab result applies.
+  - Then T4 skin matching can start (with a feathered matte for large
+    corrections).
+- **Records:** [results](color-grading-cgt-t4-skin-edge-results.json),
+  [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-11 — PR #102 review: 9 findings, one commit each
 

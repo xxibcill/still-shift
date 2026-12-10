@@ -314,8 +314,10 @@ must stay consistent from Reel to Reel. This section ranks the remaining work
 by what it does for those Reels. CGT was approved on 2026-12-07
 ([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
 T2 fails as written and was recorded as a pass by the owner on 2026-12-08
-([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). T4's skin matching waits on
-the skin-edge flicker evidence of [decision 15(b)](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
+([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). The skin-edge flicker
+evidence of [decision 15(b)](#owner-decisions) is recorded and passes by its written rule
+([T4](#t4--match-shots-to-a-hero-shot)); T4's skin matching now waits on the owner's view of its
+review videos, and T5 on the owner's model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -1025,6 +1027,88 @@ chose to start it):_
   Luma is now the median only, and saturation is the mean, which moves
   smoothly with the fit; the bounds were otherwise unchanged.
 - **Not in this slice:** skin matching (the second half of T4).
+
+_Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
+the question was whether a skin correction graded through T2's SAM 2.1 skin
+mattes adds visible flicker at the skin's edge.
+
+- **Setup:** F1+ on LST121, then a `grade.key` with the skin matte in its
+  slot (no qualifier, offset 0) scoping a `grade.cdl` that moves skin by
+  4 Δab, mostly less red (a\*). That covers the Reel's largest shot-to-shot
+  skin gap, 3.7 Δab, but not necessarily what T4 will move: T4 matches skin
+  to a reference still of the presenter, and this Reel's distance to that
+  still was not measured. If it is larger than about 4 Δab, the 8 Δab result
+  below applies. There is also a feathered variant (`blur.gaussian` 3
+  on the matte) and an 8 Δab stress case. The renders ran on `e286024e`,
+  with `grade.key` 1.0.0. Its offset is 0, so 1.1.0's `offsetMode`, which
+  only scales the offset, changes nothing and the result carries to 1.1.0.
+- **Measure:** T2's added edge flicker, motion-compensated, within 6 px of
+  the skin contour, on every frame (60–70 per shot).
+- **Bounds:** written before any render and pinned by hash.
+
+| Render                               | Added, median (Δab) | Worst frame (Δab) | Median frame, 95th pct of pixels (Δab) | Worst frame, 95th pct of pixels (Δab) |
+| ------------------------------------ | ------------------- | ----------------- | -------------------------------------- | ------------------------------------- |
+| 4 Δab, real matte                    | −0.01 to +0.01      | ≤ +0.11           | −0.34 to 0.00                          | ≤ +0.25                               |
+| 4 Δab, real matte feathered          | −0.02 to 0.00       | ≤ +0.05           | −0.26 to 0.00                          | ≤ +0.12                               |
+| 8 Δab, real matte                    | +0.02 to +0.06      | ≤ +0.21           | −0.12 to +0.09                         | ≤ +0.85                               |
+| 4 Δab, same matte in numpy (control) | +0.02 to +0.06      | ≤ +0.17           | −0.22 to +0.12                         | ≤ +0.36                               |
+| 4 Δab, matte wobbled ±2 px (control) | +0.16 to +0.31      | ≤ +0.87           | +0.04 to +0.63                         | +1.72 to +2.43                        |
+
+The median-frame 95th percentile is the third written bound. Its negative
+values, where the edge reads calmer than F1+, likely come from the
+correction itself (inferred, not tested): moving a\* down by 4 from 12–16
+lowers the a\*b\* chroma the residual is measured in, so the residual
+shrinks with it. "Added" therefore depends partly on the correction's
+direction. Only a chroma-lowering shift was tested; one that raises chroma
+could read as added flicker with a still edge.
+
+**Verdict by the written rule: pass.** A qualification matters. The two
+controls were added after the first measurement, because some values were
+negative. The wobble control grows or shrinks the same matte by 2 px at
+random each frame. It shows the measure does see a wobbling edge. It also
+shows the written bounds (median ≤ 0.5, worst frame ≤ 1.0, median 95th
+percentile ≤ 1.0) pass that wobble too, so they cannot tell a wobbling edge
+from a stable one. The result therefore rests on two readings. Against F1+,
+which has no matte, the real matte adds about nothing at the skin edge. And
+at the worst frame's 95th percentile it is 7 (S07) to about 100 times below
+the wobble control. That gap does not by itself show the edge is stable.
+T2 measured this skin matte's own edge jitter, motion-compensated, at a
+median of 0.27–1.20 px and a 95th percentile of 0.51–5.84 px per shot, in
+the control's range or above it. The likely reason both hold (inferred, not
+tested): the residual compares each frame with the mean of its two
+neighbours, so it reads random frame-to-frame wobble, which is what the
+control does, far more than slow or local drift. The control is therefore a
+worst case for this measure, not a like-for-like comparison. The numpy
+control applies the same correction through the same SAM matte outside the
+renderer, so it carries the matte's own wobble. It shows only that the
+renderer adds nothing beyond it, not that the edge is stable. The renderer
+in fact reads calmer than it: lower at the median on every shot (by
+0.03–0.05), and at the worst frame's 95th percentile 0.02–0.06 against
+0.20–0.36 on five of six shots (S07: 0.25 against 0.22). The applied core
+correction matches within about 0.1 Δab, so the difference is at the edge.
+The cause is unknown; something in the renderer's matte path (luma-mode
+decoding, resampling or quantization) may soften the edge. The proposed
+bound and the feathering advice below are calibrated on the renderer's
+output. If its matte path changed to match numpy, the hard matte's worst
+frame would move toward 0.36, which still passes 0.5 at 4 Δab.
+
+As a better bound for decision 15(a), this run proposes: worst frame's
+95th percentile ≤ 0.5 Δab at a 4 Δab correction. It passes the real matte
+on every shot and fails the wobble control on every shot. At 8 Δab it fails
+the hard matte on S01 and S07 and passes the feathered one, so large skin
+corrections should feather the matte. It is calibrated on skin only, after
+seeing these numbers, and against random per-frame wobble only, not slow or
+local drift. It is not checked against T2's trousers hold, which
+the owner accepted as no visible flicker: T2 measured every third frame and
+kept only the median over frames of the 95th percentile, so it has no value
+for this metric. T2's S04 worst frame already added +0.39 at the median
+(+0.51 in the first run), so the hold may fail it. Before it can serve as
+T5's bound it needs that check, and a rule for holds and corrections other
+than a 4 Δab skin shift.
+
+The owner's view of the review videos is pending and is recorded
+separately. Scope: one Reel, one presenter, one matte tool. Records:
+[results](./color-grading-cgt-t4-skin-edge-results.json).
 
 ### T5 — Segmentation worker (conditional)
 
