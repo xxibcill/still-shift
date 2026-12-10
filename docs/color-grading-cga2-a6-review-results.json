@@ -98,7 +98,10 @@
     "clips": [8, 9, 10],
     "note": "Solver 2 + A4 was neither best nor worst on any roll-off clip, so this review gives no preference on the 0.9 highlight knee."
   },
-  "unanswered": ["Q4: grade.key offset leak fix"],
+  "unansweredInReview": {
+    "question": "Q4 of the skin-tone research note: grade.key offset leak fix",
+    "laterAnswer": "Answered after this review, on 2026-12-09: fix it (engine plan decision 16). Not part of the A6 look decision."
+  },
   "interpretation": "No treatment dominates. Solver 2 has the most wins and no clip where it is worse than the original, but it was judged worst on 3 clips. Look 2 is a close second and equally split. Twelve clips at one frame each cannot separate these; this records preference, not acceptance thresholds.",
   "ownerDecision": {
     "date": "2026-12-09",
