@@ -315,7 +315,7 @@ by what it does for those Reels. CGT was approved on 2026-12-07
 ([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
 T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). T4's skin matching waits on
-[decision 15](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
+the skin-edge flicker evidence of [decision 15(b)](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -325,7 +325,7 @@ T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 | 2     | [CGT T2](#t2--subject-matte-test-through-the-existing-matte-slot)               | 2–3                    | The only route to holding a product that shares the room's colour (LST121's cream trousers and wall). It also stops the skin key selecting other skin-hued things (LST066). A fail ends T5 and T4's skin matching. |
 | 3     | [CGT T4](#t4--match-shots-to-a-hero-shot)                                       | 3–5                    | Keeps a studio shot from sitting apart from the room shots. Once mattes pass T2, it matches Hana's skin to her reference, so she looks the same in every Reel.                                                     |
 | —     | Owner: calibrate the product-colour tolerance ([decision 11](#owner-decisions)) | —                      | **Done 2026-12-08:** `addedDistance` pass ≤ 1.6, fail > 1.9 (see decision 11). The a\* (peach) range is still open.                                                                                                |
-| —     | Owner: visual review of the CGA2 A6 default ([decision 14](#owner-decisions))   | —                      | Solver 2 is now the default automatic grade, and nobody has signed off on how it looks, including the 0.9 highlight knee. The automatic grade read pale on LST121.                                                 |
+| —     | Owner: visual review of the CGA2 A6 default ([decision 14](#owner-decisions))   | —                      | **Done 2026-12-09:** Solver 2 stays the default. It beat the original on all 12 A6 clips and won the most clips in a blind four-way review. The 0.9 knee got no preference either way (see decision 14).           |
 
 Conditional on a T2 pass: [CGT T5](#t5--segmentation-worker-conditional), the
 segmentation worker (5–9 days), so mattes are made inside the engine.
@@ -405,7 +405,7 @@ stopped at CGA2 A3 and "CG8 in progress".
 | Float compositor deferred by the owner (CG8 decisions)                                                                                                                                                                         | —         | Listed under [conditional future work](#conditional-future-work).                                                                                                                                                                                                                                                                                                                                   |
 | Per-shot solve with held keys; guards on the median-luma jump at a cut and on neutral chroma drift (A5). `--neutral-region` (A4)                                                                                               | CG10, CGT | These seed CG10's shot-to-shot mismatch and neutral-drift rules and its neutral-region solver. Each shot is solved on its own; no shot is matched to another. CGT T4 adds matching.                                                                                                                                                                                                                 |
 | Skin protection is a pointwise `grade.key` with an HSL hue qualifier only (CGA2 decision 3)                                                                                                                                    | CGT       | It protects by hue, so beige and cream near the skin hue are protected too (recorded in the CGA2 plan). Separating skin from a product of the same hue needs a matte: CGT T2.                                                                                                                                                                                                                       |
-| `grade.key` takes an external matte from a layer slot, in alpha or luma mode, including a matte sequence (CG6)                                                                                                                 | CG12, CGT | The consumer side of CG12's "object mattes arrive as external matte sequences" exists. Nothing in the repository makes a matte. CG12 keeps the tracker; T5 is CG12's conditional segmentation worker. CGT T2 did not test the slot: it held the product through a luma track matte, because a matte bound to a key that adds an offset after the matte (F1+'s skin key, 0.4) cannot hold a product. |
+| `grade.key` takes an external matte from a layer slot, in alpha or luma mode, including a matte sequence (CG6)                                                                                                                 | CG12, CGT | The consumer side of CG12's "object mattes arrive as external matte sequences" exists. Nothing in the repository makes a matte. CG12 keeps the tracker; T5 is CG12's conditional segmentation worker. CGT T2 held the product through a luma track matte: a 1.0.0 key's offset (F1+'s skin key, 0.4) leaks through a bound matte. Since `grade.key` 1.1.0, `offsetMode` 1 holds it (CG6 follow-up). |
 | OKLab conversion in `@still-shift/color-science`, used by the sampled 3D key (CG6) and by `comp probe` output (CG3)                                                                                                            | CGT       | No grade operator works in a perceptual space. `grade.primary` saturation mixes about Rec.709 luma on encoded values, and its colour boost weights by (max − min) / max. CGT T3 adds a perceptual chroma operator.                                                                                                                                                                                  |
 | `comp probe` with qualifier and sampled-key suggestions (CG3, CG6)                                                                                                                                                             | CGT       | Reported from an owner production session on 258c64ae: `comp probe --for-key` on a video layer fails with `comp-media-not-ready`. Not reproduced in this repository. CGT T1 reproduces it first.                                                                                                                                                                                                    |
 
@@ -853,7 +853,9 @@ the matte, so a matte bound to that key leaves 40 % of the colour boost on
 the trousers. So the scope's "bind the mattes to `grade.key`" was not
 tested. What the run shows about the slot is negative: a matte bound to a
 key that adds an offset after the matte cannot hold a product. A hold needs
-a separate held layer, as here, or a key with no offset. `comp product-color` cannot measure that composite, so the
+a separate held layer, as here, or a key with no offset. (Since `grade.key`
+1.1.0, `offsetMode` 1 scales the offset by the matte, so a bound matte holds;
+see the [CG6 follow-up](#cg6--keys-qualifiers-windows-and-matte-finesse).) `comp product-color` cannot measure that composite, so the
 test script repeats its region, gate and CIELAB on the rendered frames. On
 F1+ the script agrees with the tool within 0.1 Δab on five shots and 0.48
 on S05 (3.06 against 2.58), where the script pools pixels over the five
@@ -1422,6 +1424,25 @@ read by luma (or alpha), not a mode of its own; the linear gradient is computed,
 reach preview through the `view` parameter and the CLI through
 `comp grade key --view`; the lab key editor is CG14.
 
+_Follow-up, `grade.key` 1.1.0 (2026-12-10):_ CGT T2 found that a matte bound
+to a key with an offset cannot hold a region, because the offset is added
+after W · G · M (its skin key's 0.4 left 40% of the boost on the trousers).
+`offsetMode` 1 scales the offset by W · G · M, so pixels outside the spatial
+limits keep key 0. The question asked only about the matte; mode 1 also
+scales by the window and gradient on purpose, because a 1.0.0 offset leaks
+past them in the same way, and one rule for every spatial limit keeps a key
+from holding through one limit but not another. Mode 0 stays the default and the 1.0.0 key, with the same
+shader text. The CG6 browser group checks a protection key (inverted HSL,
+gain 0.6, offset 0.4) on an alpha matte on both backends:
+
+- mode 0 changes all 72,674 pixels outside the matte;
+- mode 1 changes none of them;
+- the 14,593 pixels fully inside are identical in both modes (8-bit output;
+  the float64 key is identical bit for bit, the WebGL2 key is not read back);
+- both modes match the float64 reference exactly.
+
+This was the owner's decision 16.
+
 ## CG7 — Scene-referred input and working space
 
 **Why:** log and 10-bit footage cannot be graded properly in an 8-bit
@@ -1768,8 +1789,15 @@ grade by a person and one by an AI, reviewed by the owner.
     Not for Hana.
 14. Visual review of the merged work: the CGA2 A6 default switch (including
     the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
-    decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
-    review is not for Hana.
+    decision 7). **A6 decided (2026-12-09): Solver 2 stays the default.**
+    - Solver 2 beat the original on all 12 A6 clips.
+    - In a blind four-way review of full graded frames, Solver 2 won 5 clips,
+      Look 2 · 60% 4, Solver 1 2 and Solver 2 + A4 1.
+    - The review gave no preference on the 0.9 highlight knee: Solver 2 + A4
+      was neither best nor worst on the roll-off clips 8–10.
+
+    Record: [A6 review results](color-grading-cga2-a6-review-results.json).
+    ACES 2.0 on log footage is still open and is not for Hana.
 
 15. Matte bounds after CGT T2. (a) Which edge-jitter bound T5's mattes must
     meet. (b) Whether T4's skin matching needs skin-edge evidence first: the
@@ -1777,7 +1805,21 @@ grade by a person and one by an AI, reviewed by the owner.
     fail jitter and T2 graded no skin through a matte. On (a): The written T2 bound (median ≤ 0.5 px, p95 ≤ 1.0 px) fails for
     SAM 2.1, raw and motion-compensated; T2's pass replaced it, for T2
     only, with the added-edge-flicker evidence. Options: that evidence, a
-    bound the measurement can resolve, or the written bound. Open. (a) is
-    needed at T5 entry, (b) before T4's skin matching.
+    bound the measurement can resolve, or the written bound. (a) is open
+    and needed at T5 entry; (b) was needed before T4's skin matching.
+    **(b) decided (2026-12-09): yes.** T4's skin matching waits for the
+    added-edge-flicker measure on a skin-matted grade. (a) is still open.
+
+16. A key offset that leaks through a matte. A 1.0.0 `grade.key` adds its
+    `offset` after W · G · M, so a matte bound to a key with an offset
+    cannot hold a region. CGT T2 found this with F1+'s skin key (offset
+    0.4), which left 40% of the boost on the trousers, and held the product
+    with an ungraded copy instead
+    ([T2 results](./color-grading-cgt-t2-results.json), `method.hold`). The
+    question was raised as question 4 of the
+    [skin-tone research note](skin-tone-grading-research.md#6-open-questions-for-the-owner).
+    **Decided 2026-12-09: fix it.** Done as
+    `grade.key` 1.1.0 `offsetMode`, which also scales the offset by the
+    window and gradient; see the CG6 follow-up for why.
 
 Decisions 6, 7, 8 and 9 are also still open.

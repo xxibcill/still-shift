@@ -50,6 +50,27 @@ still hold before relying on them.
   bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab). See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
 
+- **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
+  region fully ([PR #101](https://github.com/xxibcill/still-shift/pull/101)).
+  It unblocks a skin hold that protects garments. It is the owner's decision
+  16 in the engine plan. Merged 2026-12-11.
+
+- **Skin-tone grading (2026-12-09):** research in
+  [skin-tone-grading-research.md](skin-tone-grading-research.md). It
+  recommends measuring skin against a declared target first, then a skin
+  hold. Owner answers:
+  - Q1: the target is a reference still of the presenter.
+  - Q3: the house look holds skin by default, with a little more chroma
+    allowed but no hue change.
+  - Q4: fix the key offset leak; done as `grade.key` 1.1.0 (above).
+
+  Q2, Q5–Q9 and decision 15(a) are still open. The skin-edge flicker
+  evidence for 15(b) is recorded (T4, above). Next: the skin report (S1),
+  skin fixtures (S2) and skin hold (S3).
+
+- **A6 default look (decision 14, 2026-12-09):** Solver 2 stays the default
+  ([results](color-grading-cga2-a6-review-results.json)).
+
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
   them. Phase 0 ([PR #91](https://github.com/xxibcill/still-shift/pull/91))
@@ -299,6 +320,98 @@ still hold before relying on them.
     corrections).
 - **Records:** [results](color-grading-cgt-t4-skin-edge-results.json),
   [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
+
+### 2026-12-11 — PR #102 review: 9 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/skin-research-a6-decisions`,
+  reviewing [PR #102](https://github.com/xxibcill/still-shift/pull/102);
+  each finding is an inline comment on the PR.
+- **Fixed:**
+  - (1) merged `main` after PR #101 and resolved the dev-log conflict;
+  - (2) decision 16 links the research note;
+  - (3) the note marks gap 7 resolved by `grade.key` 1.1.0 `offsetMode`;
+  - (4) the A6 record says Q4 was answered after the review;
+  - (5) MST 6 sits with the yellower swatches;
+  - (6) the ColorChecker h_ab names its white point;
+  - (7) the look's L\* drop is 1.6–3.7;
+  - (8) the note dates its code reading by commit;
+  - (9) decision 15 says only (a) is open.
+- **Checks:** the note's computed values were recomputed with a throwaway
+  script (I-axis angles, §3.2 rows, Monk swatches, §3.11, skin weights); the
+  numbers above are the ones that differed. Prettier passes on the changed
+  files, the JSON parses, and relative links resolve. Docs only: no software
+  check covers these files.
+- **Open / next:** owner review and merge of PR #102.
+
+### 2026-12-10 — PR #101 review: 10 + 2 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/grade-key-matte-hold`, reviewing
+  [PR #101](https://github.com/xxibcill/still-shift/pull/101); each finding
+  is an inline comment on the PR.
+- **Fixed:** the first round's 10 findings (`94082a83`…`756187d8`: named
+  mode comparison, contract test, stronger CG6 and unit checks, repeat
+  WebGL2 renders, plan and dev-log scope). Second round: (1) the CG6
+  decisions record now says its key formula is `offsetMode` 0 and links the
+  follow-up; (2) `keySpec` reads `offsetMode` like every other field (the
+  `|| 0` fallback never ran).
+- **Checks (Node 22.23.1):** `check:fast` steps all pass (493 files, 5,172
+  tests). Its format step was run on the committed tree: two uncommitted
+  `research/color-grading-cg7|cg8` results files in the worktree fail it and
+  were left alone. `test:browser:color-grading-cg6` and
+  `test:browser:composition-effects` pass. The full `pnpm check` was not run.
+- **Open / next:** owner review and merge of PR #101.
+
+### 2026-12-10 — `grade.key` 1.1.0: a matte that holds (`offsetMode`)
+
+- **Agent / branch:** Claude Code on `codex/grade-key-matte-hold` (from `e286024e`).
+- **Scope:** decision 16. A key's offset was added after W · G · M, so a
+  matte could not hold a region.
+- **Done:** `grade.key` 1.1.0 `offsetMode` (mode 1 scales the offset by
+  W · G · M; mode 0, the default, keeps the 1.0.0 key and shader text)
+  through the contract, color-science, Canvas, WebGL2 and docs.
+- **Results:** in CG6, a matte with mode 1 holds every outside pixel on both
+  backends, and mode 1 matches mode 0 inside. The numbers are in the CG6
+  follow-up. Only `effectVersions` changed in the key-grade baseline.
+- **Verification:** `pnpm check:fast`, CG6 and composition-effects passed.
+- **Open / next:** the skin hold itself (S3 in the skin research note).
+- **Records:** [engine plan, CG6 follow-up](color-grading-engine-plan.md#cg6--keys-qualifiers-windows-and-matte-finesse),
+  [effect plugins, keys](composition-effect-plugins.md#keys-qualifiers-windows-and-matte-finesse-cg6).
+
+### 2026-12-09 — Skin-tone grading research; A6 review; decisions 14 and 15(b)
+
+- **Agent / branch:** Claude Code. The research and review ran on
+  `codex/roadmap-reconciliation` (uncommitted); they were recorded on
+  `codex/skin-research-a6-decisions` from `e286024e`.
+- **Scope:** research only on skin tones, plus the owner's A6 look review. No
+  code changed.
+- **Research:**
+  - The 123° skin line is an NTSC composite-video (I-axis) convention. On the
+    BT.709 Cb/Cr plot that still-shift draws, the same direction is about
+    130.5° (computed); measured skin sits at about 119–137° there.
+  - Gaps in the current skin tools:
+    - three hue definitions for one concept;
+    - an HSV 0–50° skin box much wider in hue than real skin, which also
+      misses the lightest and darkest Monk swatches;
+    - protection for vibrance only;
+    - deviation measured against a fixed line;
+    - the key offset leak (now PR #101).
+  - In the owner's look, the white balance rather than the saturation moves
+    skin hue (about 19° on pale skin, inferred).
+- **A6 review:**
+  - Solver 2 beat the original on all 12 clips.
+  - Blind four-way review of full graded frames (frame 39, rebuilt with
+    `applyColorEffects` and byte-identical to the A6 split stills): Solver 2
+    5 wins, Look 2 · 60% 4, Solver 1 2, Solver 2 + A4 1.
+  - Owner decision: keep Solver 2.
+- **Rejected / do not repeat:** split stills for skin review. An off-centre
+  face (clip 04) falls entirely on the original half. `comp render --format
+png8` failed with an undiagnosed RENDER_FAILED in the A6 worktree; it was
+  not investigated.
+- **Open / next:** 15(b)'s skin-edge flicker evidence on a skin-matted grade
+  with `offsetMode` 1, then S1–S3 from the research note.
+- **Records:** [research note](skin-tone-grading-research.md),
+  [A6 review results](color-grading-cga2-a6-review-results.json),
+  [engine plan decisions 14 and 15](color-grading-engine-plan.md#owner-decisions).
 
 ### 2026-12-09 — PR #100 review: 4 findings, one commit each
 

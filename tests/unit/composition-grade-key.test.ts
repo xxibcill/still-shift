@@ -13,6 +13,7 @@ import {
   floatGradeOp,
 } from "../../packages/renderer-core/src/composition/render/float-grade.ts";
 import type { RenderEffect } from "../../packages/renderer-core/src/composition/render/graph.ts";
+import { evaluateComp } from "../../packages/renderer-core/src/composition/evaluate/index.ts";
 import {
   keyMatteViewFrames,
   keyMatteViews,
@@ -112,6 +113,27 @@ describe("grade.key contract", () => {
       offset: 0,
       view: 0,
     });
+  });
+  it("versions grade.key 1.1.0 for offsetMode, defaulting to the 1.0.0 key", () => {
+    const definition = compositionEffectDefinition("grade.key")!;
+    expect(definition.version).toBe("1.1.0");
+    expect(definition.properties.offsetMode?.default).toBe(0);
+    // 1.0.0-shaped parameters still validate and evaluate to offsetMode 0.
+    const legacy = comp({ params: { gain: 0.6, offset: 0.4 } });
+    expect(validateComposition(legacy).ok).toBe(true);
+    const key = (c: Composition) =>
+      evaluateComp(c, 0).layers.find((l) => l.id === "plate")!.effects[0]!;
+    expect(key(legacy).params.offsetMode).toBe(0);
+    const limits = comp({
+      params: { offset: 0.4, offsetMode: 1 },
+      inputs: { matte: "matte" },
+    });
+    expect(validateComposition(limits).ok).toBe(true);
+    expect(key(limits).params.offsetMode).toBe(1);
+    for (const offsetMode of [0.5, 2, -1])
+      expect(codes(comp({ params: { offsetMode } }))).toContain(
+        "comp-effect-params",
+      );
   });
 });
 

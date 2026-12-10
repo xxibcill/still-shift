@@ -4,6 +4,7 @@ import {
   encodedToOklab,
   finesseIsSpatial,
   gradientWindow,
+  KEY_OFFSET_MODES,
   KEY_QUALIFIERS,
   KEY_VIEW_GRAY,
   KEY_VIEWS,
@@ -76,6 +77,8 @@ export type KeySpec = {
   readonly matteInvert: number;
   readonly gain: number;
   readonly offset: number;
+  /** 1: the offset is scaled by the spatial limits (`grade.key` 1.1.0). */
+  readonly offsetMode: number;
   readonly view: number;
 };
 
@@ -138,6 +141,7 @@ export function keySpec(effect: KeyEffect): KeySpec {
     matteInvert: num(p, "matteInvert"),
     gain: num(p, "gain"),
     offset: num(p, "offset"),
+    offsetMode: num(p, "offsetMode"),
     view: num(p, "view"),
   };
 }
@@ -217,7 +221,7 @@ export function evaluateKey(
         : matte![at + 3]! / 255;
       m = matteRange(raw, k.matteLow, k.matteHigh, k.matteInvert);
     }
-    key[i] = combineKey(q[i]!, w, g, m, k.gain, k.offset);
+    key[i] = combineKey(q[i]!, w, g, m, k.gain, k.offset, k.offsetMode);
   }
   return key;
 }
@@ -369,8 +373,10 @@ export function keyGlsl(j: number, k: KeySpec, textures: KeyTextures) {
     );
   } else lines.push(`  float m=1.0;`);
   add("Out", "vec2", [k.gain, k.offset]);
+  // Mode 0 keeps the 1.0.0 shader text; mode 1 scales the offset by w·g·m.
+  const limits = k.offsetMode === KEY_OFFSET_MODES.limits ? "*w*g*m" : "";
   lines.push(
-    `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y,0.0,1.0);`,
+    `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y${limits},0.0,1.0);`,
     `}`,
   );
   return {

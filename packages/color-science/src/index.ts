@@ -164,6 +164,7 @@ export {
   hueRange,
   hueSaturation,
   inOutBlend,
+  KEY_OFFSET_MODES,
   KEY_QUALIFIERS,
   KEY_VIEW_GRAY,
   KEY_VIEWS,
