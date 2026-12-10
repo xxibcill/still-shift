@@ -54,6 +54,12 @@ plans to lower the graph.
     `windowInvert`);
   - `G`, the linear gradient window (1 without one);
   - `M`, the external matte (1 without one).
+
+  This is the 1.0.0 key, and `offsetMode` 0 in 1.1.0. In `grade.key` 1.1.0,
+  `offsetMode` 1 scales the offset by W · G · M, so a pixel outside the
+  spatial limits keeps key 0; see the
+  [CG6 follow-up](./color-grading-engine-plan.md#cg6--keys-qualifiers-windows-and-matte-finesse).
+
 - **Views.** `view` 1 shows the key as gray, 2 highlights it (the scoped
   result where keyed, mid gray elsewhere, mixed by the key), 3 shows it in
   high contrast (white wherever the key is above 0). A view replaces the run's

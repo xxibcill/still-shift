@@ -43,6 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
+- **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
+  region fully ([PR #101](https://github.com/xxibcill/still-shift/pull/101)).
+  It unblocks a skin hold that protects garments. It is the owner's decision
+  16 in the engine plan. Both review rounds are fixed on the PR; it awaits
+  the owner's review.
+
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
   them. Phase 0 ([PR #91](https://github.com/xxibcill/still-shift/pull/91))
@@ -258,6 +264,40 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-10 — PR #101 review: 10 + 2 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/grade-key-matte-hold`, reviewing
+  [PR #101](https://github.com/xxibcill/still-shift/pull/101); each finding
+  is an inline comment on the PR.
+- **Fixed:** the first round's 10 findings (`94082a83`…`756187d8`: named
+  mode comparison, contract test, stronger CG6 and unit checks, repeat
+  WebGL2 renders, plan and dev-log scope). Second round: (1) the CG6
+  decisions record now says its key formula is `offsetMode` 0 and links the
+  follow-up; (2) `keySpec` reads `offsetMode` like every other field (the
+  `|| 0` fallback never ran).
+- **Checks (Node 22.23.1):** `check:fast` steps all pass (493 files, 5,172
+  tests). Its format step was run on the committed tree: two uncommitted
+  `research/color-grading-cg7|cg8` results files in the worktree fail it and
+  were left alone. `test:browser:color-grading-cg6` and
+  `test:browser:composition-effects` pass. The full `pnpm check` was not run.
+- **Open / next:** owner review and merge of PR #101.
+
+### 2026-12-10 — `grade.key` 1.1.0: a matte that holds (`offsetMode`)
+
+- **Agent / branch:** Claude Code on `codex/grade-key-matte-hold` (from `e286024e`).
+- **Scope:** decision 16. A key's offset was added after W · G · M, so a
+  matte could not hold a region.
+- **Done:** `grade.key` 1.1.0 `offsetMode` (mode 1 scales the offset by
+  W · G · M; mode 0, the default, keeps the 1.0.0 key and shader text)
+  through the contract, color-science, Canvas, WebGL2 and docs.
+- **Results:** in CG6, a matte with mode 1 holds every outside pixel on both
+  backends, and mode 1 matches mode 0 inside. The numbers are in the CG6
+  follow-up. Only `effectVersions` changed in the key-grade baseline.
+- **Verification:** `pnpm check:fast`, CG6 and composition-effects passed.
+- **Open / next:** the skin hold itself (S3 in the skin research note).
+- **Records:** [engine plan, CG6 follow-up](color-grading-engine-plan.md#cg6--keys-qualifiers-windows-and-matte-finesse),
+  [effect plugins, keys](composition-effect-plugins.md#keys-qualifiers-windows-and-matte-finesse-cg6).
 
 ### 2026-12-09 — PR #100 review: 4 findings, one commit each
 

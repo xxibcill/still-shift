@@ -8,7 +8,7 @@
     "platform": "darwin",
     "arch": "arm64"
   },
-  "effectVersions": { "grade.key": "1.0.0", "grade.primary": "1.0.0" },
+  "effectVersions": { "grade.key": "1.1.0", "grade.primary": "1.0.0" },
   "items": {
     "catalogue-key-grade": {
       "source": "8c126f0270e4569ca55626f416d1b0d016683e027646dfd2a8d6456050318dc9",

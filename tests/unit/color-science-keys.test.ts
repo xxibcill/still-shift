@@ -10,6 +10,7 @@ import {
   encodedToOklab,
   gradientWindow,
   hslQualifier,
+  KEY_OFFSET_MODES,
   keyView,
   lumaQualifier,
   matteFlicker,
@@ -385,6 +386,62 @@ describe("CG6 windows, mattes, mixing and views", () => {
     expect(mixKeyed(a, b, 0)).toBe(a);
     expect(mixKeyed(a, b, 1)).toBe(b);
     expect(mixKeyed(a, b, 0.5)[0]).toBeCloseTo(0.4, 15);
+  });
+
+  it("offsetMode limits scales the offset by the spatial limits, so a matte holds", () => {
+    const { frame, limits } = KEY_OFFSET_MODES;
+    // A skin-protection key (gain 0.6, offset 0.4): outside the matte the
+    // whole-frame offset leaks 0.4; the limits mode holds the pixel at 0.
+    expect(combineKey(0, 1, 1, 0, 0.6, 0.4, frame)).toBeCloseTo(0.4, 15);
+    expect(combineKey(0, 1, 1, 0, 0.6, 0.4, limits)).toBe(0);
+    expect(combineKey(1, 0, 1, 1, 0.6, 0.4, limits)).toBe(0);
+    expect(combineKey(1, 1, 0, 1, 0.6, 0.4, limits)).toBe(0);
+    // A soft edge scales the whole key; a negative offset still clamps at 0.
+    expect(combineKey(0.5, 0.5, 1, 1, 1, 0.2, limits)).toBeCloseTo(0.35, 15);
+    expect(combineKey(0.2, 1, 1, 0.5, 1, -0.5, limits)).toBe(0);
+    // Inside the limits, and with no offset, both modes agree bit for bit.
+    let seed = 7;
+    const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 2000; i++) {
+      const q = next(),
+        w = next(),
+        g = next(),
+        m = next(),
+        gain = next() * 4,
+        offset = next() * 2 - 1;
+      expect(combineKey(q, 1, 1, 1, gain, offset, limits)).toBe(
+        combineKey(q, 1, 1, 1, gain, offset, frame),
+      );
+      expect(combineKey(q, w, g, m, gain, 0, limits)).toBe(
+        combineKey(q, w, g, m, gain, 0, frame),
+      );
+    }
+    // Soft limits with an offset, checked against the algebraic form
+    // clamp((gain · Q + offset) · W · G · M), not against combineKey itself;
+    // a key with any limit at 0 is exactly 0.
+    for (let i = 0; i < 2000; i++) {
+      const q = next(),
+        w = next(),
+        g = next(),
+        m = next(),
+        gain = next() * 4,
+        offset = next() * 2 - 1;
+      const expected = Math.min(
+        1,
+        Math.max(0, (gain * q + offset) * w * g * m),
+      );
+      expect(combineKey(q, w, g, m, gain, offset, limits)).toBeCloseTo(
+        expected,
+        12,
+      );
+      expect(combineKey(q, 0, g, m, gain, offset, limits)).toBe(0);
+      expect(combineKey(q, w, 0, m, gain, offset, limits)).toBe(0);
+      expect(combineKey(q, w, g, 0, gain, offset, limits)).toBe(0);
+    }
+    // The default is the 1.0.0 whole-frame offset.
+    expect(combineKey(0, 1, 1, 0, 0.6, 0.4)).toBe(
+      combineKey(0, 1, 1, 0, 0.6, 0.4, frame),
+    );
   });
 
   it("views: gray key, highlight over mid gray, high contrast", () => {
