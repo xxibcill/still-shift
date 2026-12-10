@@ -280,6 +280,28 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-11 — PR #102 review: 9 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/skin-research-a6-decisions`,
+  reviewing [PR #102](https://github.com/xxibcill/still-shift/pull/102);
+  each finding is an inline comment on the PR.
+- **Fixed:**
+  - (1) merged `main` after PR #101 and resolved the dev-log conflict;
+  - (2) decision 16 links the research note;
+  - (3) the note marks gap 7 resolved by `grade.key` 1.1.0 `offsetMode`;
+  - (4) the A6 record says Q4 was answered after the review;
+  - (5) MST 6 sits with the yellower swatches;
+  - (6) the ColorChecker h_ab names its white point;
+  - (7) the look's L\* drop is 1.6–3.7;
+  - (8) the note dates its code reading by commit;
+  - (9) decision 15 says only (a) is open.
+- **Checks:** the note's computed values were recomputed with a throwaway
+  script (I-axis angles, §3.2 rows, Monk swatches, §3.11, skin weights); the
+  numbers above are the ones that differed. Prettier passes on the changed
+  files, the JSON parses, and relative links resolve. Docs only: no software
+  check covers these files.
+- **Open / next:** owner review and merge of PR #102.
+
 ### 2026-12-10 — PR #101 review: 10 + 2 findings, one commit each
 
 - **Agent / branch:** Claude Code on `codex/grade-key-matte-hold`, reviewing
