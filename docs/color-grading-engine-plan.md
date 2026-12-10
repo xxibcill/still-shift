@@ -1389,7 +1389,10 @@ _Follow-up, `grade.key` 1.1.0 (2026-12-10):_ CGT T2 found that a matte bound
 to a key with an offset cannot hold a region, because the offset is added
 after W · G · M (its skin key's 0.4 left 40% of the boost on the trousers).
 `offsetMode` 1 scales the offset by W · G · M, so pixels outside the spatial
-limits keep key 0. Mode 0 stays the default and the 1.0.0 key, with the same
+limits keep key 0. The question asked only about the matte; mode 1 also
+scales by the window and gradient on purpose, because a 1.0.0 offset leaks
+past them in the same way, and one rule for every spatial limit keeps a key
+from holding through one limit but not another. Mode 0 stays the default and the 1.0.0 key, with the same
 shader text. The CG6 browser group checks a protection key (inverted HSL,
 gain 0.6, offset 0.4) on an alpha matte on both backends:
 
@@ -1776,6 +1779,7 @@ grade by a person and one by an AI, reviewed by the owner.
     ([T2 results](./color-grading-cgt-t2-results.json), `method.hold`). The
     question was raised as question 4 of the skin-tone research note, which
     is not yet in the repository. **Decided 2026-12-09: fix it.** Done as
-    `grade.key` 1.1.0 `offsetMode`; see the CG6 follow-up.
+    `grade.key` 1.1.0 `offsetMode`, which also scales the offset by the
+    window and gradient; see the CG6 follow-up for why.
 
 Decisions 6, 7, 8 and 9 are also still open.
