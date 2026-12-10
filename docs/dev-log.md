@@ -46,10 +46,13 @@ still hold before relying on them.
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
   a ±2 px wobble control. It passes the written bounds, but those bounds
-  also pass the wobble control.
+  also pass the wobble control. The control is likely a worst case for the
+  measure (T2 measured this matte's own jitter at up to 5.84 px p95), and
+  4 Δab covers only the within-Reel skin gap, not the untested distance to
+  the presenter's reference still.
   Waiting on the owner: a look at the review videos, and the proposed 15(a)
-  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab; skin only, not yet checked
-  against T2's accepted trousers hold). See the
+  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab; skin only, random per-frame
+  wobble only, not yet checked against T2's accepted trousers hold). See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
@@ -288,6 +291,26 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — PR #103 re-review: 4 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge`, re-reviewing
+  [PR #103](https://github.com/xxibcill/still-shift/pull/103) after the
+  first round; each finding is an inline comment on the PR.
+- **Fixed:**
+  - (1) 4 Δab covers the within-Reel shot-to-shot gap only; T4 matches skin
+    to a reference still, whose distance was not measured;
+  - (2) T2 measured the skin matte's own jitter at 0.51–5.84 px p95, so the
+    ±2 px control is likely a worst case for the measure (inferred), and the
+    proposed bound covers random per-frame wobble only;
+  - (3) the renderer reads calmer than the numpy control at the edge, cause
+    unknown;
+  - (4) the control-real median gap is 0.03–0.05 Δab, not 0.02–0.05.
+- **Checks:** every new value recomputed from the T4 and T2 results files.
+  Prettier passes on the changed files and the JSON parses. Docs only: no
+  software check covers these files.
+- **Open / next:** owner's view of the review videos and the 15(a) bound;
+  the Reel-to-reference skin distance; merge of PR #103.
 
 ### 2026-12-11 — PR #103 review: 5 findings, one commit each
 
