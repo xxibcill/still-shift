@@ -43,6 +43,16 @@ still hold before relying on them.
 
 ## Current state
 
+- **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
+  region fully. It is on `codex/grade-key-matte-hold` (not yet merged), and
+  it unblocks a skin hold that protects garments. Owner decisions are recorded
+  in the engine plan:
+  - 14: Solver 2 stays the default;
+  - 15(b): skin-edge flicker evidence before T4 skin matching;
+  - 16: fix the leak.
+
+  15(a) is still open.
+
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
   them. Phase 0 ([PR #91](https://github.com/xxibcill/still-shift/pull/91))
@@ -258,6 +268,36 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-10 — `grade.key` 1.1.0: a matte that holds (`offsetMode`)
+
+- **Agent / branch:** Claude Code on `codex/grade-key-matte-hold` (from `e286024e`).
+- **Scope:** skin-tone research question 4 (the owner's decision 16). A
+  key's offset was added after W · G · M, so a matte could not hold a region.
+- **Done:**
+  - `grade.key` 1.1.0 adds `offsetMode`. Mode 1 scales the offset by
+    W · G · M.
+  - Mode 0 is the default and the 1.0.0 key, with unchanged shader text.
+  - Contract, color-science reference (`KEY_OFFSET_MODES`), Canvas and
+    WebGL2 key paths, docs and the generated reference.
+  - Engine plan: CG6 follow-up, decision 14 (Solver 2 stays the default),
+    15(b) (skin-edge evidence first) and 16.
+- **Results:**
+  - Unit: outside the limits mode 1 gives 0. Inside them, and with offset 0,
+    it equals mode 0 bit for bit (2,000 random cases).
+  - CG6 browser group, both backends, inverted-HSL protection key
+    (gain 0.6, offset 0.4) on an alpha matte:
+    - mode 0 changes all 72,674 outside pixels, mode 1 changes none;
+    - the 14,593 inside pixels are identical in both modes;
+    - Canvas and WebGL2 both match the reference exactly.
+  - Effect catalogue: key-grade baseline rewritten for the 1.1.0 version.
+  - Verification: `pnpm check:fast` passed (493 unit files, 5,171 tests).
+    `test:browser:color-grading-cg6` and `test:browser:composition-effects`
+    passed. The full `pnpm check` and other browser groups were not run.
+- **Open / next:** T4 skin matching is gated on 15(b)'s edge-flicker evidence.
+  The skin hold itself (S3 in the skin research note) is not started.
+- **Records:** [engine plan, CG6 follow-up](color-grading-engine-plan.md#cg6--keys-qualifiers-windows-and-matte-finesse),
+  [effect plugins, keys](composition-effect-plugins.md#keys-qualifiers-windows-and-matte-finesse-cg6).
 
 ### 2026-12-09 — PR #100 review: 4 findings, one commit each
 

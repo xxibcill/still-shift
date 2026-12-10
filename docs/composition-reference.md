@@ -1056,6 +1056,7 @@ Identifiers: `time`, `frame`, `value`, `index`, `layerCount`, `fps`. Components:
 | `grade.key`                    | `matteInvert`        | scalar | `0`                         | 0–1 (integer)                                |
 | `grade.key`                    | `gain`               | scalar | `1`                         | 0–4                                          |
 | `grade.key`                    | `offset`             | scalar | `0`                         | -1–1                                         |
+| `grade.key`                    | `offsetMode`         | scalar | `0`                         | 0–1 (integer)                                |
 | `grade.key`                    | `view`               | scalar | `0`                         | 0–3 (integer)                                |
 | `grade.color-space-transform`  | `from`               | scalar | `0`                         | 0–6 (integer)                                |
 | `grade.color-space-transform`  | `to`                 | scalar | `0`                         | 0–6 (integer)                                |

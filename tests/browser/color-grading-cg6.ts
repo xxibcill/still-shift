@@ -12,7 +12,10 @@
  * - every key configuration matches the float64 reference: Canvas exactly,
  *   WebGL2 within one code value, repeated WebGL2 renders byte-identical;
  * - on the moving CG0 clip the per-frame matte flicker is reported, and
- *   matte finesse reduces it.
+ *   matte finesse reduces it;
+ * - `offsetMode` 1 (grade.key 1.1.0) holds pixels outside an external matte
+ *   byte-identical where the whole-frame offset leaks, and matches mode 0
+ *   inside the matte.
  *
  *   pnpm test:browser:color-grading-cg6 [--json <file>]
  */
@@ -292,7 +295,15 @@ try {
               N("matteInvert"),
             );
           }
-          const k = cs.combineKey(q[i]!, w, g, mt, N("gain"), N("offset"));
+          const k = cs.combineKey(
+            q[i]!,
+            w,
+            g,
+            mt,
+            N("gain"),
+            N("offset"),
+            N("offsetMode"),
+          );
           key[i] = k;
           const a = still.rgba[i * 4 + 3]!;
           if (!a) continue;
@@ -904,6 +915,104 @@ try {
         report.externalMatte = rows;
       }
 
+      // grade.key 1.1.0 `offsetMode`: a skin-protection key (inverted HSL,
+      // gain 0.6, offset 0.4) bound to an alpha matte (a feathered ellipse).
+      // With the whole-frame offset (0) pixels outside the matte still take
+      // 40% of the grade; with offsetMode 1 they stay byte-identical to the
+      // ungraded frame, and pixels fully inside match mode 0 exactly.
+      {
+        const still = byId.get("chart-24")!;
+        const layer = {
+          id: "matte",
+          type: "solid",
+          enabled: false,
+          size: [still.width, still.height],
+          color: "#ffffff",
+          transform: { anchor: [0, 0], position: [0, 0] },
+          masks: [
+            {
+              id: "m",
+              path: shapes.ellipsePath({
+                size: [180, 140],
+                position: [190, 120],
+              })!,
+              mode: "add",
+              feather: 8,
+            },
+          ],
+        };
+        const protect = {
+          qualifier: 1,
+          hueCenter: 25,
+          hueWidth: 0,
+          hueSoftness: 25,
+          invert: 1,
+          gain: 0.6,
+          offset: 0.4,
+          matteMode: 0,
+        };
+        const rgbDiffers = (
+          a: ArrayLike<number>,
+          b: ArrayLike<number>,
+          i: number,
+        ) =>
+          a[i * 4] !== b[i * 4] ||
+          a[i * 4 + 1] !== b[i * 4 + 1] ||
+          a[i * 4 + 2] !== b[i * 4 + 2];
+        report.matteHold = Object.fromEntries(
+          (["canvas2d", "webgl2"] as const).map((backend) => {
+            const matte = renderComp(
+              still,
+              [{ ...layer, enabled: true }],
+              [],
+              backend,
+              0,
+              "#00000000",
+            );
+            const plain = render(still, [], backend);
+            const row: Record<string, unknown> = {};
+            const got: ArrayLike<number>[] = [];
+            for (const offsetMode of [0, 1]) {
+              const params = { ...protect, offsetMode };
+              const ref = reference(still, params, [GRADE], { matte });
+              const out = render(
+                still,
+                [
+                  {
+                    effect: "grade.key",
+                    params,
+                    inputs: { matte: "matte" },
+                  },
+                  GRADE,
+                ],
+                backend,
+                { layers: [layer], used: [] },
+              );
+              got.push(out);
+              let outsideChanged = 0;
+              for (let i = 0; i < still.width * still.height; i++)
+                if (matte[i * 4] === 0 && rgbDiffers(out, plain, i))
+                  outsideChanged++;
+              row[`mode${offsetMode}`] = {
+                vsReference: diff(out, ref.out),
+                outsideChanged,
+              };
+            }
+            let inside = 0,
+              insideDiffers = 0,
+              outside = 0;
+            for (let i = 0; i < still.width * still.height; i++) {
+              if (matte[i * 4] === 0) outside++;
+              if (matte[i * 4] !== 255) continue;
+              inside++;
+              if (rgbDiffers(got[0]!, got[1]!, i)) insideDiffers++;
+            }
+            Object.assign(row, { inside, outside, insideDiffers });
+            return [backend, row];
+          }),
+        );
+      }
+
       // A neutral key and a key scoping only neutral ops are identities; a
       // second key ends the first one's scope.
       {
@@ -1140,6 +1249,24 @@ try {
   for (const row of r.externalMatte as Record<string, unknown>[]) {
     check((row.canvas2d as Diff).max === 0, `matte canvas ${row.config}`);
     check((row.webgl2 as Diff).max <= 1, `matte webgl ${row.config}`);
+  }
+  for (const [b, row] of Object.entries(
+    r.matteHold as Record<string, Record<string, unknown>>,
+  )) {
+    type Hold = { vsReference: Diff; outsideChanged: number };
+    const [m0, m1] = [row.mode0 as Hold, row.mode1 as Hold];
+    const tolerance = b === "canvas2d" ? 0 : 1;
+    check(
+      m0.vsReference.max <= tolerance && m1.vsReference.max <= tolerance,
+      `matte hold ${b} vs reference`,
+    );
+    check(
+      (row.inside as number) > 0 && (row.outside as number) > 0,
+      `matte hold ${b} fixture has pixels inside and outside the matte`,
+    );
+    check(m0.outsideChanged > 0, `matte hold ${b}: whole-frame offset leaks`);
+    check(m1.outsideChanged === 0, `matte hold ${b}: offsetMode 1 holds`);
+    check(row.insideDiffers === 0, `matte hold ${b}: modes agree inside`);
   }
   for (const [b, ids] of Object.entries(
     r.identities as Record<string, Record<string, unknown>>,

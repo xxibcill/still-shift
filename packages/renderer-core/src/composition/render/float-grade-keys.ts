@@ -76,6 +76,8 @@ export type KeySpec = {
   readonly matteInvert: number;
   readonly gain: number;
   readonly offset: number;
+  /** 1: the offset is scaled by the spatial limits (`grade.key` 1.1.0). */
+  readonly offsetMode: number;
   readonly view: number;
 };
 
@@ -138,6 +140,8 @@ export function keySpec(effect: KeyEffect): KeySpec {
     matteInvert: num(p, "matteInvert"),
     gain: num(p, "gain"),
     offset: num(p, "offset"),
+    // Absent on 1.0.0-shaped parameters: the whole-frame offset.
+    offsetMode: num(p, "offsetMode") || 0,
     view: num(p, "view"),
   };
 }
@@ -217,7 +221,7 @@ export function evaluateKey(
         : matte![at + 3]! / 255;
       m = matteRange(raw, k.matteLow, k.matteHigh, k.matteInvert);
     }
-    key[i] = combineKey(q[i]!, w, g, m, k.gain, k.offset);
+    key[i] = combineKey(q[i]!, w, g, m, k.gain, k.offset, k.offsetMode);
   }
   return key;
 }
@@ -369,8 +373,11 @@ export function keyGlsl(j: number, k: KeySpec, textures: KeyTextures) {
     );
   } else lines.push(`  float m=1.0;`);
   add("Out", "vec2", [k.gain, k.offset]);
+  // Mode 0 keeps the 1.0.0 shader text; mode 1 scales the offset by w·g·m.
   lines.push(
-    `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y,0.0,1.0);`,
+    k.offsetMode
+      ? `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y*w*g*m,0.0,1.0);`
+      : `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y,0.0,1.0);`,
     `}`,
   );
   return {

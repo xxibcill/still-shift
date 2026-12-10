@@ -433,7 +433,18 @@ export function matteRange(
   return invert ? 1 - v : v;
 }
 
-/** The key: clamp(gain · Q · W · G · M + offset, 0, 1). */
+/**
+ * `grade.key` `offsetMode` values: the offset applies to the whole frame
+ * (1.0.0), or only within the spatial limits (window, gradient and matte).
+ */
+export const KEY_OFFSET_MODES = { frame: 0, limits: 1 } as const;
+
+/**
+ * The key: clamp(gain · Q · W · G · M + offset, 0, 1). With `offsetMode`
+ * limits the offset is scaled by W · G · M, so a pixel outside the spatial
+ * limits keeps key 0 (a matte holds it fully). Where W · G · M is 1 both
+ * modes give the same value bit for bit.
+ */
 export const combineKey = (
   qualifier: number,
   window: number,
@@ -441,7 +452,12 @@ export const combineKey = (
   matte: number,
   gain: number,
   offset: number,
-) => clamp01(gain * qualifier * window * gradient * matte + offset);
+  offsetMode = 0,
+) =>
+  clamp01(
+    gain * qualifier * window * gradient * matte +
+      (offsetMode ? offset * window * gradient * matte : offset),
+  );
 
 /** Input `a` where the key is 0, the scoped result `b` where it is 1. */
 export function mixKeyed(a: Rgb, b: Rgb, k: number): Rgb {

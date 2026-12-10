@@ -1383,6 +1383,21 @@ read by luma (or alpha), not a mode of its own; the linear gradient is computed,
 reach preview through the `view` parameter and the CLI through
 `comp grade key --view`; the lab key editor is CG14.
 
+_Follow-up, `grade.key` 1.1.0 (2026-12-10):_ CGT T2 found that a matte bound
+to a key with an offset cannot hold a region, because the offset is added
+after W · G · M (its skin key's 0.4 left 40% of the boost on the trousers).
+`offsetMode` 1 scales the offset by W · G · M, so pixels outside the spatial
+limits keep key 0. Mode 0 stays the default and the 1.0.0 key, with the same
+shader text. The CG6 browser group checks a protection key (inverted HSL,
+gain 0.6, offset 0.4) on an alpha matte on both backends:
+
+- mode 0 changes all 72,674 pixels outside the matte;
+- mode 1 changes none of them;
+- the 14,593 pixels fully inside are identical in both modes;
+- both modes match the float64 reference exactly.
+
+This was the owner's decision 16.
+
 ## CG7 — Scene-referred input and working space
 
 **Why:** log and 10-bit footage cannot be graded properly in an 8-bit
@@ -1729,8 +1744,15 @@ grade by a person and one by an AI, reviewed by the owner.
     Not for Hana.
 14. Visual review of the merged work: the CGA2 A6 default switch (including
     the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
-    decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
-    review is not for Hana.
+    decision 7). **A6 decided (2026-12-09): Solver 2 stays the default.**
+    - Solver 2 beat the original on all 12 A6 clips.
+    - In a blind four-way review of full frames, Solver 2 won 5 clips,
+      Look 2 · 60% 4, Solver 1 2 and Solver 2 + A4 1.
+    - The review gave no preference on the 0.9 knee.
+    - The record is the `cga2-a6-four-way-review-results.json` file on the
+      owner's `codex/roadmap-reconciliation` branch, not yet committed.
+
+    ACES 2.0 on log footage is still open and is not for Hana.
 
 15. Matte bounds after CGT T2. (a) Which edge-jitter bound T5's mattes must
     meet. (b) Whether T4's skin matching needs skin-edge evidence first: the
@@ -1740,5 +1762,11 @@ grade by a person and one by an AI, reviewed by the owner.
     only, with the added-edge-flicker evidence. Options: that evidence, a
     bound the measurement can resolve, or the written bound. Open. (a) is
     needed at T5 entry, (b) before T4's skin matching.
+    **(b) decided (2026-12-09): yes**, skin-edge evidence comes first. (a)
+    is still open.
+
+16. A key offset that leaks through a matte (skin-tone research question 4).
+    **Decided 2026-12-09: fix it.** Done as `grade.key` 1.1.0 `offsetMode`;
+    see the CG6 follow-up.
 
 Decisions 6, 7, 8 and 9 are also still open.

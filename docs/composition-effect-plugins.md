@@ -348,6 +348,16 @@ input of the operations it scopes, never their output.
 - Key = clamp(`gain` · Q · W · G · M + `offset`, 0, 1). Each pixel mixes the
   operations' input and output by the key (0 keeps the input, 1 takes the
   result). A pixel no operation touched leaves the run as its source bytes.
+- `offsetMode` (version 1.1.0) sets where `offset` applies. 0, the default
+  and the 1.0.0 behavior, adds it to every pixel, so a key with an offset
+  still grades pixels outside its window, gradient and matte by `offset`.
+  1 scales it by the spatial limits: Key = clamp(`gain` · Q · W · G · M +
+  `offset` · W · G · M, 0, 1). A pixel outside them keeps key 0 and leaves
+  the run unchanged, so a matte holds a region (a product, a face) fully.
+  Where W · G · M is 1 both modes give the same key. For example, a
+  skin-protecting key (inverted skin qualifier, `gain` 0.6, `offset` 0.4)
+  with a product matte and `offsetMode` 1 lowers the grade on skin to 40% and
+  leaves the product untouched.
 - Q, the qualifier (`qualifier` 0 none, 1 HSL, 2 RGB, 3 luma, 4 sampled), on
   the input clamped to 0–1: HSL uses `hueCenter`/`hueWidth`/`hueSoftness`
   (degrees), `saturation*` (HSL saturation) and `luminance*` (BT.709 luma);
