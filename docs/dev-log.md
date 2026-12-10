@@ -50,7 +50,8 @@ still hold before relying on them.
   measure (T2 measured this matte's own jitter at up to 5.84 px p95), and
   4 Δab covers only the within-Reel skin gap, not the untested distance to
   the presenter's reference still.
-  Waiting on the owner: a look at the review videos, and the proposed 15(a)
+  The owner judged the 4 Δab real-matte face video "Looks steady".
+  Waiting on the owner: the proposed 15(a)
   bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab; skin only, random per-frame
   wobble only, not yet checked against T2's accepted trousers hold). See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
@@ -371,9 +372,9 @@ still hold before relying on them.
     Calibrated on skin only; T2 did not record this metric, so it is
     unchecked against the trousers hold the owner accepted (S04's worst
     frame already added +0.39 at the median).
+- **Owner's view (2026-12-11):** on the face video, asked whether the 4 Δab
+  real-matte pane looks as steady as F1+: "Looks steady".
 - **Open / next:**
-  - Owner's view of `dist/cgt-t4-skin-edge/review-face-4up.mp4` and
-    `review-phone-3up.mp4`.
   - Owner: adopt or change the 15(a) bound.
   - Measure the Reel-to-reference skin distance; above about 4 Δab the
     8 Δab result applies.

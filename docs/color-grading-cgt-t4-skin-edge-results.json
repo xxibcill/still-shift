@@ -515,6 +515,12 @@
       "dist/cgt-t4-skin-edge/review-phone-3up.mp4 (F1+ | 4 dab hard | 4 dab soft, phone size)",
       "dist/cgt-t4-skin-edge/review-face-4up.mp4 (per shot face crop 1.5x: F1+ | 4 dab real matte | 4 dab wobble control | 8 dab real matte)"
     ],
-    "ownerView": "pending"
+    "ownerView": {
+      "date": "2026-12-11",
+      "video": "review-face-4up.mp4",
+      "question": "Does the real-matte pane (4 dab) look as steady as F1+ in the face video?",
+      "answer": "Looks steady",
+      "scope": "This answer covers the 4 dab real-matte pane of the face video. It does not cover the phone-size video, the 8 dab pane or the feathered renders, and nothing beyond it is inferred."
+    }
   }
 }
