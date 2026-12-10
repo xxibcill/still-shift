@@ -1065,7 +1065,14 @@ As a better bound for decision 15(a), this run proposes: worst frame's
 95th percentile ≤ 0.5 Δab at a 4 Δab correction. It passes the real matte
 on every shot and fails the wobble control on every shot. At 8 Δab it fails
 the hard matte on S01 and S07 and passes the feathered one, so large skin
-corrections should feather the matte.
+corrections should feather the matte. It is calibrated on skin only, after
+seeing these numbers. It is not checked against T2's trousers hold, which
+the owner accepted as no visible flicker: T2 measured every third frame and
+kept only the median over frames of the 95th percentile, so it has no value
+for this metric. T2's S04 worst frame already added +0.39 at the median
+(+0.51 in the first run), so the hold may fail it. Before it can serve as
+T5's bound it needs that check, and a rule for holds and corrections other
+than a 4 Δab skin shift.
 
 The owner's view of the review videos is pending and is recorded
 separately. Scope: one Reel, one presenter, one matte tool. Records:

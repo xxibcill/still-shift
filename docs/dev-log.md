@@ -48,7 +48,8 @@ still hold before relying on them.
   a ±2 px wobble control. It passes the written bounds, but those bounds
   also pass the wobble control.
   Waiting on the owner: a look at the review videos, and the proposed 15(a)
-  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab). See the
+  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab; skin only, not yet checked
+  against T2's accepted trousers hold). See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
@@ -316,6 +317,9 @@ still hold before relying on them.
   - Proposed 15(a) bound: worst-frame 95th percentile ≤ 0.5 Δab at 4 Δab.
     It separates the real matte from the control on every shot. At 8 Δab
     the hard matte fails it on S01 and S07 and the feathered one passes.
+    Calibrated on skin only; T2 did not record this metric, so it is
+    unchecked against the trousers hold the owner accepted (S04's worst
+    frame already added +0.39 at the median).
 - **Open / next:**
   - Owner's view of `dist/cgt-t4-skin-edge/review-face-4up.mp4` and
     `review-phone-3up.mp4`.
