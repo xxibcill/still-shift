@@ -287,8 +287,8 @@ still-shift's `vectorscopeAngle`.
   mental model that differs across regions, and recommend diverse annotators
   and replication
   ([NeurIPS 2023](https://arxiv.org/abs/2305.09073)).
-- **What the swatches look like as colour (computed).** MST 1–5 are
-  yellower than measured skin (h_ab 74–89°, HSV 30–40°). MST 6–10 fall at
+- **What the swatches look like as colour (computed).** MST 1–6 are
+  yellower than measured skin (h_ab 74–89°, HSV 30–40°). MST 7–10 fall at
   h_ab 49–67°. MST 1–2 have HSV saturation 0.07–0.10 and MST 10 has luma
   0.144, so still-shift's selection excludes them. The swatches are
   annotation aids, not skin measurements (**inferred**), but they are a
