@@ -43,6 +43,23 @@ still hold before relying on them.
 
 ## Current state
 
+- **Skin-tone grading (2026-12-09):** research in
+  [skin-tone-grading-research.md](skin-tone-grading-research.md). It
+  recommends measuring skin against a declared target first, then a skin
+  hold. Owner answers:
+  - Q1: the target is a reference still of the presenter.
+  - Q3: the house look holds skin by default, with a little more chroma
+    allowed but no hue change.
+  - Q4: fix the key offset leak
+    ([PR #101](https://github.com/xxibcill/still-shift/pull/101)).
+
+  Q2, Q5–Q9 and decision 15(a) are still open. Next: the skin-edge flicker
+  evidence for 15(b), then the skin report (S1), skin fixtures (S2) and skin
+  hold (S3).
+
+- **A6 default look (decision 14, 2026-12-09):** Solver 2 stays the default
+  ([results](color-grading-cga2-a6-review-results.json)).
+
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
   them. Phase 0 ([PR #91](https://github.com/xxibcill/still-shift/pull/91))
@@ -258,6 +275,42 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-09 — Skin-tone grading research; A6 review; decisions 14 and 15(b)
+
+- **Agent / branch:** Claude Code. The research and review ran on
+  `codex/roadmap-reconciliation` (uncommitted); they were recorded on
+  `codex/skin-research-a6-decisions` from `e286024e`.
+- **Scope:** research only on skin tones, plus the owner's A6 look review. No
+  code changed.
+- **Research:**
+  - The 123° skin line is an NTSC composite-video (I-axis) convention. On the
+    BT.709 Cb/Cr plot that still-shift draws, the same direction is about
+    130.5° (computed); measured skin sits at about 119–137° there.
+  - Gaps in the current skin tools:
+    - three hue definitions for one concept;
+    - an HSV 0–50° skin box much wider in hue than real skin, which also
+      misses the lightest and darkest Monk swatches;
+    - protection for vibrance only;
+    - deviation measured against a fixed line;
+    - the key offset leak (now PR #101).
+  - In the owner's look, the white balance rather than the saturation moves
+    skin hue (about 19° on pale skin, inferred).
+- **A6 review:**
+  - Solver 2 beat the original on all 12 clips.
+  - Blind four-way review of full graded frames (frame 39, rebuilt with
+    `applyColorEffects` and byte-identical to the A6 split stills): Solver 2
+    5 wins, Look 2 · 60% 4, Solver 1 2, Solver 2 + A4 1.
+  - Owner decision: keep Solver 2.
+- **Rejected / do not repeat:** split stills for skin review. An off-centre
+  face (clip 04) falls entirely on the original half. `comp render --format
+png8` failed with an undiagnosed RENDER_FAILED in the A6 worktree; it was
+  not investigated.
+- **Open / next:** 15(b)'s skin-edge flicker evidence on a skin-matted grade
+  with `offsetMode` 1, then S1–S3 from the research note.
+- **Records:** [research note](skin-tone-grading-research.md),
+  [A6 review results](color-grading-cga2-a6-review-results.json),
+  [engine plan decisions 14 and 15](color-grading-engine-plan.md#owner-decisions).
 
 ### 2026-12-09 — PR #100 review: 4 findings, one commit each
 
