@@ -52,7 +52,7 @@
         "slope": [0.93378, 1.03651, 0.99483],
         "fittedMeanShiftLab": [-0.008, -8.05, 0.207]
       },
-      "sizing": "F1+ skin mean a*b* per shot spans a* 12.4-16.0, b* 19.0-22.0; the largest shot-to-shot difference is 3.7 dab (S02 vs S01), so 4 dab covers what T4 matching would move in this Reel"
+      "sizing": "F1+ skin mean a*b* per shot spans a* 12.4-16.0, b* 19.0-22.0; the largest shot-to-shot difference is 3.7 dab (S02 vs S01), so 4 dab covers the shot-to-shot gap within this Reel. T4 skin matching moves skin to a reference still of the presenter (skin research Q1), and this Reel's distance to that still was not measured, so 4 dab is not shown to cover what T4 would move; above about 4 dab the 8 dab results apply"
     },
     "compositionsSha256": {
       "skin4-hard": "b8324625ab26e42ed19b3fe907a7e6ea853c443ca6efddbf76630898ed71e672",

@@ -321,7 +321,8 @@ still hold before relying on them.
   - On LST121, F1+ plus a skin correction through T2's SAM 2.1 skin matte.
     The correction was a `grade.key` matte slot scoping a `grade.cdl` of
     4 Δab, mostly less red. That covers the Reel's 3.7 Δab largest
-    shot-to-shot skin gap.
+    shot-to-shot skin gap, but T4 matches skin to a reference still, and
+    the Reel's distance to it was not measured.
   - Variants: feathered, and an 8 Δab stress case.
   - Pass bounds written before any render (hash `bed355c0`).
   - T2's added-edge-flicker measure on every frame.
@@ -347,6 +348,8 @@ still hold before relying on them.
   - Owner's view of `dist/cgt-t4-skin-edge/review-face-4up.mp4` and
     `review-phone-3up.mp4`.
   - Owner: adopt or change the 15(a) bound.
+  - Measure the Reel-to-reference skin distance; above about 4 Δab the
+    8 Δab result applies.
   - Then T4 skin matching can start (with a feathered matte for large
     corrections).
 - **Records:** [results](color-grading-cgt-t4-skin-edge-results.json),

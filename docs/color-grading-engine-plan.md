@@ -1035,7 +1035,10 @@ mattes adds visible flicker at the skin's edge.
 - **Setup:** F1+ on LST121, then a `grade.key` with the skin matte in its
   slot (no qualifier, offset 0) scoping a `grade.cdl` that moves skin by
   4 Δab, mostly less red (a\*). That covers the Reel's largest shot-to-shot
-  skin gap, 3.7 Δab. There is also a feathered variant (`blur.gaussian` 3
+  skin gap, 3.7 Δab, but not necessarily what T4 will move: T4 matches skin
+  to a reference still of the presenter, and this Reel's distance to that
+  still was not measured. If it is larger than about 4 Δab, the 8 Δab result
+  below applies. There is also a feathered variant (`blur.gaussian` 3
   on the matte) and an 8 Δab stress case. The renders ran on `e286024e`,
   with `grade.key` 1.0.0. Its offset is 0, so 1.1.0's `offsetMode`, which
   only scales the offset, changes nothing and the result carries to 1.1.0.
