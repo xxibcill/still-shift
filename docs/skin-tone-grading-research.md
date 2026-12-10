@@ -114,8 +114,10 @@ sections CGA, CGT, CG6, CG10 and CG12 of
   and the grade-engine path refuses a vibrance with uniform saturation.
 - **Keys.** `grade.key` offers none, HSL, RGB, luma and a sampled OKLab key
   (picked samples, radius, softness), windows through a matte layer, an
-  external matte slot (alpha or luma), finesse and views. The key is
-  `clamp(gain·Q·W·G·M + offset)`, so the offset is added after the matte.
+  external matte slot (alpha or luma), finesse and views. In 1.0.0 the key
+  is `clamp(gain·Q·W·G·M + offset)`, so the offset is added after the matte.
+  `grade.key` 1.1.0 (PR #101, after this note's code reading) adds
+  `offsetMode`; mode 1 scales the offset by W·G·M (gap 7).
 - **Hue curves.** `grade.hue-curves` index hue by BT.709 vectorscope angle,
   not by HSV hue.
 - **Fixtures.** CG0 has a 12-patch skin still: HSV hue 14–32°, saturation
@@ -168,7 +170,10 @@ sections CGA, CGT, CG6, CG10 and CG12 of
 7. **A matte cannot fully hold skin through the key's offset (known from
    T2).** A matte bound to a key with a non-zero offset leaves `offset` of the
    grade on the held area. That is why T2 held the product with a track
-   matte instead (plan, T2 "As run").
+   matte instead (plan, T2 "As run"). **Resolved:** `grade.key` 1.1.0
+   `offsetMode` 1 scales the offset by the window, gradient and matte, so a
+   matte holds fully; mode 0 stays the default (engine plan decision 16,
+   PR #101).
 
 ## 3. Survey
 
@@ -594,8 +599,9 @@ Proposed order:
    selection recall per MST level and false selection per distractor.
 3. **S3 — Skin hold.** A pointwise mode of the CGT T3 OKLCh operator, or a
    `grade.key` option, that limits how far keyed pixels may rotate in hue
-   and grow in chroma under the operations it scopes. It also needs a key
-   mode whose offset does not leak through a matte (gap 7).
+   and grow in chroma under the operations it scopes. Its key uses
+   `grade.key` `offsetMode` 1, so the offset does not leak through a matte
+   (gap 7, resolved in 1.1.0).
 4. **S4 — Lint (CG10).** Rules: skin hue deviation from target, skin hue
    spread growth, skin chroma above a bound, and shot-to-shot skin distance.
    Tolerances are inputs until calibrated.
@@ -621,12 +627,12 @@ Skin measurement spec (S1):
 
 Skin hold (S3), pointwise in OKLCh, scoped by a key:
 
-| Parameter         | Proposed meaning                                                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `holdHue`         | 0–1. Share of the hue rotation made by the scoped operations that is undone on keyed pixels                                       |
-| `chromaGainMax`   | Largest chroma ratio (graded/source) allowed on keyed pixels, for example 1.3; above it chroma is pulled back at constant L and h |
-| `lightnessFollow` | 0–1. How much of the scoped lightness change keyed pixels keep (1 = all)                                                          |
-| `keyOffsetMode`   | `add` (today) or `scale`, where the offset applies only inside the matte, so a matte can hold fully                               |
+| Parameter         | Proposed meaning                                                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `holdHue`         | 0–1. Share of the hue rotation made by the scoped operations that is undone on keyed pixels                                          |
+| `chromaGainMax`   | Largest chroma ratio (graded/source) allowed on keyed pixels, for example 1.3; above it chroma is pulled back at constant L and h    |
+| `lightnessFollow` | 0–1. How much of the scoped lightness change keyed pixels keep (1 = all)                                                             |
+| `keyOffsetMode`   | Superseded: shipped as `grade.key` 1.1.0 `offsetMode` (0 adds the offset to the frame; 1 scales it by W·G·M, so a matte holds fully) |
 
 Lint rules (S4): `skin-hue-deviation` (vs target, degrees), `skin-spread-growth`
 (after − before), `skin-chroma` (C\* bound or ratio), `skin-shot-mismatch`
