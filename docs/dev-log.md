@@ -51,9 +51,10 @@ still hold before relying on them.
   4 Δab covers only the within-Reel skin gap, not the untested distance to
   the presenter's reference still.
   The owner judged the 4 Δab real-matte face video "Looks steady".
-  Waiting on the owner: the proposed 15(a)
-  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab; skin only, random per-frame
-  wobble only, not yet checked against T2's accepted trousers hold). See the
+  Decision 15(a) adopted (2026-12-11): T5 mattes must keep the added edge
+  flicker at the worst frame's p95 at or below 0.5 Δab at 4 Δab. Owed at
+  T5 entry: a check on T2's trousers hold and a rule for other corrections.
+  T4 skin matching may start. See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
@@ -292,6 +293,22 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — Decision 15(a) adopted; skin-edge owner view recorded
+
+- **Agent / branch:** Claude Code on `codex/decision-15a-skin-edge` (from `8f4f6e28`).
+- **Done:**
+  - Carried the owner's view of the T4 skin-edge face video ("Looks
+    steady"). It was pushed after PR #103 merged, so it missed `main`.
+  - Recorded decision 15(a): the owner adopted the proposed bound. A matte
+    passes when the edge flicker it adds, at the worst frame's 95th
+    percentile, is at most 0.5 Δab under a 4 Δab correction, on every shot.
+  - 15(b) is marked met, so T4 skin matching may start.
+- **Open / next:** owed at T5 entry:
+  - the bound measured on T2's accepted trousers hold;
+  - a rule for holds and for corrections other than a 4 Δab skin shift.
+- **Records:** [engine plan, decision 15](color-grading-engine-plan.md#owner-decisions),
+  [results](color-grading-cgt-t4-skin-edge-results.json).
 
 ### 2026-12-11 — PR #103 re-review: 4 findings, one commit each
 
