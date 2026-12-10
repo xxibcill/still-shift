@@ -1036,7 +1036,9 @@ mattes adds visible flicker at the skin's edge.
   slot (no qualifier, offset 0) scoping a `grade.cdl` that moves skin by
   4 Δab, mostly less red (a\*). That covers the Reel's largest shot-to-shot
   skin gap, 3.7 Δab. There is also a feathered variant (`blur.gaussian` 3
-  on the matte) and an 8 Δab stress case.
+  on the matte) and an 8 Δab stress case. The renders ran on `e286024e`,
+  with `grade.key` 1.0.0. Its offset is 0, so 1.1.0's `offsetMode`, which
+  only scales the offset, changes nothing and the result carries to 1.1.0.
 - **Measure:** T2's added edge flicker, motion-compensated, within 6 px of
   the skin contour, on every frame (60–70 per shot).
 - **Bounds:** written before any render and pinned by hash.

@@ -42,6 +42,7 @@
     "flows": "T2's cached RAFT flows (raft_large C_T_SKHT_V2, 544x960)",
     "correction": {
       "how": "grade.key (no qualifier, offset 0, the skin matte in the matte slot, luma mode) scoping grade.cdl slopes, appended after F1+'s stack; soft variants add blur.gaussian radius 3 on the matte layer",
+      "keyVersion": "grade.key 1.0.0 (the version at e286024e), offset 0 (the default). grade.key 1.1.0 offsetMode only scales the offset, so with offset 0 both modes render the same and the result carries to 1.1.0.",
       "slopesSha256": "19ea2581474c28535f643cbb7a0cc95a54acb5252a5c44065b0bf8859dffec69",
       "da-4": {
         "slope": [0.96733, 1.01852, 0.99749],
