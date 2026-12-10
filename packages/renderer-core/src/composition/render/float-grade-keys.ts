@@ -141,8 +141,7 @@ export function keySpec(effect: KeyEffect): KeySpec {
     matteInvert: num(p, "matteInvert"),
     gain: num(p, "gain"),
     offset: num(p, "offset"),
-    // Absent on 1.0.0-shaped parameters: the whole-frame offset.
-    offsetMode: num(p, "offsetMode") || 0,
+    offsetMode: num(p, "offsetMode"),
     view: num(p, "view"),
   };
 }
