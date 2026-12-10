@@ -315,7 +315,7 @@ by what it does for those Reels. CGT was approved on 2026-12-07
 ([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
 T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). T4's skin matching waits on
-[decision 15](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
+the skin-edge flicker evidence of [decision 15(b)](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
@@ -325,7 +325,7 @@ T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 | 2     | [CGT T2](#t2--subject-matte-test-through-the-existing-matte-slot)               | 2–3                    | The only route to holding a product that shares the room's colour (LST121's cream trousers and wall). It also stops the skin key selecting other skin-hued things (LST066). A fail ends T5 and T4's skin matching. |
 | 3     | [CGT T4](#t4--match-shots-to-a-hero-shot)                                       | 3–5                    | Keeps a studio shot from sitting apart from the room shots. Once mattes pass T2, it matches Hana's skin to her reference, so she looks the same in every Reel.                                                     |
 | —     | Owner: calibrate the product-colour tolerance ([decision 11](#owner-decisions)) | —                      | **Done 2026-12-08:** `addedDistance` pass ≤ 1.6, fail > 1.9 (see decision 11). The a\* (peach) range is still open.                                                                                                |
-| —     | Owner: visual review of the CGA2 A6 default ([decision 14](#owner-decisions))   | —                      | Solver 2 is now the default automatic grade, and nobody has signed off on how it looks, including the 0.9 highlight knee. The automatic grade read pale on LST121.                                                 |
+| —     | Owner: visual review of the CGA2 A6 default ([decision 14](#owner-decisions))   | —                      | **Done 2026-12-09:** Solver 2 stays the default. It beat the original on all 12 A6 clips and won the most clips in a blind four-way review. The 0.9 knee got no preference either way (see decision 14).           |
 
 Conditional on a T2 pass: [CGT T5](#t5--segmentation-worker-conditional), the
 segmentation worker (5–9 days), so mattes are made inside the engine.
@@ -1750,8 +1750,15 @@ grade by a person and one by an AI, reviewed by the owner.
     Not for Hana.
 14. Visual review of the merged work: the CGA2 A6 default switch (including
     the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
-    decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
-    review is not for Hana.
+    decision 7). **A6 decided (2026-12-09): Solver 2 stays the default.**
+    - Solver 2 beat the original on all 12 A6 clips.
+    - In a blind four-way review of full graded frames, Solver 2 won 5 clips,
+      Look 2 · 60% 4, Solver 1 2 and Solver 2 + A4 1.
+    - The review gave no preference on the 0.9 highlight knee: Solver 2 + A4
+      was neither best nor worst on the roll-off clips 8–10.
+
+    Record: [A6 review results](color-grading-cga2-a6-review-results.json).
+    ACES 2.0 on log footage is still open and is not for Hana.
 
 15. Matte bounds after CGT T2. (a) Which edge-jitter bound T5's mattes must
     meet. (b) Whether T4's skin matching needs skin-edge evidence first: the
@@ -1759,8 +1766,10 @@ grade by a person and one by an AI, reviewed by the owner.
     fail jitter and T2 graded no skin through a matte. On (a): The written T2 bound (median ≤ 0.5 px, p95 ≤ 1.0 px) fails for
     SAM 2.1, raw and motion-compensated; T2's pass replaced it, for T2
     only, with the added-edge-flicker evidence. Options: that evidence, a
-    bound the measurement can resolve, or the written bound. Open. (a) is
-    needed at T5 entry, (b) before T4's skin matching.
+    bound the measurement can resolve, or the written bound. (a) is open
+    and needed at T5 entry; (b) was needed before T4's skin matching.
+    **(b) decided (2026-12-09): yes.** T4's skin matching waits for the
+    added-edge-flicker measure on a skin-matted grade. (a) is still open.
 
 16. A key offset that leaks through a matte. A 1.0.0 `grade.key` adds its
     `offset` after W · G · M, so a matte bound to a key with an offset
@@ -1768,8 +1777,9 @@ grade by a person and one by an AI, reviewed by the owner.
     0.4), which left 40% of the boost on the trousers, and held the product
     with an ungraded copy instead
     ([T2 results](./color-grading-cgt-t2-results.json), `method.hold`). The
-    question was raised as question 4 of the skin-tone research note, which
-    is not yet in the repository. **Decided 2026-12-09: fix it.** Done as
+    question was raised as question 4 of the
+    [skin-tone research note](skin-tone-grading-research.md#6-open-questions-for-the-owner).
+    **Decided 2026-12-09: fix it.** Done as
     `grade.key` 1.1.0 `offsetMode`, which also scales the offset by the
     window and gradient; see the CG6 follow-up for why.
 

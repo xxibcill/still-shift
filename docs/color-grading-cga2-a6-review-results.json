@@ -1,0 +1,111 @@
+{
+  "schema": "owner-visual-review-1",
+  "decision": "color-grading-engine-plan decision 14 (CGA2 A6 default look)",
+  "date": "2026-12-09",
+  "reviewer": "owner",
+  "method": {
+    "page": "a local review page (dist/a6-easy-review/, ignored by git): one clip per row, four graded frames side by side, a full-screen view that flips between them and the original, and best and worst choices copied back as text",
+    "blind": true,
+    "letters": "A-D shuffled per clip with a fixed seed; names revealed only in the copied answers",
+    "frames": "full 1080x1920 graded frames at source frame 39, built with the A6 worktree's applyColorEffects on each composition's clip-layer effects",
+    "frameCheck": "all 48 graded right halves and 12 original left halves match the A6 split stills byte for byte",
+    "sourceSet": "12 CGA2 A6 owner-review clips (dist/cga2-a6-owner/review-manifest.json in the cga2-a6 worktree)",
+    "treatments": {
+      "solver-1": "Solver 1, standard automatic settings",
+      "solver-2": "Solver 2, standard automatic settings (current default)",
+      "look-2": "Look 2, fitted matrix and curves at 60% strength",
+      "solver-2-a4": "Solver 2 with A4 options: Bradford white balance, luma-only contrast, zoned exposure, highlight protection"
+    }
+  },
+  "earlierPass": "On original vs Solver 2 split stills (frame 39), Solver 2 judged better than the original on all 12 clips.",
+  "clips": [
+    {
+      "clip": 1,
+      "best": "look-2",
+      "worst": "solver-1"
+    },
+    {
+      "clip": 2,
+      "best": "look-2",
+      "worst": "solver-2"
+    },
+    {
+      "clip": 3,
+      "best": "look-2",
+      "worst": "solver-1"
+    },
+    {
+      "clip": 4,
+      "best": "solver-1",
+      "worst": "solver-2"
+    },
+    {
+      "clip": 5,
+      "best": "solver-2",
+      "worst": null
+    },
+    {
+      "clip": 6,
+      "best": "solver-2",
+      "worst": "look-2"
+    },
+    {
+      "clip": 7,
+      "best": "solver-2",
+      "worst": null
+    },
+    {
+      "clip": 8,
+      "best": "solver-1",
+      "worst": "look-2"
+    },
+    {
+      "clip": 9,
+      "best": "solver-2",
+      "worst": "look-2"
+    },
+    {
+      "clip": 10,
+      "best": "look-2",
+      "worst": "solver-2"
+    },
+    {
+      "clip": 11,
+      "best": "solver-2",
+      "worst": "solver-1"
+    },
+    {
+      "clip": 12,
+      "best": "solver-2-a4",
+      "worst": "solver-1"
+    }
+  ],
+  "tally": {
+    "best": {
+      "solver-2": 5,
+      "look-2": 4,
+      "solver-1": 2,
+      "solver-2-a4": 1
+    },
+    "worst": {
+      "solver-1": 4,
+      "solver-2": 3,
+      "look-2": 3,
+      "solver-2-a4": 0
+    }
+  },
+  "highlightRollOffClips": {
+    "clips": [8, 9, 10],
+    "note": "Solver 2 + A4 was neither best nor worst on any roll-off clip, so this review gives no preference on the 0.9 highlight knee."
+  },
+  "unansweredInReview": {
+    "question": "Q4 of the skin-tone research note: grade.key offset leak fix",
+    "laterAnswer": "Answered after this review, on 2026-12-09: fix it (engine plan decision 16). Not part of the A6 look decision."
+  },
+  "interpretation": "No treatment dominates. Solver 2 has the most wins and no clip where it is worse than the original, but it was judged worst on 3 clips. Look 2 is a close second and equally split. Twelve clips at one frame each cannot separate these; this records preference, not acceptance thresholds.",
+  "ownerDecision": {
+    "date": "2026-12-09",
+    "defaultLook": "solver-2",
+    "note": "Owner chose to keep Solver 2 as the automatic default after this review."
+  }
+}
