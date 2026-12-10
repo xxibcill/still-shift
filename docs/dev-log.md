@@ -46,7 +46,8 @@ still hold before relying on them.
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
   region fully ([PR #101](https://github.com/xxibcill/still-shift/pull/101)).
   It unblocks a skin hold that protects garments. It is the owner's decision
-  16 in the engine plan.
+  16 in the engine plan. Both review rounds are fixed on the PR; it awaits
+  the owner's review.
 
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
@@ -263,6 +264,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-10 — PR #101 review: 10 + 2 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/grade-key-matte-hold`, reviewing
+  [PR #101](https://github.com/xxibcill/still-shift/pull/101); each finding
+  is an inline comment on the PR.
+- **Fixed:** the first round's 10 findings (`94082a83`…`756187d8`: named
+  mode comparison, contract test, stronger CG6 and unit checks, repeat
+  WebGL2 renders, plan and dev-log scope). Second round: (1) the CG6
+  decisions record now says its key formula is `offsetMode` 0 and links the
+  follow-up; (2) `keySpec` reads `offsetMode` like every other field (the
+  `|| 0` fallback never ran).
+- **Checks (Node 22.23.1):** `check:fast` steps all pass (493 files, 5,172
+  tests). Its format step was run on the committed tree: two uncommitted
+  `research/color-grading-cg7|cg8` results files in the worktree fail it and
+  were left alone. `test:browser:color-grading-cg6` and
+  `test:browser:composition-effects` pass. The full `pnpm check` was not run.
+- **Open / next:** owner review and merge of PR #101.
 
 ### 2026-12-10 — `grade.key` 1.1.0: a matte that holds (`offsetMode`)
 
