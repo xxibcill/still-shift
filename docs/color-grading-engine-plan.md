@@ -1081,7 +1081,16 @@ control does, far more than slow or local drift. The control is therefore a
 worst case for this measure, not a like-for-like comparison. The numpy
 control applies the same correction through the same SAM matte outside the
 renderer, so it carries the matte's own wobble. It shows only that the
-renderer adds nothing beyond it, not that the edge is stable.
+renderer adds nothing beyond it, not that the edge is stable. The renderer
+in fact reads calmer than it: lower at the median on every shot (by
+0.03–0.05), and at the worst frame's 95th percentile 0.02–0.06 against
+0.20–0.36 on five of six shots (S07: 0.25 against 0.22). The applied core
+correction matches within about 0.1 Δab, so the difference is at the edge.
+The cause is unknown; something in the renderer's matte path (luma-mode
+decoding, resampling or quantization) may soften the edge. The proposed
+bound and the feathering advice below are calibrated on the renderer's
+output. If its matte path changed to match numpy, the hard matte's worst
+frame would move toward 0.36, which still passes 0.5 at 4 Δab.
 
 As a better bound for decision 15(a), this run proposes: worst frame's
 95th percentile ≤ 0.5 Δab at a 4 Δab correction. It passes the real matte

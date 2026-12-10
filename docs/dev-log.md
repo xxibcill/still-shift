@@ -339,8 +339,9 @@ still hold before relying on them.
     0.51–5.84 px p95, so the control is likely a worst case for this
     measure (random per-frame wobble), not proof the edge is stable
     (inferred, not tested). A numpy control through the same matte
-    agrees; it carries the matte's own wobble, so it checks the renderer,
-    not the edge's stability.
+    carries the matte's own wobble, so it checks the renderer, not the
+    edge's stability. The renderer reads calmer than it at the edge (worst
+    frame p95 0.02–0.06 against 0.20–0.36 on five shots), cause unknown.
   - Proposed 15(a) bound: worst-frame 95th percentile ≤ 0.5 Δab at 4 Δab.
     It separates the real matte from the control on every shot. At 8 Δab
     the hard matte fails it on S01 and S07 and the feathered one passes.
