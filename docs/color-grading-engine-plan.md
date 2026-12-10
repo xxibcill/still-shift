@@ -1106,8 +1106,10 @@ for this metric. T2's S04 worst frame already added +0.39 at the median
 T5's bound it needs that check, and a rule for holds and corrections other
 than a 4 Δab skin shift.
 
-The owner's view of the review videos is pending and is recorded
-separately. Scope: one Reel, one presenter, one matte tool. Records:
+Owner's view, recorded apart from the verdict (2026-12-11): asked whether
+the 4 Δab real-matte pane of the face video looks as steady as F1+, the
+owner answered "Looks steady". That answer does not cover the 8 Δab or
+phone-size views. Scope: one Reel, one presenter, one matte tool. Records:
 [results](./color-grading-cgt-t4-skin-edge-results.json).
 
 ### T5 — Segmentation worker (conditional)
