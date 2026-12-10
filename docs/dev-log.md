@@ -335,7 +335,10 @@ still hold before relying on them.
     so the measure sees wobble. But the control also passes the written
     bounds: they do not discriminate.
   - The result rests on the real matte adding about nothing against F1+,
-    far below the wobble control. A numpy control through the same matte
+    far below the wobble control. T2 measured this matte's own jitter at
+    0.51–5.84 px p95, so the control is likely a worst case for this
+    measure (random per-frame wobble), not proof the edge is stable
+    (inferred, not tested). A numpy control through the same matte
     agrees; it carries the matte's own wobble, so it checks the renderer,
     not the edge's stability.
   - Proposed 15(a) bound: worst-frame 95th percentile ≤ 0.5 Δab at 4 Δab.

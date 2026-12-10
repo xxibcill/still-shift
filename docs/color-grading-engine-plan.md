@@ -1071,17 +1071,25 @@ percentile ≤ 1.0) pass that wobble too, so they cannot tell a wobbling edge
 from a stable one. The result therefore rests on two readings. Against F1+,
 which has no matte, the real matte adds about nothing at the skin edge. And
 at the worst frame's 95th percentile it is 7 (S07) to about 100 times below
-the wobble control. The numpy control applies the same correction through
-the same SAM matte outside the renderer, so it carries the matte's own
-wobble. It shows only that the renderer adds nothing beyond it, not that
-the edge is stable.
+the wobble control. That gap does not by itself show the edge is stable.
+T2 measured this skin matte's own edge jitter, motion-compensated, at a
+median of 0.27–1.20 px and a 95th percentile of 0.51–5.84 px per shot, in
+the control's range or above it. The likely reason both hold (inferred, not
+tested): the residual compares each frame with the mean of its two
+neighbours, so it reads random frame-to-frame wobble, which is what the
+control does, far more than slow or local drift. The control is therefore a
+worst case for this measure, not a like-for-like comparison. The numpy
+control applies the same correction through the same SAM matte outside the
+renderer, so it carries the matte's own wobble. It shows only that the
+renderer adds nothing beyond it, not that the edge is stable.
 
 As a better bound for decision 15(a), this run proposes: worst frame's
 95th percentile ≤ 0.5 Δab at a 4 Δab correction. It passes the real matte
 on every shot and fails the wobble control on every shot. At 8 Δab it fails
 the hard matte on S01 and S07 and passes the feathered one, so large skin
 corrections should feather the matte. It is calibrated on skin only, after
-seeing these numbers. It is not checked against T2's trousers hold, which
+seeing these numbers, and against random per-frame wobble only, not slow or
+local drift. It is not checked against T2's trousers hold, which
 the owner accepted as no visible flicker: T2 measured every third frame and
 kept only the median over frames of the 95th percentile, so it has no value
 for this metric. T2's S04 worst frame already added +0.39 at the median
