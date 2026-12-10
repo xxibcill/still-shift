@@ -351,6 +351,7 @@
   "positiveControl": {
     "addedAfterFirstMeasurement": true,
     "why": "Several added values were negative (the edge read calmer than F1+), so the measure's sensitivity was checked.",
+    "negativeValuesLikelyCause": "Inferred, not tested: the correction moves a* down by about 4 from 12-16, which lowers the a*b* chroma the residual is measured in, so the residual shrinks with it and added reads below zero. Added flicker therefore depends partly on the correction's direction; only a chroma-lowering shift was tested, and one that raises chroma could read as added flicker with a still edge.",
     "controlReal": "F1+ with the 4 dab slopes applied in numpy through the real matte",
     "controlJitter": "the same through a matte grown or shrunk by 2 px at random each frame (seed 15)",
     "results": {

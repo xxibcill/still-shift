@@ -1041,13 +1041,21 @@ mattes adds visible flicker at the skin's edge.
   the skin contour, on every frame (60–70 per shot).
 - **Bounds:** written before any render and pinned by hash.
 
-| Render                               | Added, median (Δab) | Worst frame (Δab) | Worst frame, 95th pct of pixels (Δab) |
-| ------------------------------------ | ------------------- | ----------------- | ------------------------------------- |
-| 4 Δab, real matte                    | −0.01 to +0.01      | ≤ +0.11           | ≤ +0.25                               |
-| 4 Δab, real matte feathered          | −0.02 to 0.00       | ≤ +0.05           | ≤ +0.12                               |
-| 8 Δab, real matte                    | +0.02 to +0.06      | ≤ +0.21           | ≤ +0.85                               |
-| 4 Δab, same matte in numpy (control) | +0.02 to +0.06      | ≤ +0.17           | ≤ +0.36                               |
-| 4 Δab, matte wobbled ±2 px (control) | +0.16 to +0.31      | ≤ +0.87           | +1.72 to +2.43                        |
+| Render                               | Added, median (Δab) | Worst frame (Δab) | Median frame, 95th pct of pixels (Δab) | Worst frame, 95th pct of pixels (Δab) |
+| ------------------------------------ | ------------------- | ----------------- | -------------------------------------- | ------------------------------------- |
+| 4 Δab, real matte                    | −0.01 to +0.01      | ≤ +0.11           | −0.34 to 0.00                          | ≤ +0.25                               |
+| 4 Δab, real matte feathered          | −0.02 to 0.00       | ≤ +0.05           | −0.26 to 0.00                          | ≤ +0.12                               |
+| 8 Δab, real matte                    | +0.02 to +0.06      | ≤ +0.21           | −0.12 to +0.09                         | ≤ +0.85                               |
+| 4 Δab, same matte in numpy (control) | +0.02 to +0.06      | ≤ +0.17           | −0.22 to +0.12                         | ≤ +0.36                               |
+| 4 Δab, matte wobbled ±2 px (control) | +0.16 to +0.31      | ≤ +0.87           | +0.04 to +0.63                         | +1.72 to +2.43                        |
+
+The median-frame 95th percentile is the third written bound. Its negative
+values, where the edge reads calmer than F1+, likely come from the
+correction itself (inferred, not tested): moving a\* down by 4 from 12–16
+lowers the a\*b\* chroma the residual is measured in, so the residual
+shrinks with it. "Added" therefore depends partly on the correction's
+direction. Only a chroma-lowering shift was tested; one that raises chroma
+could read as added flicker with a still edge.
 
 **Verdict by the written rule: pass.** A qualification matters. The two
 controls were added after the first measurement, because some values were
