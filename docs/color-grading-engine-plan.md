@@ -1393,7 +1393,8 @@ gain 0.6, offset 0.4) on an alpha matte on both backends:
 
 - mode 0 changes all 72,674 pixels outside the matte;
 - mode 1 changes none of them;
-- the 14,593 pixels fully inside are identical in both modes;
+- the 14,593 pixels fully inside are identical in both modes (8-bit output;
+  the float64 key is identical bit for bit, the WebGL2 key is not read back);
 - both modes match the float64 reference exactly.
 
 This was the owner's decision 16.

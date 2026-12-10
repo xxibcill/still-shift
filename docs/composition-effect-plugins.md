@@ -355,10 +355,11 @@ input of the operations it scopes, never their output.
   1 scales it by the spatial limits: Key = clamp(`gain` · Q · W · G · M +
   `offset` · W · G · M, 0, 1). A pixel outside them keeps key 0 and leaves
   the run unchanged, so a matte holds a region (a product, a face) fully.
-  Where W · G · M is 1 both modes give the same key. For example, a
-  skin-protecting key (inverted skin qualifier, `gain` 0.6, `offset` 0.4)
-  with a product matte and `offsetMode` 1 lowers the grade on skin to 40% and
-  leaves the product untouched.
+  Where W · G · M is 1 the float64 reference gives both modes the same key
+  bit for bit, and WebGL2 is checked to give the same 8-bit output. For
+  example, a skin-protecting key (inverted skin qualifier, `gain` 0.6,
+  `offset` 0.4) with a product matte and `offsetMode` 1 lowers the grade on
+  skin to 40% and leaves the product untouched.
 - Q, the qualifier (`qualifier` 0 none, 1 HSL, 2 RGB, 3 luma, 4 sampled), on
   the input clamped to 0–1: HSL uses `hueCenter`/`hueWidth`/`hueSoftness`
   (degrees), `saturation*` (HSL saturation) and `luminance*` (BT.709 luma);

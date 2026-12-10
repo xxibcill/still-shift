@@ -266,7 +266,8 @@ export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
    * 1.1.0: `offsetMode` 1 scales the offset by the spatial limits, Key =
    * clamp(gain · Q · W · G · M + offset · W · G · M, 0, 1), so a pixel outside
    * the window, gradient and matte keeps key 0 and the scoped operations leave
-   * it unchanged. Where W · G · M is 1 it equals mode 0. `offsetMode` 0, the
+   * it unchanged. Where W · G · M is 1 the float64 key equals mode 0 bit for
+   * bit; WebGL2 is checked to give the same 8-bit output. `offsetMode` 0, the
    * default, is the 1.0.0 key, whose offset applies to the whole frame.
    */
   "grade.key": effect(
