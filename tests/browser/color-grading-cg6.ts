@@ -15,7 +15,8 @@
  *   matte finesse reduces it;
  * - `offsetMode` 1 (grade.key 1.1.0) holds pixels outside an external matte
  *   byte-identical where the whole-frame offset leaks, and matches mode 0
- *   inside the matte.
+ *   inside the matte; repeated WebGL2 renders of both modes are
+ *   byte-identical.
  *
  *   pnpm test:browser:color-grading-cg6 [--json <file>]
  */
@@ -976,19 +977,21 @@ try {
             for (const offsetMode of [0, 1]) {
               const params = { ...protect, offsetMode };
               const ref = reference(still, params, [GRADE], { matte });
-              const out = render(
-                still,
-                [
-                  {
-                    effect: "grade.key",
-                    params,
-                    inputs: { matte: "matte" },
-                  },
-                  GRADE,
-                ],
-                backend,
-                { layers: [layer], used: [] },
-              );
+              const keyed = () =>
+                render(
+                  still,
+                  [
+                    {
+                      effect: "grade.key",
+                      params,
+                      inputs: { matte: "matte" },
+                    },
+                    GRADE,
+                  ],
+                  backend,
+                  { layers: [layer], used: [] },
+                );
+              const out = keyed();
               got.push(out);
               let outsideChanged = 0;
               for (let i = 0; i < still.width * still.height; i++)
@@ -997,6 +1000,10 @@ try {
               row[`mode${offsetMode}`] = {
                 vsReference: diff(out, ref.out),
                 outsideChanged,
+                // A second WebGL2 render must be byte-identical.
+                ...(backend === "webgl2" && {
+                  repeatIdentical: same(out, keyed()),
+                }),
               };
             }
             let inside = 0,
@@ -1252,8 +1259,17 @@ try {
   for (const [b, row] of Object.entries(
     r.matteHold as Record<string, Record<string, unknown>>,
   )) {
-    type Hold = { vsReference: Diff; outsideChanged: number };
+    type Hold = {
+      vsReference: Diff;
+      outsideChanged: number;
+      repeatIdentical?: boolean;
+    };
     const [m0, m1] = [row.mode0 as Hold, row.mode1 as Hold];
+    if (b === "webgl2")
+      check(
+        m0.repeatIdentical === true && m1.repeatIdentical === true,
+        `matte hold ${b}: repeated renders byte-identical`,
+      );
     const tolerance = b === "canvas2d" ? 0 : 1;
     check(
       m0.vsReference.max <= tolerance && m1.vsReference.max <= tolerance,
