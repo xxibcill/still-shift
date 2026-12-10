@@ -228,7 +228,10 @@ sections CGA, CGT, CG6, CG10 and CG12 of
 
 All values **computed** from the cited published CIELAB values, converted to
 sRGB (D65; the D50 chart values with Bradford). "709 angle" is
-still-shift's `vectorscopeAngle`.
+still-shift's `vectorscopeAngle`. The CIELAB column gives each source's
+published values, so the two ColorChecker rows are D50. Their h_ab is taken
+after Bradford adaptation to D65, like every other row; in D50 it is 46.1°
+(dark skin) and 42.2° (light skin).
 
 | Source                                                    | CIELAB              | h_ab   | HSV hue | 709 angle | OKLCh h |
 | --------------------------------------------------------- | ------------------- | ------ | ------- | --------- | ------- |
@@ -254,7 +257,8 @@ still-shift's `vectorscopeAngle`.
   ([CIC 23, 2015, accepted version](https://eprints.whiterose.ac.uk/id/eprint/91398/)).
   This is the only primary source read here with African subjects, and the
   group is small.
-- The ColorChecker patches are redder (h_ab 43–48°) and more chromatic than
+- The ColorChecker patches are redder (h_ab 43–48° adapted to D65, 42–46° in
+  D50) and more chromatic than
   the measured means. They are good repeatable references for a chart, but
   not a skin target.
 - **Inferred:** a fixed 123° line sits between chart skin (118–121°) and
