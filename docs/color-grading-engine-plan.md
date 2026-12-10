@@ -1750,15 +1750,8 @@ grade by a person and one by an AI, reviewed by the owner.
     Not for Hana.
 14. Visual review of the merged work: the CGA2 A6 default switch (including
     the 0.9 highlight knee), and ACES 2.0 on authorized log footage (needs
-    decision 7). **A6 decided (2026-12-09): Solver 2 stays the default.**
-    - Solver 2 beat the original on all 12 A6 clips.
-    - In a blind four-way review of full frames, Solver 2 won 5 clips,
-      Look 2 · 60% 4, Solver 1 2 and Solver 2 + A4 1.
-    - The review gave no preference on the 0.9 knee.
-    - The record is the `cga2-a6-four-way-review-results.json` file on the
-      owner's `codex/roadmap-reconciliation` branch, not yet committed.
-
-    ACES 2.0 on log footage is still open and is not for Hana.
+    decision 7). Open. **The A6 review is Hana priority 1**; the ACES 2.0
+    review is not for Hana.
 
 15. Matte bounds after CGT T2. (a) Which edge-jitter bound T5's mattes must
     meet. (b) Whether T4's skin matching needs skin-edge evidence first: the
@@ -1768,8 +1761,6 @@ grade by a person and one by an AI, reviewed by the owner.
     only, with the added-edge-flicker evidence. Options: that evidence, a
     bound the measurement can resolve, or the written bound. Open. (a) is
     needed at T5 entry, (b) before T4's skin matching.
-    **(b) decided (2026-12-09): yes**, skin-edge evidence comes first. (a)
-    is still open.
 
 16. A key offset that leaks through a matte. A 1.0.0 `grade.key` adds its
     `offset` after W · G · M, so a matte bound to a key with an offset

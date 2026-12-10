@@ -45,13 +45,8 @@ still hold before relying on them.
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
   region fully. It is on `codex/grade-key-matte-hold` (not yet merged), and
-  it unblocks a skin hold that protects garments. Owner decisions are recorded
-  in the engine plan:
-  - 14: Solver 2 stays the default;
-  - 15(b): skin-edge flicker evidence before T4 skin matching;
-  - 16: fix the leak.
-
-  15(a) is still open.
+  it unblocks a skin hold that protects garments. It is the owner's decision
+  16 in the engine plan.
 
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
@@ -280,8 +275,7 @@ still hold before relying on them.
   - Mode 0 is the default and the 1.0.0 key, with unchanged shader text.
   - Contract, color-science reference (`KEY_OFFSET_MODES`), Canvas and
     WebGL2 key paths, docs and the generated reference.
-  - Engine plan: CG6 follow-up, decision 14 (Solver 2 stays the default),
-    15(b) (skin-edge evidence first) and 16.
+  - Engine plan: CG6 follow-up and decision 16.
 - **Results:**
   - Unit: outside the limits mode 1 gives 0. Inside them, and with offset 0,
     it equals mode 0 bit for bit (2,000 random cases).
@@ -294,8 +288,8 @@ still hold before relying on them.
   - Verification: `pnpm check:fast` passed (493 unit files, 5,171 tests).
     `test:browser:color-grading-cg6` and `test:browser:composition-effects`
     passed. The full `pnpm check` and other browser groups were not run.
-- **Open / next:** T4 skin matching is gated on 15(b)'s edge-flicker evidence.
-  The skin hold itself (S3 in the skin research note) is not started.
+- **Open / next:** the skin hold itself (S3 in the skin research note) is
+  not started.
 - **Records:** [engine plan, CG6 follow-up](color-grading-engine-plan.md#cg6--keys-qualifiers-windows-and-matte-finesse),
   [effect plugins, keys](composition-effect-plugins.md#keys-qualifiers-windows-and-matte-finesse-cg6).
 
