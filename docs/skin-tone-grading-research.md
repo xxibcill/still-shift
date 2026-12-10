@@ -547,7 +547,8 @@ Values **computed**:
   vectorscope angle cannot move. CIELAB hue moves by about 1°.
 - The gains rotate skin toward red and pink. The pale case moves 19°, which
   is far outside the measured skin range (h_ab 45–69°).
-- The look also lowers L\* by about 3–4, consistent with the plan's "luma
+- The look also lowers L\* by about 1.6–3.7 (most on pale skin, least on
+  dark), consistent with the plan's "luma
   about −5 %".
 - So a skin hold must cover white balance and channel gains, and it matters
   most on pale skin. Whether the owner sees the pale case as wrong is a
