@@ -1766,8 +1766,8 @@ grade by a person and one by an AI, reviewed by the owner.
     fail jitter and T2 graded no skin through a matte. On (a): The written T2 bound (median ≤ 0.5 px, p95 ≤ 1.0 px) fails for
     SAM 2.1, raw and motion-compensated; T2's pass replaced it, for T2
     only, with the added-edge-flicker evidence. Options: that evidence, a
-    bound the measurement can resolve, or the written bound. Open. (a) is
-    needed at T5 entry, (b) before T4's skin matching.
+    bound the measurement can resolve, or the written bound. (a) is open
+    and needed at T5 entry; (b) was needed before T4's skin matching.
     **(b) decided (2026-12-09): yes.** T4's skin matching waits for the
     added-edge-flicker measure on a skin-matted grade. (a) is still open.
 
