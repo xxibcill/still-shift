@@ -314,8 +314,10 @@ must stay consistent from Reel to Reel. This section ranks the remaining work
 by what it does for those Reels. CGT was approved on 2026-12-07
 ([decision 10](#owner-decisions)). T1 merged as PR #96 (see its checks).
 T2 fails as written and was recorded as a pass by the owner on 2026-12-08
-([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). T4's skin matching waits on
-the skin-edge flicker evidence of [decision 15(b)](#owner-decisions), and T5 on the owner's model approval. Nothing else in this section is started.
+([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). The skin-edge flicker
+evidence of [decision 15(b)](#owner-decisions) is recorded and passes by its written rule
+([T4](#t4--match-shots-to-a-hero-shot)); T4's skin matching now waits on the owner's view of its
+review videos, and T5 on the owner's model approval. Nothing else in this section is started.
 
 **Priority 1: matters a lot**
 
