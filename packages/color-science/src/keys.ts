@@ -452,11 +452,13 @@ export const combineKey = (
   matte: number,
   gain: number,
   offset: number,
-  offsetMode = 0,
+  offsetMode: number = KEY_OFFSET_MODES.frame,
 ) =>
   clamp01(
     gain * qualifier * window * gradient * matte +
-      (offsetMode ? offset * window * gradient * matte : offset),
+      (offsetMode === KEY_OFFSET_MODES.limits
+        ? offset * window * gradient * matte
+        : offset),
   );
 
 /** Input `a` where the key is 0, the scoped result `b` where it is 1. */

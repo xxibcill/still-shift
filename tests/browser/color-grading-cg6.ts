@@ -333,6 +333,15 @@ try {
       };
       const same = (a: ArrayLike<number>, b: ArrayLike<number>) =>
         a.length === b.length && diff(a, b).max === 0;
+      // Whether pixel `i` differs in R, G or B (alpha is not compared).
+      const rgbDiffers = (
+        a: ArrayLike<number>,
+        b: ArrayLike<number>,
+        i: number,
+      ) =>
+        a[i * 4] !== b[i * 4] ||
+        a[i * 4 + 1] !== b[i * 4 + 1] ||
+        a[i * 4 + 2] !== b[i * 4 + 2];
 
       const GRADE: Effect = {
         effect: "grade.primary",
@@ -951,14 +960,6 @@ try {
           offset: 0.4,
           matteMode: 0,
         };
-        const rgbDiffers = (
-          a: ArrayLike<number>,
-          b: ArrayLike<number>,
-          i: number,
-        ) =>
-          a[i * 4] !== b[i * 4] ||
-          a[i * 4 + 1] !== b[i * 4 + 1] ||
-          a[i * 4 + 2] !== b[i * 4 + 2];
         report.matteHold = Object.fromEntries(
           (["canvas2d", "webgl2"] as const).map((backend) => {
             const matte = renderComp(
@@ -1087,9 +1088,7 @@ try {
           );
         const differing = (a: ArrayLike<number>, b: ArrayLike<number>) => {
           let n = 0;
-          for (let i = 0; i < a.length; i += 4)
-            if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])
-              n++;
+          for (let i = 0; i < a.length / 4; i++) if (rgbDiffers(a, b, i)) n++;
           return n;
         };
         report.windowedKey = Object.fromEntries(

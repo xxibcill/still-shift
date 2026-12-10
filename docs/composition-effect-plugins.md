@@ -348,8 +348,9 @@ input of the operations it scopes, never their output.
 - Key = clamp(`gain` · Q · W · G · M + `offset`, 0, 1). Each pixel mixes the
   operations' input and output by the key (0 keeps the input, 1 takes the
   result). A pixel no operation touched leaves the run as its source bytes.
-- `offsetMode` (version 1.1.0) sets where `offset` applies. 0, the default
-  and the 1.0.0 behavior, adds it to every pixel, so a key with an offset
+- `offsetMode` (version 1.1.0) sets where `offset` applies
+  (`KEY_OFFSET_MODES` in `@still-shift/color-science`: `frame` 0, `limits`
+  1). 0, the default and the 1.0.0 behavior, adds it to every pixel, so a key with an offset
   still grades pixels outside its window, gradient and matte by `offset`.
   1 scales it by the spatial limits: Key = clamp(`gain` · Q · W · G · M +
   `offset` · W · G · M, 0, 1). A pixel outside them keeps key 0 and leaves

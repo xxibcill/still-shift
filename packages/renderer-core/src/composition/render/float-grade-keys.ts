@@ -4,6 +4,7 @@ import {
   encodedToOklab,
   finesseIsSpatial,
   gradientWindow,
+  KEY_OFFSET_MODES,
   KEY_QUALIFIERS,
   KEY_VIEW_GRAY,
   KEY_VIEWS,
@@ -374,10 +375,9 @@ export function keyGlsl(j: number, k: KeySpec, textures: KeyTextures) {
   } else lines.push(`  float m=1.0;`);
   add("Out", "vec2", [k.gain, k.offset]);
   // Mode 0 keeps the 1.0.0 shader text; mode 1 scales the offset by w·g·m.
+  const limits = k.offsetMode === KEY_OFFSET_MODES.limits ? "*w*g*m" : "";
   lines.push(
-    k.offsetMode
-      ? `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y*w*g*m,0.0,1.0);`
-      : `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y,0.0,1.0);`,
+    `  return clamp(${u("Out")}.x*q*w*g*m+${u("Out")}.y${limits},0.0,1.0);`,
     `}`,
   );
   return {
