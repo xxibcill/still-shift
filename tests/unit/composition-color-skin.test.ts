@@ -151,14 +151,43 @@ describe("skin shot solver", () => {
     const lab = measured(after, mattes.get(0)!);
     expect(deltaAb(lab, target)).toBeLessThan(0.5);
     expect(Math.abs(lab[0] - before[0])).toBeLessThan(0.5);
-    // Outside the matte nothing changes.
-    expect([...after.subarray(0, 4)]).toEqual([...frames[0]!.rgba.subarray(0, 4)]);
+    // Outside the matte every pixel is byte-identical.
+    const matte = mattes.get(0)!;
+    for (let i = 0; i < W * H; i++)
+      if (!matte[i])
+        expect([...after.subarray(i * 4, i * 4 + 4)]).toEqual([
+          ...frames[0]!.rgba.subarray(i * 4, i * 4 + 4),
+        ]);
+    // Feathered, pixels more than the blur's reach from the matte are too.
+    const soft = featherMatte(matte, W, H);
+    const feathered = applyColorEffects(
+      [skinMatchKey(), ...effects],
+      frames[0]!.rgba,
+      new Map([[SKIN_MATCH_KEY_ID, soft]]),
+    );
+    let far = 0;
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const outside = Math.max(12 - x, x - 83, 12 - y, y - 83);
+        if (outside <= 10) continue;
+        far++;
+        const i = y * W + x;
+        expect(soft[i]).toBe(0);
+        expect([...feathered.subarray(i * 4, i * 4 + 4)]).toEqual([
+          ...frames[0]!.rgba.subarray(i * 4, i * 4 + 4),
+        ]);
+      }
+    expect(far).toBeGreaterThan(0);
   });
 
   it("moves a far shot by the bound, feathered, and reports it outside", () => {
     const { frames, mattes } = shot(pink);
     const before = measured(frames[0]!.rgba, mattes.get(0)!);
-    const target: [number, number, number] = [before[0], before[1] - 10, before[2]];
+    const target: [number, number, number] = [
+      before[0],
+      before[1] - 10,
+      before[2],
+    ];
     const { effects, detail } = solveSkinShot(
       frames,
       mattes,

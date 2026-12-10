@@ -1405,7 +1405,10 @@ async function autoColorClipRun(
     );
     const round3 = (lab: Lab | null) =>
       lab ? (lab.map((v) => round(v, 3)) as Lab) : null;
-    const shotReport = (detail: SkinShotDetail, group: readonly ColorFrame[]) => {
+    const shotReport = (
+      detail: SkinShotDetail,
+      group: readonly ColorFrame[],
+    ) => {
       const after = meanCoreLab(
         group.map((frame) => ({
           rgba: byOrdinal.get(frame.ordinal)!.rgba,

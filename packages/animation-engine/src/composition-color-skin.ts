@@ -177,7 +177,8 @@ export function meanCoreLab(
   for (const { rgba, core } of frames)
     for (let i = 0; i < core.length; i++) {
       if (!core[i]) continue;
-      const key = (rgba[i * 4]! << 16) | (rgba[i * 4 + 1]! << 8) | rgba[i * 4 + 2]!;
+      const key =
+        (rgba[i * 4]! << 16) | (rgba[i * 4 + 1]! << 8) | rgba[i * 4 + 2]!;
       let lab = cache.get(key);
       if (!lab) {
         lab = labOfBytes(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!);
@@ -226,11 +227,9 @@ async function decodeStill(path: string, signal?: AbortSignal) {
   const width = stream?.width ?? 0,
     height = stream?.height ?? 0;
   if (!width || !height || width * height > 64_000_000)
-    passageError(
-      "comp-auto-color-skin",
-      `${path} has no usable image size`,
-      { path },
-    );
+    passageError("comp-auto-color-skin", `${path} has no usable image size`, {
+      path,
+    });
   const rgba = await ffmpegBytes(
     [
       "-v",
@@ -253,7 +252,12 @@ async function decodeStill(path: string, signal?: AbortSignal) {
     passageError("comp-auto-color-skin", `${path} decoded to the wrong size`, {
       path,
     });
-  return { width, height, rgba: new Uint8Array(rgba), sha256: sha256(await readFile(path)) };
+  return {
+    width,
+    height,
+    rgba: new Uint8Array(rgba),
+    sha256: sha256(await readFile(path)),
+  };
 }
 
 export type SkinReference = {
@@ -393,7 +397,11 @@ export async function readSkinMatte(
     const gray = new Uint8Array(rgba.length / 4);
     for (let i = 0; i < gray.length; i++) {
       const r = rgba[i * 4]!;
-      if (rgba[i * 4 + 1] !== r || rgba[i * 4 + 2] !== r || rgba[i * 4 + 3] !== 255)
+      if (
+        rgba[i * 4 + 1] !== r ||
+        rgba[i * 4 + 2] !== r ||
+        rgba[i * 4 + 3] !== 255
+      )
         passageError(
           "comp-auto-color-skin",
           `Skin matte frame ${frame.ordinal} is not opaque gray at pixel ${i}`,
@@ -510,8 +518,10 @@ function solve3(m: number[][], v: number[]): number[] {
     a[0]![2]! * (a[1]![0]! * a[2]![1]! - a[1]![1]! * a[2]![0]!);
   const d = det(m);
   if (!Number.isFinite(d) || Math.abs(d) < 1e-12) return [0, 0, 0];
-  return [0, 1, 2].map((c) =>
-    det(m.map((row, r) => row.map((value, k) => (k === c ? v[r]! : value)))) / d,
+  return [0, 1, 2].map(
+    (c) =>
+      det(m.map((row, r) => row.map((value, k) => (k === c ? v[r]! : value)))) /
+      d,
   );
 }
 
@@ -590,7 +600,11 @@ export function solveSkinShot(
   for (const { rgba, core } of cores)
     for (let i = 0; i < core.length; i++)
       if (core[i] && seen++ % stride === 0)
-        fit.push(rgba[i * 4]! / 255, rgba[i * 4 + 1]! / 255, rgba[i * 4 + 2]! / 255);
+        fit.push(
+          rgba[i * 4]! / 255,
+          rgba[i * 4 + 1]! / 255,
+          rgba[i * 4 + 2]! / 255,
+        );
   const values = Float64Array.from(fit);
   const direction = [
     (reference.lab[1] - before[1]) / distance,

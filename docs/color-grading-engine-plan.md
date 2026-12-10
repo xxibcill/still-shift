@@ -1098,6 +1098,35 @@ owner chose to start it and answered its three questions)._
   - in-engine segmentation (T5);
   - the house look's default skin hold (research S3).
 
+_Skin matching as built (2026-12-11, `codex/cgt-t4-skin-match`):_
+
+- `comp auto-color --skin-matte --skin-reference --skin-reference-matte`
+  as designed, with the report block `temporal.skin`
+  (`still-shift-skin-match-1`). `--adaptive-strength` scales the move.
+- The exact prediction reads external luma mattes: `applyGradeRun` and
+  `applyColorEffects` take mattes by key id. Building this found a latent
+  gap: the prediction dropped effect `inputs`, so a matte key would have
+  been predicted as unmatted. Now it is refused unless its plane is given.
+- **Deviation:** A5's cut and drift guards are not rerun after the skin
+  stage. They run on the tone stages as before. The skin stage holds L\*
+  and changes only matte pixels' chroma. The design said "on the result".
+
+Checks:
+
+- [x] Synthetic two-shot clip:
+  - a shot 1.4 Δab away matches the reference within 0.12 Δab, with L\*
+    within 0.02;
+  - a shot 14.2 Δab away is moved 6 Δab and reported `outside`;
+  - feathered exactly when the move exceeds 4 Δab.
+- [x] Outside the matte every pixel is byte-identical. With the feathered
+      matte, pixels beyond the blur's reach are too (unit tests).
+- [x] Prediction against render with the matte key, hard and feathered
+      mattes on a two-shot clip (CGA2 browser group): Canvas and WebGL2
+      both equal the prediction (max difference 0).
+- [ ] LST121 with the owner's reference still: the decision 15(a) bound at
+      the applied correction, and an owner review sheet. Waiting for the
+      still.
+
 _Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
 the question was whether a skin correction graded through T2's SAM 2.1 skin
 mattes adds visible flicker at the skin's edge.

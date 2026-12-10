@@ -43,6 +43,10 @@ still hold before relying on them.
 
 ## Current state
 
+- **CGT T4 skin matching (2026-12-11):** built and tested on synthetic clips
+  on `codex/cgt-t4-skin-match`. The LST121 run waits for the owner's
+  reference still.
+
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
   a ±2 px wobble control. It passes the written bounds, but those bounds
@@ -293,6 +297,42 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — CGT T4 skin matching built (synthetic); LST121 waits on the reference still
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-match` (rebased on `48e215c9`).
+- **Scope:** T4's skin half, to the design the owner approved:
+  - the reference is the owner's still with an offline SAM mask;
+  - moves up to 6 Δab, feathered above 4.
+- **Done:**
+  - `comp auto-color --skin-matte --skin-reference --skin-reference-matte`;
+  - a matte-aware exact prediction;
+  - `composition-color-skin.ts`: core, feather, reference, pinned matte
+    and solver;
+  - a report block, CLI flags and the README.
+- **Results:**
+  - Synthetic match within 0.12 Δab; a far shot moved exactly 6 and
+    reported `outside`.
+  - Pixels outside the matte are byte-identical.
+  - Canvas and WebGL2 equal the prediction (max 0) with hard and feathered
+    mattes.
+- **Verification:**
+  - `pnpm check:fast` passed (494 files, 5,179 tests).
+  - `test:browser:color-grading-cga2` passed with the skin cases.
+  - Colour integration files passed (composition-color, color-cli,
+    color-skin, scopes). The scopes probe test timed out once when four
+    files ran together; alone it passed twice (2.7 s).
+  - The full `pnpm check` was not run.
+- **Rejected / do not repeat:** `blur.gaussian` on the matte layer for
+  feathering. The Canvas backend blurs with the browser's filter, which the
+  Node prediction cannot reproduce. A pre-blurred derived sequence is used
+  instead.
+- **Deviation:** A5's cut and drift guards are not rerun after the skin
+  stage.
+- **Open / next:** the owner's reference still of the presenter, then its
+  SAM mask, the LST121 run, the 15(a) flicker bound at the applied
+  correction, and an owner review sheet.
+- **Records:** [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-11 — Decision 15(a) adopted; skin-edge owner view recorded
 

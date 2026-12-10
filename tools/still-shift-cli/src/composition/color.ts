@@ -291,7 +291,12 @@ async function runClips(
               ...(report.temporal.skin
                 ? {
                     skin: report.temporal.skin.shots.map(
-                      ({ status, distanceBefore, distanceAfter, feathered }) => ({
+                      ({
+                        status,
+                        distanceBefore,
+                        distanceAfter,
+                        feathered,
+                      }) => ({
                         status,
                         distanceBefore,
                         distanceAfter,

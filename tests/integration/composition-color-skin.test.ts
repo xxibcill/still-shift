@@ -3,7 +3,14 @@
  * skin matte sequence and a reference still on a synthetic two-shot clip.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  access,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CompositionSchema } from "@still-shift/scene-contract";
@@ -92,7 +99,10 @@ async function fixture(name: string, referenceSkin: number[]) {
     );
   const still = join(dir, "reference.png"),
     mask = join(dir, "reference-mask.png");
-  await writeFile(still, encodeColorPng(W, H, picture([120, 120, 120], referenceSkin)));
+  await writeFile(
+    still,
+    encodeColorPng(W, H, picture([120, 120, 120], referenceSkin)),
+  );
   await writeFile(mask, encodeColorPng(W, H, matte()));
   const args = (extra: string[] = []) => [
     "auto-color",
@@ -155,9 +165,9 @@ describe("CGT T4 skin matching", () => {
       }
     }
     expect(skin.shots.some((shot) => shot.status === "matched")).toBe(true);
-    expect(skin.shots.some((shot) => !shot.feathered && shot.correction > 0)).toBe(
-      true,
-    );
+    expect(
+      skin.shots.some((shot) => !shot.feathered && shot.correction > 0),
+    ).toBe(true);
     // The composition binds the pinned matte to the held skin key.
     const parsed = CompositionSchema.parse(
       JSON.parse(await readFile(composition, "utf8")),
@@ -211,21 +221,25 @@ describe("CGT T4 skin matching", () => {
     const asset = parsed.assets.find((a) => a.id === "skin-matte")!;
     expect(JSON.stringify(asset)).toContain("skin-matte-feathered");
     expect(
-      await exists(join(f.dir, "far.composition.auto-color.skin-matte-feathered")),
+      await exists(
+        join(f.dir, "far.composition.auto-color.skin-matte-feathered"),
+      ),
     ).toBe(true);
   }, 120_000);
 
   it("refuses incomplete skin options, no per-shot, and existing matte files", async () => {
     const f = await fixture("options", [208, 162, 146]);
     const out = ["--write-composition", join(f.dir, "o.composition.json")];
-    const missing = f.args(out).filter(
-      (_, i, all) =>
-        all[i] !== "--skin-reference-matte" &&
-        all[i - 1] !== "--skin-reference-matte",
-    );
-    const noPerShot = f.args(out).map((v, i, all) =>
-      all[i - 1] === "--per-shot" ? "false" : v,
-    );
+    const missing = f
+      .args(out)
+      .filter(
+        (_, i, all) =>
+          all[i] !== "--skin-reference-matte" &&
+          all[i - 1] !== "--skin-reference-matte",
+      );
+    const noPerShot = f
+      .args(out)
+      .map((v, i, all) => (all[i - 1] === "--per-shot" ? "false" : v));
     for (const [args, code] of [
       [missing, "comp-auto-color-skin"],
       [noPerShot, "comp-auto-color-skin"],
@@ -234,7 +248,10 @@ describe("CGT T4 skin matching", () => {
       expect(result.code).not.toBe(0);
       expect(failure(result.stderr).diagnostics[0]!.code).toBe(code);
     }
-    await writeFile(join(f.dir, "o.composition.auto-color.skin-matte.json"), "keep\n");
+    await writeFile(
+      join(f.dir, "o.composition.auto-color.skin-matte.json"),
+      "keep\n",
+    );
     const blocked = await run(f.args(out));
     expect(blocked.code).not.toBe(0);
     expect(failure(blocked.stderr).diagnostics[0]!.code).toBe(

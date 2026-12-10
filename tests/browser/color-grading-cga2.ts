@@ -469,7 +469,10 @@ async function skinParity(name: string, referenceSkin: number[]) {
     );
   const still = join(dir, "reference.png"),
     mask = join(dir, "mask.png");
-  await writeFile(still, encodeColorPng(W, H, picture([120, 120, 120], referenceSkin)));
+  await writeFile(
+    still,
+    encodeColorPng(W, H, picture([120, 120, 120], referenceSkin)),
+  );
   await writeFile(mask, encodeColorPng(W, H, matte));
   const composition = join(dir, "skin.composition.json");
   const report = await autoColorClip({
@@ -504,4 +507,3 @@ async function skinParity(name: string, referenceSkin: number[]) {
   );
   await renderParity(name, input, composition, report, undefined, mattes);
 }
-

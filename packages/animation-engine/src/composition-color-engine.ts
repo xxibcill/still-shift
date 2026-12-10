@@ -390,9 +390,7 @@ export function applyGradeRun(
   if (!segments.length) return;
   // Each distinct color (and, for matte keys, matte bytes) is evaluated once.
   const planes = [
-    ...new Set(
-      segments.flatMap(({ key }) => (key?.matte ? [key.id] : [])),
-    ),
+    ...new Set(segments.flatMap(({ key }) => (key?.matte ? [key.id] : []))),
   ];
   if (planes.length > MAX_PREDICTED_MATTES)
     throw Error(
