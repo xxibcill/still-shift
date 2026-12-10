@@ -508,13 +508,19 @@
     "proposal": "added edge flicker, 95th percentile of the worst frame, <= 0.5 dab at a 4 dab correction, per shot",
     "calibration": "passes the real matte at 4 dab on every shot (worst 0.25, S07) and fails the 2 px wobble control on every shot (lowest 1.72); at 8 dab the hard matte fails it on S01 (0.53) and S07 (0.85) and the feathered matte passes (worst 0.48)",
     "notChecked": "Calibrated on skin only, after seeing these numbers, and against random per-frame wobble only, not slow or local drift. Not checked against T2's trousers hold, which the owner accepted as no visible flicker: T2 measured every third frame and recorded only the median over frames of the 95th percentile, so it has no value for this metric, and its S04 worst frame already added +0.39 dab at the median (+0.51 in the first run). Before it can serve as T5's bound it needs that check and a rule for holds and corrections other than a 4 dab skin shift.",
-    "status": "proposal for the owner (decision 15(a)), not adopted"
+    "status": "adopted by the owner as decision 15(a) on 2026-12-11 (\"Adopt it\"); the notChecked items are still owed at T5 entry"
   },
   "review": {
     "videos": [
       "dist/cgt-t4-skin-edge/review-phone-3up.mp4 (F1+ | 4 dab hard | 4 dab soft, phone size)",
       "dist/cgt-t4-skin-edge/review-face-4up.mp4 (per shot face crop 1.5x: F1+ | 4 dab real matte | 4 dab wobble control | 8 dab real matte)"
     ],
-    "ownerView": "pending"
+    "ownerView": {
+      "date": "2026-12-11",
+      "video": "review-face-4up.mp4",
+      "question": "Does the real-matte pane (4 dab) look as steady as F1+ in the face video?",
+      "answer": "Looks steady",
+      "scope": "This answer covers the 4 dab real-matte pane of the face video. It does not cover the phone-size video, the 8 dab pane or the feathered renders, and nothing beyond it is inferred."
+    }
   }
 }

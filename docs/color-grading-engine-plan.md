@@ -1106,8 +1106,10 @@ for this metric. T2's S04 worst frame already added +0.39 at the median
 T5's bound it needs that check, and a rule for holds and corrections other
 than a 4 Δab skin shift.
 
-The owner's view of the review videos is pending and is recorded
-separately. Scope: one Reel, one presenter, one matte tool. Records:
+Owner's view, recorded apart from the verdict (2026-12-11): asked whether
+the 4 Δab real-matte pane of the face video looks as steady as F1+, the
+owner answered "Looks steady". That answer does not cover the 8 Δab or
+phone-size views. Scope: one Reel, one presenter, one matte tool. Records:
 [results](./color-grading-cgt-t4-skin-edge-results.json).
 
 ### T5 — Segmentation worker (conditional)
@@ -1853,7 +1855,19 @@ grade by a person and one by an AI, reviewed by the owner.
     bound the measurement can resolve, or the written bound. (a) is open
     and needed at T5 entry; (b) was needed before T4's skin matching.
     **(b) decided (2026-12-09): yes.** T4's skin matching waits for the
-    added-edge-flicker measure on a skin-matted grade. (a) is still open.
+    added-edge-flicker measure on a skin-matted grade. **Met 2026-12-11:**
+    see the T4 skin-edge evidence and the owner's view ("Looks steady"), so
+    T4's skin matching may start.
+    **(a) decided (2026-12-11): adopt the proposed bound**
+    ([T4 skin-edge results](./color-grading-cgt-t4-skin-edge-results.json),
+    `candidateBoundFor15a`). A matte passes when the edge flicker it adds,
+    at the 95th percentile of pixels on its worst frame, is at most 0.5 Δab
+    under a 4 Δab correction, on every shot. This replaces the written T2
+    pixel-jitter bound for T5.
+    Two items the proposal lists as unchecked are still owed at T5 entry:
+    - the same metric on T2's accepted trousers hold;
+    - a rule for holds and for corrections other than a 4 Δab skin shift
+      (above about 4 Δab, feather the matte, as the 8 Δab result shows).
 
 16. A key offset that leaks through a matte. A 1.0.0 `grade.key` adds its
     `offset` after W · G · M, so a matte bound to a key with an offset
