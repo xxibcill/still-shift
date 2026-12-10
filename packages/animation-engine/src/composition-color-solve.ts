@@ -95,6 +95,9 @@ export const AUTO_COLOR_STAGE_IDS = {
   vibrance: VIBRANCE_STAGE_ID,
   highlightKeyEnd: "auto-highlight-key-end",
   highlightRollOff: "auto-highlight-roll-off",
+  /** CGT T4 skin matching: the matte key, then its held CDL slopes. */
+  skinMatchKey: "auto-skin-match-key",
+  skinMatch: "auto-skin-match",
 } as const;
 
 function orderAutoColorEffects(effects: readonly ColorCorrectionEffect[]) {

@@ -346,7 +346,7 @@ type ShotEffectGroup = {
  */
 export function temporalColorTracks(
   shots: readonly ColorShot[],
-  solutions: readonly ColorSolution[],
+  solutions: readonly Pick<ColorSolution, "effects">[],
 ): EffectInstance[] {
   const starts = shots.map(([start]) => start);
   const stages = new Map(
@@ -391,6 +391,8 @@ export function temporalColorTracks(
       return {
         id: stage.size === 1 ? id : `${id}-${variant + 1}`,
         effect: example.effect,
+        // A skin key's matte binding is the same in every shot.
+        ...(example.inputs ? { inputs: example.inputs } : {}),
         params,
       };
     }),

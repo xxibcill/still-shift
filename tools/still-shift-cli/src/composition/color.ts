@@ -288,6 +288,18 @@ async function runClips(
                     },
                   }
                 : {}),
+              ...(report.temporal.skin
+                ? {
+                    skin: report.temporal.skin.shots.map(
+                      ({ status, distanceBefore, distanceAfter, feathered }) => ({
+                        status,
+                        distanceBefore,
+                        distanceAfter,
+                        feathered,
+                      }),
+                    ),
+                  }
+                : {}),
             }
           : {}),
         change: report.change,
@@ -318,6 +330,12 @@ async function runClips(
       "comp-program-option",
       "--match-frame names a frame of one clip; give one clip, not a folder",
       "match-frame",
+    );
+  if (base.skinMatte !== undefined)
+    programError(
+      "comp-program-option",
+      "--skin-matte holds one clip's matte frames; give one clip, not a folder",
+      "skin-matte",
     );
   const summaryPath = await newOutput(
     join(resolve(output ?? composition!), "auto-color-summary.json"),
@@ -593,6 +611,9 @@ export async function runColorCommand(
       "zone-exposure",
       "per-shot",
       "match-frame",
+      "skin-matte",
+      "skin-reference",
+      "skin-reference-matte",
       "protect-highlights",
       "write-composition",
       "report",
@@ -630,6 +651,9 @@ export async function runColorCommand(
         zoneExposure: flag(values, "zone-exposure"),
         perShot: flag(values, "per-shot"),
         matchFrame: frameNumber(values, "match-frame"),
+        skinMatte: values.get("skin-matte"),
+        skinReference: values.get("skin-reference"),
+        skinReferenceMatte: values.get("skin-reference-matte"),
         toggles: Object.fromEntries(
           Object.entries(toggles).filter(([, value]) => value !== undefined),
         ),

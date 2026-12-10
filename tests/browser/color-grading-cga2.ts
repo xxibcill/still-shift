@@ -11,14 +11,23 @@
  * over a mixer and curves) and a LUT look (a pinned `lut` asset).
  * CGA2 A4: highlight roll-off after a skin-keyed vibrance correction.
  * CGA2 A5: held shot grades at an exact cut and single-shot A4 parity.
+ * CGT T4: skin matching through a matte sequence, hard and feathered: the
+ * prediction reads the matte the renderer draws.
  *
  *   pnpm test:browser:color-grading-cga2
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import {
   applyColorEffects,
   autoColorClip,
@@ -30,6 +39,8 @@ import {
   type AutoColorReport,
 } from "@still-shift/animation-engine";
 import { decodeCompositionRgbaPng } from "../../packages/animation-engine/src/composition-media-color.ts";
+import { encodeColorPng } from "../../packages/animation-engine/src/composition-color-png.ts";
+import { readSkinMatte } from "../../packages/animation-engine/src/composition-color-skin.ts";
 import {
   CGA_FLAT_COMBINED,
   CGA_SYNTHETIC,
@@ -87,6 +98,8 @@ try {
   await adaptiveGradeParity();
   await perShotParity();
   await lookParity();
+  await skinParity("skin-near", [212, 160, 150]);
+  await skinParity("skin-far", [196, 170, 112]);
   console.log("CGA2 render parity: ok");
 } finally {
   await rm(work, { recursive: true, force: true });
@@ -326,6 +339,8 @@ async function renderParity(
   composition: string,
   report: AutoColorReport,
   equalTo?: string,
+  /** T4: the skin key's matte by ordinal, as the composition reads it. */
+  skinMattes?: ReadonlyMap<number, Uint8Array>,
 ) {
   const ids = [...report.effects, ...(report.temporal?.tracks ?? [])].map(
     (effect) => effect.effect,
@@ -347,6 +362,9 @@ async function renderParity(
     return applyColorEffects(
       [...report.effects, ...(shot?.effects ?? [])],
       frame.rgba,
+      skinMattes
+        ? new Map([["auto-skin-match-key", skinMattes.get(frame.ordinal)!]])
+        : undefined,
     );
   });
 
@@ -410,3 +428,80 @@ async function renderParity(
   );
   assert.ok(results.webgl2!.max <= 1, `${name}: WebGL2 within one code value`);
 }
+
+/** T4: a two-shot clip with a skin square, its matte and a reference still. */
+async function skinParity(name: string, referenceSkin: number[]) {
+  const { width: W, height: H } = CGA_SYNTHETIC;
+  const inSkin = (x: number, y: number) =>
+    x >= 18 && x < 78 && y >= 40 && y < 120;
+  const picture = (background: number[], skin: number[]) => {
+    const rgba = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const t = ((x * 7 + y * 3) % 23) - 11;
+        const base = inSkin(x, y) ? skin : background;
+        rgba.set(
+          [...base.map((v) => Math.max(0, Math.min(255, v + t))), 255],
+          (y * W + x) * 4,
+        );
+      }
+    return rgba;
+  };
+  const matte = new Uint8Array(W * H * 4);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const v = inSkin(x, y) ? 255 : 0;
+      matte.set([v, v, v, 255], (y * W + x) * 4);
+    }
+  const dir = join(work, name);
+  await mkdir(join(dir, "matte"), { recursive: true });
+  const input = join(dir, "clip.mkv");
+  await writeCgaClip(input, [
+    ...Array.from({ length: 6 }, () => picture([70, 80, 95], [214, 160, 150])),
+    ...Array.from({ length: 6 }, () =>
+      picture([170, 175, 165], [200, 166, 134]),
+    ),
+  ]);
+  for (let i = 0; i < 12; i++)
+    await writeFile(
+      join(dir, "matte", `m.${String(i).padStart(6, "0")}.png`),
+      encodeColorPng(W, H, matte),
+    );
+  const still = join(dir, "reference.png"),
+    mask = join(dir, "mask.png");
+  await writeFile(still, encodeColorPng(W, H, picture([120, 120, 120], referenceSkin)));
+  await writeFile(mask, encodeColorPng(W, H, matte));
+  const composition = join(dir, "skin.composition.json");
+  const report = await autoColorClip({
+    input,
+    writeComposition: composition,
+    engine: "grade",
+    perShot: true,
+    sampleFrames: 6,
+    cacheDirectory,
+    skinMatte: join(dir, "matte", "m.%06d.png"),
+    skinReference: still,
+    skinReferenceMatte: mask,
+  });
+  const skin = report.temporal?.skin;
+  assert.ok(skin);
+  if (name === "skin-far") assert.ok(skin.matte.feathered);
+  // The matte the composition binds (the feathered copy when there is one),
+  // read through the media path.
+  const parsed = JSON.parse(await readFile(composition, "utf8")) as {
+    assets: { id: string; path: string; manifestPath: string }[];
+  };
+  const asset = parsed.assets.find(({ id }) => id === "skin-matte")!;
+  const absolute = {
+    ...asset,
+    path: resolve(dirname(composition), asset.path),
+    manifestPath: resolve(dirname(composition), asset.manifestPath),
+  } as Parameters<typeof readSkinMatte>[0];
+  const mattes = await readSkinMatte(
+    absolute,
+    Array.from({ length: CGA_SYNTHETIC.frameCount }, (_, i) => i),
+    { cacheDirectory },
+  );
+  await renderParity(name, input, composition, report, undefined, mattes);
+}
+

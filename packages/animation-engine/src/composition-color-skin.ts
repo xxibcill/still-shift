@@ -42,7 +42,10 @@ import { compositionMediaCacheDirectory } from "./composition-media-cache-storag
 import { decodeCompositionRgbaPng } from "./composition-media-color.ts";
 import { prepareCompositionVisualMedia } from "./composition-media-cache.ts";
 import { compositionSequenceFramePath } from "./composition-media-sequence.ts";
-import type { ColorCorrectionEffect } from "./composition-color-solve.ts";
+import {
+  AUTO_COLOR_STAGE_IDS,
+  type ColorCorrectionEffect,
+} from "./composition-color-solve.ts";
 
 export const SKIN_MATCH_VERSION = "still-shift-skin-match-1";
 
@@ -73,8 +76,8 @@ export const SKIN_MATCH_LIMITS = {
 const L = SKIN_MATCH_LIMITS;
 
 /** Stage ids of the skin effects (held per shot like A5's). */
-export const SKIN_MATCH_KEY_ID = "auto-skin-match-key";
-export const SKIN_MATCH_CDL_ID = "auto-skin-match";
+export const SKIN_MATCH_KEY_ID = AUTO_COLOR_STAGE_IDS.skinMatchKey;
+export const SKIN_MATCH_CDL_ID = AUTO_COLOR_STAGE_IDS.skinMatch;
 /** The skin matte's asset and (hidden) layer id. */
 export const SKIN_MATTE_ID = "skin-matte";
 
