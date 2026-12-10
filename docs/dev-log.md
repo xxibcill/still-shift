@@ -44,8 +44,8 @@ still hold before relying on them.
 ## Current state
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
-  region fully. It is on `codex/grade-key-matte-hold` (not yet merged), and
-  it unblocks a skin hold that protects garments. It is the owner's decision
+  region fully ([PR #101](https://github.com/xxibcill/still-shift/pull/101)).
+  It unblocks a skin hold that protects garments. It is the owner's decision
   16 in the engine plan.
 
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
@@ -267,29 +267,16 @@ still hold before relying on them.
 ### 2026-12-10 — `grade.key` 1.1.0: a matte that holds (`offsetMode`)
 
 - **Agent / branch:** Claude Code on `codex/grade-key-matte-hold` (from `e286024e`).
-- **Scope:** skin-tone research question 4 (the owner's decision 16). A
-  key's offset was added after W · G · M, so a matte could not hold a region.
-- **Done:**
-  - `grade.key` 1.1.0 adds `offsetMode`. Mode 1 scales the offset by
-    W · G · M.
-  - Mode 0 is the default and the 1.0.0 key, with unchanged shader text.
-  - Contract, color-science reference (`KEY_OFFSET_MODES`), Canvas and
-    WebGL2 key paths, docs and the generated reference.
-  - Engine plan: CG6 follow-up and decision 16.
-- **Results:**
-  - Unit: outside the limits mode 1 gives 0. Inside them, and with offset 0,
-    it equals mode 0 bit for bit (2,000 random cases).
-  - CG6 browser group, both backends, inverted-HSL protection key
-    (gain 0.6, offset 0.4) on an alpha matte:
-    - mode 0 changes all 72,674 outside pixels, mode 1 changes none;
-    - the 14,593 inside pixels are identical in both modes;
-    - Canvas and WebGL2 both match the reference exactly.
-  - Effect catalogue: key-grade baseline rewritten for the 1.1.0 version.
-  - Verification: `pnpm check:fast` passed (493 unit files, 5,171 tests).
-    `test:browser:color-grading-cg6` and `test:browser:composition-effects`
-    passed. The full `pnpm check` and other browser groups were not run.
-- **Open / next:** the skin hold itself (S3 in the skin research note) is
-  not started.
+- **Scope:** decision 16. A key's offset was added after W · G · M, so a
+  matte could not hold a region.
+- **Done:** `grade.key` 1.1.0 `offsetMode` (mode 1 scales the offset by
+  W · G · M; mode 0, the default, keeps the 1.0.0 key and shader text)
+  through the contract, color-science, Canvas, WebGL2 and docs.
+- **Results:** in CG6, a matte with mode 1 holds every outside pixel on both
+  backends, and mode 1 matches mode 0 inside. The numbers are in the CG6
+  follow-up. Only `effectVersions` changed in the key-grade baseline.
+- **Verification:** `pnpm check:fast`, CG6 and composition-effects passed.
+- **Open / next:** the skin hold itself (S3 in the skin research note).
 - **Records:** [engine plan, CG6 follow-up](color-grading-engine-plan.md#cg6--keys-qualifiers-windows-and-matte-finesse),
   [effect plugins, keys](composition-effect-plugins.md#keys-qualifiers-windows-and-matte-finesse-cg6).
 
