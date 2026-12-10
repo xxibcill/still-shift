@@ -416,6 +416,28 @@ describe("CG6 windows, mattes, mixing and views", () => {
         combineKey(q, w, g, m, gain, 0, frame),
       );
     }
+    // Soft limits with an offset, checked against the algebraic form
+    // clamp((gain · Q + offset) · W · G · M), not against combineKey itself;
+    // a key with any limit at 0 is exactly 0.
+    for (let i = 0; i < 2000; i++) {
+      const q = next(),
+        w = next(),
+        g = next(),
+        m = next(),
+        gain = next() * 4,
+        offset = next() * 2 - 1;
+      const expected = Math.min(
+        1,
+        Math.max(0, (gain * q + offset) * w * g * m),
+      );
+      expect(combineKey(q, w, g, m, gain, offset, limits)).toBeCloseTo(
+        expected,
+        12,
+      );
+      expect(combineKey(q, 0, g, m, gain, offset, limits)).toBe(0);
+      expect(combineKey(q, w, 0, m, gain, offset, limits)).toBe(0);
+      expect(combineKey(q, w, g, 0, gain, offset, limits)).toBe(0);
+    }
     // The default is the 1.0.0 whole-frame offset.
     expect(combineKey(0, 1, 1, 0, 0.6, 0.4)).toBe(
       combineKey(0, 1, 1, 0, 0.6, 0.4, frame),

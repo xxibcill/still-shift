@@ -1263,7 +1263,10 @@ try {
       (row.inside as number) > 0 && (row.outside as number) > 0,
       `matte hold ${b} fixture has pixels inside and outside the matte`,
     );
-    check(m0.outsideChanged > 0, `matte hold ${b}: whole-frame offset leaks`);
+    check(
+      m0.outsideChanged === row.outside,
+      `matte hold ${b}: whole-frame offset leaks to every outside pixel`,
+    );
     check(m1.outsideChanged === 0, `matte hold ${b}: offsetMode 1 holds`);
     check(row.insideDiffers === 0, `matte hold ${b}: modes agree inside`);
   }
