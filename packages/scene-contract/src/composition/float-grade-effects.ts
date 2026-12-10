@@ -262,6 +262,13 @@ export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
    * pixel mixes input and result by the key; `view` 1–3 shows the key (gray,
    * highlight, high contrast) for preview, and export refuses a set view.
    * Every default selects everything (key 1).
+   *
+   * 1.1.0: `offsetMode` 1 scales the offset by the spatial limits, Key =
+   * clamp(gain · Q · W · G · M + offset · W · G · M, 0, 1), so a pixel outside
+   * the window, gradient and matte keeps key 0 and the scoped operations leave
+   * it unchanged. Where W · G · M is 1 the float64 key equals mode 0 bit for
+   * bit; WebGL2 is checked to give the same 8-bit output. `offsetMode` 0, the
+   * default, is the 1.0.0 key, whose offset applies to the whole frame.
    */
   "grade.key": effect(
     {
@@ -317,6 +324,7 @@ export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
       matteInvert: flag(),
       gain: scalar(1, 0, 4),
       offset: scalar(0, -1, 1),
+      offsetMode: flag(),
       view: scalar(0, 0, 3, true),
     },
     (params) => {
@@ -334,7 +342,11 @@ export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
       if (params.matteLow === params.matteHigh)
         throw Error("matteLow and matteHigh must differ");
     },
-    { usesLayerSpace: true, optionalLayers: [GRADE_KEY_MATTE_SLOT] },
+    {
+      version: "1.1.0",
+      usesLayerSpace: true,
+      optionalLayers: [GRADE_KEY_MATTE_SLOT],
+    },
   ),
   /**
    * CG7: an explicit conversion inside a grade run: values are read as
