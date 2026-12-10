@@ -1,0 +1,517 @@
+{
+  "schema": "cgt-t4-skin-edge-results-1",
+  "test": "CGT T4 skin-edge evidence for engine plan decision 15(b)",
+  "dates": {
+    "boundsWritten": "2026-12-10T16:29:06Z (before any render)",
+    "rendered": "2026-12-10",
+    "measured": "2026-12-10/11"
+  },
+  "engine": {
+    "commit": "e286024e (main)",
+    "renderer": "composition-canvas-1.47.8",
+    "node": "22.23.1"
+  },
+  "boundsAsWritten": {
+    "sha256": "bed355c0e4f65c8fc33febbff859e9fa0b95ccdf435ce27b3278b6a573a4253b",
+    "renders": {
+      "skin4-hard": "F1+ then grade.key (no qualifier, offset 0, the skin matte bound in luma mode) scoping grade.cdl slopes that move mean skin by about 4 dab (a* -4, L* and b* unchanged); the largest shot-to-shot skin difference in this Reel is about 3.7 dab",
+      "skin4-soft": "as skin4-hard, with blur.gaussian radius 3 on the matte layer",
+      "skin8-hard": "as skin4-hard with an 8 dab correction (stress case)",
+      "skin8-soft": "as skin8-hard, with blur.gaussian radius 3 on the matte layer"
+    },
+    "measure": "T2's added edge flicker: for every frame t with both neighbours in the same shot, in a band within 6 px of the skin matte's 0.5 contour, the motion-compensated temporal residual |I_t - (warp(I_t-1) + warp(I_t+1))/2| in CIELAB a*b* for the render and for F1+; added = render minus F1+ (median per frame, and 95th percentile of pixels per frame). Also the applied correction: median dab between render and F1+ in the skin core (more than 10 px inside the contour).",
+    "passBounds": {
+      "scope": "every shot, at the 4 dab correction",
+      "addedMedianDab": "<= 0.5 (median over frames of the per-frame median)",
+      "addedWorstFrameDab": "<= 1.0 (largest per-frame median)",
+      "addedP95PixelsDab": "<= 1.0 (median over frames of the per-frame 95th-percentile difference)"
+    },
+    "verdictRule": "Pass if skin4-hard meets every bound on every shot. If only skin4-soft does, the result is 'pass with a feathered matte', and T4 must feather. Otherwise fail. The 8 dab renders are reported, not judged. No retry is planned; any rerun is recorded with its numbers. The owner reviews phone-size sheets separately, and that view is recorded apart from the verdict.",
+    "basis": "T2's trousers hold added -0.20 to +0.01 dab at the median, +0.39 worst frame, +0.46 at the 95th percentile, and the owner accepted that as no visible flicker. A dab of about 1 is near a just-noticeable colour step, and flicker in time is easier to see than a static difference, so 0.5 at the median leaves margin."
+  },
+  "inputs": {
+    "reel": "LST121, 422 frames 1080x1920 24 fps, six shots S02 S04 S01 S03 S05 S07 (T2's cut and shot table)",
+    "baseGrade": {
+      "name": "F1+ (T2's f1p composition)",
+      "sha256": "066f0f8eebb6a3420445219061fce76c248e289c5813d5966712e8e33ad4a71b"
+    },
+    "skinMatte": {
+      "source": "T2 retry SAM 2.1 skin mattes (face, neck, arms, hands)",
+      "manifestSha256": "a5b1199cf18719b0fcaf4700433f01682cf0c8cd77d4d01c681052d58129c3e8"
+    },
+    "flows": "T2's cached RAFT flows (raft_large C_T_SKHT_V2, 544x960)",
+    "correction": {
+      "how": "grade.key (no qualifier, offset 0, the skin matte in the matte slot, luma mode) scoping grade.cdl slopes, appended after F1+'s stack; soft variants add blur.gaussian radius 3 on the matte layer",
+      "slopesSha256": "19ea2581474c28535f643cbb7a0cc95a54acb5252a5c44065b0bf8859dffec69",
+      "da-4": {
+        "slope": [0.96733, 1.01852, 0.99749],
+        "fittedMeanShiftLab": [0.005, -3.977, -0.102]
+      },
+      "da-8": {
+        "slope": [0.93378, 1.03651, 0.99483],
+        "fittedMeanShiftLab": [-0.008, -8.05, 0.207]
+      },
+      "sizing": "F1+ skin mean a*b* per shot spans a* 12.4-16.0, b* 19.0-22.0; the largest shot-to-shot difference is 3.7 dab (S02 vs S01), so 4 dab covers what T4 matching would move in this Reel"
+    },
+    "compositionsSha256": {
+      "skin4-hard": "b8324625ab26e42ed19b3fe907a7e6ea853c443ca6efddbf76630898ed71e672",
+      "skin4-soft": "b82df440a6ce8fb932e053aed974d7d9c082f9610f09e6dc90a33310cf4aa0e4",
+      "skin8-hard": "7a0d2efa151b484135fb2d47d4a59a874b9c2034b84473073e1489407656dc62",
+      "skin8-soft": "23693ab162ed7344d7c4519db08aaee13d32352b3f3434388f187c4093958f24"
+    },
+    "renderOutputSha256": {
+      "skin4-hard": "db36404995684e63bda4d48218a819507c1a2cd1af244c7c8d2e0f4a1ef11c38",
+      "skin4-soft": "d1bd0f29e5ff1e109d9b7e700ff39541d7e6f2f9656156ae9996719f6b998397",
+      "skin8-hard": "79ade1e805482139589a59cfeb895bfceb70471f678ee1070e526f081d8ef055",
+      "skin8-soft": "60473cabe9968a6a31a96c663e657333400cce7396fcc747f4a10d0144bfa197"
+    },
+    "scriptsSha256": {
+      "skin_slopes.py": "548934a1003d0e0594f9138e339fdb0d16c3001cbd16c6f5eef3bd789ed77e3b",
+      "skin_comps.py": "bfc5b268f7ceb00f958f7a38f0f1f99ae32be7f4f1a351aa78c4488094d625b1",
+      "skin_edge_flicker.py": "839822ff075d87a5a81b530e63c279c9c68a2329ce2110c95d5042cbd3dfe47c",
+      "skin_control.py": "131fb8d79572398db4aad0a8e4c5d087243d34caa420a41d0ee450a661b18f53"
+    },
+    "notCommitted": "No footage, matte, render or script is committed; they are pinned by hash. Scripts live outside the repository with T2's tooling."
+  },
+  "isolationCheck": "Frame 100: pixels more than 12 px outside the matte changed in 3 of 1,903,413 (4 dab hard); skin core moved 4.16 dab (4) and 8.16 dab (8).",
+  "results": {
+    "skin4-hard": {
+      "S02": {
+        "frames": 70,
+        "appliedCoreDab": 4.082,
+        "renderMedianDab": 1.283,
+        "f1pMedianDab": 1.287,
+        "addedMedianDab": -0.008,
+        "addedWorstFrameDab": 0.029,
+        "addedP95PixelsDab": -0.335,
+        "addedP95PixelsWorstFrameDab": 0.058,
+        "passesWrittenBounds": true
+      },
+      "S04": {
+        "frames": 70,
+        "appliedCoreDab": 4.137,
+        "renderMedianDab": 1.253,
+        "f1pMedianDab": 1.268,
+        "addedMedianDab": -0.009,
+        "addedWorstFrameDab": 0.01,
+        "addedP95PixelsDab": -0.31,
+        "addedP95PixelsWorstFrameDab": 0.023,
+        "passesWrittenBounds": true
+      },
+      "S01": {
+        "frames": 70,
+        "appliedCoreDab": 4.365,
+        "renderMedianDab": 1.282,
+        "f1pMedianDab": 1.262,
+        "addedMedianDab": 0.002,
+        "addedWorstFrameDab": 0.059,
+        "addedP95PixelsDab": -0.247,
+        "addedP95PixelsWorstFrameDab": 0.064,
+        "passesWrittenBounds": true
+      },
+      "S03": {
+        "frames": 70,
+        "appliedCoreDab": 4.054,
+        "renderMedianDab": 1.009,
+        "f1pMedianDab": 0.996,
+        "addedMedianDab": 0.005,
+        "addedWorstFrameDab": 0.042,
+        "addedP95PixelsDab": 0.0,
+        "addedP95PixelsWorstFrameDab": 0.064,
+        "passesWrittenBounds": true
+      },
+      "S05": {
+        "frames": 70,
+        "appliedCoreDab": 4.175,
+        "renderMedianDab": 1.235,
+        "f1pMedianDab": 1.237,
+        "addedMedianDab": 0.0,
+        "addedWorstFrameDab": 0.063,
+        "addedP95PixelsDab": -0.262,
+        "addedP95PixelsWorstFrameDab": 0.023,
+        "passesWrittenBounds": true
+      },
+      "S07": {
+        "frames": 60,
+        "appliedCoreDab": 4.452,
+        "renderMedianDab": 1.771,
+        "f1pMedianDab": 1.756,
+        "addedMedianDab": 0.012,
+        "addedWorstFrameDab": 0.114,
+        "addedP95PixelsDab": -0.081,
+        "addedP95PixelsWorstFrameDab": 0.249,
+        "passesWrittenBounds": true
+      }
+    },
+    "skin4-soft": {
+      "S02": {
+        "frames": 70,
+        "appliedCoreDab": 4.082,
+        "renderMedianDab": 1.277,
+        "f1pMedianDab": 1.287,
+        "addedMedianDab": -0.017,
+        "addedWorstFrameDab": 0.004,
+        "addedP95PixelsDab": -0.162,
+        "addedP95PixelsWorstFrameDab": 0.023,
+        "passesWrittenBounds": true
+      },
+      "S04": {
+        "frames": 70,
+        "appliedCoreDab": 4.137,
+        "renderMedianDab": 1.248,
+        "f1pMedianDab": 1.268,
+        "addedMedianDab": -0.02,
+        "addedWorstFrameDab": 0.005,
+        "addedP95PixelsDab": -0.26,
+        "addedP95PixelsWorstFrameDab": 0.01,
+        "passesWrittenBounds": true
+      },
+      "S01": {
+        "frames": 70,
+        "appliedCoreDab": 4.365,
+        "renderMedianDab": 1.272,
+        "f1pMedianDab": 1.262,
+        "addedMedianDab": -0.004,
+        "addedWorstFrameDab": 0.036,
+        "addedP95PixelsDab": -0.219,
+        "addedP95PixelsWorstFrameDab": 0.011,
+        "passesWrittenBounds": true
+      },
+      "S03": {
+        "frames": 70,
+        "appliedCoreDab": 4.05,
+        "renderMedianDab": 1.005,
+        "f1pMedianDab": 0.996,
+        "addedMedianDab": 0.003,
+        "addedWorstFrameDab": 0.035,
+        "addedP95PixelsDab": -0.001,
+        "addedP95PixelsWorstFrameDab": 0.047,
+        "passesWrittenBounds": true
+      },
+      "S05": {
+        "frames": 70,
+        "appliedCoreDab": 4.175,
+        "renderMedianDab": 1.22,
+        "f1pMedianDab": 1.237,
+        "addedMedianDab": -0.008,
+        "addedWorstFrameDab": 0.043,
+        "addedP95PixelsDab": -0.189,
+        "addedP95PixelsWorstFrameDab": 0.007,
+        "passesWrittenBounds": true
+      },
+      "S07": {
+        "frames": 60,
+        "appliedCoreDab": 4.453,
+        "renderMedianDab": 1.758,
+        "f1pMedianDab": 1.756,
+        "addedMedianDab": 0.0,
+        "addedWorstFrameDab": 0.052,
+        "addedP95PixelsDab": -0.099,
+        "addedP95PixelsWorstFrameDab": 0.121,
+        "passesWrittenBounds": true
+      }
+    },
+    "skin8-hard": {
+      "S02": {
+        "frames": 70,
+        "appliedCoreDab": 7.969,
+        "renderMedianDab": 1.303,
+        "f1pMedianDab": 1.287,
+        "addedMedianDab": 0.019,
+        "addedWorstFrameDab": 0.105,
+        "addedP95PixelsDab": -0.122,
+        "addedP95PixelsWorstFrameDab": 0.4,
+        "passesWrittenBounds": true
+      },
+      "S04": {
+        "frames": 70,
+        "appliedCoreDab": 8.155,
+        "renderMedianDab": 1.276,
+        "f1pMedianDab": 1.268,
+        "addedMedianDab": 0.017,
+        "addedWorstFrameDab": 0.169,
+        "addedP95PixelsDab": -0.033,
+        "addedP95PixelsWorstFrameDab": 0.484,
+        "passesWrittenBounds": true
+      },
+      "S01": {
+        "frames": 70,
+        "appliedCoreDab": 8.688,
+        "renderMedianDab": 1.31,
+        "f1pMedianDab": 1.262,
+        "addedMedianDab": 0.039,
+        "addedWorstFrameDab": 0.168,
+        "addedP95PixelsDab": -0.045,
+        "addedP95PixelsWorstFrameDab": 0.526,
+        "passesWrittenBounds": true
+      },
+      "S03": {
+        "frames": 70,
+        "appliedCoreDab": 8.068,
+        "renderMedianDab": 1.019,
+        "f1pMedianDab": 0.996,
+        "addedMedianDab": 0.02,
+        "addedWorstFrameDab": 0.098,
+        "addedP95PixelsDab": 0.023,
+        "addedP95PixelsWorstFrameDab": 0.157,
+        "passesWrittenBounds": true
+      },
+      "S05": {
+        "frames": 70,
+        "appliedCoreDab": 8.43,
+        "renderMedianDab": 1.265,
+        "f1pMedianDab": 1.237,
+        "addedMedianDab": 0.027,
+        "addedWorstFrameDab": 0.188,
+        "addedP95PixelsDab": -0.063,
+        "addedP95PixelsWorstFrameDab": 0.378,
+        "passesWrittenBounds": true
+      },
+      "S07": {
+        "frames": 60,
+        "appliedCoreDab": 9.054,
+        "renderMedianDab": 1.813,
+        "f1pMedianDab": 1.756,
+        "addedMedianDab": 0.059,
+        "addedWorstFrameDab": 0.206,
+        "addedP95PixelsDab": 0.09,
+        "addedP95PixelsWorstFrameDab": 0.846,
+        "passesWrittenBounds": true
+      }
+    },
+    "skin8-soft": {
+      "S02": {
+        "frames": 70,
+        "appliedCoreDab": 7.969,
+        "renderMedianDab": 1.272,
+        "f1pMedianDab": 1.287,
+        "addedMedianDab": -0.022,
+        "addedWorstFrameDab": 0.018,
+        "addedP95PixelsDab": -0.246,
+        "addedP95PixelsWorstFrameDab": 0.104,
+        "passesWrittenBounds": true
+      },
+      "S04": {
+        "frames": 70,
+        "appliedCoreDab": 8.155,
+        "renderMedianDab": 1.242,
+        "f1pMedianDab": 1.268,
+        "addedMedianDab": -0.023,
+        "addedWorstFrameDab": 0.018,
+        "addedP95PixelsDab": -0.358,
+        "addedP95PixelsWorstFrameDab": 0.014,
+        "passesWrittenBounds": true
+      },
+      "S01": {
+        "frames": 70,
+        "appliedCoreDab": 8.688,
+        "renderMedianDab": 1.284,
+        "f1pMedianDab": 1.262,
+        "addedMedianDab": 0.0,
+        "addedWorstFrameDab": 0.099,
+        "addedP95PixelsDab": -0.318,
+        "addedP95PixelsWorstFrameDab": 0.057,
+        "passesWrittenBounds": true
+      },
+      "S03": {
+        "frames": 70,
+        "appliedCoreDab": 8.063,
+        "renderMedianDab": 1.013,
+        "f1pMedianDab": 0.996,
+        "addedMedianDab": 0.009,
+        "addedWorstFrameDab": 0.077,
+        "addedP95PixelsDab": 0.001,
+        "addedP95PixelsWorstFrameDab": 0.093,
+        "passesWrittenBounds": true
+      },
+      "S05": {
+        "frames": 70,
+        "appliedCoreDab": 8.43,
+        "renderMedianDab": 1.216,
+        "f1pMedianDab": 1.237,
+        "addedMedianDab": -0.005,
+        "addedWorstFrameDab": 0.158,
+        "addedP95PixelsDab": -0.296,
+        "addedP95PixelsWorstFrameDab": 0.054,
+        "passesWrittenBounds": true
+      },
+      "S07": {
+        "frames": 60,
+        "appliedCoreDab": 9.054,
+        "renderMedianDab": 1.771,
+        "f1pMedianDab": 1.756,
+        "addedMedianDab": 0.013,
+        "addedWorstFrameDab": 0.127,
+        "addedP95PixelsDab": -0.1,
+        "addedP95PixelsWorstFrameDab": 0.476,
+        "passesWrittenBounds": true
+      }
+    }
+  },
+  "positiveControl": {
+    "addedAfterFirstMeasurement": true,
+    "why": "Several added values were negative (the edge read calmer than F1+), so the measure's sensitivity was checked.",
+    "controlReal": "F1+ with the 4 dab slopes applied in numpy through the real matte",
+    "controlJitter": "the same through a matte grown or shrunk by 2 px at random each frame (seed 15)",
+    "results": {
+      "control-real": {
+        "S02": {
+          "frames": 70,
+          "appliedCoreDab": 4.083,
+          "renderMedianDab": 1.304,
+          "f1pMedianDab": 1.287,
+          "addedMedianDab": 0.018,
+          "addedWorstFrameDab": 0.085,
+          "addedP95PixelsDab": -0.216,
+          "addedP95PixelsWorstFrameDab": 0.204,
+          "passesWrittenBounds": true
+        },
+        "S04": {
+          "frames": 70,
+          "appliedCoreDab": 4.112,
+          "renderMedianDab": 1.284,
+          "f1pMedianDab": 1.268,
+          "addedMedianDab": 0.016,
+          "addedWorstFrameDab": 0.059,
+          "addedP95PixelsDab": -0.185,
+          "addedP95PixelsWorstFrameDab": 0.203,
+          "passesWrittenBounds": true
+        },
+        "S01": {
+          "frames": 70,
+          "appliedCoreDab": 4.355,
+          "renderMedianDab": 1.305,
+          "f1pMedianDab": 1.262,
+          "addedMedianDab": 0.038,
+          "addedWorstFrameDab": 0.117,
+          "addedP95PixelsDab": -0.146,
+          "addedP95PixelsWorstFrameDab": 0.283,
+          "passesWrittenBounds": true
+        },
+        "S03": {
+          "frames": 70,
+          "appliedCoreDab": 4.084,
+          "renderMedianDab": 1.042,
+          "f1pMedianDab": 0.996,
+          "addedMedianDab": 0.041,
+          "addedWorstFrameDab": 0.067,
+          "addedP95PixelsDab": 0.118,
+          "addedP95PixelsWorstFrameDab": 0.282,
+          "passesWrittenBounds": true
+        },
+        "S05": {
+          "frames": 70,
+          "appliedCoreDab": 4.153,
+          "renderMedianDab": 1.278,
+          "f1pMedianDab": 1.237,
+          "addedMedianDab": 0.041,
+          "addedWorstFrameDab": 0.139,
+          "addedP95PixelsDab": -0.136,
+          "addedP95PixelsWorstFrameDab": 0.359,
+          "passesWrittenBounds": true
+        },
+        "S07": {
+          "frames": 60,
+          "appliedCoreDab": 4.352,
+          "renderMedianDab": 1.809,
+          "f1pMedianDab": 1.756,
+          "addedMedianDab": 0.057,
+          "addedWorstFrameDab": 0.168,
+          "addedP95PixelsDab": -0.046,
+          "addedP95PixelsWorstFrameDab": 0.219,
+          "passesWrittenBounds": true
+        }
+      },
+      "control-jitter": {
+        "S02": {
+          "frames": 70,
+          "appliedCoreDab": 4.083,
+          "renderMedianDab": 1.481,
+          "f1pMedianDab": 1.287,
+          "addedMedianDab": 0.175,
+          "addedWorstFrameDab": 0.406,
+          "addedP95PixelsDab": 0.571,
+          "addedP95PixelsWorstFrameDab": 1.977,
+          "passesWrittenBounds": true
+        },
+        "S04": {
+          "frames": 70,
+          "appliedCoreDab": 4.112,
+          "renderMedianDab": 1.484,
+          "f1pMedianDab": 1.268,
+          "addedMedianDab": 0.158,
+          "addedWorstFrameDab": 0.429,
+          "addedP95PixelsDab": 0.098,
+          "addedP95PixelsWorstFrameDab": 1.822,
+          "passesWrittenBounds": true
+        },
+        "S01": {
+          "frames": 70,
+          "appliedCoreDab": 4.355,
+          "renderMedianDab": 1.572,
+          "f1pMedianDab": 1.262,
+          "addedMedianDab": 0.306,
+          "addedWorstFrameDab": 0.555,
+          "addedP95PixelsDab": 0.268,
+          "addedP95PixelsWorstFrameDab": 2.428,
+          "passesWrittenBounds": true
+        },
+        "S03": {
+          "frames": 70,
+          "appliedCoreDab": 4.084,
+          "renderMedianDab": 1.172,
+          "f1pMedianDab": 0.996,
+          "addedMedianDab": 0.212,
+          "addedWorstFrameDab": 0.437,
+          "addedP95PixelsDab": 0.632,
+          "addedP95PixelsWorstFrameDab": 1.995,
+          "passesWrittenBounds": true
+        },
+        "S05": {
+          "frames": 70,
+          "appliedCoreDab": 4.153,
+          "renderMedianDab": 1.536,
+          "f1pMedianDab": 1.237,
+          "addedMedianDab": 0.292,
+          "addedWorstFrameDab": 0.692,
+          "addedP95PixelsDab": 0.329,
+          "addedP95PixelsWorstFrameDab": 2.33,
+          "passesWrittenBounds": true
+        },
+        "S07": {
+          "frames": 60,
+          "appliedCoreDab": 4.352,
+          "renderMedianDab": 1.932,
+          "f1pMedianDab": 1.756,
+          "addedMedianDab": 0.156,
+          "addedWorstFrameDab": 0.87,
+          "addedP95PixelsDab": 0.035,
+          "addedP95PixelsWorstFrameDab": 1.72,
+          "passesWrittenBounds": true
+        }
+      }
+    },
+    "finding": "The measure sees wobble: the jitter control adds +0.16 to +0.31 dab at the median and +1.72 to +2.43 dab at the worst frame's 95th percentile, against about 0.00 and at most +0.25 for the real matte. But the jitter control also passes the bounds as written, so those bounds cannot tell a wobbling edge from a stable one at this correction size."
+  },
+  "verdict": {
+    "byWrittenRule": "pass (skin4-hard meets every bound on every shot; skin4-soft and both 8 dab renders do too)",
+    "qualification": "The written bounds do not discriminate (the 2 px wobble control passes them). The evidence that carries the result is the comparison: through the SAM 2.1 skin matte, a 4 dab skin correction adds no more flicker at the skin edge than a no-wobble control (0.02 to 0.05 dab lower at the median, 0.03 to 0.08 lower at the worst frame), and 7 times (S07) to about 100 times less than a 2 px wobble control at the worst frame's 95th percentile.",
+    "notCovered": [
+      "owner's visual view (videos below), recorded separately and not inferred",
+      "other Reels or presenters; one Reel, one presenter, one matte tool",
+      "corrections other than a constant a*-led shift"
+    ]
+  },
+  "candidateBoundFor15a": {
+    "proposal": "added edge flicker, 95th percentile of the worst frame, <= 0.5 dab at a 4 dab correction, per shot",
+    "calibration": "passes the real matte at 4 dab on every shot (worst 0.25, S07) and fails the 2 px wobble control on every shot (lowest 1.72); at 8 dab the hard matte fails it on S01 (0.53) and S07 (0.85) and the feathered matte passes (worst 0.48)",
+    "status": "proposal for the owner (decision 15(a)), not adopted"
+  },
+  "review": {
+    "videos": [
+      "dist/cgt-t4-skin-edge/review-phone-3up.mp4 (F1+ | 4 dab hard | 4 dab soft, phone size)",
+      "dist/cgt-t4-skin-edge/review-face-4up.mp4 (per shot face crop 1.5x: F1+ | 4 dab real matte | 4 dab wobble control | 8 dab real matte)"
+    ],
+    "ownerView": "pending"
+  }
+}

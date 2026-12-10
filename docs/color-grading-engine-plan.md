@@ -1024,6 +1024,45 @@ chose to start it):_
   smoothly with the fit; the bounds were otherwise unchanged.
 - **Not in this slice:** skin matching (the second half of T4).
 
+_Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
+the question was whether a skin correction graded through T2's SAM 2.1 skin
+mattes adds visible flicker at the skin's edge.
+
+- **Setup:** F1+ on LST121, then a `grade.key` with the skin matte in its
+  slot (no qualifier, offset 0) scoping a `grade.cdl` that moves skin by
+  4 Δab, mostly less red (a\*). That covers the Reel's largest shot-to-shot
+  skin gap, 3.7 Δab. There is also a feathered variant (`blur.gaussian` 3
+  on the matte) and an 8 Δab stress case.
+- **Measure:** T2's added edge flicker, motion-compensated, within 6 px of
+  the skin contour, on every frame (60–70 per shot).
+- **Bounds:** written before any render and pinned by hash.
+
+| Render                               | Added, median (Δab) | Worst frame (Δab) | Worst frame, 95th pct of pixels (Δab) |
+| ------------------------------------ | ------------------- | ----------------- | ------------------------------------- |
+| 4 Δab, real matte                    | −0.01 to +0.01      | ≤ +0.11           | ≤ +0.25                               |
+| 4 Δab, real matte feathered          | −0.02 to 0.00       | ≤ +0.05           | ≤ +0.12                               |
+| 8 Δab, real matte                    | +0.02 to +0.06      | ≤ +0.21           | ≤ +0.85                               |
+| 4 Δab, matte wobbled ±2 px (control) | +0.16 to +0.31      | ≤ +0.87           | +1.72 to +2.43                        |
+
+**Verdict by the written rule: pass.** A qualification matters. The
+wobble control was added after the first measurement, because some values
+were negative. It shows the measure does see a wobbling edge. It also shows
+the written bounds (median ≤ 0.5, worst frame ≤ 1.0, median 95th
+percentile ≤ 1.0) pass that wobble too, so they cannot tell a wobbling edge
+from a stable one. The result therefore rests on the comparison. The real
+matte adds no more flicker than a no-wobble control. At the worst frame's
+95th percentile it is 7 (S07) to about 100 times below the wobble control.
+
+As a better bound for decision 15(a), this run proposes: worst frame's
+95th percentile ≤ 0.5 Δab at a 4 Δab correction. It passes the real matte
+on every shot and fails the wobble control on every shot. At 8 Δab it fails
+the hard matte on S01 and S07 and passes the feathered one, so large skin
+corrections should feather the matte.
+
+The owner's view of the review videos is pending and is recorded
+separately. Scope: one Reel, one presenter, one matte tool. Records:
+[results](./color-grading-cgt-t4-skin-edge-results.json).
+
 ### T5 — Segmentation worker (conditional)
 
 **Starts only if** T2 is recorded as a pass and the owner approves a model

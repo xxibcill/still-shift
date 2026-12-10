@@ -43,6 +43,13 @@ still hold before relying on them.
 
 ## Current state
 
+- **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
+  skin matte adds no flicker beyond a no-wobble control. It passes the
+  written bounds, but those bounds also pass a ±2 px wobble control.
+  Waiting on the owner: a look at the review videos, and the proposed 15(a)
+  bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab). See the
+  [results](color-grading-cgt-t4-skin-edge-results.json).
+
 - **Repository cleanup (2026-12-02):** PR #90 removed 443 historical
   `docs/*.json` records; the [evidence index](./evidence-index.md) lists
   them. Phase 0 ([PR #91](https://github.com/xxibcill/still-shift/pull/91))
@@ -258,6 +265,40 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — T4 skin-edge evidence (decision 15(b)): pass, with a looser-than-useful bound
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge` (from `e286024e`).
+- **Scope:** decision 15(b)'s evidence before T4 skin matching. A test, with
+  no engine change.
+- **Done:**
+  - On LST121, F1+ plus a skin correction through T2's SAM 2.1 skin matte.
+    The correction was a `grade.key` matte slot scoping a `grade.cdl` of
+    4 Δab, mostly less red. That covers the Reel's 3.7 Δab largest
+    shot-to-shot skin gap.
+  - Variants: feathered, and an 8 Δab stress case.
+  - Pass bounds written before any render (hash `bed355c0`).
+  - T2's added-edge-flicker measure on every frame.
+- **Results:**
+  - At 4 Δab the real matte adds −0.01 to +0.01 Δab at the median and at
+    most +0.25 at the worst frame's 95th percentile. The written bounds pass
+    on every render.
+  - A positive control was added after measuring, because some values were
+    negative. A matte wobbled ±2 px adds +1.72 to +2.43 at that percentile,
+    so the measure sees wobble. But the control also passes the written
+    bounds: they do not discriminate.
+  - The result rests on the real matte matching a no-wobble control.
+  - Proposed 15(a) bound: worst-frame 95th percentile ≤ 0.5 Δab at 4 Δab.
+    It separates the real matte from the control on every shot. At 8 Δab
+    the hard matte fails it on S01 and S07 and the feathered one passes.
+- **Open / next:**
+  - Owner's view of `dist/cgt-t4-skin-edge/review-face-4up.mp4` and
+    `review-phone-3up.mp4`.
+  - Owner: adopt or change the 15(a) bound.
+  - Then T4 skin matching can start (with a feathered matte for large
+    corrections).
+- **Records:** [results](color-grading-cgt-t4-skin-edge-results.json),
+  [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-09 — PR #100 review: 4 findings, one commit each
 
