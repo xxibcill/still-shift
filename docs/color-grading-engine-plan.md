@@ -1777,8 +1777,9 @@ grade by a person and one by an AI, reviewed by the owner.
     0.4), which left 40% of the boost on the trousers, and held the product
     with an ungraded copy instead
     ([T2 results](./color-grading-cgt-t2-results.json), `method.hold`). The
-    question was raised as question 4 of the skin-tone research note, which
-    is not yet in the repository. **Decided 2026-12-09: fix it.** Done as
+    question was raised as question 4 of the
+    [skin-tone research note](skin-tone-grading-research.md#6-open-questions-for-the-owner).
+    **Decided 2026-12-09: fix it.** Done as
     `grade.key` 1.1.0 `offsetMode`, which also scales the offset by the
     window and gradient; see the CG6 follow-up for why.
 
