@@ -289,6 +289,29 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-11 — PR #103 review: 5 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge`, reviewing
+  [PR #103](https://github.com/xxibcill/still-shift/pull/103); each finding
+  is an inline comment on the PR. `main` was merged first (`dbaf6dc9`) to
+  resolve the dev-log conflict after PR #102.
+- **Fixed:**
+  - (1) the numpy control uses the same SAM matte, so it is not a no-wobble
+    reference; the result now rests on added flicker against F1+ and the
+    gap to the wobble control, and the table shows the numpy control;
+  - (2) the proposed 15(a) bound is skin-only and unchecked against T2's
+    accepted trousers hold (T2 did not record the metric);
+  - (3) the priorities intro says T4 skin matching now waits on the owner's
+    view of the review videos;
+  - (4) the table shows the median-frame 95th percentile, with the likely
+    (untested) cause of its negative values;
+  - (5) `grade.key` 1.0.0 with offset 0, so the result carries to 1.1.0.
+- **Checks:** every table value and ratio recomputed from the results file.
+  Prettier passes on the changed files, the JSON parses, and relative links
+  resolve. Docs only: no software check covers these files.
+- **Open / next:** owner's view of the review videos and the 15(a) bound;
+  merge of PR #103.
+
 ### 2026-12-11 — T4 skin-edge evidence (decision 15(b)): pass, with a looser-than-useful bound
 
 - **Agent / branch:** Claude Code on `codex/cgt-t4-skin-edge` (from `e286024e`).
