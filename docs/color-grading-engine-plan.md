@@ -1045,6 +1045,10 @@ owner chose to start it and answered its three questions)._
   - The skin matte is an image sequence of the clip's frame count and size,
     made on the same input, frame for frame. Anything else is refused,
     because alignment through trims is untested (T2).
+  - Matte frames are read through the composition media path, as the
+    renderer reads them.
+  - The reference still and its mask (PNG or JPEG) are decoded with the
+    pinned FFmpeg. They feed only a mean, not the render.
   - Order of stages: look, then tone match, then skin match.
 - **Measure:** on A5's sampled frames, after the stages before it, per
   shot. The mean CIELAB of the skin core (matte core as above). A shot
@@ -1059,9 +1063,15 @@ owner chose to start it and answered its three questions)._
 - **Bounds:** at most 6 Δab of correction per shot. A shot further away is
   moved 6 Δab toward the target and reported as outside the bound. Below
   0.5 Δab nothing changes (dead band). Slopes are limited to 0.8–1.25.
-- **Feather:** a shot whose correction exceeds 4 Δab gets `blur.gaussian`
-  radius 3 on the matte layer, held per shot (decision 15(a): hard edges
-  are proven only up to 4 Δab).
+- **Feather:** a shot whose correction exceeds 4 Δab reads a feathered
+  copy of the matte (decision 15(a): hard edges are proven only up to
+  4 Δab). The copy is blurred with the engine's integer three-box kernel
+  for σ 3 (`blurKernel`). When any shot is feathered, `auto-color` writes
+  one derived matte sequence beside the composition, pinned like any
+  sequence. Frames of feathered shots are blurred, the rest are copied
+  unchanged, and the key reads it. A `blur.gaussian` on the matte layer is
+  not used: the Canvas backend blurs with the browser's filter, which the
+  Node prediction cannot reproduce exactly.
 - **Prediction:** the exact Canvas prediction learns to read an external
   matte (the matte frame as the key's M plane). The guards, the predicted
   statistics and the diff images then cover the skin stage. Today it
