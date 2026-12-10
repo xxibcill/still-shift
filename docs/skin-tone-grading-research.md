@@ -1,9 +1,9 @@
 # Skin tone grading research
 
 Date: 2026-12-09. This note is research only. It changes no code and makes no
-implementation decision. Code was read on `origin/main` at `22fbc2f4` with
-`git show`, because the local branch is behind `main`; the source files named
-below exist on `main` only. Licenses were read on this date from the
+implementation decision. Code was read on `main` at `22fbc2f4`, before
+`grade.key` 1.1.0 (PR #101); later changes are noted where they matter.
+Licenses were read on this date from the
 projects' own LICENSE files and model cards. Unless a claim is marked
 **inferred**, it comes from the cited source. Items marked **not verified**
 could not be checked against a primary source. Numbers marked **computed**
@@ -85,7 +85,7 @@ Files read on `origin/main` (`22fbc2f4`):
 `benchmarks/fixtures/color/cga-synthetic.ts`, the CG0 manifest, and the plan
 sections CGA, CGT, CG6, CG10 and CG12 of
 [`color-grading-engine-plan.md`](color-grading-engine-plan.md)
-(as on `main`; the local copy is stale).
+(as on `main` at that commit).
 
 **How it works.**
 
