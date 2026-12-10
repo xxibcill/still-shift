@@ -495,7 +495,7 @@
   },
   "verdict": {
     "byWrittenRule": "pass (skin4-hard meets every bound on every shot; skin4-soft and both 8 dab renders do too)",
-    "qualification": "The written bounds do not discriminate (the 2 px wobble control passes them). The evidence that carries the result is the comparison: through the SAM 2.1 skin matte, a 4 dab skin correction adds no more flicker at the skin edge than a no-wobble control (0.02 to 0.05 dab lower at the median, 0.03 to 0.08 lower at the worst frame), and 7 times (S07) to about 100 times less than a 2 px wobble control at the worst frame's 95th percentile.",
+    "qualification": "The written bounds do not discriminate (the 2 px wobble control passes them). The evidence that carries the result is the comparison: through the SAM 2.1 skin matte, a 4 dab skin correction adds about no flicker at the skin edge against F1+ (which has no matte), and 7 times (S07) to about 100 times less than a 2 px wobble control at the worst frame's 95th percentile. control-real (the same correction through the same matte in numpy) reads 0.02 to 0.05 dab higher at the median and 0.03 to 0.08 higher at the worst frame; it carries the matte's own wobble, so it shows only that the renderer adds nothing beyond it, not that the edge is stable.",
     "notCovered": [
       "owner's visual view (videos below), recorded separately and not inferred",
       "other Reels or presenters; one Reel, one presenter, one matte tool",

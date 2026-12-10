@@ -44,8 +44,9 @@ still hold before relying on them.
 ## Current state
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
-  skin matte adds no flicker beyond a no-wobble control. It passes the
-  written bounds, but those bounds also pass a ±2 px wobble control.
+  skin matte adds about no flicker at the skin edge against F1+, far below
+  a ±2 px wobble control. It passes the written bounds, but those bounds
+  also pass the wobble control.
   Waiting on the owner: a look at the review videos, and the proposed 15(a)
   bound (worst-frame p95 ≤ 0.5 Δab at 4 Δab). See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
@@ -308,7 +309,10 @@ still hold before relying on them.
     negative. A matte wobbled ±2 px adds +1.72 to +2.43 at that percentile,
     so the measure sees wobble. But the control also passes the written
     bounds: they do not discriminate.
-  - The result rests on the real matte matching a no-wobble control.
+  - The result rests on the real matte adding about nothing against F1+,
+    far below the wobble control. A numpy control through the same matte
+    agrees; it carries the matte's own wobble, so it checks the renderer,
+    not the edge's stability.
   - Proposed 15(a) bound: worst-frame 95th percentile ≤ 0.5 Δab at 4 Δab.
     It separates the real matte from the control on every shot. At 8 Δab
     the hard matte fails it on S01 and S07 and the feathered one passes.

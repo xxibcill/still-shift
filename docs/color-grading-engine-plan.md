@@ -1044,16 +1044,22 @@ mattes adds visible flicker at the skin's edge.
 | 4 Δab, real matte                    | −0.01 to +0.01      | ≤ +0.11           | ≤ +0.25                               |
 | 4 Δab, real matte feathered          | −0.02 to 0.00       | ≤ +0.05           | ≤ +0.12                               |
 | 8 Δab, real matte                    | +0.02 to +0.06      | ≤ +0.21           | ≤ +0.85                               |
+| 4 Δab, same matte in numpy (control) | +0.02 to +0.06      | ≤ +0.17           | ≤ +0.36                               |
 | 4 Δab, matte wobbled ±2 px (control) | +0.16 to +0.31      | ≤ +0.87           | +1.72 to +2.43                        |
 
-**Verdict by the written rule: pass.** A qualification matters. The
-wobble control was added after the first measurement, because some values
-were negative. It shows the measure does see a wobbling edge. It also shows
-the written bounds (median ≤ 0.5, worst frame ≤ 1.0, median 95th
+**Verdict by the written rule: pass.** A qualification matters. The two
+controls were added after the first measurement, because some values were
+negative. The wobble control grows or shrinks the same matte by 2 px at
+random each frame. It shows the measure does see a wobbling edge. It also
+shows the written bounds (median ≤ 0.5, worst frame ≤ 1.0, median 95th
 percentile ≤ 1.0) pass that wobble too, so they cannot tell a wobbling edge
-from a stable one. The result therefore rests on the comparison. The real
-matte adds no more flicker than a no-wobble control. At the worst frame's
-95th percentile it is 7 (S07) to about 100 times below the wobble control.
+from a stable one. The result therefore rests on two readings. Against F1+,
+which has no matte, the real matte adds about nothing at the skin edge. And
+at the worst frame's 95th percentile it is 7 (S07) to about 100 times below
+the wobble control. The numpy control applies the same correction through
+the same SAM matte outside the renderer, so it carries the matte's own
+wobble. It shows only that the renderer adds nothing beyond it, not that
+the edge is stable.
 
 As a better bound for decision 15(a), this run proposes: worst frame's
 95th percentile ≤ 0.5 Δab at a 4 Δab correction. It passes the real matte
