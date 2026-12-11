@@ -19,6 +19,7 @@
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { inflateSync } from "node:zlib";
 import { linearToLab } from "@still-shift/color-science";
 import {
   CompositionSequenceManifestSchema,
@@ -204,6 +205,123 @@ export const deltaAb = (a: Lab, b: Lab) => Math.hypot(a[1] - b[1], a[2] - b[2]);
 
 // --- Reference still -----------------------------------------------------------------
 
+/** An ICC tag's bytes (signature, offset, size from the tag table). */
+function iccTag(profile: Buffer, signature: string) {
+  if (profile.length < 132) return undefined;
+  const count = profile.readUInt32BE(128);
+  for (let i = 0; i < count && 132 + i * 12 + 12 <= profile.length; i++) {
+    const entry = 132 + i * 12;
+    if (profile.toString("latin1", entry, entry + 4) !== signature) continue;
+    const offset = profile.readUInt32BE(entry + 4),
+      size = profile.readUInt32BE(entry + 8);
+    return offset + size <= profile.length
+      ? profile.subarray(offset, offset + size)
+      : undefined;
+  }
+  return undefined;
+}
+
+/** sRGB's colorants as an ICC profile stores them (D50-adapted, s15Fixed16). */
+const SRGB_COLORANTS: Record<string, [number, number, number]> = {
+  rXYZ: [0.436075, 0.222504, 0.013932],
+  gXYZ: [0.385065, 0.716879, 0.097105],
+  bXYZ: [0.14308, 0.060617, 0.714173],
+};
+
+/**
+ * Whether an ICC profile describes sRGB: an RGB profile whose red, green and
+ * blue colorants are sRGB's (within 0.003, which spans vendors' sRGB
+ * profiles and excludes Display P3 and Adobe RGB). The transfer is not
+ * checked, so a BT.709 profile (sRGB's primaries) passes, as BT.709 code
+ * values are read as sRGB elsewhere in the media path.
+ */
+export function iccProfileIsSrgb(profile: Buffer): boolean {
+  if (profile.length < 132 || profile.toString("latin1", 16, 20) !== "RGB ")
+    return false;
+  return Object.entries(SRGB_COLORANTS).every(([signature, expected]) => {
+    const tag = iccTag(profile, signature);
+    if (!tag || tag.length < 20 || tag.toString("latin1", 0, 4) !== "XYZ ")
+      return false;
+    return expected.every(
+      (value, k) =>
+        Math.abs(tag.readInt32BE(8 + k * 4) / 65536 - value) < 0.003,
+    );
+  });
+}
+
+/**
+ * The ICC profile embedded in a PNG (`iCCP`) or JPEG (APP2 `ICC_PROFILE`),
+ * or null. Throws for another format: only these two can be checked.
+ */
+export function stillIccProfile(bytes: Buffer, path: string): Buffer | null {
+  const bad = () =>
+    passageError(
+      "comp-auto-color-skin",
+      `${path} must be a PNG or JPEG whose colour profile can be read`,
+      { path: "skin-reference" },
+    );
+  if (bytes.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    for (let at = 8; at + 12 <= bytes.length; ) {
+      const length = bytes.readUInt32BE(at);
+      const type = bytes.toString("latin1", at + 4, at + 8);
+      if (type === "IDAT" || type === "IEND") return null;
+      if (type === "iCCP") {
+        const data = bytes.subarray(at + 8, at + 8 + length);
+        const name = data.indexOf(0);
+        if (name < 1 || data[name + 1] !== 0) bad();
+        try {
+          return inflateSync(data.subarray(name + 2));
+        } catch {
+          return bad();
+        }
+      }
+      at += length + 12;
+    }
+    return bad();
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    const parts: [number, Buffer][] = [];
+    for (let at = 2; at + 4 <= bytes.length; ) {
+      if (bytes[at] !== 0xff) return bad();
+      const marker = bytes[at + 1]!;
+      if (marker === 0xff) {
+        at++;
+        continue;
+      }
+      // Start of scan: no metadata segments follow.
+      if (marker === 0xda || marker === 0xd9) break;
+      const length = bytes.readUInt16BE(at + 2);
+      const data = bytes.subarray(at + 4, at + 2 + length);
+      if (
+        marker === 0xe2 &&
+        data.length > 14 &&
+        data.toString("latin1", 0, 12) === "ICC_PROFILE\0"
+      )
+        parts.push([data[12]!, data.subarray(14)]);
+      at += 2 + length;
+    }
+    return parts.length
+      ? Buffer.concat(parts.sort(([a], [b]) => a - b).map(([, chunk]) => chunk))
+      : null;
+  }
+  return bad();
+}
+const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+
+/**
+ * The reference still's samples are read as sRGB (FFmpeg does not apply an
+ * embedded profile), so a still carrying another ICC profile is refused.
+ */
+async function checkStillIsSrgb(path: string) {
+  const profile = stillIccProfile(await readFile(path), path);
+  if (profile && !iccProfileIsSrgb(profile))
+    passageError(
+      "comp-auto-color-skin",
+      `${path} embeds an ICC profile that is not sRGB (for example Display P3 or Adobe RGB); convert it to sRGB first, since its pixels are read as sRGB`,
+      { path: "skin-reference" },
+    );
+}
+
 async function decodeStill(path: string, signal?: AbortSignal) {
   const { stdout } = await runProcess(
     "ffprobe",
@@ -280,6 +398,7 @@ export async function loadSkinReference(
   mask: string,
   signal?: AbortSignal,
 ): Promise<SkinReference> {
+  await checkStillIsSrgb(resolve(still));
   const image = await decodeStill(resolve(still), signal);
   const matte = await decodeStill(resolve(mask), signal);
   if (image.width !== matte.width || image.height !== matte.height)

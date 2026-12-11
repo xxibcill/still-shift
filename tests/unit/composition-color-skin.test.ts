@@ -2,16 +2,24 @@
  * CGT T4 skin matching: the matte core, the feather, the core Lab mean, the
  * matte-aware exact prediction and the per-shot skin solver.
  */
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { crc32, deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
+import { encodeColorPng } from "../../packages/animation-engine/src/composition-color-png.ts";
 import { applyGradeRun } from "../../packages/animation-engine/src/composition-color-engine.ts";
 import { applyColorEffects } from "../../packages/animation-engine/src/composition-color-solve.ts";
 import {
   deltaAb,
   featherMatte,
+  iccProfileIsSrgb,
+  loadSkinReference,
   meanCoreLab,
   skinCore,
   skinMatchKey,
   solveSkinShot,
+  stillIccProfile,
   SKIN_MATCH_KEY_ID,
   SKIN_MATCH_LIMITS,
   type SkinReference,
@@ -249,5 +257,109 @@ describe("skin shot solver", () => {
     const none = solveSkinShot(frames, empty, W, H, reference(before), 1);
     expect(none.detail.status).toBe("no-skin");
     expect(none.effects).toEqual([]);
+  });
+});
+
+describe("reference still colour profile", () => {
+  type XYZ = [number, number, number];
+  /** A minimal ICC profile: the header's colour space and three colorants. */
+  const icc = (space: string, r: XYZ, g: XYZ, b: XYZ) => {
+    const tags = [
+      ["rXYZ", r],
+      ["gXYZ", g],
+      ["bXYZ", b],
+    ] as const;
+    const profile = Buffer.alloc(132 + tags.length * 12 + tags.length * 20);
+    profile.write(space, 16, "latin1");
+    profile.writeUInt32BE(tags.length, 128);
+    tags.forEach(([signature, xyz], i) => {
+      const offset = 132 + tags.length * 12 + i * 20;
+      profile.write(signature, 132 + i * 12, "latin1");
+      profile.writeUInt32BE(offset, 132 + i * 12 + 4);
+      profile.writeUInt32BE(20, 132 + i * 12 + 8);
+      profile.write("XYZ ", offset, "latin1");
+      xyz.forEach((v, k) =>
+        profile.writeInt32BE(Math.round(v * 65536), offset + 8 + k * 4),
+      );
+    });
+    return profile;
+  };
+  const srgb = icc(
+    "RGB ",
+    [0.4361, 0.2225, 0.0139],
+    [0.3851, 0.7169, 0.0971],
+    [0.1431, 0.0606, 0.7141],
+  );
+  const p3 = icc(
+    "RGB ",
+    [0.5151, 0.2412, -0.001],
+    [0.292, 0.6922, 0.0419],
+    [0.1572, 0.0666, 0.7841],
+  );
+  const pngWith = (profile: Buffer | null) => {
+    const png = Buffer.from(encodeColorPng(2, 2, new Uint8Array(16).fill(255)));
+    if (!profile) return png;
+    const data = Buffer.concat([
+      Buffer.from("test\0\0", "latin1"),
+      deflateSync(profile),
+    ]);
+    const chunk = Buffer.alloc(data.length + 12);
+    chunk.writeUInt32BE(data.length);
+    chunk.write("iCCP", 4, "latin1");
+    data.copy(chunk, 8);
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+    return Buffer.concat([png.subarray(0, 33), chunk, png.subarray(33)]);
+  };
+  /** A JPEG's marker segments only, the profile split over two APP2s. */
+  const jpegWith = (profile: Buffer) => {
+    const half = Math.floor(profile.length / 2);
+    const app2 = (sequence: number, part: Buffer) => {
+      const data = Buffer.concat([
+        Buffer.from("ICC_PROFILE\0", "latin1"),
+        Buffer.from([sequence, 2]),
+        part,
+      ]);
+      const head = Buffer.from([0xff, 0xe2, 0, 0]);
+      head.writeUInt16BE(data.length + 2, 2);
+      return Buffer.concat([head, data]);
+    };
+    return Buffer.concat([
+      Buffer.from([0xff, 0xd8]),
+      app2(2, profile.subarray(half)),
+      app2(1, profile.subarray(0, half)),
+      Buffer.from([0xff, 0xda, 0, 2, 0xff, 0xd9]),
+    ]);
+  };
+
+  it("tells sRGB colorants from Display P3 and non-RGB profiles", () => {
+    expect(iccProfileIsSrgb(srgb)).toBe(true);
+    expect(iccProfileIsSrgb(p3)).toBe(false);
+    expect(
+      iccProfileIsSrgb(
+        icc("GRAY", [0.4361, 0.2225, 0.0139], [0, 0, 0], [0, 0, 0]),
+      ),
+    ).toBe(false);
+  });
+
+  it("reads the profile a PNG or JPEG embeds and refuses other formats", () => {
+    expect(stillIccProfile(pngWith(null), "a.png")).toBeNull();
+    expect(stillIccProfile(pngWith(p3), "a.png")).toEqual(p3);
+    expect(stillIccProfile(jpegWith(srgb), "a.jpg")).toEqual(srgb);
+    expect(() =>
+      stillIccProfile(Buffer.from("GIF89a\0\0\0\0", "latin1"), "a.gif"),
+    ).toThrow(/must be a PNG or JPEG/);
+  });
+
+  it("refuses a reference still with a non-sRGB profile before decoding", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "skin-icc-"));
+    try {
+      const still = join(dir, "still.png");
+      await writeFile(still, pngWith(p3));
+      await expect(
+        loadSkinReference(still, join(dir, "mask.png")),
+      ).rejects.toThrow(/not sRGB/);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

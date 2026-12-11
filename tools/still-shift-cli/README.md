@@ -545,6 +545,9 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
       matte made outside the repository is one example.
     - `--skin-reference` is a PNG or JPEG of the presenter, and
       `--skin-reference-matte` is its skin mask at the same size.
+    - The still's pixels are read as sRGB. A still with an embedded ICC
+      profile that is not sRGB (Display P3 or Adobe RGB, for example) is
+      refused; convert it to sRGB first.
   - **Target:** the mean CIELAB a\* and b\* of the mask's core (more than
     10 px inside it). Lightness is not matched, so each shot keeps its own
     L\* and lighting.
