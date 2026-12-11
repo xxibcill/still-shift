@@ -420,6 +420,13 @@ export async function readSkinMatte(
 }
 
 /**
+ * Matte frames one feathering read prepares. Each media-path read verifies
+ * every frame of the pinned sequence, so frames are read in chunks, not one
+ * by one (which grows with the square of the clip length).
+ */
+export const SKIN_FEATHER_READ_FRAMES = 64;
+
+/**
  * The derived matte sequence for feathered shots: frames inside `feathered`
  * ranges are blurred (`featherMatte`), the rest are copied byte for byte.
  */
@@ -434,6 +441,12 @@ export async function writeFeatheredSkinMatte(
   await mkdir(directory, { recursive: false });
   const inside = (ordinal: number) =>
     feathered.some(([start, end]) => start <= ordinal && ordinal < end);
+  const pending = Array.from(
+    { length: clip.probe.frameCount },
+    (_, ordinal) => ordinal,
+  ).filter(inside);
+  let next = 0;
+  let chunk = new Map<number, Uint8Array>();
   const pattern = join(directory, "m.%06d.png");
   const frames: string[] = [];
   const { width, height } = clip.probe;
@@ -448,9 +461,13 @@ export async function writeFeatheredSkinMatte(
       frames.push(sha256(await readFile(target)));
       continue;
     }
-    const gray = (await readSkinMatte(original, [ordinal], options)).get(
-      ordinal,
-    )!;
+    if (!chunk.has(ordinal)) {
+      // Feathered ordinals are visited in order, so the next chunk starts here.
+      const ids = pending.slice(next, next + SKIN_FEATHER_READ_FRAMES);
+      next += ids.length;
+      chunk = await readSkinMatte(original, ids, options);
+    }
+    const gray = chunk.get(ordinal)!;
     const soft = featherMatte(gray, width, height);
     const rgba = new Uint8Array(width * height * 4);
     for (let i = 0; i < soft.length; i++)
