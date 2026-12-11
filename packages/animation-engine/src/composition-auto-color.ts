@@ -326,6 +326,7 @@ const SkinMatchReportSchema = z
             status: z.enum([
               "matched",
               "outside",
+              "clipped",
               "within-dead-band",
               "no-skin",
             ]),

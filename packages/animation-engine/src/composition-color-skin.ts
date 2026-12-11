@@ -503,7 +503,11 @@ const cdl = (slopes: readonly number[]): ColorCorrectionEffect => ({
 // --- Solver --------------------------------------------------------------------------
 
 export type SkinShotDetail = {
-  status: "matched" | "outside" | "within-dead-band" | "no-skin";
+  /**
+   * `clipped`: every ×0.75 scaling of the move still clipped too much of
+   * the core, so the shot is left uncorrected.
+   */
+  status: "matched" | "outside" | "clipped" | "within-dead-band" | "no-skin";
   corePixels: number;
   before: Lab | null;
   target: Lab | null;
@@ -634,7 +638,8 @@ export function solveSkinShot(
   ];
   let clipScale = 1,
     slopes: [number, number, number] = [1, 1, 1],
-    applied = move;
+    applied = move,
+    clippedOut = false;
   for (let attempt = 0; attempt <= L.clipRetries; attempt++) {
     applied = move * clipScale;
     const want: Lab = [
@@ -655,6 +660,7 @@ export function solveSkinShot(
     if (attempt === L.clipRetries) {
       slopes = [1, 1, 1];
       applied = 0;
+      clippedOut = true;
       break;
     }
     clipScale *= 0.75;
@@ -667,7 +673,7 @@ export function solveSkinShot(
   return {
     effects: applied > 0 ? [cdl(slopes)] : [],
     detail: {
-      status: outside ? "outside" : "matched",
+      status: clippedOut ? "clipped" : outside ? "outside" : "matched",
       corePixels: pixels,
       before,
       target,

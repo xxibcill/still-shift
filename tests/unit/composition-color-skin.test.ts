@@ -209,6 +209,26 @@ describe("skin shot solver", () => {
     expect(Math.abs(moved - SKIN_MATCH_LIMITS.maxCorrection)).toBeLessThan(0.5);
   });
 
+  it("leaves a shot uncorrected and reports it clipped when every scale clips", () => {
+    // Red at 254: any slope raising red clips the whole core.
+    const { frames, mattes } = shot([254, 150, 140]);
+    const before = measured(frames[0]!.rgba, mattes.get(0)!);
+    const { effects, detail } = solveSkinShot(
+      frames,
+      mattes,
+      W,
+      H,
+      reference([before[0], before[1] + 3, before[2]]),
+      1,
+    );
+    expect(detail.status).toBe("clipped");
+    expect(effects).toEqual([]);
+    expect(detail.correction).toBe(0);
+    expect(detail.clipScale).toBeCloseTo(0.75 ** SKIN_MATCH_LIMITS.clipRetries);
+    expect(detail.slopes).toBeNull();
+    expect(detail.feathered).toBe(false);
+  });
+
   it("leaves a near shot alone and skips a shot without skin", () => {
     const { frames, mattes } = shot(pink);
     const before = measured(frames[0]!.rgba, mattes.get(0)!);
