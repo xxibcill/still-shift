@@ -44,9 +44,11 @@ still hold before relying on them.
 ## Current state
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
-  MASTER01 matches five shots within 0.34 Δab. The 15(a) bound fails on
-  S07 (0.508) unless every shot is feathered (then all pass). Waiting on the
-  owner: feather every shot, and the visual review.
+  MASTER01 matches five shots within 0.34 Δab, and every shot feathered
+  passes 15(a). The owner then switched to a fashion photo's skin colour.
+  Five shots match within 0.04 Δab, but 15(a) fails on the hands and arms of
+  S04, S01 and S07. Waiting on the owner's review, then possibly face and
+  neck only.
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
@@ -340,9 +342,14 @@ still hold before relying on them.
     near-white background.
   - Feathering every shot (local experiment): all pass (S07 0.42).
   - [Results](color-grading-cgt-t4-skin-match-results.json).
-- **Open / next:**
-  - Owner: feather every shot, and the visual review on
-    `dist/cgt-t4-skin-match/review/`.
+- **Reference switched (same day):** the owner asked for a fashion photo's
+  skin colour instead (not committed; hash only).
+  - Five shots match within 0.04 Δab; S07 is outside (moved 4.5).
+  - The 15(a) bound fails on S04, S01 and S07 (1.5–2.4 Δab), feathered or
+    not: the hand and arm matte edges wobble across skin.
+  - Possible fix, not tried: face and neck only.
+- **Open / next:** the owner reviews `dist/cgt-t4-skin-match/review-ref2/`,
+  hands and arms in particular.
 - **Records:** [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-11 — Decision 15(a) adopted; skin-edge owner view recorded

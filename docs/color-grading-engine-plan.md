@@ -1133,8 +1133,18 @@ Checks:
     1.15 Δab, and the whole shot runs high.
   - **Experiment, every shot feathered** (not committed): all six pass
     (S07 0.42), and the colours are identical.
-  - **Waiting on the owner:** feather every shot or not, and the visual
-    review.
+  - **Reference changed (same day):** the owner then asked for the skin
+    colour of a fashion photo they supplied. It is not committed; only its
+    hash is recorded.
+    - **Match:** five shots within 0.04 Δab. S07, 7.40 away, is moved 4.5
+      (the 6 Δab bound, then ×0.75 for clipping) and reported `outside`.
+    - **Flicker bound:** fails on S04, S01 and S07 (worst-frame p95 1.5–2.4
+      Δab), with or without feathering. S04's worst flickering pixels are
+      skin on the hands and forearms, where the SAM matte's edges wobble.
+    - **Possible fix, not tried:** match the face and neck only.
+  - **Waiting on the owner:** the visual review (hands and arms in
+    particular), then the choice between full-matte and face-and-neck
+    matching, and whether to feather every shot.
 
 _Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
 the question was whether a skin correction graded through T2's SAM 2.1 skin
