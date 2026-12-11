@@ -1123,9 +1123,18 @@ Checks:
 - [x] Prediction against render with the matte key, hard and feathered
       mattes on a two-shot clip (CGA2 browser group): Canvas and WebGL2
       both equal the prediction (max difference 0).
-- [ ] LST121 with the owner's reference still: the decision 15(a) bound at
-      the applied correction, and an owner review sheet. Waiting for the
-      still.
+- [ ] LST121 against the owner's reference still, MASTER01 (2026-12-11,
+      [results](./color-grading-cgt-t4-skin-match-results.json)).
+  - **Match:** five shots land within 0.34 Δab of MASTER01's a\*b\* (four
+    within 0.08). S05, 6.65 Δab away, is moved 6 and reported `outside`.
+    L\* is held within 0.06.
+  - **Decision 15(a) bound as designed:** passes on five shots. It fails on
+    S07: 0.508 Δab against 0.5, with a hard-matte correction of only
+    1.15 Δab, and the whole shot runs high.
+  - **Experiment, every shot feathered** (not committed): all six pass
+    (S07 0.42), and the colours are identical.
+  - **Waiting on the owner:** feather every shot or not, and the visual
+    review.
 
 _Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
 the question was whether a skin correction graded through T2's SAM 2.1 skin

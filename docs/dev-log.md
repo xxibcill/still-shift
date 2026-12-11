@@ -43,9 +43,10 @@ still hold before relying on them.
 
 ## Current state
 
-- **CGT T4 skin matching (2026-12-11):** built and tested on synthetic clips
-  on `codex/cgt-t4-skin-match`. The LST121 run waits for the owner's
-  reference still.
+- **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
+  MASTER01 matches five shots within 0.34 Δab. The 15(a) bound fails on
+  S07 (0.508) unless every shot is feathered (then all pass). Waiting on the
+  owner: feather every shot, and the visual review.
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
@@ -329,9 +330,19 @@ still hold before relying on them.
   instead.
 - **Deviation:** A5's cut and drift guards are not rerun after the skin
   stage.
-- **Open / next:** the owner's reference still of the presenter, then its
-  SAM mask, the LST121 run, the 15(a) flicker bound at the applied
-  correction, and an owner review sheet.
+- **LST121 run (2026-12-11):**
+  - The owner chose MASTER01 (identity master, Master_V004) as the
+    reference. Its SAM 2.1 mask covers face and neck.
+  - Match: five shots end within 0.34 Δab (four within 0.08). S05 moved the
+    6 Δab bound. L\* is held.
+  - 15(a) as designed: S07 fails, 0.508 against 0.5, at only a 1.15 Δab
+    hard-matte correction. Likely cause: a hard edge wobbling over its
+    near-white background.
+  - Feathering every shot (local experiment): all pass (S07 0.42).
+  - [Results](color-grading-cgt-t4-skin-match-results.json).
+- **Open / next:**
+  - Owner: feather every shot, and the visual review on
+    `dist/cgt-t4-skin-match/review/`.
 - **Records:** [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-11 — Decision 15(a) adopted; skin-edge owner view recorded

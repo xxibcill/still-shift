@@ -1,0 +1,247 @@
+{
+  "schema": "cgt-t4-skin-match-results-1",
+  "milestone": "CGT T4 skin matching, LST121 run",
+  "date": "2026-12-11",
+  "status": "software checks recorded; owner's visual view pending",
+  "inputs": {
+    "clip": "LST121 motion.mp4 (owner production, not committed), sha256:4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
+    "skinMatte": "T2 retry SAM 2.1 skin mattes (422 frames, made on this clip); pinned manifest sha256 sha256:5681c0334517115982772e071f6103c8345e8c6e277beae79eeaf20dd7c7a771",
+    "reference": {
+      "what": "the owner's identity master MASTER01 (Master_V004, front face, neutral light), chosen by the owner 2026-12-11",
+      "sha256": "sha256:43e1798cac39a77413dce736ea32b10caa431586c42600828cdc9111d7c8767d",
+      "size": [1122, 1402]
+    },
+    "referenceMask": {
+      "how": "SAM 2.1 image predictor (sam2.1_hiera_base_plus), positive points only: face at (561,470) and (561,760), neck at (561,1010); max of the two soft masks; checked on an overlay (face, ears and neck, hair excluded; eyes and lips inside, as in the Reel mattes)",
+      "sha256": "sha256:889b70e38bc1c8015122660c5d7f0160f1e881ff9ece9801407d7107aea1addc",
+      "corePixels": 295719
+    },
+    "referenceLab": [60.927, 10.772, 14.912],
+    "command": "comp auto-color --engine grade --per-shot true --match-frame 100 --frames 18 --skin-matte <T2 skin m.%06d.png> --skin-reference <MASTER01> --skin-reference-matte <mask> --write-composition --output --diff",
+    "engineCommit": "dcdd53e9 (PR #105)",
+    "notCommitted": "No footage, matte, still, render or script is committed; all are pinned by hash here or in the run's report."
+  },
+  "match": {
+    "shots": [
+      {
+        "shot": "S02",
+        "range": [0, 72],
+        "status": "matched",
+        "corePixels": 117732,
+        "before": [63.903, 14.266, 18.78],
+        "target": [63.903, 10.772, 14.912],
+        "predicted": [63.905, 10.78, 14.913],
+        "distanceBefore": 5.213,
+        "distanceAfter": 0.008,
+        "correction": 5.213,
+        "feathered": true
+      },
+      {
+        "shot": "S04",
+        "range": [72, 144],
+        "status": "matched",
+        "corePixels": 258188,
+        "before": [66.412, 11.826, 17.582],
+        "target": [66.412, 10.772, 14.912],
+        "predicted": [66.443, 10.706, 14.945],
+        "distanceBefore": 2.87,
+        "distanceAfter": 0.073,
+        "correction": 2.87,
+        "feathered": false
+      },
+      {
+        "shot": "S01",
+        "range": [144, 216],
+        "status": "matched",
+        "corePixels": 39866,
+        "before": [74.764, 10.883, 17.811],
+        "target": [74.764, 10.772, 14.912],
+        "predicted": [74.763, 10.777, 14.908],
+        "distanceBefore": 2.901,
+        "distanceAfter": 0.006,
+        "correction": 2.901,
+        "feathered": false
+      },
+      {
+        "shot": "S03",
+        "range": [216, 288],
+        "status": "matched",
+        "corePixels": 562918,
+        "before": [69.194, 10.492, 16.601],
+        "target": [69.194, 10.772, 14.912],
+        "predicted": [69.201, 10.769, 14.911],
+        "distanceBefore": 1.712,
+        "distanceAfter": 0.003,
+        "correction": 1.712,
+        "feathered": false
+      },
+      {
+        "shot": "S05",
+        "range": [288, 360],
+        "status": "outside",
+        "corePixels": 158757,
+        "before": [73.257, 12.47, 21.34],
+        "target": [73.257, 10.937, 15.539],
+        "predicted": [73.261, 10.924, 15.553],
+        "distanceBefore": 6.648,
+        "distanceAfter": 0.659,
+        "correction": 6,
+        "feathered": true
+      },
+      {
+        "shot": "S07",
+        "range": [360, 422],
+        "status": "matched",
+        "corePixels": 108311,
+        "before": [75.562, 10.328, 14.031],
+        "target": [75.562, 10.772, 14.912],
+        "predicted": [75.619, 10.462, 15.054],
+        "distanceBefore": 0.987,
+        "distanceAfter": 0.341,
+        "correction": 0.987,
+        "feathered": false
+      }
+    ],
+    "outputPredictedRms": 1.541,
+    "summary": "Five shots match MASTER01's a*b* within 0.34 dab (four within 0.08). S05 (6.65 away) moved the 6 dab bound and is reported outside (0.66 left). L* held within 0.06 on every shot. The move is mostly less yellow (b* down on five shots) and less red on three (S02, S04, S05): MASTER01 is an ungraded identity master."
+  },
+  "flicker15a": {
+    "measure": "decision 15(a): added edge flicker within 6 px of the skin matte's contour, motion-compensated with T2's RAFT flows, every frame; skin-matched render minus the tone-matched render without skin matching (both lossless PNG, Canvas); bound: worst frame's 95th percentile <= 0.5 dab per shot",
+    "asDesigned": {
+      "feathered": "shots moved more than 4 dab (S02, S05)",
+      "shots": {
+        "S02": {
+          "frames": 70,
+          "appliedCoreDab": 5.416,
+          "addedMedianDab": 0.006,
+          "addedWorstFrameDab": 0.026,
+          "addedP95PixelsDab": -0.108,
+          "addedP95PixelsWorstFrameDab": 0.168,
+          "passes15a": true
+        },
+        "S04": {
+          "frames": 70,
+          "appliedCoreDab": 2.902,
+          "addedMedianDab": 0.0,
+          "addedWorstFrameDab": 0.035,
+          "addedP95PixelsDab": -0.289,
+          "addedP95PixelsWorstFrameDab": 0.058,
+          "passes15a": true
+        },
+        "S01": {
+          "frames": 70,
+          "appliedCoreDab": 2.873,
+          "addedMedianDab": 0.013,
+          "addedWorstFrameDab": 0.099,
+          "addedP95PixelsDab": -0.106,
+          "addedP95PixelsWorstFrameDab": 0.136,
+          "passes15a": true
+        },
+        "S03": {
+          "frames": 70,
+          "appliedCoreDab": 1.679,
+          "addedMedianDab": 0.003,
+          "addedWorstFrameDab": 0.014,
+          "addedP95PixelsDab": 0.014,
+          "addedP95PixelsWorstFrameDab": 0.047,
+          "passes15a": true
+        },
+        "S05": {
+          "frames": 70,
+          "appliedCoreDab": 6.063,
+          "addedMedianDab": 0.007,
+          "addedWorstFrameDab": 0.123,
+          "addedP95PixelsDab": -0.21,
+          "addedP95PixelsWorstFrameDab": 0.116,
+          "passes15a": true
+        },
+        "S07": {
+          "frames": 60,
+          "appliedCoreDab": 1.149,
+          "addedMedianDab": 0.007,
+          "addedWorstFrameDab": 0.032,
+          "addedP95PixelsDab": 0.33,
+          "addedP95PixelsWorstFrameDab": 0.508,
+          "passes15a": false
+        }
+      },
+      "verdict": "fail on S07 only: 0.508 dab (bound 0.5) with a 1.15 dab hard-matte correction; S07's whole shot runs high (median frame 0.33, 10 of 60 frames above 0.4), not one outlier"
+    },
+    "experimentFeatherEveryShot": {
+      "how": "the same run with the feather threshold set to 0 locally (not committed); colours and match results identical",
+      "shots": {
+        "S02": {
+          "frames": 70,
+          "appliedCoreDab": 5.416,
+          "addedMedianDab": 0.006,
+          "addedWorstFrameDab": 0.026,
+          "addedP95PixelsDab": -0.108,
+          "addedP95PixelsWorstFrameDab": 0.168,
+          "passes15a": true
+        },
+        "S04": {
+          "frames": 70,
+          "appliedCoreDab": 2.902,
+          "addedMedianDab": -0.001,
+          "addedWorstFrameDab": 0.02,
+          "addedP95PixelsDab": -0.247,
+          "addedP95PixelsWorstFrameDab": 0.061,
+          "passes15a": true
+        },
+        "S01": {
+          "frames": 70,
+          "appliedCoreDab": 2.873,
+          "addedMedianDab": 0.004,
+          "addedWorstFrameDab": 0.076,
+          "addedP95PixelsDab": -0.097,
+          "addedP95PixelsWorstFrameDab": 0.081,
+          "passes15a": true
+        },
+        "S03": {
+          "frames": 70,
+          "appliedCoreDab": 1.679,
+          "addedMedianDab": 0.003,
+          "addedWorstFrameDab": 0.016,
+          "addedP95PixelsDab": 0.012,
+          "addedP95PixelsWorstFrameDab": 0.05,
+          "passes15a": true
+        },
+        "S05": {
+          "frames": 70,
+          "appliedCoreDab": 6.063,
+          "addedMedianDab": 0.007,
+          "addedWorstFrameDab": 0.123,
+          "addedP95PixelsDab": -0.21,
+          "addedP95PixelsWorstFrameDab": 0.116,
+          "passes15a": true
+        },
+        "S07": {
+          "frames": 60,
+          "appliedCoreDab": 1.149,
+          "addedMedianDab": 0.01,
+          "addedWorstFrameDab": 0.033,
+          "addedP95PixelsDab": 0.189,
+          "addedP95PixelsWorstFrameDab": 0.42,
+          "passes15a": true
+        }
+      },
+      "verdict": "pass on every shot; S07 0.42 dab"
+    },
+    "likelyCause": "inferred: S07 is the high-key studio shot; where a hard matte edge wobbles over near-white background, the CDL's per-channel slopes tint those bright pixels more than they move skin; feathering spreads the edge",
+    "pendingOwnerDecision": "feather every shot (recommended) or keep feathering above 4 dab only"
+  },
+  "review": {
+    "page": "dist/cgt-t4-skin-match/review/index.html (local, not committed): face close-up (before | after | MASTER01) and phone-size before/after, every shot feathered",
+    "ownerView": "pending"
+  },
+  "renderOutputSha256": {
+    "skin": "sha256:b3c0ec8085358b54beaea695af65225af1554a5008b231b12c3428f09b0f2d11",
+    "tone": "sha256:9e2bb2b5574feca150292ce79ecc5ef2e0b99eb85daa4c830767921b9a227645",
+    "skinFeatherEveryShot": "sha256:f6917c08dbb9f3f6bdc52f145a0fe2cb9b68d5987f1b9d634ecd8503bfc9697f"
+  },
+  "scriptsSha256": {
+    "ref_mask.py": "abae0d307be7818a97793cbe47b423be33d478bed609483b089999be97d2fdba",
+    "skin_match_flicker.py": "c43d45660565b5a7cc929f9bf0a94ebca1151d0cf9864e24671eab532bfd5415",
+    "skin_match_review.py": "6f38181c6d43614b5952ead81a15469f1e10e7cdc92b5dd52b645b91de47c5e4"
+  }
+}
