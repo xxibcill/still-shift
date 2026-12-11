@@ -1,0 +1,173 @@
+{
+  "schema": "cgt-t5-alignment-results-1",
+  "milestone": "CGT T5 entry check: matte alignment through a trim and a time remap",
+  "date": "2026-12-12",
+  "checkAsWritten": "a SAM 2.1 matte made on a source clip, bound through the cut's trim and through a time remap, matches the cut matte (IoU >= 0.98 per frame); a fail stops T5",
+  "inputs": {
+    "cut": "LST121 motion.mp4, sha256:4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
+    "sourceClips": "LST121 working/motion-clips S01-S07 (owner production, not committed); 72 frames each, 1080x1920, 24 fps, H.264 smpte170m",
+    "trimsFound": "every cut shot is its source clip from frame 0 (mean grey difference 0.0 at offset 0, at least 1.2 at offsets +-1); S07 ends at source frame 61 (62 frames used of 72). The cut's frames are byte-identical to the sources'.",
+    "cutMattes": "T2 retry SAM 2.1 skin mattes (dist/cgt-t2/mattes-r2/skin)",
+    "scriptsSha256": {
+      "t5_align_build.py": "sha256:3aadcf7d8982ad602f7f8c8c9002e9c83f9c8cd0532c3beb54b36524fe3efd27",
+      "t5_source_matte.py": "sha256:4d95fa5d18682fb38030357923341fddfa5d31f1b0f38a67811d2e74bc0d05b8"
+    }
+  },
+  "partA": {
+    "what": "SAM 2.1 skin mattes made on the S02 and S07 source clips with T2's retry procedure (seeded on the clip's own middle frame with T2's first-run matte at the matching cut frame, propagated both ways, MPS), compared with the cut mattes at the cut's trim",
+    "results": {
+      "S02": {
+        "frames": 72,
+        "minIoU": 0.9915,
+        "medianIoU": 1.0,
+        "framesBelow098": 0,
+        "worstFrames": [36, 51, 50, 49, 48],
+        "worstValues": [0.9915, 1.0, 1.0, 1.0, 1.0]
+      },
+      "S07": {
+        "frames": 62,
+        "minIoU": 0.9704,
+        "medianIoU": 0.9859,
+        "framesBelow098": 9,
+        "worstFrames": [2, 3, 0, 7, 11],
+        "worstValues": [0.9704, 0.9706, 0.9717, 0.973, 0.9748]
+      }
+    },
+    "timeShift": "none: on S07 every source-matte frame matches its own cut frame best; its neighbours match far worse (0.76-0.95 on the failing frames)",
+    "sameVariationOnTheCut": "T2's own first run and retry on the cut itself differ by the same amount on S07: min IoU 0.9712, median 0.9854, 5 frames below 0.98",
+    "verdict": "S02 passes (min 0.9915, the seed frame where T2 stored the soft first-run matte). S07 fails as written: 9 of 62 frames below 0.98 (min 0.9704). The source run is seeded on source frame 36 (cut frame 396), T2's on cut frame 391, and SAM's propagation differs by seed frame."
+  },
+  "partB": {
+    "what": "the S02 source clip and its matte bound side by side with identical timing, rendered losslessly (Canvas); each frame's video identified against the source frames and each matte compared with the matte of that frame",
+    "cases": {
+      "trim": {
+        "shot": "S02",
+        "frames": 60,
+        "timing": {
+          "sourceInFrame": 10,
+          "startFrame": 5,
+          "inPoint": 5
+        },
+        "matteFromCutFrames": [0, 72]
+      },
+      "stretch-half": {
+        "shot": "S02",
+        "frames": 72,
+        "timing": {
+          "stretch": 2
+        },
+        "matteFromCutFrames": [0, 72]
+      },
+      "stretch-reverse": {
+        "shot": "S02",
+        "frames": 60,
+        "timing": {
+          "stretch": -1,
+          "startFrame": 71
+        },
+        "matteFromCutFrames": [0, 72]
+      },
+      "remap-keys": {
+        "shot": "S02",
+        "frames": 48,
+        "timing": {
+          "timeRemap": {
+            "keys": [
+              {
+                "frame": 0,
+                "value": 2.5,
+                "interpolation": "linear"
+              },
+              {
+                "frame": 47,
+                "value": 1.0,
+                "interpolation": "linear"
+              }
+            ]
+          }
+        },
+        "matteFromCutFrames": [0, 72]
+      },
+      "s07-cut-trim": {
+        "shot": "S07",
+        "frames": 62,
+        "timing": {},
+        "matteFromCutFrames": [360, 422]
+      }
+    },
+    "results": {
+      "trim": {
+        "frames": 55,
+        "minIoUWithVideoFrame": 1.0,
+        "framesMatteFrameDiffersFromVideoFrame": 0,
+        "framesVideoMatchAmbiguous": 0,
+        "sample": [
+          [5, 10, 10, 1.0, 0.68],
+          [6, 11, 11, 1.0, 0.68],
+          [7, 12, 12, 1.0, 0.69],
+          [58, 63, 63, 1.0, 0.68],
+          [59, 64, 64, 1.0, 0.67]
+        ]
+      },
+      "stretch-half": {
+        "frames": 72,
+        "minIoUWithVideoFrame": 1.0,
+        "framesMatteFrameDiffersFromVideoFrame": 0,
+        "framesVideoMatchAmbiguous": 8,
+        "sample": [
+          [0, 0, 0, 1.0, 0.69],
+          [1, 0, 0, 1.0, 0.69],
+          [2, 1, 1, 1.0, 0.69],
+          [70, 35, 35, 1.0, 0.7],
+          [71, 35, 35, 1.0, 0.7]
+        ]
+      },
+      "stretch-reverse": {
+        "frames": 60,
+        "minIoUWithVideoFrame": 1.0,
+        "framesMatteFrameDiffersFromVideoFrame": 0,
+        "framesVideoMatchAmbiguous": 0,
+        "sample": [
+          [0, 71, 71, 1.0, 0.67],
+          [1, 70, 70, 1.0, 0.67],
+          [2, 69, 69, 1.0, 0.67],
+          [58, 13, 13, 1.0, 0.69],
+          [59, 12, 12, 1.0, 0.69]
+        ]
+      },
+      "remap-keys": {
+        "frames": 48,
+        "minIoUWithVideoFrame": 1.0,
+        "framesMatteFrameDiffersFromVideoFrame": 0,
+        "framesVideoMatchAmbiguous": 0,
+        "sample": [
+          [0, 60, 60, 1.0, 0.68],
+          [1, 59, 59, 1.0, 0.68],
+          [2, 58, 58, 1.0, 0.68],
+          [46, 24, 24, 1.0, 0.69],
+          [47, 24, 24, 1.0, 0.69]
+        ]
+      },
+      "s07-cut-trim": {
+        "frames": 62,
+        "minIoUWithVideoFrame": 1.0,
+        "framesMatteFrameDiffersFromVideoFrame": 0,
+        "framesVideoMatchAmbiguous": 13,
+        "sample": [
+          [0, 0, 0, 1.0, 0.53],
+          [1, 1, 1, 1.0, 0.52],
+          [2, 2, 2, 1.0, 0.52],
+          [60, 60, 60, 1.0, 0.5],
+          [61, 61, 61, 1.0, 0.5]
+        ]
+      }
+    },
+    "verdict": "pass: in every case (trim with sourceInFrame and startFrame, stretch 2, stretch -1, a keyed timeRemap at 0.75x in reverse, S07's own trim) the matte shows the same source frame as the video on every frame, IoU 1.0. Frames marked ambiguous are near-still moments where neighbouring source frames look alike; the matte still matched the identified frame exactly."
+  },
+  "verdict": {
+    "asWritten": "fail (S07 IoU below 0.98 on 9 frames)",
+    "finding": "the engine binds a matte through trims, stretches and time remaps exactly; the IoU shortfall is SAM's run-to-run variation with a different seed frame, which T2's own two runs on the cut share, not misalignment. The 0.98 bound sits inside SAM's reproducibility on S07, so it cannot tell misalignment from reseeding.",
+    "ownerDecision": "pending: accept as a pass with deviation (alignment proven exact; IoU replaced by no time shift and variation within SAM's own) or stop T5"
+  },
+  "notCommitted": "No footage, matte, render or script is committed; scripts and inputs are pinned by hash."
+}

@@ -1276,6 +1276,13 @@ is built, from decision 15(a):
 - [ ] Before the worker is built: a SAM 2.1 matte made on a source clip,
       bound through the cut's trim and through a time remap, matches the cut
       matte (IoU ≥ 0.98 per frame). A fail stops T5.
+      **Run 2026-12-12: fail as written; the owner decides**
+      ([results](./color-grading-cgt-t5-alignment-results.json)). - **Binding:** the engine binds a matte through trims, stretch 2,
+      stretch −1 and a keyed reverse remap exactly. On every frame the
+      matte shows the video's own source frame (IoU 1.0). - **Source matte against cut matte:** S02 passes (min 0.9915). S07
+      has 9 of 62 frames below 0.98 (min 0.970), with no time shift.
+      SAM seeded on a different frame varies this much: T2's own two runs
+      on the cut differ as much on S07 (min 0.971).
 - [ ] The worker's mattes meet the T2 pass bounds on the T2 Reel, with the
       edge-jitter bound the owner sets for T5 ([decision 15](#owner-decisions)):
       SAM 2.1 fails the written one.
