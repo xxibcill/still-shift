@@ -1142,9 +1142,15 @@ Checks:
       Δab), with or without feathering. S04's worst flickering pixels are
       skin on the hands and forearms, where the SAM matte's edges wobble.
     - **Possible fix, not tried:** match the face and neck only.
-  - **Waiting on the owner:** the visual review (hands and arms in
-    particular), then the choice between full-matte and face-and-neck
-    matching, and whether to feather every shot.
+  - **Owner's view** (2026-12-11, every shot feathered; recorded apart from
+    the measured verdict):
+    - the skin looks like the reference;
+    - the owner prefers the skin-matched version;
+    - no flicker on the face or neck;
+    - no flicker on the hands or arms.
+  - **Waiting on the owner:** whether to accept the measured 15(a) fail on
+    the hands and arms as a deviation, and whether every shot is feathered
+    by default.
 
 _Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
 the question was whether a skin correction graded through T2's SAM 2.1 skin
