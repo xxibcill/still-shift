@@ -107,6 +107,23 @@ describe("matte-aware prediction", () => {
     expect(Math.abs(mid(keyed) - (mid(rgba) + mid(plain)) / 2)).toBeLessThan(1);
   });
 
+  it("refuses a matte key that reads its matte's alpha", () => {
+    const { rgba, matte } = frame([90, 120, 160], [200, 150, 130]);
+    const alphaKey = { ...skinMatchKey(), params: { matteMode: 0 } };
+    const cdl = {
+      id: "s",
+      effect: "grade.cdl" as const,
+      params: { slopeR: 0.9 },
+    };
+    expect(() =>
+      applyGradeRun(
+        [alphaKey, cdl],
+        rgba,
+        new Map([[SKIN_MATCH_KEY_ID, matte]]),
+      ),
+    ).toThrow(/reads its matte's alpha/);
+  });
+
   it("refuses a matte key whose plane it was not given", () => {
     const { rgba } = frame([90, 120, 160], [200, 150, 130]);
     const cdl = {
@@ -215,6 +232,38 @@ describe("skin shot solver", () => {
     );
     const moved = deltaAb(measured(after, mattes.get(0)!), before);
     expect(Math.abs(moved - SKIN_MATCH_LIMITS.maxCorrection)).toBeLessThan(0.5);
+  });
+
+  it("scales a move that clips too much of the core by 0.75 until it fits", () => {
+    // Every 50th pixel diagonal sits near the top of red, so a full move
+    // clips more than the 0.3 % budget and smaller moves clip none.
+    const { rgba, matte } = frame(room, pink);
+    for (let y = 12; y < 84; y++)
+      for (let x = 12; x < 84; x++)
+        if ((x + y) % 50 === 0) rgba[(y * W + x) * 4] = 252;
+    const frames = [{ ordinal: 0, width: W, height: H, rgba }];
+    const mattes = new Map([[0, matte]]);
+    const before = measured(rgba, matte);
+    const { effects, detail } = solveSkinShot(
+      frames,
+      mattes,
+      W,
+      H,
+      reference([before[0], before[1] + 5, before[2]]),
+      1,
+    );
+    expect(detail.status).toBe("matched");
+    expect(detail.clipScale).toBeLessThan(1);
+    expect(detail.correction).toBeCloseTo(5 * detail.clipScale, 6);
+    expect(effects).toHaveLength(1);
+    // The scaled move is what the prediction delivers.
+    const after = applyColorEffects(
+      [skinMatchKey(), ...effects],
+      rgba,
+      new Map([[SKIN_MATCH_KEY_ID, matte]]),
+    );
+    const moved = deltaAb(measured(after, matte), before);
+    expect(Math.abs(moved - detail.correction)).toBeLessThan(0.5);
   });
 
   it("leaves a shot uncorrected and reports it clipped when every scale clips", () => {
