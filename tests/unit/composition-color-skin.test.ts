@@ -237,11 +237,14 @@ describe("skin shot solver", () => {
       mattes,
       W,
       H,
-      reference([before[0], before[1] + 0.2, before[2]]),
+      // A brighter reference: lightness is not matched.
+      reference([before[0] + 10, before[1] + 0.2, before[2]]),
       1,
     );
     expect(near.detail.status).toBe("within-dead-band");
     expect(near.effects).toEqual([]);
+    // The target is the reference a*b* at the shot's own L*.
+    expect(near.detail.target).toEqual([before[0], before[1] + 0.2, before[2]]);
     const empty = new Map([[0, new Uint8Array(W * H)]]);
     const none = solveSkinShot(frames, empty, W, H, reference(before), 1);
     expect(none.detail.status).toBe("no-skin");

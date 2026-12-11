@@ -615,7 +615,12 @@ export function solveSkinShot(
   if (pixels < L.corePixels) return none("no-skin");
   const distance = deltaAb(before, reference.lab);
   if (distance * strength < L.deadBand)
-    return none("within-dead-band", reference.lab);
+    // The target keeps the shot's own L*, as every other target does.
+    return none("within-dead-band", [
+      before[0],
+      reference.lab[1],
+      reference.lab[2],
+    ]);
   const outside = distance > L.maxCorrection;
   const move = Math.min(distance, L.maxCorrection) * strength;
   // Evenly spaced core pixels as encoded floats for the fit.
