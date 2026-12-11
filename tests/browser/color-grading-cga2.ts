@@ -11,7 +11,7 @@
  * over a mixer and curves) and a LUT look (a pinned `lut` asset).
  * CGA2 A4: highlight roll-off after a skin-keyed vibrance correction.
  * CGA2 A5: held shot grades at an exact cut and single-shot A4 parity.
- * CGT T4: skin matching through a matte sequence, hard and feathered: the
+ * CGT T4: skin matching through a matte sequence, feathered: the
  * prediction reads the matte the renderer draws.
  *
  *   pnpm test:browser:color-grading-cga2
@@ -488,7 +488,7 @@ async function skinParity(name: string, referenceSkin: number[]) {
   });
   const skin = report.temporal?.skin;
   assert.ok(skin);
-  if (name === "skin-far") assert.ok(skin.matte.feathered);
+  assert.ok(skin.matte.feathered);
   // The matte the composition binds (the feathered copy when there is one),
   // read through the media path.
   const parsed = JSON.parse(await readFile(composition, "utf8")) as {

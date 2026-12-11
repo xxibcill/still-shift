@@ -152,7 +152,8 @@ describe("CGT T4 skin matching", () => {
       // L* is held: the prediction keeps the shot's own lightness.
       expect(Math.abs(shot.predicted![0] - shot.before![0])).toBeLessThan(0.6);
       // Feathered exactly when the move exceeds 4 Δab (decision 15(a)).
-      expect(shot.feathered).toBe(shot.correction > 4);
+      // Every corrected shot is feathered (owner, 2026-12-11).
+      expect(shot.feathered).toBe(shot.correction > 0);
       if (shot.status === "matched")
         expect(shot.distanceAfter!).toBeLessThan(0.6);
       else {
@@ -165,9 +166,6 @@ describe("CGT T4 skin matching", () => {
       }
     }
     expect(skin.shots.some((shot) => shot.status === "matched")).toBe(true);
-    expect(
-      skin.shots.some((shot) => !shot.feathered && shot.correction > 0),
-    ).toBe(true);
     // The composition binds the pinned matte to the held skin key.
     const parsed = CompositionSchema.parse(
       JSON.parse(await readFile(composition, "utf8")),
@@ -192,7 +190,7 @@ describe("CGT T4 skin matching", () => {
     expect(report.output!.predictedRms).toBeLessThan(5);
   }, 120_000);
 
-  it("feathers a shot moved more than 4 Δab and bounds it at 6", async () => {
+  it("feathers a far shot and bounds it at 6", async () => {
     // A reference far more yellow than either shot.
     const f = await fixture("far", [196, 170, 112]);
     const result = await run(

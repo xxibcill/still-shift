@@ -561,10 +561,11 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
       reported `no-skin`.
     - Slopes stay within 0.8–1.25. A move that would clip more than 0.3 %
       of the skin core is scaled ×0.75, up to four times.
-  - **Feathering:** a shot moved more than 4 Δab reads a feathered copy of
-    its matte frames, blurred with the engine's three-box Gaussian for
-    σ 3 px, because hard matte edges are proven not to flicker only up to
-    4 Δab (engine plan decision 15(a)).
+  - **Feathering:** every corrected shot reads a feathered copy of its
+    matte frames, blurred with the engine's three-box Gaussian for σ 3 px.
+    On LST121 a hard edge failed the engine plan's decision 15(a) flicker
+    bound even at a 1.15 Δab move, so the owner chose a soft edge for
+    every corrected shot.
   - **Files:** beside the report, `<report>.skin-matte.json` pins the matte
     frames, and `<report>.skin-matte-feathered/` with its `.json` holds the
     feathered copy. Both must be new paths, and a failed run removes them.

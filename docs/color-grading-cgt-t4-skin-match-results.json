@@ -2,7 +2,7 @@
   "schema": "cgt-t4-skin-match-results-1",
   "milestone": "CGT T4 skin matching, LST121 run",
   "date": "2026-12-11",
-  "status": "software checks recorded for two references; owner's visual view recorded for the reference photo",
+  "status": "pass, with deviation (owner, 2026-12-11)",
   "inputs": {
     "clip": "LST121 motion.mp4 (owner production, not committed), sha256:4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
     "skinMatte": "T2 retry SAM 2.1 skin mattes (422 frames, made on this clip); pinned manifest sha256 sha256:5681c0334517115982772e071f6103c8345e8c6e277beae79eeaf20dd7c7a771",
@@ -463,5 +463,10 @@
       "skin": "sha256:a72d1aba095be625888c0d188b30446ba6f1d491608a84d4b280f6a839bf2ad5",
       "skin-allsoft": "sha256:2b08a634dcf0c571c0ae76b766684e018bc2a5db8a95316e8268569fa5810d4e"
     }
+  },
+  "ownerDecisions": {
+    "date": "2026-12-11",
+    "verdict": "pass, with deviation: the measured decision 15(a) fail on the hands and arms of S04, S01 and S07 is accepted on the owner's view (no flicker seen)",
+    "featherEveryShot": "yes: every corrected shot reads the feathered matte (featherAbove 0)"
   }
 }

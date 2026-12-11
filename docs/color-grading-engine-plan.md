@@ -1065,7 +1065,9 @@ owner chose to start it and answered its three questions)._
   0.5 Δab nothing changes (dead band). Slopes are limited to 0.8–1.25.
 - **Feather:** a shot whose correction exceeds 4 Δab reads a feathered
   copy of the matte (decision 15(a): hard edges are proven only up to
-  4 Δab). The copy is blurred with the engine's integer three-box kernel
+  4 Δab). **Changed 2026-12-11 (owner): every corrected shot is
+  feathered.** On LST121 a hard edge failed 15(a) at 1.15 Δab against a
+  near-white background. The copy is blurred with the engine's integer three-box kernel
   for σ 3 (`blurKernel`). When any shot is feathered, `auto-color` writes
   one derived matte sequence beside the composition, pinned like any
   sequence. Frames of feathered shots are blurred, the rest are copied
@@ -1117,13 +1119,18 @@ Checks:
   - a shot 1.4 Δab away matches the reference within 0.12 Δab, with L\*
     within 0.02;
   - a shot 14.2 Δab away is moved 6 Δab and reported `outside`;
-  - feathered exactly when the move exceeds 4 Δab.
+  - feathered exactly when the move exceeds 4 Δab, as first built; now
+    every corrected shot is feathered (owner, 2026-12-11).
 - [x] Outside the matte every pixel is byte-identical. With the feathered
       matte, pixels beyond the blur's reach are too (unit tests).
 - [x] Prediction against render with the matte key, hard and feathered
       mattes on a two-shot clip (CGA2 browser group): Canvas and WebGL2
       both equal the prediction (max difference 0).
-- [ ] LST121 against the owner's reference still, MASTER01 (2026-12-11,
+- [x] LST121 against the owner's reference. **Pass, with deviation**
+      (owner, 2026-12-11): the decision 15(a) bound fails by measurement on
+      the hands and arms of S04, S01 and S07. The owner, reviewing the
+      every-shot-feathered version, saw no flicker on the face, neck, hands
+      or arms, and accepted it. Details follow, first MASTER01 (2026-12-11,
       [results](./color-grading-cgt-t4-skin-match-results.json)).
   - **Match:** five shots land within 0.34 Δab of MASTER01's a\*b\* (four
     within 0.08). S05, 6.65 Δab away, is moved 6 and reported `outside`.
@@ -1148,9 +1155,11 @@ Checks:
     - the owner prefers the skin-matched version;
     - no flicker on the face or neck;
     - no flicker on the hands or arms.
-  - **Waiting on the owner:** whether to accept the measured 15(a) fail on
-    the hands and arms as a deviation, and whether every shot is feathered
-    by default.
+  - **Owner decisions (2026-12-11):**
+    - The measured 15(a) fail on the hands and arms is accepted as a
+      deviation: pass, with deviation.
+    - Every corrected shot is feathered by default (`featherAbove` 0).
+    - Not covered: other Reels, presenters and references.
 
 _Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
 the question was whether a skin correction graded through T2's SAM 2.1 skin

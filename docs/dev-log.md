@@ -47,8 +47,9 @@ still hold before relying on them.
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
   passes 15(a). The owner then switched to a fashion photo's skin colour.
   Five shots match within 0.04 Δab, but 15(a) fails on the hands and arms of
-  S04, S01 and S07. The owner sees no flicker and prefers the result.
-  Open: accept that as a 15(a) deviation, and whether to feather every shot.
+  S04, S01 and S07. The owner sees no flicker and accepted it as a pass,
+  with deviation. Every corrected shot is now feathered by default. Ready
+  to merge in PR #105.
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
@@ -353,10 +354,12 @@ still hold before relying on them.
   - prefers "after";
   - no flicker on the face, neck, hands or arms.
     It is recorded apart from the measured 15(a) fail.
-- **Open / next:**
-  - Owner: accept the measured 15(a) fail on the hands and arms as a
-    deviation.
-  - Owner: feather every shot by default.
+- **Owner decisions (2026-12-11):**
+  - Pass, with deviation: the measured 15(a) fail on the hands and arms is
+    accepted on the owner's view.
+  - Every corrected shot is feathered by default. The code now does this
+    (`featherAbove` 0); tests and browser parity were rerun.
+- **Open / next:** merge PR #105. Other Reels and references are untested.
 - **Records:** [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-11 — Decision 15(a) adopted; skin-edge owner view recorded

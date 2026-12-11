@@ -11,10 +11,10 @@
  *   as the renderer reads it.
  * - The operator: a `grade.key` with the matte in its slot (luma mode, offset
  *   0, `offsetMode` 1) scoping a `grade.cdl` with per-channel slopes, held
- *   per shot. A shot whose correction exceeds 4 Δab reads a feathered copy
- *   of its matte frames (decision 15(a)), blurred here with the engine's
- *   integer three-box kernel, because the Canvas backend's own blur cannot
- *   be predicted in Node.
+ *   per shot. Every corrected shot reads a feathered copy of its matte
+ *   frames (owner, 2026-12-11), blurred here with the engine's integer
+ *   three-box kernel, because the Canvas backend's own blur cannot be
+ *   predicted in Node.
  */
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -53,8 +53,13 @@ export const SKIN_MATCH_VERSION = "still-shift-skin-match-1";
 export const SKIN_MATCH_LIMITS = {
   /** Largest a*b* move per shot (Δab); further shots move this far. */
   maxCorrection: 6,
-  /** Moves above this read the feathered matte (decision 15(a)). */
-  featherAbove: 4,
+  /**
+   * Moves above this read the feathered matte. The design said 4 Δab
+   * (decision 15(a)); on LST121 a hard edge failed 15(a) at 1.15 Δab
+   * against a near-white background, so the owner chose to feather every
+   * corrected shot (2026-12-11).
+   */
+  featherAbove: 0,
   /** Smaller differences are left alone (Δab). */
   deadBand: 0.5,
   /** Per-channel CDL slope limits. */

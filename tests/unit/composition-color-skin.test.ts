@@ -142,7 +142,8 @@ describe("skin shot solver", () => {
       1,
     );
     expect(detail.status).toBe("matched");
-    expect(detail.feathered).toBe(false);
+    // Every corrected shot is feathered (owner, 2026-12-11).
+    expect(detail.feathered).toBe(true);
     const after = applyColorEffects(
       [skinMatchKey(), ...effects],
       frames[0]!.rgba,
