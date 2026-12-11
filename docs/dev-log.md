@@ -43,6 +43,16 @@ still hold before relying on them.
 
 ## Current state
 
+- **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
+  MASTER01 matches five shots within 0.34 Δab, and every shot feathered
+  passes 15(a). The owner then switched to a fashion photo's skin colour.
+  Five shots match within 0.04 Δab, but 15(a) fails on the hands and arms of
+  S04, S01 and S07. The owner sees no flicker and accepted it as a pass,
+  with deviation. Every corrected shot is now feathered by default. Five
+  review findings are fixed on the PR (2026-12-11): chunked feathered-matte
+  reads, a `clipped` status, the dead-band target's L\*, a non-sRGB
+  reference profile refused, and tests. Ready to merge in PR #105.
+
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
   a ±2 px wobble control. It passes the written bounds, but those bounds
@@ -293,6 +303,91 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — PR #105 review: 5 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-match`, reviewing
+  [PR #105](https://github.com/xxibcill/still-shift/pull/105); each finding
+  is an inline comment on the PR.
+- **Fixed:**
+  - (1) the feathered matte read each frame through its own media-path
+    call, and each call re-hashes every frame of the sequence, so the
+    write grew with the square of the clip length; frames are now read
+    64 at a time;
+  - (2) a shot whose every ×0.75 scale still clipped was left uncorrected
+    but reported `matched`/`outside`; it is now `clipped`;
+  - (3) a dead-band shot's target carried the reference's L\*; it now keeps
+    the shot's own;
+  - (4) the reference still's embedded ICC profile was ignored; a PNG or
+    JPEG whose profile is not sRGB (by colorants) is now refused;
+  - (5) tests for clip scaling and for the alpha-mode key refusal.
+- **Checks:** `pnpm check:fast` passed (494 files, 5,185 tests);
+  `test:browser:color-grading-cga2` passed (skin-near and skin-far max 0 on
+  Canvas and WebGL2); the skin unit and integration tests passed, also with
+  a 2-frame feather chunk. The full `pnpm check` was not run.
+- **Open / next:** the LST121 run was not repeated; finding 4 may refuse a
+  reference photo with a non-sRGB profile, which must then be converted.
+  Merge of PR #105.
+
+### 2026-12-11 — CGT T4 skin matching built (synthetic); LST121 waits on the reference still
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-match` (rebased on `48e215c9`).
+- **Scope:** T4's skin half, to the design the owner approved:
+  - the reference is the owner's still with an offline SAM mask;
+  - moves up to 6 Δab, feathered above 4.
+- **Done:**
+  - `comp auto-color --skin-matte --skin-reference --skin-reference-matte`;
+  - a matte-aware exact prediction;
+  - `composition-color-skin.ts`: core, feather, reference, pinned matte
+    and solver;
+  - a report block, CLI flags and the README.
+- **Results:**
+  - Synthetic match within 0.12 Δab; a far shot moved exactly 6 and
+    reported `outside`.
+  - Pixels outside the matte are byte-identical.
+  - Canvas and WebGL2 equal the prediction (max 0) with hard and feathered
+    mattes.
+- **Verification:**
+  - `pnpm check:fast` passed (494 files, 5,179 tests).
+  - `test:browser:color-grading-cga2` passed with the skin cases.
+  - Colour integration files passed (composition-color, color-cli,
+    color-skin, scopes). The scopes probe test timed out once when four
+    files ran together; alone it passed twice (2.7 s).
+  - The full `pnpm check` was not run.
+- **Rejected / do not repeat:** `blur.gaussian` on the matte layer for
+  feathering. The Canvas backend blurs with the browser's filter, which the
+  Node prediction cannot reproduce. A pre-blurred derived sequence is used
+  instead.
+- **Deviation:** A5's cut and drift guards are not rerun after the skin
+  stage.
+- **LST121 run (2026-12-11):**
+  - The owner chose MASTER01 (identity master, Master_V004) as the
+    reference. Its SAM 2.1 mask covers face and neck.
+  - Match: five shots end within 0.34 Δab (four within 0.08). S05 moved the
+    6 Δab bound. L\* is held.
+  - 15(a) as designed: S07 fails, 0.508 against 0.5, at only a 1.15 Δab
+    hard-matte correction. Likely cause: a hard edge wobbling over its
+    near-white background.
+  - Feathering every shot (local experiment): all pass (S07 0.42).
+  - [Results](color-grading-cgt-t4-skin-match-results.json).
+- **Reference switched (same day):** the owner asked for a fashion photo's
+  skin colour instead (not committed; hash only).
+  - Five shots match within 0.04 Δab; S07 is outside (moved 4.5).
+  - The 15(a) bound fails on S04, S01 and S07 (1.5–2.4 Δab), feathered or
+    not: the hand and arm matte edges wobble across skin.
+  - Possible fix, not tried: face and neck only.
+- **Owner's view (every shot feathered):**
+  - looks like the reference;
+  - prefers "after";
+  - no flicker on the face, neck, hands or arms.
+    It is recorded apart from the measured 15(a) fail.
+- **Owner decisions (2026-12-11):**
+  - Pass, with deviation: the measured 15(a) fail on the hands and arms is
+    accepted on the owner's view.
+  - Every corrected shot is feathered by default. The code now does this
+    (`featherAbove` 0); tests and browser parity were rerun.
+- **Open / next:** merge PR #105. Other Reels and references are untested.
+- **Records:** [engine plan, T4](color-grading-engine-plan.md#t4--match-shots-to-a-hero-shot).
 
 ### 2026-12-11 — Decision 15(a) adopted; skin-edge owner view recorded
 

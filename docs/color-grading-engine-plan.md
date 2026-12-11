@@ -1028,6 +1028,139 @@ chose to start it):_
   smoothly with the fit; the bounds were otherwise unchanged.
 - **Not in this slice:** skin matching (the second half of T4).
 
+_Skin matching design (2026-12-11, written before implementation; the
+owner chose to start it and answered its three questions)._
+
+- **Reference:** one still of the presenter that the owner provides. Every
+  Reel is matched to it, so the presenter looks the same from Reel to Reel
+  (skin research Q1).
+- **Reference skin:** an AI skin mask of the still, made once offline with
+  the same SAM 2.1 tool as the Reel mattes and pinned by hash. The target
+  is the mean CIELAB a\* and b\* of the still's skin core, more than 10 px
+  inside the mask's 0.5 contour. Lightness is not matched: shots keep their
+  own L\*, so the lighting stays.
+- **Command:** `comp auto-color --engine grade --per-shot true
+--skin-matte <sequence manifest> --skin-reference <still>
+--skin-reference-matte <mask>`, with or without `--match-frame`.
+  - The skin matte is an image sequence of the clip's frame count and size,
+    made on the same input, frame for frame. Anything else is refused,
+    because alignment through trims is untested (T2).
+  - Matte frames are read through the composition media path, as the
+    renderer reads them.
+  - The reference still and its mask (PNG or JPEG) are decoded with the
+    pinned FFmpeg. They feed only a mean, not the render.
+  - Order of stages: look, then tone match, then skin match.
+- **Measure:** on A5's sampled frames, after the stages before it, per
+  shot. The mean CIELAB of the skin core (matte core as above). A shot
+  with fewer than 2,000 core pixels over its samples is reported as "no
+  skin" and left alone.
+- **Operator:** one `grade.key` with the skin matte in its slot (no
+  qualifier, offset 0, `offsetMode` 1, luma mode), scoping one `grade.cdl`
+  with per-channel slopes (power 1, offset 0). The slopes are held per shot
+  from its cut, as A5 holds its effects. The fit moves the core's mean
+  a\*b\* to the target and holds its mean L\*, iterating on the exact
+  prediction. The hero has no special role.
+- **Bounds:** at most 6 Δab of correction per shot. A shot further away is
+  moved 6 Δab toward the target and reported as outside the bound. Below
+  0.5 Δab nothing changes (dead band). Slopes are limited to 0.8–1.25.
+- **Feather:** a shot whose correction exceeds 4 Δab reads a feathered
+  copy of the matte (decision 15(a): hard edges are proven only up to
+  4 Δab). **Changed 2026-12-11 (owner): every corrected shot is
+  feathered.** On LST121 a hard edge failed 15(a) at 1.15 Δab against a
+  near-white background. The copy is blurred with the engine's integer three-box kernel
+  for σ 3 (`blurKernel`). When any shot is feathered, `auto-color` writes
+  one derived matte sequence beside the composition, pinned like any
+  sequence. Frames of feathered shots are blurred, the rest are copied
+  unchanged, and the key reads it. A `blur.gaussian` on the matte layer is
+  not used: the Canvas backend blurs with the browser's filter, which the
+  Node prediction cannot reproduce exactly.
+- **Prediction:** the exact Canvas prediction learns to read an external
+  matte (the matte frame as the key's M plane). The guards, the predicted
+  statistics and the diff images then cover the skin stage. Today it
+  refuses any non-pointwise key.
+- **Guards:** A4's clipping budget on the skin core, and A5's cut and drift
+  guards on the result, as tone matching uses them.
+- **Report:** a `skinMatch` block per shot:
+  - core pixels and the before, target and predicted a\*b\*L\*;
+  - Δab to the target before and after;
+  - the applied correction, any scale and whether the matte was feathered;
+  - outside or no skin.
+- **Checks:**
+  - A synthetic two-shot fixture with a known matte and skin cast matches
+    the reference within 0.5 Δab in a\*b\*, with L\* within 0.5.
+  - Pixels more than the feather radius outside the matte are
+    byte-identical to the result without skin matching.
+  - A shot beyond 6 Δab moves 6 Δab and is reported.
+  - The prediction equals the Canvas render with the matte key byte for
+    byte, and WebGL2 is within one code.
+  - On LST121 with the owner's still: the decision 15(a) edge-flicker bound
+    at the applied correction, and an owner review sheet (recorded apart).
+- **Not in this slice:**
+  - skin matching without a matte (the existing skin key alone);
+  - in-engine segmentation (T5);
+  - the house look's default skin hold (research S3).
+
+_Skin matching as built (2026-12-11, `codex/cgt-t4-skin-match`):_
+
+- `comp auto-color --skin-matte --skin-reference --skin-reference-matte`
+  as designed, with the report block `temporal.skin`
+  (`still-shift-skin-match-1`). `--adaptive-strength` scales the move.
+- The exact prediction reads external luma mattes: `applyGradeRun` and
+  `applyColorEffects` take mattes by key id. Building this found a latent
+  gap: the prediction dropped effect `inputs`, so a matte key would have
+  been predicted as unmatted. Now it is refused unless its plane is given.
+- **Deviation:** A5's cut and drift guards are not rerun after the skin
+  stage. They run on the tone stages as before. The skin stage holds L\*
+  and changes only matte pixels' chroma. The design said "on the result".
+
+Checks:
+
+- [x] Synthetic two-shot clip:
+  - a shot 1.4 Δab away matches the reference within 0.12 Δab, with L\*
+    within 0.02;
+  - a shot 14.2 Δab away is moved 6 Δab and reported `outside`;
+  - feathered exactly when the move exceeds 4 Δab, as first built; now
+    every corrected shot is feathered (owner, 2026-12-11).
+- [x] Outside the matte every pixel is byte-identical. With the feathered
+      matte, pixels beyond the blur's reach are too (unit tests).
+- [x] Prediction against render with the matte key, hard and feathered
+      mattes on a two-shot clip (CGA2 browser group): Canvas and WebGL2
+      both equal the prediction (max difference 0).
+- [x] LST121 against the owner's reference. **Pass, with deviation**
+      (owner, 2026-12-11): the decision 15(a) bound fails by measurement on
+      the hands and arms of S04, S01 and S07. The owner, reviewing the
+      every-shot-feathered version, saw no flicker on the face, neck, hands
+      or arms, and accepted it. Details follow, first MASTER01 (2026-12-11,
+      [results](./color-grading-cgt-t4-skin-match-results.json)).
+  - **Match:** five shots land within 0.34 Δab of MASTER01's a\*b\* (four
+    within 0.08). S05, 6.65 Δab away, is moved 6 and reported `outside`.
+    L\* is held within 0.06.
+  - **Decision 15(a) bound as designed:** passes on five shots. It fails on
+    S07: 0.508 Δab against 0.5, with a hard-matte correction of only
+    1.15 Δab, and the whole shot runs high.
+  - **Experiment, every shot feathered** (not committed): all six pass
+    (S07 0.42), and the colours are identical.
+  - **Reference changed (same day):** the owner then asked for the skin
+    colour of a fashion photo they supplied. It is not committed; only its
+    hash is recorded.
+    - **Match:** five shots within 0.04 Δab. S07, 7.40 away, is moved 4.5
+      (the 6 Δab bound, then ×0.75 for clipping) and reported `outside`.
+    - **Flicker bound:** fails on S04, S01 and S07 (worst-frame p95 1.5–2.4
+      Δab), with or without feathering. S04's worst flickering pixels are
+      skin on the hands and forearms, where the SAM matte's edges wobble.
+    - **Possible fix, not tried:** match the face and neck only.
+  - **Owner's view** (2026-12-11, every shot feathered; recorded apart from
+    the measured verdict):
+    - the skin looks like the reference;
+    - the owner prefers the skin-matched version;
+    - no flicker on the face or neck;
+    - no flicker on the hands or arms.
+  - **Owner decisions (2026-12-11):**
+    - The measured 15(a) fail on the hands and arms is accepted as a
+      deviation: pass, with deviation.
+    - Every corrected shot is feathered by default (`featherAbove` 0).
+    - Not covered: other Reels, presenters and references.
+
 _Skin-edge evidence (2026-12-11, for [decision 15(b)](#owner-decisions)):_
 the question was whether a skin correction graded through T2's SAM 2.1 skin
 mattes adds visible flicker at the skin's edge.

@@ -38,6 +38,7 @@ import {
 } from "@still-shift/color-science";
 import {
   compositionEffectDefinition,
+  GRADE_KEY_MATTE_SLOT,
   isFloatGradeEffect,
   type FloatGradeEffectId,
 } from "@still-shift/scene-contract";
@@ -48,7 +49,10 @@ import {
   type FloatGradeOp,
   type FloatGradeSegment,
 } from "../../renderer-core/src/composition/render/float-grade.ts";
-import { evaluateKey } from "../../renderer-core/src/composition/render/float-grade-keys.ts";
+import {
+  evaluateKey,
+  keyLayerSlot,
+} from "../../renderer-core/src/composition/render/float-grade-keys.ts";
 import { EFFECT_LUTS } from "../../renderer-core/src/composition/render/luts.ts";
 import {
   linearToSrgb,
@@ -304,10 +308,21 @@ export function gradeRunOps(
 }
 
 /**
+ * External mattes for `grade.key` effects, by the key's effect id: one byte
+ * per pixel (the matte layer's value as the renderer draws it, read in luma
+ * mode), row-major at the frame's size.
+ */
+export type KeyMattes = ReadonlyMap<string, Uint8Array>;
+/** The most matte keys one prediction reads (each adds a byte to the color key). */
+const MAX_PREDICTED_MATTES = 3;
+
+/**
  * A run's keyed segments, built by the renderer itself
  * (`floatGradeSegments`). The prediction evaluates keys per color, so every
- * key must be pointwise: a qualifier only, no window, gradient, matte,
- * finesse or view.
+ * key must be pointwise: a qualifier only, no window, gradient, finesse or
+ * view. A key with an external matte is predicted only when `mattes` holds
+ * its plane and it reads the matte's luma (CGT T4 skin matching); its key
+ * then depends on the pixel's color and matte value.
  *
  * The prediction models a legacy composition (`legacy-srgb`): CGA2 measures
  * and writes compositions without `colorManagement` (`autoColorComposition`).
@@ -318,6 +333,7 @@ export function gradeRunOps(
  */
 function gradeRunSegments(
   effects: readonly ColorCorrectionEffect[],
+  mattes?: KeyMattes,
 ): FloatGradeSegment[] {
   for (const effect of effects) {
     const space = (effect as { workingSpace?: string }).workingSpace;
@@ -334,18 +350,28 @@ function gradeRunSegments(
         effect: effect.effect,
         id: effect.id,
         params: paramsWithDefaults(effect),
+        // The key's matte binding: without it the renderer's spec would read
+        // the key as unmatted.
+        ...(effect.inputs ? { inputs: effect.inputs } : {}),
         ...(luts ? { [EFFECT_LUTS]: luts } : {}),
       };
     }),
   );
-  for (const { key } of segments)
-    if (
-      key &&
-      (key.spatial || key.window || key.gradient || key.matte || key.view)
-    )
+  for (const { key } of segments) {
+    if (!key) continue;
+    if (key.spatial || key.window || key.gradient || key.view)
       throw Error(
-        `comp-auto-color: grade.key "${key.id}" is not pointwise; the prediction reads qualifiers only`,
+        `comp-auto-color: grade.key "${key.id}" is not pointwise; the prediction reads qualifiers and supplied mattes only`,
       );
+    if (key.matte && !mattes?.has(key.id))
+      throw Error(
+        `comp-auto-color: grade.key "${key.id}" reads a matte the prediction was not given`,
+      );
+    if (key.matte && !key.matteMode)
+      throw Error(
+        `comp-auto-color: grade.key "${key.id}" reads its matte's alpha; the prediction reads luma mattes only`,
+      );
+  }
   return segments;
 }
 
@@ -358,29 +384,69 @@ function gradeRunSegments(
 export function applyGradeRun(
   effects: readonly ColorCorrectionEffect[],
   rgba: Uint8Array,
+  mattes?: KeyMattes,
 ) {
-  const segments = gradeRunSegments(effects);
+  const segments = gradeRunSegments(effects, mattes);
   if (!segments.length) return;
+  // Each distinct color (and, for matte keys, matte bytes) is evaluated once.
+  const planes = [
+    ...new Set(segments.flatMap(({ key }) => (key?.matte ? [key.id] : []))),
+  ];
+  if (planes.length > MAX_PREDICTED_MATTES)
+    throw Error(
+      `comp-auto-color: the prediction reads at most ${MAX_PREDICTED_MATTES} matte keys in one run`,
+    );
+  const bytes = planes.map((id) => {
+    const plane = mattes!.get(id)!;
+    if (plane.length * 4 !== rgba.length)
+      throw Error(
+        `comp-auto-color: grade.key "${id}"'s matte does not match the frame size`,
+      );
+    return plane;
+  });
+  const keyOf = (pixel: number) => {
+    let key =
+      (rgba[pixel * 4]! << 16) |
+      (rgba[pixel * 4 + 1]! << 8) |
+      rgba[pixel * 4 + 2]!;
+    for (const plane of bytes) key = key * 256 + plane[pixel]!;
+    return key;
+  };
   const index = new Map<number, number>();
   const colors: number[] = [];
-  for (let i = 0; i < rgba.length; i += 4) {
-    const key = (rgba[i]! << 16) | (rgba[i + 1]! << 8) | rgba[i + 2]!;
+  const firstPixel: number[] = [];
+  const pixels = rgba.length / 4;
+  for (let pixel = 0; pixel < pixels; pixel++) {
+    const key = keyOf(pixel);
     if (!index.has(key)) {
       index.set(key, colors.length);
       colors.push(key);
+      firstPixel.push(pixel);
     }
   }
   const count = colors.length;
   const value = new Float64Array(count * 3);
-  colors.forEach((key, i) => {
-    value[i * 3] = (key >>> 16) / 255;
-    value[i * 3 + 1] = ((key >>> 8) & 255) / 255;
-    value[i * 3 + 2] = (key & 255) / 255;
+  firstPixel.forEach((pixel, i) => {
+    value[i * 3] = rgba[pixel * 4]! / 255;
+    value[i * 3 + 1] = rgba[pixel * 4 + 1]! / 255;
+    value[i * 3 + 2] = rgba[pixel * 4 + 2]! / 255;
   });
   const alpha = new Uint8Array(count).fill(255);
+  // A matte plane per distinct entry, as the renderer's RGBA8 matte layer:
+  // an opaque gray (luma mode reads R, G and B).
+  const entryPlanes = new Map(
+    planes.map((id, p) => {
+      const plane = new Uint8Array(count * 4);
+      firstPixel.forEach((pixel, i) => {
+        const m = bytes[p]![pixel]!;
+        plane.set([m, m, m, 255], i * 4);
+      });
+      return [keyLayerSlot(id, GRADE_KEY_MATTE_SLOT), plane] as const;
+    }),
+  );
   for (const segment of segments) {
     const weights = segment.key
-      ? evaluateKey(segment.key, count, 1, value, alpha, new Map())
+      ? evaluateKey(segment.key, count, 1, value, alpha, entryPlanes)
       : null;
     for (let i = 0; i < count; i++) {
       const k = weights ? weights[i]! : 1;
@@ -397,13 +463,10 @@ export function applyGradeRun(
       (quantizeGrade(value[i * 3 + 1]!) << 8) |
       quantizeGrade(value[i * 3 + 2]!),
   );
-  for (let i = 0; i < rgba.length; i += 4) {
-    const out =
-      packed[
-        index.get((rgba[i]! << 16) | (rgba[i + 1]! << 8) | rgba[i + 2]!)!
-      ]!;
-    rgba[i] = out >>> 16;
-    rgba[i + 1] = (out >>> 8) & 255;
-    rgba[i + 2] = out & 255;
+  for (let pixel = 0; pixel < pixels; pixel++) {
+    const out = packed[index.get(keyOf(pixel))!]!;
+    rgba[pixel * 4] = out >>> 16;
+    rgba[pixel * 4 + 1] = (out >>> 8) & 255;
+    rgba[pixel * 4 + 2] = out & 255;
   }
 }

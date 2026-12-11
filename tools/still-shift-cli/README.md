@@ -535,6 +535,53 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
   `--protect-highlights`, `--white-balance-model adaptation`,
   `--luma-contrast` and `--zone-exposure` are A4 solver options and fail
   with `--match-frame`.
+- **`--skin-matte <m.%06d.png> --skin-reference <still>
+--skin-reference-matte <mask>`** (CGT T4, with `--per-shot true`) match
+  the presenter's skin in every shot to one reference still, after any look
+  and `--match-frame`.
+  - **Inputs:**
+    - `--skin-matte` is the clip's skin matte: one opaque gray PNG per source
+      frame (white is skin), numbered from 0, made on this input. A SAM 2.1
+      matte made outside the repository is one example.
+    - `--skin-reference` is a PNG or JPEG of the presenter, and
+      `--skin-reference-matte` is its skin mask at the same size.
+    - The still's pixels are read as sRGB. A still with an embedded ICC
+      profile that is not sRGB (Display P3 or Adobe RGB, for example) is
+      refused; convert it to sRGB first.
+  - **Target:** the mean CIELAB a\* and b\* of the mask's core (more than
+    10 px inside it). Lightness is not matched, so each shot keeps its own
+    L\* and lighting.
+  - **What is written:** one `grade.key` (`auto-skin-match-key`) reads the
+    matte through a hidden `skin-matte` sequence layer and scopes one
+    `grade.cdl` (`auto-skin-match`). Its per-channel slopes are fitted to
+    each shot's skin core and held from the shot's cut, so pixels outside
+    the matte are unchanged.
+  - **Bounds:**
+    - A shot is moved at most 6 Δab. A shot further away moves 6 Δab
+      toward the reference and is reported `outside`.
+    - A shot within 0.5 Δab is left alone (`within-dead-band`).
+    - A shot with fewer than 2,000 core pixels over its samples is
+      reported `no-skin`.
+    - Slopes stay within 0.8–1.25. A move that would clip more than 0.3 %
+      of the skin core is scaled ×0.75, up to four times. A shot that still
+      clips too much is left uncorrected and reported `clipped`.
+  - **Feathering:** every corrected shot reads a feathered copy of its
+    matte frames, blurred with the engine's three-box Gaussian for σ 3 px.
+    On LST121 a hard edge failed the engine plan's decision 15(a) flicker
+    bound even at a 1.15 Δab move, so the owner chose a soft edge for
+    every corrected shot.
+  - **Files:** beside the report, `<report>.skin-matte.json` pins the matte
+    frames, and `<report>.skin-matte-feathered/` with its `.json` holds the
+    feathered copy. Both must be new paths, and a failed run removes them.
+  - **Report:** `temporal.skin` (`still-shift-skin-match-1`) gives the
+    reference's hashes and Lab, the matte manifests, and per shot the
+    status, core pixels, the before, target and predicted Lab, the distance
+    to the reference before and after, the correction, the clip scale, the
+    feather and the slopes. The prediction reads the matte exactly as the
+    renderer draws it.
+  - **Other options:** `--adaptive-strength` (or `--strength` without a
+    look) scales the move. The options go together and take one clip, not
+    a folder.
 - **`--scopes`** and **`--diff <folder>`** (CGA2, both commands) measure the
   correction on scopes. Report 2 (`still-shift-auto-color-report-2`) adds
   `engine`, `solver` (when the solver ran; not for `look apply`) and a

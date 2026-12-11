@@ -36,6 +36,7 @@ import {
   gradeIlluminantForGains,
   piecewiseCurve,
   type ColorEngine,
+  type KeyMattes,
   type WhiteBalanceModel,
 } from "./composition-color-engine.ts";
 import type { NeutralRegionSample } from "./composition-color-neutral.ts";
@@ -72,6 +73,8 @@ export type ColorCorrectionEffect = {
   params: Record<string, number | number[][]>;
   /** A look's `grade.lut` asset slot (CGA2 A3). */
   assets?: Record<string, string>;
+  /** A `grade.key`'s layer slots: the skin matte (CGT T4). */
+  inputs?: Record<string, string>;
   /**
    * A look's `grade.lut` table by slot, prepared for the exact prediction
    * (`colorLookApplyEffects`); a symbol, so JSON never writes it.
@@ -92,6 +95,9 @@ export const AUTO_COLOR_STAGE_IDS = {
   vibrance: VIBRANCE_STAGE_ID,
   highlightKeyEnd: "auto-highlight-key-end",
   highlightRollOff: "auto-highlight-roll-off",
+  /** CGT T4 skin matching: the matte key, then its held CDL slopes. */
+  skinMatchKey: "auto-skin-match-key",
+  skinMatch: "auto-skin-match",
 } as const;
 
 function orderAutoColorEffects(effects: readonly ColorCorrectionEffect[]) {
@@ -909,11 +915,13 @@ export function solveColorCorrection(
 export function applyColorEffects(
   effects: readonly ColorCorrectionEffect[],
   rgba: Uint8Array,
+  /** External key mattes, as `applyGradeRun` reads them. */
+  mattes?: KeyMattes,
 ): Uint8Array {
   const out = new Uint8Array(rgba);
   let run: ColorCorrectionEffect[] = [];
   const flush = () => {
-    applyGradeRun(run, out);
+    applyGradeRun(run, out, mattes);
     run = [];
   };
   for (const effect of effects) {

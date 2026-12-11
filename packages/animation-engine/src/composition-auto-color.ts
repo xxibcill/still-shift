@@ -11,6 +11,22 @@ import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  deltaAb,
+  loadSkinReference,
+  meanCoreLab,
+  pinSkinMatte,
+  readSkinMatte,
+  skinCore,
+  skinMatchKey,
+  solveSkinShot,
+  writeFeatheredSkinMatte,
+  SKIN_MATCH_KEY_ID,
+  SKIN_MATCH_VERSION,
+  SKIN_MATTE_ID,
+  type Lab,
+  type SkinShotDetail,
+} from "./composition-color-skin.ts";
+import {
   CompositionSchema,
   EffectInstanceSchema,
   type Composition,
@@ -149,6 +165,16 @@ export type AutoColorRequest = ColorFrameOptions & {
    */
   matchFrame?: number | undefined;
   /**
+   * CGT T4 skin matching: the skin matte frames, one per source frame
+   * (a pattern with one `%0Nd`, frame 0 first), made on this input. With
+   * `skinReference` and `skinReferenceMatte`; needs `perShot`.
+   */
+  skinMatte?: string | undefined;
+  /** The reference still of the presenter (PNG or JPEG). */
+  skinReference?: string | undefined;
+  /** The reference still's skin mask (white skin), the still's size. */
+  skinReferenceMatte?: string | undefined;
+  /**
    * Legacy only: write report 2 with the scopes block (grade reports always
    * have it). Default false, so legacy reports stay report 1 byte for byte.
    */
@@ -211,6 +237,7 @@ const StaticColorEffectSchema = z
     effect: z.string(),
     params: z.record(z.string(), z.unknown()),
     assets: z.record(z.string(), z.string()).optional(),
+    inputs: z.record(z.string(), z.string()).optional(),
   })
   .strict();
 
@@ -260,6 +287,68 @@ const ShotMatchReportSchema = z
   })
   .strict();
 type ShotMatchReport = z.infer<typeof ShotMatchReportSchema>;
+const LabSchema = z.tuple([z.number(), z.number(), z.number()]);
+const Sha256Schema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
+/** CGT T4 skin matching: the reference, the matte and each shot's result. */
+const SkinMatchReportSchema = z
+  .object({
+    version: z.literal(SKIN_MATCH_VERSION),
+    reference: z
+      .object({
+        sha256: Sha256Schema,
+        maskSha256: Sha256Schema,
+        width: z.number().int().positive(),
+        height: z.number().int().positive(),
+        corePixels: z.number().int().nonnegative(),
+        /** Mean CIELAB of the mask's core; only a* and b* are matched. */
+        lab: LabSchema,
+      })
+      .strict(),
+    matte: z
+      .object({
+        manifest: z.string(),
+        sha256: Sha256Schema,
+        /** The derived sequence feathered shots read, when any. */
+        feathered: z
+          .object({
+            manifest: z.string(),
+            sha256: Sha256Schema,
+            shots: z.array(z.number().int().nonnegative()).min(1),
+          })
+          .strict()
+          .nullable(),
+      })
+      .strict(),
+    shots: z
+      .array(
+        z
+          .object({
+            status: z.enum([
+              "matched",
+              "outside",
+              "clipped",
+              "within-dead-band",
+              "no-skin",
+            ]),
+            corePixels: z.number().int().nonnegative(),
+            before: LabSchema.nullable(),
+            /** Where the fit aimed: the reference a*b* (bounded), own L*. */
+            target: LabSchema.nullable(),
+            /** The exact prediction's core mean. */
+            predicted: LabSchema.nullable(),
+            distanceBefore: z.number().nullable(),
+            distanceAfter: z.number().nullable(),
+            correction: z.number().nonnegative(),
+            clipScale: z.number().positive(),
+            feathered: z.boolean(),
+            slopes: z.tuple([z.number(), z.number(), z.number()]).nullable(),
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
+type SkinMatchReport = z.infer<typeof SkinMatchReportSchema>;
 const TemporalColorReportSchema = z
   .object({
     strengthScale,
@@ -297,14 +386,16 @@ const TemporalColorReportSchema = z
       )
       .min(1),
     match: ShotMatchReportSchema.optional(),
+    skin: SkinMatchReportSchema.optional(),
   })
   .strict();
 
 type TemporalColorReport = Omit<
   z.infer<typeof TemporalColorReportSchema>,
-  "shots" | "rejected" | "match"
+  "shots" | "rejected" | "match" | "skin"
 > & {
   match?: ShotMatchReport | undefined;
+  skin?: SkinMatchReport | undefined;
   rejected: TemporalColorRejection[];
   shots: {
     start: number;
@@ -570,6 +661,8 @@ export function autoColorComposition(
   /** LUT assets the effects bind, with absolute paths. */
   luts: readonly CompositionAsset[] = [],
   tracks: readonly NonNullable<CompositionLayer["effects"]>[number][] = [],
+  /** CGT T4: the skin matte sequence the skin key reads (absolute paths). */
+  skinMatte?: Extract<CompositionAsset, { type: "sequence" }>,
 ): Composition {
   const fps = clip.probe.frameRate;
   if (fps.denominator !== 1 || fps.numerator > 60)
@@ -609,11 +702,31 @@ export function autoColorComposition(
         effect: effect.effect,
         params: effect.params,
         ...(effect.assets ? { assets: effect.assets } : {}),
+        ...(effect.inputs ? { inputs: effect.inputs } : {}),
       })),
       ...tracks,
     ],
   };
   const layers: CompositionLayer[] = [video];
+  if (skinMatte) {
+    const place = (path: string) =>
+      compositionDirectory ? relative(compositionDirectory, path) : path;
+    assets.push({
+      ...skinMatte,
+      path: place(skinMatte.path),
+      manifestPath: place(skinMatte.manifestPath),
+    });
+    // A hidden layer: the skin key reads it through its matte slot.
+    layers.push({
+      id: SKIN_MATTE_ID,
+      type: "sequence",
+      asset: SKIN_MATTE_ID,
+      enabled: false,
+      size: [clip.probe.width, clip.probe.height],
+      fit: "stretch",
+      transform: { anchor: [0, 0], position: [0, 0] },
+    });
+  }
   if (audio) {
     const sound: Extract<CompositionAsset, { type: "audio" }> = {
       id: "source-audio",
@@ -726,10 +839,18 @@ async function findColorShots(clip: ColorClip, signal?: AbortSignal) {
 function predictColorFrames(
   frames: readonly ColorFrame[],
   effects: readonly ColorCorrectionEffect[],
+  /** CGT T4: the skin matte by ordinal, for the skin key. */
+  skinMattes?: ReadonlyMap<number, Uint8Array>,
 ): ColorFrame[] {
   return frames.map((frame) => ({
     ...frame,
-    rgba: applyColorEffects(effects, frame.rgba),
+    rgba: applyColorEffects(
+      effects,
+      frame.rgba,
+      skinMattes
+        ? new Map([[SKIN_MATCH_KEY_ID, skinMattes.get(frame.ordinal)!]])
+        : undefined,
+    ),
   }));
 }
 
@@ -838,6 +959,22 @@ function heroMatch(
 export async function autoColorClip(
   request: AutoColorRequest,
 ): Promise<AutoColorReport> {
+  // CGT T4: skin matte files a failed run wrote never stay behind to block
+  // its retry, whatever step failed.
+  const skinFiles: string[] = [];
+  try {
+    return await autoColorClipRun(request, skinFiles);
+  } catch (error) {
+    for (const path of skinFiles)
+      await rm(path, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+async function autoColorClipRun(
+  request: AutoColorRequest,
+  skinFiles: string[],
+): Promise<AutoColorReport> {
   const progress = request.progress ?? (() => undefined);
   const strength = Math.max(0, Math.min(1, request.strength ?? 1));
   const lookStrength = Math.max(
@@ -919,6 +1056,27 @@ export async function autoColorClip(
           `--${path} does not apply with --match-frame: contrast is not matched, and the match is one CDL fitted to the hero's tone`,
           { path },
         );
+  // CGT T4 skin matching: the three inputs go together, per shot.
+  const skinInputs = [
+    request.skinMatte,
+    request.skinReference,
+    request.skinReferenceMatte,
+  ];
+  if (
+    skinInputs.some((value) => value !== undefined) &&
+    skinInputs.some((value) => value === undefined)
+  )
+    passageError(
+      "comp-auto-color-skin",
+      "--skin-matte, --skin-reference and --skin-reference-matte go together",
+      { path: "skin-reference" },
+    );
+  if (request.skinReference !== undefined && !request.perShot)
+    passageError(
+      "comp-auto-color-skin",
+      "--skin-reference requires --per-shot true: skin is matched per detected shot",
+      { path: "skin-reference" },
+    );
   if (engine === "grade" && request.scopes === false)
     passageError(
       "comp-auto-color-scopes",
@@ -943,12 +1101,25 @@ export async function autoColorClip(
   const diffPaths = request.diff
     ? autoColorDiffPaths(request.diff, request.input)
     : undefined;
+  // CGT T4: the pinned skin matte's manifest, and the feathered copy when a
+  // shot needs one, are written beside the report.
+  const skinBase = reportTarget.replace(/\.json$/, "") + ".skin-matte";
+  const skinPaths = request.skinReference
+    ? {
+        manifest: `${skinBase}.json`,
+        feathered: `${skinBase}-feathered`,
+        featheredManifest: `${skinBase}-feathered.json`,
+      }
+    : undefined;
   for (const [path, option] of [
     [request.output, "output"],
     [request.writeComposition, "write-composition"],
     [reportTarget, "report"],
     [diffPaths?.still, "diff"],
     [diffPaths?.sheet, "diff"],
+    [skinPaths?.manifest, "report"],
+    [skinPaths?.feathered, "report"],
+    [skinPaths?.featheredManifest, "report"],
   ] as const)
     if (
       path !== undefined &&
@@ -1040,8 +1211,11 @@ export async function autoColorClip(
   let decisions: ColorSolveDecision[] = [];
   let temporalReport: TemporalColorReport | undefined;
   let predictedFrames: ColorFrame[];
+  let shotSamples: ColorFrame[][] = [];
+  let shotEffects: ColorCorrectionEffect[][] = [];
   if (temporal) {
     const samples = groupColorShotFrames(shots, frames);
+    shotSamples = samples;
     const match =
       request.matchFrame === undefined
         ? undefined
@@ -1063,6 +1237,7 @@ export async function autoColorClip(
       { signal: request.signal, solve: match?.solve ?? solve },
     );
     const tracks = temporalColorTracks(shots, solutions);
+    shotEffects = solutions.map((solution) => [...solution.effects]);
     temporalReport = {
       strengthScale,
       rejected,
@@ -1141,6 +1316,157 @@ export async function autoColorClip(
     }
     predictedFrames = predictColorFrames(frames, effects);
   }
+  // CGT T4 skin matching, after the look and any tone match.
+  let skinMatte: Extract<CompositionAsset, { type: "sequence" }> | undefined;
+  if (request.skinReference && skinPaths) {
+    progress("matching skin to the reference still");
+    const reference = await loadSkinReference(
+      request.skinReference,
+      request.skinReferenceMatte!,
+      request.signal,
+    );
+    skinFiles.push(skinPaths.manifest);
+    const pinned = await pinSkinMatte(
+      clip,
+      request.skinMatte!,
+      skinPaths.manifest,
+    );
+    skinMatte = pinned;
+    const hardMattes = await readSkinMatte(pinned, ordinals, request);
+    const mattes = new Map(hardMattes);
+    const ranges: (readonly [number, number])[] = temporal
+      ? shots
+      : [[0, clip.probe.frameCount]];
+    const groups = temporal ? shotSamples : [frames];
+    const before = (i: number) =>
+      temporal ? [...effects, ...shotEffects[i]!] : effects;
+    const results = groups.map((group, i) =>
+      solveSkinShot(
+        predictColorFrames(group, before(i)),
+        hardMattes,
+        clip.probe.width,
+        clip.probe.height,
+        reference,
+        strength,
+      ),
+    );
+    const featheredShots = results.flatMap((result, i) =>
+      result.detail.feathered ? [i] : [],
+    );
+    if (featheredShots.length) {
+      skinFiles.push(skinPaths.feathered, skinPaths.featheredManifest);
+      skinMatte = await writeFeatheredSkinMatte(
+        clip,
+        pinned,
+        featheredShots.map((i) => ranges[i]!),
+        skinPaths.feathered,
+        skinPaths.featheredManifest,
+        request,
+      );
+      const soft = await readSkinMatte(
+        skinMatte,
+        ordinals.filter((ordinal) =>
+          featheredShots.some(
+            (i) => ranges[i]![0] <= ordinal && ordinal < ranges[i]![1],
+          ),
+        ),
+        request,
+      );
+      for (const [ordinal, matte] of soft) mattes.set(ordinal, matte);
+    }
+    // Every shot carries the key, so its matte binding stays constant.
+    const skinEffects = results.map((result) => [
+      skinMatchKey(),
+      ...result.effects,
+    ]);
+    if (temporal) {
+      shotEffects = shotEffects.map((list, i) => [...list, ...skinEffects[i]!]);
+      temporalReport!.tracks = temporalColorTracks(
+        shots,
+        shotEffects.map((list) => ({ effects: list })),
+      );
+      temporalReport!.shots = temporalReport!.shots.map((shot, i) => ({
+        ...shot,
+        effects: shotEffects[i]!,
+      }));
+      predictedFrames = shotSamples.flatMap((group, i) =>
+        predictColorFrames(group, [...effects, ...shotEffects[i]!], mattes),
+      );
+    } else {
+      effects.push(...skinEffects[0]!);
+      if (temporalReport)
+        temporalReport.shots = temporalReport.shots.map((shot) => ({
+          ...shot,
+          effects: [...shot.effects, ...skinEffects[0]!],
+        }));
+      predictedFrames = predictColorFrames(frames, effects, mattes);
+    }
+    const byOrdinal = new Map(
+      predictedFrames.map((frame) => [frame.ordinal, frame] as const),
+    );
+    const round3 = (lab: Lab | null) =>
+      lab ? (lab.map((v) => round(v, 3)) as Lab) : null;
+    const shotReport = (
+      detail: SkinShotDetail,
+      group: readonly ColorFrame[],
+    ) => {
+      const after = meanCoreLab(
+        group.map((frame) => ({
+          rgba: byOrdinal.get(frame.ordinal)!.rgba,
+          core: skinCore(
+            hardMattes.get(frame.ordinal)!,
+            clip.probe.width,
+            clip.probe.height,
+          ),
+        })),
+      );
+      const predictedLab = after.pixels ? after.lab : null;
+      return {
+        status: detail.status,
+        corePixels: detail.corePixels,
+        before: round3(detail.before),
+        target: round3(detail.target),
+        predicted: round3(predictedLab),
+        distanceBefore:
+          detail.distanceBefore === null
+            ? null
+            : round(detail.distanceBefore, 3),
+        distanceAfter: predictedLab
+          ? round(deltaAb(predictedLab, reference.lab), 3)
+          : null,
+        correction: round(detail.correction, 3),
+        clipScale: round(detail.clipScale, 6),
+        feathered: detail.feathered,
+        slopes: detail.slopes
+          ? (detail.slopes.map((v) => round(v, 6)) as [number, number, number])
+          : null,
+      };
+    };
+    const skinReport: SkinMatchReport = {
+      version: SKIN_MATCH_VERSION,
+      reference: {
+        sha256: reference.sha256,
+        maskSha256: reference.maskSha256,
+        width: reference.width,
+        height: reference.height,
+        corePixels: reference.corePixels,
+        lab: round3(reference.lab)!,
+      },
+      matte: {
+        manifest: pinned.manifestPath,
+        sha256: pinned.sha256,
+        feathered: featheredShots.length
+          ? {
+              manifest: skinMatte.manifestPath,
+              sha256: skinMatte.sha256,
+              shots: featheredShots,
+            }
+          : null,
+      },
+      shots: results.map((result, i) => shotReport(result.detail, groups[i]!)),
+    };
+    temporalReport!.skin = skinReport;
+  }
   const predicted = measureColorFrames({
     frames: predictedFrames,
     width: clip.probe.width,
@@ -1157,6 +1483,7 @@ export async function autoColorClip(
       directory,
       lookLuts,
       temporalReport?.tracks,
+      skinMatte,
     );
   if (temporal) {
     const validated = CompositionSchema.safeParse(compositionFor());
