@@ -48,8 +48,10 @@ still hold before relying on them.
   passes 15(a). The owner then switched to a fashion photo's skin colour.
   Five shots match within 0.04 Δab, but 15(a) fails on the hands and arms of
   S04, S01 and S07. The owner sees no flicker and accepted it as a pass,
-  with deviation. Every corrected shot is now feathered by default. Ready
-  to merge in PR #105.
+  with deviation. Every corrected shot is now feathered by default. Five
+  review findings are fixed on the PR (2026-12-11): chunked feathered-matte
+  reads, a `clipped` status, the dead-band target's L\*, a non-sRGB
+  reference profile refused, and tests. Ready to merge in PR #105.
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
@@ -301,6 +303,31 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-11 — PR #105 review: 5 findings, one commit each
+
+- **Agent / branch:** Claude Code on `codex/cgt-t4-skin-match`, reviewing
+  [PR #105](https://github.com/xxibcill/still-shift/pull/105); each finding
+  is an inline comment on the PR.
+- **Fixed:**
+  - (1) the feathered matte read each frame through its own media-path
+    call, and each call re-hashes every frame of the sequence, so the
+    write grew with the square of the clip length; frames are now read
+    64 at a time;
+  - (2) a shot whose every ×0.75 scale still clipped was left uncorrected
+    but reported `matched`/`outside`; it is now `clipped`;
+  - (3) a dead-band shot's target carried the reference's L\*; it now keeps
+    the shot's own;
+  - (4) the reference still's embedded ICC profile was ignored; a PNG or
+    JPEG whose profile is not sRGB (by colorants) is now refused;
+  - (5) tests for clip scaling and for the alpha-mode key refusal.
+- **Checks:** `pnpm check:fast` passed (494 files, 5,185 tests);
+  `test:browser:color-grading-cga2` passed (skin-near and skin-far max 0 on
+  Canvas and WebGL2); the skin unit and integration tests passed, also with
+  a 2-frame feather chunk. The full `pnpm check` was not run.
+- **Open / next:** the LST121 run was not repeated; finding 4 may refuse a
+  reference photo with a non-sRGB profile, which must then be converted.
+  Merge of PR #105.
 
 ### 2026-12-11 — CGT T4 skin matching built (synthetic); LST121 waits on the reference still
 
