@@ -1262,6 +1262,15 @@ plane-preparation worker with subject masks (G1) and names SAM 2, BiRefNet
 and LaMa as candidates with licenses still to verify. Build one worker for
 both uses, not two.
 
+**Entry (2026-12-12):** the owner approved SAM 2.1, chose MediaPipe's
+skin classes to seed its prompts, and scoped the first worker to skin
+mattes ([decision 17](#owner-decisions)). Still owed before the worker
+is built, from decision 15(a):
+
+- the alignment check below;
+- the 15(a) metric measured on T2's trousers hold;
+- a rule for holds and for corrections other than a 4 Δab skin shift.
+
 **Checks**
 
 - [ ] Before the worker is built: a SAM 2.1 matte made on a source clip,
@@ -2013,5 +2022,17 @@ grade by a person and one by an AI, reviewed by the owner.
     **Decided 2026-12-09: fix it.** Done as
     `grade.key` 1.1.0 `offsetMode`, which also scales the offset by the
     window and gradient; see the CG6 follow-up for why.
+
+17. T5 entry (2026-12-12, the owner chose to start T5 after T4 skin
+    matching merged):
+    - **Model:** SAM 2.1 is approved (Apache-2.0 code and weights, the
+      model T2 tested). Weights download at runtime and never go in the npm
+      archive.
+    - **Finding skin without clicks:** MediaPipe's multiclass selfie
+      segmenter (Apache-2.0; face-skin and body-skin classes) seeds SAM
+      2.1's prompts, and SAM draws the edge and propagates through the
+      shot. The rejected options were MediaPipe alone (coarser, and weaker
+      on Monk tones 9–10 by its own model card) and owner clicks per shot.
+    - **Scope:** skin mattes only. Product and garment mattes come later.
 
 Decisions 6, 7, 8 and 9 are also still open.
