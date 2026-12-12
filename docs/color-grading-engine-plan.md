@@ -1271,6 +1271,60 @@ is built, from decision 15(a):
 - the 15(a) metric measured on T2's trousers hold;
 - a rule for holds and for corrections other than a 4 Δab skin shift.
 
+**Worker design (2026-12-12, written before implementation):**
+
+- **Shape:** it follows the depth worker. A Python package
+  (`still_shift_matte`) in the pinned `uv` environment has a CLI,
+  `still-shift-matte prepare --input <clip> --kind skin --shots <a:b,...>`.
+  The response is JSON with `protocolVersion: "matte-worker-1"`, validated
+  by a shared schema in `scene-contract`. A `fake` adapter lets the
+  protocol, cache and engine tests run without weights.
+- **Models:**
+  - MediaPipe's multiclass selfie segmenter (Apache-2.0) and SAM 2.1
+    `hiera_base_plus` (Apache-2.0 code and weights), pinned by version or
+    commit and by weight SHA-256.
+  - The weights are downloaded on first use and never put in the npm
+    archive.
+  - Licenses, model cards and checksums go in a model record, as
+    `docs/v0.2-depth-model.md` does for depth.
+- **Per shot** (shots come from the engine's cut detection, so SAM never
+  propagates across a cut):
+  1. MediaPipe runs on the shot's middle frame. Its face-skin and
+     body-skin classes, at ≥ 0.5, form the seed mask.
+  2. SAM 2.1 takes the seed as a mask prompt on that frame and propagates
+     forward and backward, as T2's retry did.
+  3. The matte is SAM's soft mask (sigmoid × 255), written as gray PNGs,
+     one per source frame.
+- **Not written when unsure:** a shot whose seed is small, whose MediaPipe
+  confidence is low, or whose SAM matte strays far from MediaPipe's on
+  sampled frames is reported with its reason. Its frames are written
+  black, so skin matching treats it as `no-skin`. The thresholds are set
+  on LST121 and recorded before they are used elsewhere.
+- **Determinism:** the default device is CPU, float32, with deterministic
+  torch settings. The same input and model version must give byte-identical
+  PNGs, and a test checks this. MPS is an opt-in for speed, recorded in
+  the cache key and report as possibly non-reproducible.
+- **Cache:** content-addressed by the clip's SHA-256, the shots, the kind,
+  the model identities and weight checksums, the device and the pipeline
+  version. Entries publish atomically and are validated on read, as the
+  depth cache is. The output is a pinned `composition-sequence-1` matte.
+- **Engine:** `comp auto-color --skin-matte auto` runs the worker on the
+  input with the detected shots and binds the result as T4 does.
+  `setup matte` installs the runtime, as `setup depth` does.
+- **Flicker review (decision 18):** a separate command flags shots for
+  the owner's visual review and writes the before and after close-ups. It
+  needs optical flow (RAFT, torchvision, BSD), so it is its own slice.
+
+**Slices:**
+
+- W1: protocol, schema, CLI, `fake` adapter and cache, with tests.
+- W2: the real MediaPipe and SAM 2.1 adapters, model record and
+  determinism test.
+- W3: `--skin-matte auto` and `setup matte`.
+- W4: acceptance on LST121 against T2's mattes and the T2 bounds under
+  decision 18.
+- W5: the flicker-review command.
+
 **Checks**
 
 - [x] Before the worker is built: a SAM 2.1 matte made on a source clip,
