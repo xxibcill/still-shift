@@ -1273,10 +1273,13 @@ is built, from decision 15(a):
 
 **Checks**
 
-- [ ] Before the worker is built: a SAM 2.1 matte made on a source clip,
+- [x] Before the worker is built: a SAM 2.1 matte made on a source clip,
       bound through the cut's trim and through a time remap, matches the cut
       matte (IoU ≥ 0.98 per frame). A fail stops T5.
-      **Run 2026-12-12: fail as written; the owner decides**
+      **Run 2026-12-12: fail as written; recorded verdict pass, with
+      deviation (owner, 2026-12-12).** The IoU bound is replaced, for this
+      check, by "no time shift, and variation within SAM's own run-to-run
+      variation"
       ([results](./color-grading-cgt-t5-alignment-results.json)). - **Binding:** the engine binds a matte through trims, stretch 2,
       stretch −1 and a keyed reverse remap exactly. On every frame the
       matte shows the video's own source frame (IoU 1.0). - **Source matte against cut matte:** S02 passes (min 0.9915). S07

@@ -167,7 +167,7 @@
   "verdict": {
     "asWritten": "fail (S07 IoU below 0.98 on 9 frames)",
     "finding": "the engine binds a matte through trims, stretches and time remaps exactly; the IoU shortfall is SAM's run-to-run variation with a different seed frame, which T2's own two runs on the cut share, not misalignment. The 0.98 bound sits inside SAM's reproducibility on S07, so it cannot tell misalignment from reseeding.",
-    "ownerDecision": "pending: accept as a pass with deviation (alignment proven exact; IoU replaced by no time shift and variation within SAM's own) or stop T5"
+    "ownerDecision": "pass, with deviation (owner, 2026-12-12): alignment is proven exact; for this check the IoU >= 0.98 bound is replaced by no time shift and variation within SAM's own run-to-run variation"
   },
   "notCommitted": "No footage, matte, render or script is committed; scripts and inputs are pinned by hash."
 }
