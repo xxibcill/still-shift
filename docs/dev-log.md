@@ -43,6 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
+- **Film grain 2.0.0, G1 done (2026-12-12):** the integer reference kernel and its
+  statistics tests are committed on `codex/film-grain-2` (local,
+  unpushed). No renderer path uses the kernel yet, so 1.0.0 output is unchanged.
+  Next is G2 (the 2.0.0 contract and the Canvas backend). The owner's decisions
+  and the slices are in [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
+
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
   passes 15(a). The owner then switched to a fashion photo's skin colour.
@@ -303,6 +309,38 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-12 — Film grain 2.0.0: research, owner decisions and G1 kernel
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `main` `25166740`).
+- **Scope:**
+  - Research on 2026-12-08: [film-grain-research.md](film-grain-research.md).
+  - The owner's eight decisions and slices G1–G6:
+    [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
+  - The G1 reference kernel.
+- **Decisions:**
+  - Bump to 2.0.0 and replace 1.0.0. The engine keeps one version per effect, so
+    old scenes cannot stay on 1.0.0.
+  - Grain only on existing color.
+  - Grain fixed for the whole frame during motion blur. This is new: in 1.0.0,
+    sub-samples before a frame's centre use the previous frame's grain.
+  - Screen space, with `size` in composition pixels.
+  - Brightness-curve presets only, band-pass included, no dithering.
+- **Done:** an integer-exact kernel with a pcg3d hash, Irwin–Hall n = 8 noise,
+  separable 4096-sum kernels, band-pass, normalisation to σ = 256, a
+  variance-preserving crossfade, chroma mixing and a luma LUT, plus 16 unit tests.
+  Screen-space mapping is confirmed through `EffectWindow`, and because the noise
+  is hashed by coordinate, no edge handling is needed.
+- **Results:** `pnpm check:fast` passes (495 files, 5,201 tests). No browser group
+  ran because no renderer path changed. Statistics are in the plan's G1 checkpoint.
+- **Rejected / do not repeat:** fixed tight mean thresholds on correlated grain.
+  They failed on ordinary sampling noise; use standard errors and several seeds.
+- **Open / next:**
+  - G2 (contract and Canvas).
+  - `Math.exp` kernel weights may round differently in other JS engines; freeze
+    them as tables if exports must match across browsers.
+  - Patent caution: do not fit the blur to Boolean-model statistics.
+- **Records:** [plan G1 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g1-reference-kernel).
 
 ### 2026-12-11 — PR #105 review: 5 findings, one commit each
 
