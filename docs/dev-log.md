@@ -43,10 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Film grain 2.0.0, G1–G2 done (2026-12-12):** on `codex/film-grain-2`
+- **Film grain 2.0.0, G1–G3 done (2026-12-12):** on `codex/film-grain-2`
   (local, unpushed). `stylize.grain` is now the 2.0.0 plugin on both backends,
-  so grain renders change. WebGL temporarily uses a readback of the same kernel
-  until the G3 shader. Until G5, the frozen CE6 catalogue hashes for
+  so grain renders change. WebGL uses byte-exact integer shader passes, and
+  falls back to a readback of the same kernel when a frame exceeds the effect
+  scratch budget. Until G5, the frozen CE6 catalogue hashes for
   `catalogue-stylize-light` fail as expected, as do the grain scenes in the
   adapter, legacy-oracle and baseline groups. Open the PR only after G5. The
   owner's decisions and the slices are in
@@ -312,6 +313,20 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-12 — Film grain 2.0.0 G3: WebGL2 shader passes
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2`.
+- **Done:** horizontal, vertical and final integer shaders replace the G2 WebGL
+  readback, which remains only as a fallback when the scratch budget is
+  exceeded. The scratch budget constants are now shared in `effect-shared.ts`.
+- **Results:**
+  - `test:browser:composition-webgl` passes, with 24/24 byte-exact grain checks
+    on the shader path and Canvas-versus-WebGL grain at maxDelta 0.
+  - `pnpm check:fast` passes: 5,201 tests.
+- **Open / next:** G4 (exposure hold); G6 timing for the shaders and the 4K
+  readback fallback.
+- **Records:** [plan G3 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g3-webgl2-shader-passes).
 
 ### 2026-12-12 — Film grain 2.0.0 G2: contract and Canvas backend
 

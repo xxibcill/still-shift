@@ -141,13 +141,14 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 
 ### G3 — WebGL2 backend
 
-- Replace the tile shader at
-  [webgl-effects.ts:906](../packages/renderer-core/src/composition/render/webgl-effects.ts).
-- Use two passes per blur into integer (R32I) intermediates, plus a final apply
-  pass. Drop the fixed-function blend state (`cleanup: "grain"`).
-- Add byte-exact Canvas-versus-WebGL tests over seeds, fractional evolution,
-  every size bound, `chroma`, `bandpass`, presets and alpha edges, in the
-  existing composition WebGL and effects browser groups.
+- Replace G2's readback with shader passes in the grain plugin
+  ([film-grain-effect.ts](../packages/renderer-core/src/composition/render/film-grain-effect.ts)).
+- Integer intermediates travel as offset 24-bit integers in RGBA8 textures
+  (R32I targets are not available through the effect context).
+- Keep the readback only as a fallback for frames that exceed the effect's
+  scratch budget.
+- The browser check `checkWebglFilmGrain` compares against the kernel byte for
+  byte, and fails if a test size would use the fallback.
 
 ### G4 — Exposure hold
 
@@ -297,3 +298,38 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   render memory, and a full-HD frame with chroma, band-pass and a fractional
   evolution allocates on the order of 100 MB of transient fields.
 - **Next:** G3, the WebGL2 shader that replaces the readback.
+
+### 2026-12-12 — G3 WebGL2 shader passes
+
+- **Done:** three integer shaders, with at most 7 compiled variants:
+  - **Horizontal:** a pcg3d hash and Irwin–Hall noise convolved with the
+    narrow or wide kernel. It writes `height + 2·radius` rows so the vertical
+    pass needs no edge handling.
+  - **Vertical:** finishes the narrow blur, subtracts the wide blur when
+    band-pass is on, normalises, clamps to ±8σ, and crossfades with the first
+    epoch's field when needed.
+  - **Final:** recovers straight bytes with integer half-up rounding
+    `(510·P + a) / 2a`, then applies the luma response, chroma mix, amount and
+    rounding, and premultiplies back with `(2·S·a + 255) / 510`.
+- **How data moves:**
+  - Integers travel as offset 24-bit values in RGBA8 bytes.
+  - Kernels and the response table are uploaded as two-byte table textures.
+  - Float uniforms carry integers below 2²⁴, and keys are split into 16-bit
+    halves.
+  - Negative pixel coordinates are wrapped to two's complement explicitly,
+    instead of relying on `uint(int)` conversion.
+- **Budget:**
+  - `effectScratchPixels`, `EFFECT_SCRATCH_SURFACES` and `EFFECT_SCRATCH_SIDE`
+    moved to `effect-shared.ts` so the plugin uses the same limits as
+    `EffectSurfaces`.
+  - `filmGrainFitsGpu` estimates the peak. Heavy settings (size 8, chroma,
+    band-pass, fractional evolution) use the shaders at 1920×1080 and the
+    readback at 3840×2160. Light settings use the shaders at 4K.
+- **Results:**
+  - `test:browser:composition-webgl` passes: 24/24 film grain checks
+    byte-exact on the shader path, and the Canvas-versus-WebGL grain entries
+    both at maxDelta 0.
+  - `pnpm check:fast` passes: 5,201 tests, including a new budget unit test.
+- **Not measured yet:** shader timing compared with the readback, and the
+  readback at 4K. Both belong to G6.
+- **Next:** G4, the exposure hold.

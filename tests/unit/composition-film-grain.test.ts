@@ -338,3 +338,20 @@ describe("film grain 2.0.0 reference kernel", () => {
     expect(pixels).toEqual(before);
   });
 });
+
+describe("film grain WebGL budget", () => {
+  it("uses shader passes within the scratch budget and falls back beyond it", async () => {
+    const { filmGrainFitsGpu } = await import(
+      "../../packages/renderer-core/src/composition/render/film-grain-effect.ts"
+    );
+    const heavy = filmGrainPlan(
+      params({ size: 8, chroma: 1, bandpass: 1, evolution: 0.5 }),
+    );
+    const light = filmGrainPlan(params());
+    expect(filmGrainFitsGpu(light, 3840, 2160)).toBe(true);
+    expect(filmGrainFitsGpu(heavy, 1920, 1080)).toBe(true);
+    expect(filmGrainFitsGpu(heavy, 3840, 2160)).toBe(false);
+    // Row textures need height + 2·radius ≤ 8192.
+    expect(filmGrainFitsGpu(heavy, 16, 8100)).toBe(false);
+  });
+});

@@ -23,7 +23,13 @@ import { transitionEffectKernel } from "./transition-effects.ts";
 import { colorEffectKernel } from "./color-effects.ts";
 import { gradeEffectKernel } from "./grade-effects.ts";
 import { floatGradeKernel } from "./float-grade.ts";
-import { assertEffectVersion, COPY_SHADER } from "./effect-shared.ts";
+import {
+  assertEffectVersion,
+  COPY_SHADER,
+  EFFECT_SCRATCH_SIDE,
+  EFFECT_SCRATCH_SURFACES,
+  effectScratchPixels,
+} from "./effect-shared.ts";
 import {
   compositionEffectDefinition,
   registerCompositionEffectDefinition,
@@ -254,7 +260,7 @@ class EffectSurfaces<S extends { width: number; height: number }> {
     private allocate: ((width: number, height: number) => S) | undefined,
     private release: ((surface: S) => void) | undefined,
   ) {
-    this.maximum = Math.max(32 * 1024 * 1024, input.width * input.height * 4);
+    this.maximum = effectScratchPixels(input);
   }
   create = (width: number, height: number): S => {
     if (this.closed)
@@ -263,9 +269,9 @@ class EffectSurfaces<S extends { width: number; height: number }> {
       this.dimensions = [width, height];
       if (
         !this.dimensions.every(
-          (n) => Number.isSafeInteger(n) && n > 0 && n <= 8192,
+          (n) => Number.isSafeInteger(n) && n > 0 && n <= EFFECT_SCRATCH_SIDE,
         ) ||
-        this.owned!.size >= 32 ||
+        this.owned!.size >= EFFECT_SCRATCH_SURFACES ||
         this.pixels + width * height > this.maximum
       )
         throw Error("comp-effect-surface: scratch surface budget exceeded");
