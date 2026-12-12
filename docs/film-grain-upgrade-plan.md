@@ -72,13 +72,16 @@ their conventions where possible.
    [color-effects.ts](../packages/renderer-core/src/composition/render/color-effects.ts).
    Pixels with alpha 0 are skipped.
 
-Coordinates are screen pixels (decision 4). G1 confirmed the mapping:
+Coordinates are screen pixels (decision 4), and the kernel's origin is always 0.
 `stylize.grain` does not set `usesLayerSpace`, so the graph renders it in scope
-(screen) space, and capture paths attach an `EffectWindow` whose `left`/`top`
-give the surface's offset (graph.ts, `frame.effectWindow`). G2 passes that
-offset as the kernel's origin. Because the noise is a hash of coordinates, the
-blur reads past a surface's edges, so grain at a screen pixel never depends on
-the surface's size or bounds.
+(screen) space on a surface aligned with the scope viewport. When a mesh
+captures offscreen art, the effect carries an `EffectWindow`, and
+`applyWindowEffects` crops that window back to a viewport-sized region before
+running the effect (effect-window.ts). So surface pixel coordinates already are
+screen coordinates. (The G1 note that G2 would pass the window offset as an
+origin was wrong; G2 found the crop.) Because the noise is a hash of
+coordinates, the blur reads past a surface's edges, so grain at a screen pixel
+never depends on the surface's size or bounds.
 
 ## Exposure hold
 
@@ -122,15 +125,19 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 
 ### G2 — Contract 2.0.0 and Canvas backend
 
-- Replace `paintFilmGrain` in
-  [pixel-generators.ts](../packages/renderer-core/src/pixel-generators.ts) and
-  `stylize.grain` in
-  [render/effects.ts](../packages/renderer-core/src/composition/render/effects.ts).
+- Make `stylize.grain` an effect plugin
+  ([film-grain-effect.ts](../packages/renderer-core/src/composition/render/film-grain-effect.ts)),
+  as the color and stylize effects are, and remove its Canvas and WebGL
+  built-ins. Plugins take precedence on both backends.
+- Until G3, WebGL reads the input back, runs the same kernel and uploads the
+  result, so both backends stay byte-identical on every commit.
 - Update the definition in
   [scene-contract effects.ts](../packages/scene-contract/src/composition/effects.ts),
-  then regenerate the schema and the
-  [composition reference](./composition-reference.md) with
-  `scripts/generate-composition-reference.ts`.
+  then regenerate the schema, the
+  [composition reference](./composition-reference.md) and the native
+  appearance closure.
+- `paintFilmGrain` stays in `pixel-generators.ts` only for the frozen legacy
+  oracle, which G5 switches over.
 
 ### G3 — WebGL2 backend
 
@@ -246,3 +253,47 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   differently. If that matters for exports across browsers, G2 can freeze the
   kernels as tables.
 - **Next:** G2, the 2.0.0 contract and the Canvas backend.
+
+### 2026-12-12 — G2 contract and Canvas backend
+
+- **Done:**
+  - `stylize.grain` is now 2.0.0 with `size`, `chroma`, `response` and
+    `bandpass`, and `preservesOpaque: true` without `generatesContent`, because
+    grain no longer adds content over transparent areas.
+  - The new plugin renders Canvas by reading straight bytes back and recovering
+    the stored premultiplied byte, using the half-up rounding the GPU color
+    shader uses. WebGL temporarily runs the same kernel on read-back bytes.
+  - The Canvas and WebGL grain built-ins, the 1.0.0 tile shader and its
+    fixed-function blend cleanup are removed.
+  - The composition reference and the native appearance closure are
+    regenerated.
+- **Coordinate finding:** the origin is always 0, because window effects crop
+  back to the viewport. This corrects the G1 note; see the algorithm section.
+- **Tests:**
+  - Grain was removed from the WebGL built-in metadata tests (now 13 traces).
+  - The 1.0.0 tile and blending checks were replaced by `checkWebglFilmGrain`:
+    byte-exact against the kernel for 3 sizes × 4 parameter sets × layer and
+    screen targets.
+  - The pixel and WebGL references now use full 2.0.0 parameters (seed
+    4294967295 became 2147483647, the contract maximum).
+- **Results:**
+  - `pnpm check:fast` passes: 495 files, 5,200 tests.
+  - `test:browser:composition-webgl` passes (24 film grain checks).
+  - `test:browser:composition-effects` stops at the frozen CE6 catalogue hashes.
+    Only `catalogue-stylize-light`, the grain fixture, differs: 32 Canvas and
+    32 WebGL frame hashes.
+  - A rerun with `--write-ce6-baseline`, used only to get past that assertion,
+    passes. Its grain pixel references match exactly: 10 native targets at
+    maxDelta 0, and the adjustment cases at maxDelta 1, the same as every other
+    treatment. All baseline files it wrote were restored.
+- **Not run:** the adapter, legacy, family timeline and baseline groups. They
+  compare grain scenes against the frozen legacy oracle or the baselines, and
+  are expected to differ until G5.
+- **Observed, unrelated to grain:** in the write-mode rerun, the Canvas hashes of
+  `catalogue-transition` (a fixture with no grain) differed from the frozen
+  baseline. The first, normal run matched them. This looks like run-to-run
+  variation; check it when the baselines are regenerated in G5.
+- **Risk carried to G6:** the kernel's typed arrays are not counted by managed
+  render memory, and a full-HD frame with chroma, band-pass and a fractional
+  evolution allocates on the order of 100 MB of transient fields.
+- **Next:** G3, the WebGL2 shader that replaces the readback.

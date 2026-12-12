@@ -15,6 +15,7 @@ import { mapEffectKernel } from "./map-effects.ts";
 import { shadowEffectKernel } from "./shadow-effects.ts";
 import { radialDistortionKernel } from "./radial-distortion.ts";
 import { stylizeEffectKernel } from "./stylize-effects.ts";
+import { filmGrainEffectKernel } from "./film-grain-effect.ts";
 import { noiseEffectKernel } from "./noise-effects.ts";
 import { warpEffectKernel } from "./warp-effects.ts";
 import { sampledBlurKernel } from "./sampled-blur.ts";
@@ -110,6 +111,7 @@ export const compositionEffectPlugin = (id: string) =>
   meshEffectKernel(id) ??
   noiseEffectKernel(id) ??
   stylizeEffectKernel(id) ??
+  filmGrainEffectKernel(id) ??
   radialDistortionKernel(id) ??
   shadowEffectKernel(id) ??
   mapEffectKernel(id);

@@ -281,12 +281,6 @@ export const effects: RenderEffect[] = [
     },
   },
   {
-    effect: "stylize.grain",
-    id: "fixture",
-    enabled: true,
-    params: { seed: 27, evolution: 3.7, amount: 0.61 },
-  },
-  {
     effect: "light.sweep",
     id: "fixture",
     enabled: true,
@@ -390,22 +384,6 @@ const original = [
     shaderUnits: [458, 458, 458, 458, 458],
   },
   {
-    effect: "stylize.grain",
-    screen: false,
-    solid: false,
-    calls: 9,
-    sha256: "31bfaefa7e2de310de2ca914372889804d508600c8534f516a177ce89c54072a",
-    shaderUnits: [701, 200],
-  },
-  {
-    effect: "stylize.grain",
-    screen: true,
-    solid: false,
-    calls: 9,
-    sha256: "31bfaefa7e2de310de2ca914372889804d508600c8534f516a177ce89c54072a",
-    shaderUnits: [701, 200],
-  },
-  {
     effect: "light.sweep",
     screen: false,
     solid: false,
@@ -472,7 +450,7 @@ const original = [
     shaderUnits: [561, 1371],
   },
 ] as const;
-it("preserves all fifteen complete original built-in shader, data, matrix, pixel and native call traces", async () => {
+it("preserves all thirteen complete original built-in shader, data, matrix, pixel and native call traces", async () => {
   for (const row of original) {
     const effect = effects.find((e) => e.effect === row.effect)!;
     const h = harness(row.screen, row.solid),
@@ -658,36 +636,6 @@ it("detaches sine pixel storage after original math/getter failure before upload
     h.run(effect);
     empty(memory);
   });
-});
-it("visits grain source release after first-null disable, or preserves original null pass over disable and release failures", async () => {
-  const effect = effects.find((e) => e.effect === "stylize.grain")!;
-  for (const originalFailure of [false, true]) {
-    const h = harness(),
-      memory = new ManagedMemory(limits),
-      release = vi.spyOn(h.device, "release"),
-      disable = vi.spyOn(h.device.gl, "disable").mockImplementationOnce(() => {
-        throw originalFailure ? Error("secondary") : null;
-      });
-    if (originalFailure) {
-      vi.spyOn(h.device, "pass").mockImplementationOnce(() => {
-        throw null;
-      });
-      release.mockImplementationOnce(() => {
-        throw Error("release secondary");
-      });
-    }
-    await withManagedMemory(memory, async () => {
-      try {
-        h.run(effect);
-        expect.fail("must fail");
-      } catch (error) {
-        expect(error).toBe(null);
-      }
-      empty(memory);
-    });
-    expect(disable).toHaveBeenCalledTimes(1);
-    expect(release).toHaveBeenCalledTimes(1);
-  }
 });
 it("releases glow bounds and source after early bounds or first-null cleanup failure and preserves original null", async () => {
   const effect = effects.find((e) => e.effect === "light.glow")!;
@@ -886,13 +834,9 @@ it("preserves null shader and radial upload failures, detaches actual byte input
     empty(memory);
   });
 });
-it("drops actual owners on first native construction failure for grain, sine, glow and solid radial", async () => {
-  for (const name of [
-    "stylize.grain",
-    "distort.sine",
-    "light.glow",
-    "light.radial",
-  ]) {
+it("drops actual owners on first native construction failure for sine, glow and solid radial", async () => {
+  // stylize.grain 2.0.0 is an effect plugin, not a WebGL built-in.
+  for (const name of ["distort.sine", "light.glow", "light.radial"]) {
     const effect = effects.find((e) => e.effect === name)!,
       h = harness(name === "light.radial", name === "light.radial"),
       memory = new ManagedMemory(limits);

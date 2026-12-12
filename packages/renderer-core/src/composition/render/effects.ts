@@ -4,7 +4,6 @@ import type { RenderEffect } from "./graph.ts";
 import {
   paintRadialLight,
   paintRisingParticles,
-  paintFilmGrain,
 } from "../../pixel-generators.ts";
 import { cssColor } from "./canvas2d.ts";
 import type { Rgba } from "../evaluate/types.ts";
@@ -68,25 +67,6 @@ const effects: Readonly<Record<string, CanvasEffect>> = {
       target.width,
       target.height,
     ),
-  "stylize.grain": (context, target, params) => {
-    const grain = context.createSurface(128, 128);
-    try {
-      paintFilmGrain(
-        target.ctx,
-        {
-          amount: params.amount as number,
-          seed: params.seed as number,
-          evolution: params.evolution as number,
-        },
-        grain,
-        target.width,
-        target.height,
-      );
-    } finally {
-      context.releaseSurface(grain);
-    }
-  },
-
   "blur.directional": (context, target, params) =>
     directionalBlur(context, target, {
       length: params.length as number,

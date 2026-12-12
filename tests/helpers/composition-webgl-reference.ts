@@ -445,11 +445,27 @@ export function checkWebglFrames() {
       },
       {
         effect: "stylize.grain",
-        params: { amount: 0.25, seed: 938, evolution: 4.7 },
+        params: {
+          amount: 0.25,
+          seed: 938,
+          evolution: 4.7,
+          size: 1,
+          chroma: 0,
+          response: 1,
+          bandpass: 0,
+        },
       },
       {
         effect: "stylize.grain",
-        params: { amount: 0.7, seed: 4294967295, evolution: 19.3 },
+        params: {
+          amount: 0.7,
+          seed: 2147483647,
+          evolution: 19.3,
+          size: 3,
+          chroma: 0.8,
+          response: 2,
+          bandpass: 0.6,
+        },
       },
       {
         effect: "light.sweep",

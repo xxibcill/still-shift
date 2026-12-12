@@ -435,6 +435,14 @@ export const native3DAppearanceModules: readonly {
     url: new URL("../composition/render/exposure.ts", import.meta.url),
   },
   {
+    name: "renderer-core/src/composition/render/film-grain-effect.ts",
+    url: new URL("../composition/render/film-grain-effect.ts", import.meta.url),
+  },
+  {
+    name: "renderer-core/src/composition/render/film-grain.ts",
+    url: new URL("../composition/render/film-grain.ts", import.meta.url),
+  },
+  {
     name: "renderer-core/src/composition/render/flat-lighting.ts",
     url: new URL("../composition/render/flat-lighting.ts", import.meta.url),
   },

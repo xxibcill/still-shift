@@ -43,11 +43,14 @@ still hold before relying on them.
 
 ## Current state
 
-- **Film grain 2.0.0, G1 done (2026-12-12):** the integer reference kernel and its
-  statistics tests are committed on `codex/film-grain-2` (local,
-  unpushed). No renderer path uses the kernel yet, so 1.0.0 output is unchanged.
-  Next is G2 (the 2.0.0 contract and the Canvas backend). The owner's decisions
-  and the slices are in [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
+- **Film grain 2.0.0, G1–G2 done (2026-12-12):** on `codex/film-grain-2`
+  (local, unpushed). `stylize.grain` is now the 2.0.0 plugin on both backends,
+  so grain renders change. WebGL temporarily uses a readback of the same kernel
+  until the G3 shader. Until G5, the frozen CE6 catalogue hashes for
+  `catalogue-stylize-light` fail as expected, as do the grain scenes in the
+  adapter, legacy-oracle and baseline groups. Open the PR only after G5. The
+  owner's decisions and the slices are in
+  [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +312,36 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-12 — Film grain 2.0.0 G2: contract and Canvas backend
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2`.
+- **Done:**
+  - `stylize.grain` 2.0.0 contract with the new parameters.
+  - A new grain plugin: Canvas uses the kernel directly, WebGL uses a readback
+    of the same kernel until G3.
+  - Removed the 1.0.0 built-ins and tile shader.
+  - Regenerated the composition reference and the native appearance closure.
+  - Updated the WebGL built-in metadata tests, the WebGL and pixel references,
+    and the WebGL grain check.
+- **Results:**
+  - `pnpm check:fast` passes: 5,200 tests.
+  - `test:browser:composition-webgl` passes, with 24 byte-exact grain checks.
+  - `test:browser:composition-effects` fails only at the frozen CE6 hashes for
+    `catalogue-stylize-light`, the grain fixture.
+  - A write-mode rerun used only to get past that assertion passes its grain
+    pixel references (maxDelta 0 on native targets). Its baseline writes were
+    restored.
+- **Found:**
+  - The grain origin is always 0, because window effects crop back to the
+    viewport. This corrects the G1 plan note.
+  - In the write-mode rerun only, `catalogue-transition` Canvas hashes changed,
+    although that fixture has no grain. Check this in G5.
+- **Open / next:**
+  - G3, the WebGL shader.
+  - G5 must regenerate the CE6 catalogue baseline and switch the legacy oracle.
+  - Untracked kernel memory, noted for G6.
+- **Records:** [plan G2 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g2-contract-and-canvas-backend).
 
 ### 2026-12-12 — Film grain 2.0.0: research, owner decisions and G1 kernel
 

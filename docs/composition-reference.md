@@ -1180,6 +1180,10 @@ Identifiers: `time`, `frame`, `value`, `index`, `layerCount`, `fps`. Components:
 | `stylize.grain`                | `amount`             | scalar | `0`                         | 0–1                                          |
 | `stylize.grain`                | `seed`               | scalar | `1`                         | 0–2147483647 (integer)                       |
 | `stylize.grain`                | `evolution`          | scalar | `0`                         | -216000–216000                               |
+| `stylize.grain`                | `size`               | scalar | `1`                         | 0.5–8                                        |
+| `stylize.grain`                | `chroma`             | scalar | `0`                         | 0–1                                          |
+| `stylize.grain`                | `response`           | scalar | `1`                         | 0–2 (integer)                                |
+| `stylize.grain`                | `bandpass`           | scalar | `0`                         | 0–1                                          |
 | `blur.gaussian`                | `radius`             | scalar | `0`                         | 0–1000                                       |
 | `blur.directional`             | `length`             | scalar | `0`                         | 0–1000                                       |
 | `blur.directional`             | `angle`              | scalar | `0`                         | -36000–36000                                 |
