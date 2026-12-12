@@ -43,6 +43,10 @@ still hold before relying on them.
 
 ## Current state
 
+- **CGT T5 (2026-12-12):** entry done on `codex/cgt-t5-segmentation`:
+  decisions 17–18, the alignment gate (pass, with deviation) and the
+  worker design. Implementation (W1–W5) has not started.
+
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
   passes 15(a). The owner then switched to a fashion photo's skin colour.
@@ -303,6 +307,28 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-12 — CGT T5 entry: decisions 17–18, alignment gate, worker design
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation` (from `25166740`).
+- **Decisions:**
+  - 17: SAM 2.1 approved; MediaPipe's skin classes seed SAM; skin mattes
+    only.
+  - 18: the 15(a) number flags a shot for the owner's visual review and
+    does not fail it; it is measured at the applied correction, and mattes
+    stay feathered.
+- **Alignment gate:** pass, with deviation (owner).
+  - The engine binds a matte through a trim, stretch ±, a keyed remap and
+    S07's trim exactly (IoU 1.0).
+  - A source-made S07 matte is below 0.98 IoU on 9 of 62 frames, with no
+    time shift. That is SAM's run-to-run variation, which T2's own two runs
+    share.
+- **Owed 15(a) items:** T2's accepted trousers hold fails 15(a) (up to
+  1.45 Δab), which led to decision 18.
+- **Design:** the worker in slices W1–W5 (engine plan, T5).
+- **Records:** [alignment and owed checks](color-grading-cgt-t5-alignment-results.json),
+  [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
+- **Open / next:** W1 (protocol, schema, CLI, fake adapter, cache).
 
 ### 2026-12-11 — PR #105 review: 5 findings, one commit each
 
