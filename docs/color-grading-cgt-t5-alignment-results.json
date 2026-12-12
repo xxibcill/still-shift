@@ -169,5 +169,81 @@
     "finding": "the engine binds a matte through trims, stretches and time remaps exactly; the IoU shortfall is SAM's run-to-run variation with a different seed frame, which T2's own two runs on the cut share, not misalignment. The 0.98 bound sits inside SAM's reproducibility on S07, so it cannot tell misalignment from reseeding.",
     "ownerDecision": "pass, with deviation (owner, 2026-12-12): alignment is proven exact; for this check the IoU >= 0.98 bound is replaced by no time shift and variation within SAM's own run-to-run variation"
   },
-  "notCommitted": "No footage, matte, render or script is committed; scripts and inputs are pinned by hash."
+  "notCommitted": "No footage, matte, render or script is committed; scripts and inputs are pinned by hash.",
+  "owed15a": {
+    "trousersHold": {
+      "what": "decision 15(a)'s bound (worst frame's 95th percentile of added edge flicker <= 0.5 dab per shot) measured on T2's accepted trousers hold: the held-r2 render against F1+, in the band within 6 px of the T2 retry trousers matte's contour, motion-compensated, every frame",
+      "script": "t5_trousers_15a.py sha256:739b62aa8ab1dc00d1649b7947df6ff209e73f836d04fb1c84cce44df498d26b",
+      "results": {
+        "S02": {
+          "frames": 70,
+          "addedMedianDab": -0.05,
+          "addedWorstFrameDab": 0.026,
+          "addedP95PixelsDab": -0.034,
+          "addedP95PixelsWorstFrameDab": 0.172,
+          "passes15a": true
+        },
+        "S04": {
+          "frames": 70,
+          "addedMedianDab": 0.011,
+          "addedWorstFrameDab": 0.409,
+          "addedP95PixelsDab": -0.015,
+          "addedP95PixelsWorstFrameDab": 0.998,
+          "passes15a": false
+        },
+        "S01": {
+          "frames": 70,
+          "addedMedianDab": -0.022,
+          "addedWorstFrameDab": 0.046,
+          "addedP95PixelsDab": 0.274,
+          "addedP95PixelsWorstFrameDab": 0.541,
+          "passes15a": false
+        },
+        "S03": {
+          "frames": 70,
+          "addedMedianDab": -0.013,
+          "addedWorstFrameDab": 0.075,
+          "addedP95PixelsDab": -0.093,
+          "addedP95PixelsWorstFrameDab": -0.024,
+          "passes15a": true
+        },
+        "S05": {
+          "frames": 70,
+          "addedMedianDab": -0.042,
+          "addedWorstFrameDab": 0.1,
+          "addedP95PixelsDab": 0.601,
+          "addedP95PixelsWorstFrameDab": 1.451,
+          "passes15a": false
+        },
+        "S07": {
+          "frames": 60,
+          "addedMedianDab": -0.19,
+          "addedWorstFrameDab": -0.009,
+          "addedP95PixelsDab": -0.506,
+          "addedP95PixelsWorstFrameDab": -0.057,
+          "passes15a": true
+        }
+      },
+      "verdict": "fails on S04 (0.998), S01 (0.541) and S05 (1.451); passes on S02, S03 and S07. The owner accepted this hold on 2026-12-08 as adding no visible flicker."
+    },
+    "evidenceAcrossCases": {
+      "acceptedByOwner": {
+        "T2 trousers hold": "worst-frame p95 up to 1.45 dab",
+        "T4 skin match to the owner's reference photo (hands and arms)": "up to 2.40 dab, no flicker seen (2026-12-11)"
+      },
+      "builtToFlicker": {
+        "T4 15(b) +-2 px random wobble control at 4 dab": "1.72-2.43 dab"
+      },
+      "finding": "the ranges overlap, so the 15(a) number does not separate what the owner sees as steady from a matte built to wobble; it works as a flag, not as a verdict"
+    },
+    "proposedRule": {
+      "status": "proposal for the owner",
+      "text": [
+        "Measure 15(a) at the correction actually applied to each shot, not at a fixed 4 dab.",
+        "For a hold, the correction is the grade's own change in the held region (the a*b* distance between the unheld grade and the source there).",
+        "A shot above 0.5 dab worst-frame p95 is flagged for the owner's visual review (a close-up of the flagged region before and after); it is not failed automatically. The owner's view decides and is recorded apart from the number.",
+        "Mattes stay feathered for every corrected shot (owner, 2026-12-11)."
+      ]
+    }
+  }
 }

@@ -1290,6 +1290,19 @@ is built, from decision 15(a):
         SAM seeded on a different frame varies this much: T2's own two
         runs on the cut differ as much on S07 (min 0.971).
 
+- [ ] Owed from decision 15(a) (2026-12-12,
+      [results](./color-grading-cgt-t5-alignment-results.json), `owed15a`): - **The bound on T2's trousers hold:** the hold the owner accepted
+      fails 15(a) on S04 (0.998), S01 (0.541) and S05 (1.451). - **Evidence across cases:** - accepted by the owner: up to 1.45 Δab (trousers) and up to
+      2.40 Δab (hands, T4 photo run); - a matte built to wobble: 1.72–2.43 Δab.
+
+        The ranges overlap, so the number cannot be a verdict on its own.
+      - **Proposed rule, for the owner:**
+        - measure at the correction actually applied (for a hold, the
+          grade's own change in the held region);
+        - a shot above 0.5 Δab is flagged for the owner's visual review,
+          not failed automatically;
+        - mattes stay feathered.
+
 - [ ] The worker's mattes meet the T2 pass bounds on the T2 Reel, with the
       edge-jitter bound the owner sets for T5 ([decision 15](#owner-decisions)):
       SAM 2.1 fails the written one.
