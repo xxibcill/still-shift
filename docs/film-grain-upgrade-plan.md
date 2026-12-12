@@ -1,0 +1,248 @@
+# Film grain 2.0.0 — implementation plan
+
+Drafted on 2026-12-08 from the [film grain research](./film-grain-research.md)
+and the owner's answers to its open questions. This is a plan only: no code has
+changed and no branch exists for it yet. Ordinary branch rules apply: start from
+`main` as `codex/film-grain-2`, target the PR at `main`, verify locally (GitHub
+Actions are prohibited).
+
+## Owner decisions (2026-12-08)
+
+| #   | Question         | Decision                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Versioning       | Bump `stylize.grain` to **2.0.0 and replace 1.0.0**. The engine keeps one definition per effect id and documents do not pin versions, so every scene using grain gets the new look, and exports captured with 1.0.0 are rejected by `comp-effect-version`. This follows the rule in [composition-effect-plugins.md](./composition-effect-plugins.md) ("Change the semantic version when changing kernel behavior"). |
+| 2   | Transparency     | Grain changes **only existing color**. Transparent pixels stay transparent and alpha is never changed.                                                                                                                                                                                                                                                                                                              |
+| 3   | Motion blur      | Grain is **fixed for the whole frame**: every shutter sub-sample of a frame uses the same grain. See [Exposure hold](#exposure-hold), which is new behavior, not current behavior.                                                                                                                                                                                                                                  |
+| 4   | Space            | **Screen space**, as now.                                                                                                                                                                                                                                                                                                                                                                                           |
+| 5   | Size unit        | **Composition pixels**, the unit `stylize.fractal-noise` uses for `scale`. There is no separate render scale today, so this equals output pixels.                                                                                                                                                                                                                                                                   |
+| 6   | Brightness curve | **Presets only**. A custom curve can be added in a later minor version.                                                                                                                                                                                                                                                                                                                                             |
+| 7   | Band-pass        | **Included in 2.0.0**.                                                                                                                                                                                                                                                                                                                                                                                              |
+| 8   | Dithering        | **Not part of grain**. Dithering, if wanted, becomes its own effect or export option later.                                                                                                                                                                                                                                                                                                                         |
+
+## Effect contract: `stylize.grain` 2.0.0
+
+The parameter names that already exist are kept, so existing documents still
+validate. The meaning of `amount` changes, and the release notes must say so.
+Numbers marked _tunable_ are starting points for the visual review in G6.
+
+| Parameter   | Type and bounds | Default | Meaning                                                                                                                                                                                                                                                                                                      |
+| ----------- | --------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `amount`    | scalar 0–1      | 0       | Grain standard deviation at the response peak, as a fraction of full scale. `amount = 1` gives σ = 0.1 (about 25.5 code values) _(tunable)_. 0 is an exact passthrough.                                                                                                                                      |
+| `seed`      | integer 0–2³¹−1 | 1       | Hashed together with the frame number, never added to it. This removes the 1.0.0 collision where seed `s` at frame `e` equals seed `s+7919` at frame `e−1`.                                                                                                                                                  |
+| `evolution` | scalar ±216000  | 0       | Each integer value gives fully new grain. Fractional values crossfade grain ⌊e⌋ into ⌊e⌋+1 with 256 weight steps, keeping variance constant.                                                                                                                                                                 |
+| `size`      | scalar 0.5–8    | 1       | Grain correlation length: the σ of the shaping blur, in composition pixels _(bounds tunable after G6 timing)_.                                                                                                                                                                                               |
+| `chroma`    | scalar 0–1      | 0       | Share of grain that is independent in each channel. 0 is monochrome. Variance is normalised so `amount` keeps its meaning.                                                                                                                                                                                   |
+| `response`  | integer 0–2     | 1       | Brightness curve preset: 0 = flat, 1 = negative (strong in shadows and midtones, weak near white), 2 = print (strong in midtones, weak at both ends) _(curve points tunable)_. The contract has no enum type, so the preset is an integer code, like the 0/1 `skipUnchanged` switch on an existing built-in. |
+| `bandpass`  | scalar 0–1      | 0       | Strength of subtracting a wide blur (σ = 4 × `size`) from the grain. This removes slow blotchy variation and makes grain crisper. Variance is renormalised.                                                                                                                                                  |
+
+Definition flags change from `generatesContent: true` to
+`generatesContent: false, preservesOpaque: true`, because of decision 2.
+
+## Algorithm (integer-exact on both backends)
+
+Every step is integer arithmetic in the same order in JS and GLSL ES 3.00
+(`precision highp int`, `uint` wraps mod 2³² by spec). That is what lets
+Canvas and WebGL match byte for byte. The existing
+[noise effects](../packages/renderer-core/src/composition/render/noise-effects.ts)
+already use the same fixed-point style and a 256-step evolution weight. Reuse
+their conventions where possible.
+
+1. **Key.** `key = pcg(seed, epoch, channel)` with `epoch = ⌊evolution⌋`,
+   computed with a pcg-style mix (`Math.imul(...) >>> 0` in JS).
+2. **White noise.** For each pixel, `h = pcg3d(x, y, key)`. Approximate a
+   Gaussian by summing the eight bytes of its first two words (Irwin–Hall,
+   n = 8; G1 chose 8 over 4 for closer Gaussian tails at no real cost),
+   centred to zero mean. This avoids `log`/`cos`, which are not bit-exact
+   across GPUs.
+3. **Shaping.** A separable integer Gaussian blur with σ = `size`. The fixed-point
+   kernel is computed once in JS and sent to the shader as a uniform array, with
+   radius `⌈3σ⌉`. With `bandpass > 0`, a second separable blur with σ = 4 ×
+   `size` is subtracted. Both are normalised by their exact Σw² so variance stays
+   fixed. Intermediate sums must stay below 2³¹.
+4. **Chroma.** Mix a shared field with per-channel fields by `chroma`, again
+   normalising variance. When `chroma = 0`, only one field is computed.
+5. **Crossfade.** When evolution has a fraction, compute grain for `epoch` and
+   `epoch + 1` and combine them with weights from a 256-entry integer table of
+   `(w0, w1)/√(w0² + w1²)`.
+6. **Response.** A 256-entry integer table for each preset, indexed by luma
+   (BT.709 weights in integers) of the unpremultiplied source pixel.
+7. **Apply.** Unpremultiply, add `grain × response × amount` to each channel,
+   round half up, clamp to 0–255, then premultiply again. Use the conventions of
+   `colorEffectChannel` in
+   [color-effects.ts](../packages/renderer-core/src/composition/render/color-effects.ts).
+   Pixels with alpha 0 are skipped.
+
+Coordinates are screen pixels (decision 4). G1 confirmed the mapping:
+`stylize.grain` does not set `usesLayerSpace`, so the graph renders it in scope
+(screen) space, and capture paths attach an `EffectWindow` whose `left`/`top`
+give the surface's offset (graph.ts, `frame.effectWindow`). G2 passes that
+offset as the kernel's origin. Because the noise is a hash of coordinates, the
+blur reads past a surface's edges, so grain at a screen pixel never depends on
+the surface's size or bounds.
+
+## Exposure hold
+
+Today the adapters bake `evolution = frame − active.start` as keys. Shutter
+sub-samples evaluate at fractional times
+([exposure.ts](../packages/renderer-core/src/composition/evaluate/exposure.ts)),
+so 1.0.0's `floor` makes sub-samples before a frame's centre use the previous
+frame's grain. CE4c rejected "central-frame-only grain during exposure" because
+it differed from the reference at that time by delta 4 (dev log 2026-10-06).
+Decision 3 now makes it the intended behavior, and 2.0.0 regenerates the
+references anyway.
+
+Proposed mechanism: an `exposureHold` flag on an effect property in the
+contract. When an exposure is evaluated, properties with the flag are sampled
+at the exposure's centre frame rather than at the sub-sample time. Only
+`stylize.grain`'s `evolution` (and `seed`) set it. The central frame has to be
+passed from `compositionExposureFrames` into effect sampling. G4 confirms this
+reaches every exposure path (fixed, adaptive and scope cuts) and that it
+doesn't change any other effect.
+
+## Slices
+
+Each slice ends with `pnpm check:fast` and the browser groups that exercise
+grain (find them by grepping `tests/browser` for `grain`). Run the full
+`pnpm check` only if the owner asks for it.
+
+### G1 — Reference kernel and statistics
+
+- Write a pure TS implementation of steps 1–7 in `renderer-core`. It is used by
+  the Canvas backend and also serves as the test oracle.
+- Unit tests:
+  - The same seed gives the same bytes.
+  - The seed collision is gone.
+  - Mean shift is close to 0.
+  - Measured σ is within tolerance of `amount × response`.
+  - The autocorrelation length follows `size`, and `bandpass` reduces
+    low-frequency energy.
+  - Alpha 0 is untouched and alpha is never changed.
+  - `amount = 0` is an exact passthrough.
+- Confirm the surface coordinate mapping described above.
+
+### G2 — Contract 2.0.0 and Canvas backend
+
+- Replace `paintFilmGrain` in
+  [pixel-generators.ts](../packages/renderer-core/src/pixel-generators.ts) and
+  `stylize.grain` in
+  [render/effects.ts](../packages/renderer-core/src/composition/render/effects.ts).
+- Update the definition in
+  [scene-contract effects.ts](../packages/scene-contract/src/composition/effects.ts),
+  then regenerate the schema and the
+  [composition reference](./composition-reference.md) with
+  `scripts/generate-composition-reference.ts`.
+
+### G3 — WebGL2 backend
+
+- Replace the tile shader at
+  [webgl-effects.ts:906](../packages/renderer-core/src/composition/render/webgl-effects.ts).
+- Use two passes per blur into integer (R32I) intermediates, plus a final apply
+  pass. Drop the fixed-function blend state (`cleanup: "grain"`).
+- Add byte-exact Canvas-versus-WebGL tests over seeds, fractional evolution,
+  every size bound, `chroma`, `bandpass`, presets and alpha edges, in the
+  existing composition WebGL and effects browser groups.
+
+### G4 — Exposure hold
+
+- Add the contract flag and the evaluator plumbing.
+- Exposure tests in the `composition-exposure` and `composition-webgl-exposure`
+  groups must show every sub-sample of a frame carrying identical grain, and
+  other effects must be unchanged.
+
+### G5 — Adapters, oracle, docs and baselines
+
+- Update the story, commerce and cinematic adapter mapping in
+  [adapters/effects.ts](../packages/renderer-core/src/composition/adapters/effects.ts).
+  The legacy `grain` type has only `amount` and `seed`, so the new parameters use
+  their defaults.
+- Switch the legacy grain path in
+  [legacy-effects-oracle.ts](../tests/helpers/legacy-effects-oracle.ts) to the
+  G1 reference kernel.
+- Update the [user guide](./user-guide.md), the compose and ask skills, and the
+  catalogs that mention grain.
+- Regenerate the composition baselines with `pnpm composition:baselines --write`
+  and record the reason. Fixtures exist for darwin-arm64, linux-x64 and
+  linux-arm64. The Linux sets need a Linux machine or container; if one isn't
+  available, record that as deferred rather than claiming it passed.
+
+### G6 — Performance and visual acceptance
+
+- Time Canvas and WebGL at 1080p and 4K for `size` 1, 4 and 8, with and without
+  `bandpass`. Set the `size` bound and the kernel radius cap from the results.
+- Build an owner review sheet: 1.0.0 against 2.0.0 presets on a gradient, a dark
+  scene, a bright scene and a moving shot with motion blur.
+- Tune `amount` scaling and preset curves only from the owner's feedback.
+  Software checks are not visual acceptance (AGENTS.md).
+
+## Risks
+
+- **Canvas cost.** Blur passes over full-frame ImageData in JS, doubled by
+  `bandpass`, are the main performance risk. G6 sets the limits.
+- **Baseline churn.** Every fixture that uses grain changes, across three
+  platform sets.
+- **Users of the published 0.1.0.** The grain look and the meaning of `amount`
+  change. The changelog and release notes must say so, and old captured exports
+  are rejected by `comp-effect-version`.
+- **Patent.** Do not fit the blur to analytic Boolean-model statistics
+  (US 2024/0312091 A1). Plain hash-plus-blur grain stays clear of that
+  specific claim, but no clearance has been done.
+- **Integer textures.** If R32I render targets are not available in the pinned
+  headless Chromium, G3 falls back to recomputing hashes on the fly (more ALU,
+  no intermediate). Decide this in G3.
+
+## Not decided yet
+
+- Exact preset curve points, `amount` scaling and the `size` maximum come from G6.
+- Whether `exposureHold` becomes a general contract feature documented for
+  plugin authors, or stays internal to built-ins. Decide in G4.
+
+## Checkpoints
+
+### 2026-12-12 — G1 reference kernel
+
+- **Done:** [film-grain.ts](../packages/renderer-core/src/composition/render/film-grain.ts)
+  implements steps 1–7 as a pure integer pipeline. `filmGrainPlan` does all the
+  floating-point work once (kernels, normalisation, crossfade and chroma
+  weights, keys, response tables); `filmGrainChannels` and `applyFilmGrain` use
+  only 32-bit integer operations. Nothing is wired into the renderer yet, so
+  1.0.0 output is unchanged.
+- **Fixed-point layout:**
+  - Each 1D kernel sums to 4096. Horizontal sums are rounded down by 2⁴ and
+    vertical sums by 2¹⁴, so a blurred field is 64 × the weighted mean noise
+    (|value| ≤ 65,280).
+  - Normalisation is `(d · scale + 2^(shift−1)) >> shift`, with the largest
+    shift that keeps the worst case within int32. Fields are clamped to ±8σ.
+  - `filmGrainBounds` reports every stage's worst case, and a test asserts each
+    one is within int32 at the parameter extremes.
+- **Starting response curves (tunable in G6):**
+  - flat = 1
+  - negative = (0, 0.4), (0.35, 1), (0.7, 0.8), (1, 0.15)
+  - print = (0, 0.15), (0.5, 1), (1, 0.15)
+- **Results:** [composition-film-grain.test.ts](../tests/unit/composition-film-grain.test.ts),
+  16 tests:
+  - Frozen keys, noise, plan constants and field values: the byte target for G3.
+  - Determinism, and the 7919 seed collision is gone.
+  - σ within 5 % of 256 for size ≤ 2, and within 12 % for size 4–8, at every
+    band-pass level. Means are within four standard errors.
+  - Lag-1 autocorrelation matches exp(−1/4σ²) for size 1–4.
+  - Band-pass cuts the spread of 32-pixel block means to about 0.4× (probe over
+    4 seeds: 0.33–0.44).
+  - Crossfade keeps σ, and 3.5 correlates with 3 at about 1/√2.
+  - Chroma 0.5 gives a channel correlation of about 0.75.
+  - Mid-grey mean shift over 8 seeds is −0.009 codes, and σ is within 10 % of
+    `amount × 25.5`.
+  - Alpha is preserved, transparent pixels are untouched, and `amount = 0` is
+    a passthrough.
+  - Crops with an origin match the full render.
+  - `pnpm check:fast` passes: 495 files, 5,201 tests. No browser group was run
+    because no renderer path changed.
+- **Rejected:** fixed thresholds of 0.05σ for the mean and 0.15 codes for the
+  mid-grey shift. Correlated grain has fewer independent samples, so these
+  failed on ordinary sampling noise (single seeds vary by ±1.3 codes at amount 1).
+  The tests now use standard errors and average over several seeds.
+- **Risk found:** kernel weights use `Math.exp`, which is not guaranteed to be
+  correctly rounded across JS engines. Canvas and WebGL stay identical because
+  both read the same plan, but a different engine could round a weight
+  differently. If that matters for exports across browsers, G2 can freeze the
+  kernels as tables.
+- **Next:** G2, the 2.0.0 contract and the Canvas backend.
