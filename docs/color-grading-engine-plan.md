@@ -1290,13 +1290,13 @@ is built, from decision 15(a):
         SAM seeded on a different frame varies this much: T2's own two
         runs on the cut differ as much on S07 (min 0.971).
 
-- [ ] Owed from decision 15(a) (2026-12-12,
+- [x] Owed from decision 15(a) (2026-12-12,
       [results](./color-grading-cgt-t5-alignment-results.json), `owed15a`): - **The bound on T2's trousers hold:** the hold the owner accepted
       fails 15(a) on S04 (0.998), S01 (0.541) and S05 (1.451). - **Evidence across cases:** - accepted by the owner: up to 1.45 Δab (trousers) and up to
       2.40 Δab (hands, T4 photo run); - a matte built to wobble: 1.72–2.43 Δab.
 
         The ranges overlap, so the number cannot be a verdict on its own.
-      - **Proposed rule, for the owner:**
+      - **Rule adopted by the owner, 2026-12-12 ([decision 18](#owner-decisions)):**
         - measure at the correction actually applied (for a hold, the
           grade's own change in the held region);
         - a shot above 0.5 Δab is flagged for the owner's visual review,
@@ -2061,5 +2061,18 @@ grade by a person and one by an AI, reviewed by the owner.
       shot. The rejected options were MediaPipe alone (coarser, and weaker
       on Monk tones 9–10 by its own model card) and owner clicks per shot.
     - **Scope:** skin mattes only. Product and garment mattes come later.
+
+18. How a matte's edge flicker is judged (2026-12-12; this replaces 15(a)'s
+    pass bound). The 15(a) number cannot be a verdict on its own. The
+    trousers hold the owner accepted measures up to 1.45 Δab, the hands in
+    the accepted T4 photo run up to 2.40, and a matte built to wobble
+    1.72–2.43 Δab. **Adopted:**
+    - The number is measured at the correction each shot actually gets.
+      For a hold, that is the grade's own change in the held region.
+    - A shot above 0.5 Δab (worst frame, 95th percentile) is flagged for
+      the owner's visual review, with a close-up of the flagged region
+      before and after. It is not failed automatically, and the owner's
+      view is recorded apart from the number.
+    - Mattes stay feathered for every corrected shot.
 
 Decisions 6, 7, 8 and 9 are also still open.
