@@ -43,6 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
+- **Creative authoring P0/P1 (2026-12-21):** P0 fixture gate passed. P1
+  [pilot](../tools/creative-authoring/README.md) prepared on
+  `codex/creative-authoring-p0-p1`. Render lease BUSY. Creator starts pending
+  job `189-Still-Shift-P1-creative` (default EU lane for a standalone tool).
+  Keep this worktree and its local `dist/creative/v4` until AV review.
+
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
   passes 15(a). The owner then switched to a fashion photo's skin colour.
@@ -303,6 +309,18 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Creative authoring pilot prepared
+
+- Codex on `codex/creative-authoring-p0-p1` from `25166740`. See
+  [pilot results](../tools/creative-authoring/pilot-results.json).
+- Passed 10 discovery and four refusal cases, five strict layouts, timing
+  evaluation and isolated PCM checks. All 20 pilot tests passed.
+- Offline install lacked ESLint. Locked install succeeded. Initial fast
+  check stopped on lint. Fixed imports, then 5,182 unit tests passed and
+  three sandbox failures passed separately with localhost and ps access.
+- BUSY exit 75. Registered job 189 at position 10 without retry. No encoded
+  proof, AV acceptance or token savings yet. See the pilot README for retries.
 
 ### 2026-12-11 — PR #105 review: 5 findings, one commit each
 

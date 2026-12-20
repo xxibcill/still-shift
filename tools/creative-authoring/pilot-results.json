@@ -1,0 +1,238 @@
+{
+  "pin": {
+    "source": "https://github.com/xxibcill/still-shift",
+    "branch": "main",
+    "commit": "258c64aebc80a21547f5cdd566a8f233a9a39efd",
+    "packageVersionLabel": "0.2.0",
+    "archive": "vendor/still-shift-main-258c64ae.tgz",
+    "archiveSha256": "e24b6371071cc851acda29df7276d3cb0adb36271f8ff249b45672d53d701919",
+    "buildPatch": null,
+    "cacheKey": "0.2.0+main.258c64ae"
+  },
+  "ledger": "d83716dc2d06baac049763c429a5e40055c3c5ec7a2d025537e0a937f50b5e09",
+  "holdout": "96454fb188220cbd9f4fa1a3224b9dcb2df57f3bbfcc9a88c1b1e53b80c8621c",
+  "retrieval": [
+    {
+      "brief": "เน้นคำซ้ำครั้งที่สอง",
+      "target": "KT05",
+      "raw": [],
+      "ids": ["KT05"],
+      "reference": "move:mp/008",
+      "sha256": "47fe2fca79a4ccf57a1e3221cbe3c4f15446934b282a971b1a92bd14b1571a68"
+    },
+    {
+      "brief": "Stress a shouted word",
+      "target": "KT05",
+      "raw": [],
+      "ids": ["KT05"],
+      "reference": "move:mp/008",
+      "sha256": "47fe2fca79a4ccf57a1e3221cbe3c4f15446934b282a971b1a92bd14b1571a68"
+    },
+    {
+      "brief": "ให้เสียงตอบมาพร้อมกันทั้งวลี",
+      "target": "KT01",
+      "raw": [],
+      "ids": ["KT01"],
+      "reference": "recipe:huashu/y5_kinetic_type",
+      "sha256": "97b200e68231d71cd10cf3f1027b4db36e99ce9a06004891d644994883bb15e2"
+    },
+    {
+      "brief": "Keep the phrase together",
+      "target": "KT01",
+      "raw": [],
+      "ids": ["KT01"],
+      "reference": "recipe:huashu/y5_kinetic_type",
+      "sha256": "97b200e68231d71cd10cf3f1027b4db36e99ce9a06004891d644994883bb15e2"
+    },
+    {
+      "brief": "เปลี่ยนผู้พูดให้คนดูตามทัน",
+      "target": "KT02",
+      "raw": [],
+      "ids": ["KT02"],
+      "reference": "ex:ho-roles-shared-object-p07-v007",
+      "sha256": "93647e3ce67b2a41c66d3935084e4d72a3399fee628e24f4e3cdf0cff866782d"
+    },
+    {
+      "brief": "Hand off attention between speakers",
+      "target": "KT02",
+      "raw": [],
+      "ids": ["KT02"],
+      "reference": "ex:ho-roles-shared-object-p07-v007",
+      "sha256": "93647e3ce67b2a41c66d3935084e4d72a3399fee628e24f4e3cdf0cff866782d"
+    },
+    {
+      "brief": "หยุดภาพรับมุก",
+      "target": "hold",
+      "raw": [],
+      "ids": ["hold"],
+      "reference": "recipe:huashu/y5_kinetic_type",
+      "sha256": "97b200e68231d71cd10cf3f1027b4db36e99ce9a06004891d644994883bb15e2"
+    },
+    {
+      "brief": "Hold through a pause",
+      "target": "hold",
+      "raw": [],
+      "ids": ["hold"],
+      "reference": "recipe:huashu/y5_kinetic_type",
+      "sha256": "97b200e68231d71cd10cf3f1027b4db36e99ce9a06004891d644994883bb15e2"
+    },
+    {
+      "brief": "เปรียบเทียบจำนวนบนฐานเดียวกัน",
+      "target": "KT06",
+      "raw": [],
+      "ids": ["KT06"],
+      "reference": "ex:ho-comparison-bread-p05-p07",
+      "sha256": "a21568e5fec700f9155f29e920143581ea72b410615732f0eb8d211d50a5eb3b"
+    },
+    {
+      "brief": "Compare rates with units",
+      "target": "KT06",
+      "raw": [],
+      "ids": ["KT06"],
+      "reference": "ex:ho-comparison-bread-p05-p07",
+      "sha256": "a21568e5fec700f9155f29e920143581ea72b410615732f0eb8d211d50a5eb3b"
+    }
+  ],
+  "usage": null,
+  "layouts": {
+    "loop": {
+      "validation": "valid",
+      "frames": 162,
+      "revision": "db338de38e19b6b4d22b80af32162d18b4118fcb3f4ef975e808f64bceec2068",
+      "composition": "4a961b62855c5fcca4d7bab562a8a681efa51247e4c2b4059c9540013fe0b1c7",
+      "map": "66e0e998ebded88023d024088a90962d9318d788b4a583503cd10a789b2314c6",
+      "runs": 9,
+      "fallbacks": 0,
+      "stress": {
+        "id": "stress-2",
+        "layer": "stress-2",
+        "speaker": "shout",
+        "wordIds": ["stress-2.w0"],
+        "sourceSpans": [
+          {
+            "edit": [5095, 5840],
+            "source": [6055, 6800]
+          }
+        ],
+        "speechSample": 244560,
+        "offset": 0,
+        "peak": 153,
+        "start": 149,
+        "settle": 159,
+        "holdUntil": 175,
+        "local": [17, 43],
+        "sfxEndSample": 244800,
+        "scale": 2.117117135306669,
+        "evaluated": [1.439639652008535, 2.3076576774842694, 2.117117135306669]
+      }
+    },
+    "turn": {
+      "validation": "valid",
+      "frames": 129,
+      "revision": "484365ce77e7ca15db5de658d59851462dcd2465284b3944c50009f8897de1a7",
+      "composition": "34b67176fbf07231f84dc0effc622c91cdc64cf2aa2062a7ebf73b445c715d54",
+      "map": "3f8055e3c0de3f27f1692bff30d3105ce4d4efaea30c59ca9a90a8adad510fd3",
+      "runs": 6,
+      "fallbacks": 0
+    },
+    "step": {
+      "validation": "valid",
+      "frames": 69,
+      "revision": "89534bf6c981cbdcfb0c76b1578c029e4f80dd4382cec8a2650db02ad4143353",
+      "composition": "c6f7e1be908197ac911fdcd5d4eb327051f0f1b27eb8560dfbfddc621408c5a0",
+      "map": "80150ba70401f76def89c8304d4439bb78c30c189fb70fb7321a205ac58f97d2",
+      "runs": 6,
+      "fallbacks": 0
+    },
+    "color": {
+      "validation": "valid",
+      "frames": 162,
+      "revision": "f48db52c1e7d91cad5ca3df4e3605f800f2dd9d7f560eecf468ade8a9c736a65",
+      "composition": "b324560d24d8880b2acdd5de2fae0ade7f3ce05229ae50b45cf15a753a882b58",
+      "map": "7e236c45e14867c3c77b9dd90c0d5395b72cb75fd5abb40ced890b017255a1bd",
+      "runs": 9,
+      "fallbacks": 0,
+      "stress": {
+        "id": "stress-2",
+        "layer": "stress-2",
+        "speaker": "shout",
+        "wordIds": ["stress-2.w0"],
+        "sourceSpans": [
+          {
+            "edit": [5095, 5840],
+            "source": [6055, 6800]
+          }
+        ],
+        "speechSample": 244560,
+        "offset": 0,
+        "peak": 153,
+        "start": 149,
+        "settle": 159,
+        "holdUntil": 175,
+        "local": [17, 43],
+        "sfxEndSample": 244800,
+        "scale": 2.117117135306669,
+        "evaluated": [1.439639652008535, 2.3076576774842694, 2.117117135306669]
+      }
+    },
+    "timing": {
+      "validation": "valid",
+      "frames": 162,
+      "revision": "231212624cfb6120cc7c4ec5b3295f71a4430a2e1eef0697f659c2b7484efe2b",
+      "composition": "058f526b999463c175c2fe860d2028d325004bb00fd6b12e08d3386f3409dd5d",
+      "map": "23adcc3711e120fd7d51c2aaf332181a995a98a452c5ffa7b26f88cc33ba3b4e",
+      "runs": 9,
+      "fallbacks": 0,
+      "stress": {
+        "id": "stress-2",
+        "layer": "stress-2",
+        "speaker": "shout",
+        "wordIds": ["stress-2.w0"],
+        "sourceSpans": [
+          {
+            "edit": [5095, 5840],
+            "source": [6055, 6800]
+          }
+        ],
+        "speechSample": 244560,
+        "offset": 3,
+        "peak": 156,
+        "start": 152,
+        "settle": 162,
+        "holdUntil": 175,
+        "local": [20, 43],
+        "sfxEndSample": 249600,
+        "scale": 2.117117135306669,
+        "evaluated": [1.439639652008535, 2.3076576774842694, 2.117117135306669]
+      }
+    }
+  },
+  "audio": {
+    "score": "208f8fa7476c1851c819d81d54554afd45d5d062466f0e544db2b74f5cec7167",
+    "voice": "2d21ed8be9d372895be17dd97b025b6794d6dccd1f2b64e5a6d962e16a6c0739",
+    "radio": "f7ecb1565af87fa5fdd092de990617e580e3746364dfdb37de5a92f6c051196b",
+    "mute": {
+      "bus": "addedBeat",
+      "start": 13530,
+      "resume": 16010
+    },
+    "receipts": {
+      "loop": {
+        "sha256": "12d02bc294489346cd9ae62eeb565a2b19563a4c5e4cb99ec37af9a58241f1a8",
+        "speech": "ac54377965befbcb7733d2c07e5936b8f2b917562d4c8e493db9be484b7ec3e2",
+        "beat": "79e7f4c9b5d837c21f8e3202c462659356cc813771586b93b019bce265a393b0",
+        "sweepEnd": 244800
+      },
+      "timing": {
+        "sha256": "63535230637d632bbb3e5755ea8127ed367eeff3cbc1007a4f4b6d49674f6a87",
+        "speech": "ac54377965befbcb7733d2c07e5936b8f2b917562d4c8e493db9be484b7ec3e2",
+        "beat": "79e7f4c9b5d837c21f8e3202c462659356cc813771586b93b019bce265a393b0",
+        "sweepEnd": 249600
+      }
+    }
+  },
+  "render": "pending",
+  "visual": null,
+  "listening": null,
+  "acceptance": null
+}

@@ -1,0 +1,105 @@
+# Creative authoring pilot
+
+Local shared-tool experiment for Creative Authoring Plan v2.1. It uses the
+public exports and CLI of an external installation. It does not install a
+preset, change the ledger, or ship the fixture media. The production pin is
+`258c64ae`. The development branch starts at `25166740`.
+
+## P0 discovery
+
+Set `V` to the absolute vault root and use Node 22.23.1, pnpm 10.29.3,
+Python 3.12.11 and FFmpeg 8.0.1. From the checkout root run
+
+```sh
+export V
+T=tools/creative-authoring
+node "$T/discovery.mjs" "$V" '{"brief":"เปลี่ยนผู้พูด แล้วเน้นคำซ้ำ","recent":["KT05"]}'
+node --test "$T"/*.test.mjs
+```
+
+The connector maps a small bilingual vocabulary to existing recall IDs,
+checks the archive, public functions, recipe and reference files, and returns
+up to three options. Supply structured constraints (`textFree`, `only` for
+allowed ledger IDs, `expected` for a saved pin). All suggestions are unreviewed.
+Reject the shortlist if an original treatment explains the exchange better.
+Record that choice in the passage brief. KT06 covers labels only.
+
+[Local results](pilot-results.json) record the ten fixed prompts, reference
+hashes and three withheld tasks' combined fingerprint. Raw whole-prompt
+recall had zero hits, the connector retrieved the expected option in ten.
+Four refusal tests passed. This is a regression set with known terminology.
+Raw recall is a lookup control, not a measure of the current creative workflow.
+No model usage receipt or tokenizer was available. No savings or 600-token
+limit is claimed. Keep the three P4 briefs out of the routes and tests.
+
+## P1 passage brief
+
+No house card. Following MG-LIBRARY-READ-v001, inspected the two boards
+`ex:ho-roles-shared-object-p07-v007` and `ex:ho-p07-v005-single-hold-counter`.
+The former gives the parties separate spaces before bringing them together.
+The latter keeps adding labels to one picture. Use the spatial distinction
+for competing voices. The History Offstage v1 card remains draft.
+`move:mp/008` at bd6bf08 motivates word-level scale. The single focus in
+`recipe:huashu/y5_kinetic_type` at 8a0d7d7 motivates a still punchline.
+Keep Thai clusters together. No fixed beat cycle or per-letter stagger.
+
+The question is who controls the exchange and when the joke turns.
+Use warm impact shapes against a cool reply, split the field for overlap,
+then clear it for the quiet answer. The alternative keeps both voices
+in one position and changes weight. Only the split treatment is prepared.
+The English transfer uses a measured landing and lunar horizon.
+These are new native treatments of the excerpts, not remakes of the artwork.
+
+The fixture spec follows the KT READMEs and display events in KT-003 type.js.
+All times are integer edit milliseconds. Source spans are editorial intervals,
+not ASR measurements. Word IDs index the fixture transcript within each cue.
+The `peak` field marks the target beat. For entrances without pre-roll it
+marks onset. Stress-2 alone is evaluated for a physical scale maximum.
+The prior word exits four frames early to free the space. Patch tests use
+independent copies of the same revision. The muted bus is kick, hat and clap.
+Speech, original music and the separate mallet cue stay in the mix.
+
+## Reproduce with local inputs
+
+Use a fresh ignored output directory. Supply the held-out brief file and
+three hash-bound paths explicitly. SCORE is the original KT-003 score.cjs,
+VOICE its mono 48 kHz float32 source decode, and RADIO the verified KT-002
+mix WAV. The adapter checks the exact script before deriving an isolated
+copy. The source folders are unnecessary after preparation.
+
+```sh
+T=tools/creative-authoring
+O=dist/creative/new-run
+mkdir -p "$O"
+cp "$HOLDOUT" "$O/holdout.txt"
+node "$T/baseline.mjs" "$V" "$O"
+node "$T/prepare.mjs" "$V" "$O"
+node "$T/sound.mjs" "$O" "$SCORE" "$VOICE" "$RADIO"
+node "$T/record.mjs" "$V" "$O" "$O/baseline.json" "$O/bindings.json"
+bash "$T/render.sh" "$O"
+```
+
+Run under the shared render policy. Exit 75 means register one pending job
+and stop without retry. Exit 76 means incomplete. Do not duplicate a queued
+run. Completed frame directories and verified encodes resume by hash.
+A changed source or renderer needs a fresh run.
+
+The job checks all 684 PNGs, 30 fps and 48 kHz stream durations, full decode,
+audio equality for the color edit, changed frame ranges and an outer mask
+around the color edit. Inspect each proof/preview.mp4 at 1× and full size,
+then proof/mobile.png at 360 px per tile. Check Thai marks, overlap, the
+13.53–16.01 s break, English spacing, and sync against the actual mixes.
+No automatic check establishes visual, listening or owner acceptance.
+
+## Run record
+
+On 2026-12-21 strict measurement reported no fallback in five layouts.
+The first exploratory measurement needed localhost access. An early
+layout had an overlapping pre-roll and a one-frame reply collision.
+They were corrected before rendering. The first audio adapter changed
+the final mix accumulator by mistake. Its second attempt missed the RMS
+initialization and produced no beat stem. The corrected run checked
+the dry speech and percussion hashes and limited mix differences to the
+sweep interval. The color variant reuses the same PCM. The initial render
+lease returned BUSY before any frame was rendered. Pending work includes
+actual render, encoded comparisons, AV inspection and Creator acceptance.
