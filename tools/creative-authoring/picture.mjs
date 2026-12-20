@@ -9,7 +9,7 @@ const keys = (points) => ({
   keys: points.map(([frame, value]) => ({ frame, value })),
 });
 // Distinct art direction for each clock. All geometry uses full-frame pixels.
-function artwork(c, m, name, first) {
+function artwork(layers, m, name, first) {
   let i = 0;
   function panel(a, b, color, x = 0, y = 0, w = 1920, h = 1080, angle = 0) {
     const layer = m
@@ -21,11 +21,11 @@ function artwork(c, m, name, first) {
       })
       .at(x, y)
       .rotate(angle);
-    c.add(layer);
+    layers.push(layer);
     return layer;
   }
   function disk(a, b, color, x, y, w, h) {
-    c.add(
+    layers.push(
       m.shape
         .native("disc-" + i++, {
           inPoint: frame(a) - first,
@@ -104,7 +104,7 @@ function artwork(c, m, name, first) {
     for (let j = 0; j < 7; j++)
       for (const side of [-1, 1]) {
         const y = side < 0 ? -104 : 1184,
-          dy = 180 + (j % 3) * 39,
+          dy = 144 + (j % 3) * 27,
           x = 60 + j * 277;
         panel(12200, 13530, j % 2 ? red : gold, x, y, 142, 368)
           .anchor(0, 184)
@@ -175,7 +175,8 @@ export async function picture(runtime, fonts, dir, name, spec) {
   assert.equal(metrics.fontCoverage.covered, true);
   write(join(dir, "measure.json"), metrics);
   const comp = m.comp(config, (c) => {
-    artwork(c, m, name, first);
+    const layers = [];
+    artwork(layers, m, name, first);
     for (const [i, t] of spec.cues.entries()) {
       const cue = map[i],
         [start, end] = cue.local,
@@ -200,10 +201,12 @@ export async function picture(runtime, fonts, dir, name, spec) {
         .anchor(box.left + box.width / 2, box.top + box.height / 2)
         .rotate(t.tilt ?? 0)
         .transform({ scale: motion });
-      c.add(layer);
+      layers.push(layer);
       if (peak >= 0) c.marker(t.id, peak);
       cue.scale = scale;
     }
+    // Helpers paint background first. Still Shift stacks the first layer on top.
+    for (const layer of layers.reverse()) c.add(layer);
   });
   for (const q of map.filter((q) => q.sfxEndSample)) {
     const at = (f) =>

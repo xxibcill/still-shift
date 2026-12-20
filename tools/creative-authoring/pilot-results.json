@@ -99,7 +99,7 @@
       "validation": "valid",
       "frames": 162,
       "revision": "db338de38e19b6b4d22b80af32162d18b4118fcb3f4ef975e808f64bceec2068",
-      "composition": "4a961b62855c5fcca4d7bab562a8a681efa51247e4c2b4059c9540013fe0b1c7",
+      "composition": "f47e127b49948dafb4b25d663f737e0f091f3e07076f8825adc8fb48f07e5e10",
       "map": "66e0e998ebded88023d024088a90962d9318d788b4a583503cd10a789b2314c6",
       "runs": 9,
       "fallbacks": 0,
@@ -130,7 +130,7 @@
       "validation": "valid",
       "frames": 129,
       "revision": "484365ce77e7ca15db5de658d59851462dcd2465284b3944c50009f8897de1a7",
-      "composition": "34b67176fbf07231f84dc0effc622c91cdc64cf2aa2062a7ebf73b445c715d54",
+      "composition": "cf4456fc6f20ed231c9a51df937fdd71a5325d383348cb9159ee8dd65c0dd3a5",
       "map": "3f8055e3c0de3f27f1692bff30d3105ce4d4efaea30c59ca9a90a8adad510fd3",
       "runs": 6,
       "fallbacks": 0
@@ -139,7 +139,7 @@
       "validation": "valid",
       "frames": 69,
       "revision": "89534bf6c981cbdcfb0c76b1578c029e4f80dd4382cec8a2650db02ad4143353",
-      "composition": "c6f7e1be908197ac911fdcd5d4eb327051f0f1b27eb8560dfbfddc621408c5a0",
+      "composition": "33c513aa1c52e1265b262df43b3d26410bfc3f2da432058c929fa1532a2bab3f",
       "map": "80150ba70401f76def89c8304d4439bb78c30c189fb70fb7321a205ac58f97d2",
       "runs": 6,
       "fallbacks": 0
@@ -148,7 +148,7 @@
       "validation": "valid",
       "frames": 162,
       "revision": "f48db52c1e7d91cad5ca3df4e3605f800f2dd9d7f560eecf468ade8a9c736a65",
-      "composition": "b324560d24d8880b2acdd5de2fae0ade7f3ce05229ae50b45cf15a753a882b58",
+      "composition": "e84a36b7400d2be73db87eb258a1780cf31da2916a2b901a470b51657c810c32",
       "map": "7e236c45e14867c3c77b9dd90c0d5395b72cb75fd5abb40ced890b017255a1bd",
       "runs": 9,
       "fallbacks": 0,
@@ -179,7 +179,7 @@
       "validation": "valid",
       "frames": 162,
       "revision": "231212624cfb6120cc7c4ec5b3295f71a4430a2e1eef0697f659c2b7484efe2b",
-      "composition": "058f526b999463c175c2fe860d2028d325004bb00fd6b12e08d3386f3409dd5d",
+      "composition": "fb9d22f07ebd88c6f440d2b45b4bddded4837ef95f6769c7c425eca2a453172d",
       "map": "23adcc3711e120fd7d51c2aaf332181a995a98a452c5ffa7b26f88cc33ba3b4e",
       "runs": 9,
       "fallbacks": 0,
@@ -231,8 +231,75 @@
       }
     }
   },
-  "render": "pending",
-  "visual": null,
-  "listening": null,
-  "acceptance": null
+  "render": "v5 verified",
+  "visual": "sampled native frames, native-resolution decoded crops and 360px boards",
+  "listening": "complete decoded mono downmix at 1x, separate from frame review",
+  "acceptance": null,
+  "history": [
+    {
+      "attempt": "v4",
+      "queue": "189-Still-Shift-P1-creative",
+      "status": "failed",
+      "reason": "Artwork obscured text. Neither patch changed the rendered pixels.",
+      "compositions": {
+        "loop": "4a961b62855c5fcca4d7bab562a8a681efa51247e4c2b4059c9540013fe0b1c7",
+        "turn": "34b67176fbf07231f84dc0effc622c91cdc64cf2aa2062a7ebf73b445c715d54",
+        "step": "c6f7e1be908197ac911fdcd5d4eb327051f0f1b27eb8560dfbfddc621408c5a0",
+        "color": "b324560d24d8880b2acdd5de2fae0ade7f3ce05229ae50b45cf15a753a882b58",
+        "timing": "058f526b999463c175c2fe860d2028d325004bb00fd6b12e08d3386f3409dd5d"
+      }
+    },
+    {
+      "attempt": "v5",
+      "status": "technical pass",
+      "frames": 684,
+      "proofs": {
+        "loop": {
+          "mp4": "ac8d7c7a5500951b7f22b63d9edcbbb59b398e06b92b63415ccba997ffb7a8d1",
+          "audio": "SHA256=c8e8dc031c161d7f3b98631d3080a254da6925d34fe47f1227ba3046330f8e93",
+          "changedFrames": null
+        },
+        "turn": {
+          "mp4": "d68ce3489add69426760eae5417b4894757e1ec461239522671545740ebcd92f",
+          "audio": "SHA256=455e44d23326c334dc93e9f7a5cd62a89b6c3473969bdc4b089cb37b40e1855e",
+          "changedFrames": null
+        },
+        "step": {
+          "mp4": "251f9401f1d510de61b27b236fec78f7e47b3241c2ad666bf7af691f8e63e785",
+          "audio": "SHA256=9dc6dadc88fb2f91e5e6e49901eb3f734e5115980a9f2402b7fd87d265e440b8",
+          "changedFrames": null
+        },
+        "color": {
+          "mp4": "3268e427d8f52ccce04441f98aa16520db444db4770521536066096906360c86",
+          "audio": "SHA256=c8e8dc031c161d7f3b98631d3080a254da6925d34fe47f1227ba3046330f8e93",
+          "changedFrames": [
+            149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161,
+            162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174
+          ]
+        },
+        "timing": {
+          "mp4": "84de8a63079432e983ec4852f1907083f9fb41b157f29f356a68bb41738aa680",
+          "audio": "SHA256=707dfd19f22c1d440de38d9fa765ec320cbea49b46d4d79c44c504727dc98ff8",
+          "changedFrames": [
+            149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161
+          ]
+        }
+      },
+      "finding": "Decorative bars touch Thai ink before the quiet cut at turn frame 39."
+    },
+    {
+      "attempt": "v6",
+      "status": "turn preflight only, lease BUSY",
+      "turn": {
+        "validation": "valid",
+        "frames": 129,
+        "revision": "484365ce77e7ca15db5de658d59851462dcd2465284b3944c50009f8897de1a7",
+        "composition": "09dee5e930539b01a19814395e1977adeda6d7eea2ec5215e847ceb473108eff",
+        "map": "3f8055e3c0de3f27f1692bff30d3105ce4d4efaea30c59ca9a90a8adad510fd3",
+        "runs": 6,
+        "fallbacks": 0
+      },
+      "minimumPredictedGapPx": 49.24
+    }
+  ]
 }

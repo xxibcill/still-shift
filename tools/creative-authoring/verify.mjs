@@ -1,3 +1,4 @@
+import { checkEdit } from "./checks.mjs";
 import process from "node:process";
 import { join, resolve } from "node:path";
 import { existsSync, mkdtempSync, renameSync } from "node:fs";
@@ -146,14 +147,12 @@ for (const id of read(join(root, "ready.json")).jobs) {
 assert.equal(reports.loop.decoded, reports.color.decoded);
 assert.notEqual(reports.loop.decoded, reports.timing.decoded);
 for (const id of ["color", "timing"]) {
-  const changed = pictures.loop.flatMap((sha, i) =>
-    sha === pictures[id][i] ? [] : [i + 132],
+  reports[id].changed = checkEdit(
+    id,
+    pictures.loop,
+    pictures[id],
+    read(join(root, "loop/map.json")).first,
   );
-  assert.ok(
-    changed.length &&
-      changed.every((f) => f >= 149 && f < (id === "color" ? 175 : 162)),
-  );
-  reports[id].changed = changed;
 }
 // A conservative envelope encloses the rotated ink at its maximum scale.
 // Mask it out and compare every remaining RGBA pixel before encoding.

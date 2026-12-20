@@ -101,5 +101,30 @@ the final mix accumulator by mistake. Its second attempt missed the RMS
 initialization and produced no beat stem. The corrected run checked
 the dry speech and percussion hashes and limited mix differences to the
 sweep interval. The color variant reuses the same PCM. The initial render
-lease returned BUSY before any frame was rendered. Pending work includes
-actual render, encoded comparisons, AV inspection and Creator acceptance.
+lease returned BUSY before any frame was rendered.
+
+### Render recovery and review
+
+- **v4, job 189** wrote five files, but the image comparison failed. Only
+  three distinct pictures appeared in the 162-frame loop. Full-frame solids
+  covered the words. Still Shift paints the first layer last. The pilot now
+  reverses the drawing list before adding layers and checks that every cue
+  sits above the artwork. The stack check rejects all five v4 inputs.
+- **v5** passed verification across 684 frames. Color changed only frames
+  149–174 inclusive. Pixels outside the masked region and decoded audio
+  matched. Timing changed frames 149–161. The scale maximum moved from
+  frame 153 to 156 and the sweep endpoint moved by 4,800 samples. Dry speech
+  and percussion were identical. See [hashes and intervals](pilot-results.json).
+- **Review** covered sampled native frames, 1:1 crops of decoded frames,
+  360 px boards and each entire decoded mono downmix at normal speed.
+  The grouped reply and overlapping voices are distinct on the split screen.
+  The added percussion drops while the flute continues, then returns with
+  the red burst. SMALL and STEP remain separated on the scale. Continuous
+  synchronized stereo playback and Creator acceptance are still open.
+- **v6** changes only the turn. At local frame 39 in v5 the bars met the
+  bottom of เครียด. Maximum travel was reduced by 60 px. The measured ink
+  check predicts 49.24 px clearance, above the pilot minimum of 32 px.
+  The lease returned BUSY before the replacement could render. The other
+  four compositions, maps and audio match v5 and reuse verified outputs.
+  Check turn frames 38–40, verify the unchanged audio and inspect the cut
+  at normal speed before accepting this replacement.

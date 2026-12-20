@@ -1,3 +1,4 @@
+import { checkStack, checkPressureGap } from "./checks.mjs";
 import process from "node:process";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -30,6 +31,9 @@ for (const id of ready.jobs) {
   const spec = read(file("spec")),
     map = read(file("map")),
     measure = read(file("measure"));
+  checkStack(read(file("composition")).layers, map.map);
+  if (id === "turn")
+    checkPressureGap(read(file("composition")).layers, measure);
   assert.equal(map.revision, revision(spec));
   assert.deepEqual(
     map.map.map((cue) => {

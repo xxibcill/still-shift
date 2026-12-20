@@ -43,11 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P0/P1 (2026-12-21):** P0 fixture gate passed. P1
-  [pilot](../tools/creative-authoring/README.md) prepared on
-  `codex/creative-authoring-p0-p1`. Render lease BUSY. Creator starts pending
-  job `189-Still-Shift-P1-creative` (default EU lane for a standalone tool).
-  Keep this worktree and its local `dist/creative/v4` until AV review.
+- **Creative authoring P0/P1 (2026-12-21):** Five verified v5 clips and
+  local comparison page at `dist/creative/v5/review.html`. Creator starts
+  pending `195-Still-Shift-P1-turn-v6` for the punchline clearance revision.
+  Keep this worktree and both output folders. Review the replacement and
+  confirm synchronized playback before accepting P1.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +309,17 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Recovered hidden cue layers and reviewed P1
+
+- Codex on `codex/creative-authoring-p0-p1` from `d6ca0583`. Job 189 failed
+  because artwork covered every cue. Corrected stack order and added guards.
+- [Results](../tools/creative-authoring/pilot-results.json) cover 684 frames,
+  isolated edits and decoded audio. Reviewed samples and 1× audio separately.
+  All 23 pilot tests and 5,185 repository tests passed.
+- v5 bars touch the word before the cut. v6 preflight predicts 49 px space.
+  BUSY returned before render. Registered job 195 at position 8, no retry.
+  See [review notes](../tools/creative-authoring/README.md#render-recovery-and-review).
 
 ### 2026-12-21 — Creative authoring pilot prepared
 
