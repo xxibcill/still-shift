@@ -1,8 +1,9 @@
+import { encodePreview } from "../preview.mjs";
 import process from "node:process";
 import { join, resolve } from "node:path";
 import assert from "node:assert/strict";
 import { copyFileSync, renameSync, existsSync, mkdtempSync } from "node:fs";
-import { digest, read, write, run } from "../runtime.mjs";
+import { digest, read, write } from "../runtime.mjs";
 import { frames, beats } from "./model.mjs";
 
 const root = resolve(process.argv[2]);
@@ -41,40 +42,7 @@ if (existsSync(done)) {
     join(root, "control/frames/frame_000000.png"),
     join(stage, "control.png"),
   );
-  run(
-    "ffmpeg",
-    "-v",
-    "error",
-    "-xerror",
-    "-n",
-    "-framerate",
-    "30",
-    "-i",
-    join(root, "comparison/frames/frame_%06d.png"),
-    "-vf",
-    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-    "-colorspace",
-    "bt709",
-    "-color_primaries",
-    "bt709",
-    "-color_trc",
-    "bt709",
-    "-c:v",
-    "libx264",
-    "-threads",
-    "2",
-    "-crf",
-    "15",
-    "-movflags",
-    "+faststart",
-    picture,
-  );
-  const [stream] = JSON.parse(
-    run("ffprobe", "-v", "error", "-show_streams", "-of", "json", picture),
-  ).streams;
-  assert.equal(+stream.nb_frames, frames);
-  assert.equal(stream.r_frame_rate, "30/1");
-  run("ffmpeg", "-v", "error", "-xerror", "-i", picture, "-f", "null", "-");
+  encodePreview(join(root, "comparison/frames"), picture, { fps: 30, frames });
   const outputs = {};
   for (const file of ["control.png", "comparison.mp4"]) {
     const target = join(root, file);

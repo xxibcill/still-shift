@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { run } from "./runtime.mjs";
+
+export function probe(file) {
+  return JSON.parse(
+    run("ffprobe", "-v", "error", "-show_streams", "-of", "json", file),
+  ).streams;
+}
+
+export function checkStreams(streams, { frames, fps, audio }) {
+  assert.equal(streams.length, audio ? 2 : 1);
+  const [video, sound] = streams;
+  assert.equal(video.codec_name, "h264");
+  assert.equal(+video.nb_frames, frames);
+  assert.equal(video.r_frame_rate, fps + "/1");
+  if (audio) {
+    assert.equal(sound.codec_name, "aac");
+    assert.equal(sound.sample_rate, "48000");
+  }
+  assert.ok(
+    streams.every(
+      (s) =>
+        +s.start_time === 0 && Math.abs(+s.duration - frames / fps) <= 0.001,
+    ),
+    "delivery clock mismatch",
+  );
+}
+
+export function encodePreview(dir, file, options) {
+  const { fps, audio } = options;
+  const audioArgs = audio
+    ? [
+        "-i",
+        audio.file,
+        "-map",
+        "0:v:0",
+        "-map",
+        "1:a:0",
+        ...(audio.filter ? ["-af", audio.filter] : []),
+        "-c:a",
+        "aac",
+        "-b:a",
+        audio.bitrate,
+      ]
+    : ["-an"];
+  run(
+    "ffmpeg",
+    "-v",
+    "error",
+    "-nostdin",
+    "-xerror",
+    "-n",
+    "-framerate",
+    String(fps),
+    "-i",
+    join(dir, "frame_%06d.png"),
+    ...audioArgs,
+    "-vf",
+    "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "bt709",
+    "-c:v",
+    "libx264",
+    "-threads",
+    "2",
+    "-crf",
+    "15",
+    "-movflags",
+    "+faststart",
+    file,
+  );
+  checkStreams(probe(file), options);
+  run(
+    "ffmpeg",
+    "-nostdin",
+    "-v",
+    "error",
+    "-xerror",
+    "-i",
+    file,
+    "-f",
+    "null",
+    "-",
+  );
+}

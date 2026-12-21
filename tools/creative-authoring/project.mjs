@@ -1,3 +1,4 @@
+import { encodePreview, probe } from "./preview.mjs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import {
@@ -24,11 +25,6 @@ function identifier(id) {
     typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id),
     "invalid ID " + id,
   );
-}
-function probe(file) {
-  return JSON.parse(
-    run("ffprobe", "-v", "error", "-show_streams", "-of", "json", file),
-  ).streams;
 }
 function checkAudio(path, first, count) {
   const streams = probe(path);
@@ -243,73 +239,20 @@ export function deliver(root, id, map, fingerprint, checkOnly = false) {
   if (checkOnly) return;
   const stage = mkdtempSync(join(dir, "encode-")),
     file = join(stage, name);
-  if (format === "png") copyFileSync(join(frames, "frame_000000.png"), file);
-  else {
-    const audioArgs = audio
-      ? [
-          "-i",
-          join(root, audio.file),
-          "-map",
-          "0:v:0",
-          "-map",
-          "1:a:0",
-          "-af",
-          "atrim=start_sample=" +
-            audio.firstSample +
-            ":end_sample=" +
-            (audio.firstSample + frameSample(map.frames, fps)) +
-            ",asetpts=PTS-STARTPTS",
-          "-c:a",
-          "aac",
-          "-b:a",
-          "192k",
-        ]
-      : ["-an"];
-    run(
-      "ffmpeg",
-      "-v",
-      "error",
-      "-nostdin",
-      "-xerror",
-      "-n",
-      "-framerate",
-      String(fps),
-      "-i",
-      join(frames, "frame_%06d.png"),
-      ...audioArgs,
-      "-vf",
-      "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-      "-colorspace",
-      "bt709",
-      "-color_primaries",
-      "bt709",
-      "-color_trc",
-      "bt709",
-      "-c:v",
-      "libx264",
-      "-threads",
-      "2",
-      "-crf",
-      "15",
-      "-movflags",
-      "+faststart",
-      file,
-    );
-    const streams = probe(file);
-    assert.equal(streams.length, audio ? 2 : 1);
-    assert.equal(+streams[0].nb_frames, map.frames);
-    assert.equal(streams[0].r_frame_rate, fps + "/1");
-    if (audio) assert.equal(streams[1].sample_rate, "48000");
-    assert.ok(
-      streams.every(
-        (s) =>
-          +s.start_time === 0 &&
-          Math.abs(+s.duration - map.frames / fps) <= 0.001,
-      ),
-      "delivery clock mismatch",
-    );
+  if (format === "png") {
+    copyFileSync(join(frames, "frame_000000.png"), file);
+    run("ffmpeg", "-v", "error", "-xerror", "-i", file, "-f", "null", "-");
+  } else {
+    encodePreview(frames, file, {
+      fps,
+      frames: map.frames,
+      audio: audio && {
+        file: join(root, audio.file),
+        bitrate: "192k",
+        filter: `atrim=start_sample=${audio.firstSample}:end_sample=${audio.firstSample + frameSample(map.frames, fps)},asetpts=PTS-STARTPTS`,
+      },
+    });
   }
-  run("ffmpeg", "-v", "error", "-xerror", "-i", file, "-f", "null", "-");
   write(join(stage, "verified.json"), { ...key, output: digest(file) });
   renameSync(stage, proof);
 }

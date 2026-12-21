@@ -1,3 +1,4 @@
+import { encodePreview } from "../preview.mjs";
 import console from "node:console";
 import assert from "node:assert/strict";
 import {
@@ -71,42 +72,11 @@ for (const row of plan.rows) {
   if (!existsSync(proof)) {
     const temp = mkdtempSync(join(dir, "encode-")),
       movie = join(temp, "clip.mp4");
-    ff(
-      "-framerate",
-      "30",
-      "-i",
-      join(dir, "frames/frame_%06d.png"),
-      ...(audio ? ["-i", sound, "-c:a", "aac", "-b:a", "128k"] : ["-an"]),
-      "-vf",
-      "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-      "-colorspace",
-      "bt709",
-      "-color_primaries",
-      "bt709",
-      "-color_trc",
-      "bt709",
-      "-c:v",
-      "libx264",
-      "-threads",
-      "2",
-      "-crf",
-      "15",
-      "-movflags",
-      "+faststart",
-      movie,
-    );
-    const streams = JSON.parse(
-      run("ffprobe", "-v", "error", "-show_streams", "-of", "json", movie),
-    ).streams;
-    assert.equal(streams.length, audio ? 2 : 1);
-    assert.equal(streams[0].nb_frames, "135");
-    assert.equal(streams[0].r_frame_rate, "30/1");
-    assert.ok(
-      streams.every(
-        (s) => Math.abs(+s.duration - 4.5) < 0.001 && +s.start_time === 0,
-      ),
-    );
-    ff("-i", movie, "-f", "null", "-");
+    encodePreview(join(dir, "frames"), movie, {
+      frames: 135,
+      fps: 30,
+      audio: audio ? { file: sound, bitrate: "128k" } : null,
+    });
     const decoded = audio
       ? ff(
           "-i",

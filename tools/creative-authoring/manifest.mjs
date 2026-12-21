@@ -157,6 +157,7 @@ export function toolchain(rt, kind) {
     "native-frames.mjs",
     "ranges.mjs",
   ];
+  if (kind !== "passage") files.push("preview.mjs");
   if (kind === "project") files.push("project.mjs", "timing.mjs");
   else {
     files.push("comparison/model.mjs", "comparison/checks.mjs");

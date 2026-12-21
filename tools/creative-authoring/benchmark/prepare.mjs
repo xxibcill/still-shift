@@ -129,6 +129,7 @@ if (!ids.length) {
         "score.mjs",
         "../native-frames.mjs",
         "../runtime.mjs",
+        "../preview.mjs",
       ].map((f) => [f, digest(join(import.meta.dirname, f))]),
     ),
     protocol: digest(join(root, "protocol.md")),
