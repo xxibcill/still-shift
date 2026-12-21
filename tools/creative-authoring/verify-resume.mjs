@@ -24,7 +24,7 @@ function check(dir) {
   const status = JSON.parse(
     execFileSync(
       process.execPath,
-      [join(here, "runner.mjs"), "check", resolve(vault), dir, fingerprint],
+      [join(here, "runner.mjs"), "audit", resolve(vault), dir, fingerprint],
       { encoding: "utf8", stdio: "pipe" },
     ),
   );
@@ -86,11 +86,11 @@ try {
     writeFileSync(path, bytes.subarray(0, bytes.length - 1));
     assert.throws(
       () => check(copy),
-      (error) => error.status === 1 && error.stderr.includes(message),
+      (error) =>
+        error.status === 1 &&
+        error.stderr.includes(stage) &&
+        error.stderr.includes(message),
     );
-    const diagnostic = read(join(copy, "diagnostic.json"));
-    assert.equal(diagnostic.stage, stage);
-    assert.ok(diagnostic.message.includes(message));
     writeFileSync(path, bytes);
     check(copy);
   }

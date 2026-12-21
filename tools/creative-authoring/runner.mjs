@@ -1,10 +1,11 @@
+import { deliver } from "./project.mjs";
 import process from "node:process";
 import console from "node:console";
 import assert from "node:assert/strict";
 import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { load, read, run, digest } from "./runtime.mjs";
-import { inputs, toolchain } from "./manifest.mjs";
+import { inputs, toolchain, deliveryPlan } from "./manifest.mjs";
 import { revision } from "./patch.mjs";
 import { renderFrames, checkFrames } from "./native-frames.mjs";
 
@@ -19,32 +20,35 @@ function save(name, data) {
 }
 async function main() {
   const rt = await load(vault);
-  const spec = inputs(root, rt.pin);
+  const spec = inputs(root, rt.pin, rt.renderer);
   const { kind, jobs, maps } = spec;
-  const current = () => revision([inputs(root, rt.pin), toolchain(rt, kind)]);
-  const tools = toolchain(rt, kind);
-  const fingerprint = revision([spec, tools]);
-  if (expected) assert.equal(fingerprint, expected, "stale queued input");
+  const current = () =>
+    revision([inputs(root, rt.pin, rt.renderer), toolchain(rt, kind)]);
   const state = path("source-map.json"),
     done = path("complete.json");
-  const chart = kind === "comparison";
-  const outputs = chart
-    ? ["control.png", "comparison.mp4", "rendered.json"]
-    : [
-        "verified.json",
-        "review.html",
-        ...jobs.flatMap((id) =>
-          ["mobile.png", "preview.mp4", "verified.json"].map(
-            (f) => id + "/proof/" + f,
-          ),
-        ),
-      ];
+  // Audit a completed historical proof against an externally supplied key.
+  // Never allow this path to create, resume or dispatch work.
+  const audit = action === "audit";
+  assert.ok(
+    ["check", "render", "audit"].includes(action),
+    "unknown runner action",
+  );
+  if (audit)
+    assert.ok(
+      expected && existsSync(done) && existsSync(state),
+      "audit requires a completed proof and its original fingerprint",
+    );
+  const tools = audit ? read(state).tools : toolchain(rt, kind);
+  const fingerprint = revision([spec, tools]);
+  if (expected) assert.equal(fingerprint, expected, "stale queued input");
+
+  const { outputs, script } = deliveryPlan(spec);
   if (!existsSync(state)) {
     assert.equal(action, "check", "missing source map");
     for (const f of [
       ...outputs,
       "complete.json",
-      ...jobs.map((id) => id + "/frames"),
+      ...jobs.flatMap((id) => [id + "/frames", id + "/proof"]),
     ])
       assert.ok(!existsSync(path(f)), "unbound output " + f);
     save("source-map.json", { fingerprint, tools, ...spec });
@@ -63,6 +67,13 @@ async function main() {
     stage = "check " + id;
     if (complete || existsSync(path(id + "/frames")))
       checkFrames(path(id), fingerprint, maps[id].frames);
+    if (kind === "project" && existsSync(path(id + "/proof"))) {
+      assert.ok(
+        existsSync(path(id + "/frames")),
+        "missing source frames " + id,
+      );
+      deliver(root, id, maps[id], fingerprint, true);
+    }
   }
   if (complete)
     assert.deepEqual(
@@ -84,13 +95,13 @@ async function main() {
     stage = "render " + id;
     renderFrames(rt, path(id), id, fingerprint);
     checkFrames(path(id), fingerprint, maps[id].frames);
+    if (kind === "project") {
+      stage = "delivery " + id;
+      deliver(root, id, maps[id], fingerprint);
+    }
   }
   stage = "delivery";
-  run(
-    process.execPath,
-    join(import.meta.dirname, chart ? "comparison/render.mjs" : "verify.mjs"),
-    root,
-  );
+  if (script) run(process.execPath, join(import.meta.dirname, script), root);
   assert.equal(current(), fingerprint, "inputs changed during render");
   save("complete.json", { fingerprint, outputs: hashes() });
   console.log("Verified", kind, fingerprint);
@@ -99,12 +110,17 @@ try {
   await main();
 } catch (error) {
   const message = error.message.split("\n")[0].slice(0, 240);
-  save("diagnostic.json", {
+  if (action !== "audit")
+    save("diagnostic.json", {
+      stage,
+      message,
+      detail: error.stack,
+      sourceMap: "source-map.json",
+    });
+  console.error(
     stage,
     message,
-    detail: error.stack,
-    sourceMap: "source-map.json",
-  });
-  console.error(stage, message, path("diagnostic.json"));
+    action === "audit" ? "" : path("diagnostic.json"),
+  );
   process.exitCode = 1;
 }

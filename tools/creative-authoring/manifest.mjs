@@ -1,3 +1,5 @@
+import { layerRanges } from "./ranges.mjs";
+import { projectInputs } from "./project.mjs";
 import assert from "node:assert/strict";
 import { join, dirname } from "node:path";
 import process from "node:process";
@@ -9,23 +11,7 @@ import { sample, beats, validateChart, frames } from "./comparison/model.mjs";
 
 export function sourceMap(doc, plan) {
   const first = plan?.first ?? 0;
-  const layers = doc.layers.map((layer) => {
-    const { id, inPoint: start = 0, outPoint: end = doc.frameCount } = layer;
-    assert.ok(
-      Number.isInteger(start) &&
-        Number.isInteger(end) &&
-        start >= 0 &&
-        start < end &&
-        end <= doc.frameCount,
-      "invalid span " + id,
-    );
-    return { id, local: [start, end], full: [first + start, first + end] };
-  });
-  assert.equal(
-    new Set(layers.map((l) => l.id)).size,
-    layers.length,
-    "duplicate layer",
-  );
+  const layers = layerRanges(doc, first);
   const cues = plan
     ? plan.map.map((c) => {
         const layer = layers.find((l) => l.id === c.layer);
@@ -60,7 +46,14 @@ export function sourceMap(doc, plan) {
   return { first, frames: doc.frameCount, fps: doc.fps, cues, layers };
 }
 
-export function inputs(root, pin) {
+export function inputs(root, pin, renderer) {
+  if (existsSync(join(root, "project.json"))) {
+    assert.ok(
+      !["ready.json", "plan.json"].some((f) => existsSync(join(root, f))),
+      "ambiguous project",
+    );
+    return projectInputs(root, pin, renderer);
+  }
   const files = {},
     maps = {};
   function bind(name, expected) {
@@ -131,6 +124,28 @@ export function inputs(root, pin) {
   return { kind: chart ? "comparison" : "passage", jobs, files, maps };
 }
 
+// Legacy adapters retain their pilot-specific cross-shot checks.
+export function deliveryPlan(spec) {
+  if (spec.kind === "project") return { outputs: spec.outputs };
+  if (spec.kind === "comparison")
+    return {
+      script: "comparison/render.mjs",
+      outputs: ["control.png", "comparison.mp4", "rendered.json"],
+    };
+  return {
+    script: "verify.mjs",
+    outputs: [
+      "verified.json",
+      "review.html",
+      ...spec.jobs.flatMap((id) =>
+        ["mobile.png", "preview.mp4", "verified.json"].map(
+          (f) => id + "/proof/" + f,
+        ),
+      ),
+    ],
+  };
+}
+
 export function toolchain(rt, kind) {
   const dir = dirname(rt.cli);
   const files = [
@@ -140,19 +155,22 @@ export function toolchain(rt, kind) {
     "patch.mjs",
     "runtime.mjs",
     "native-frames.mjs",
-    "comparison/model.mjs",
-    "comparison/checks.mjs",
-    ...(kind === "comparison"
-      ? ["comparison/render.mjs"]
-      : [
-          "verify.mjs",
-          "checks.mjs",
-          "clearance.mjs",
-          "compiler.mjs",
-          "timing.mjs",
-          "review.html",
-        ]),
+    "ranges.mjs",
   ];
+  if (kind === "project") files.push("project.mjs", "timing.mjs");
+  else {
+    files.push("comparison/model.mjs", "comparison/checks.mjs");
+    if (kind === "comparison") files.push("comparison/render.mjs");
+    else
+      files.push(
+        "verify.mjs",
+        "checks.mjs",
+        "clearance.mjs",
+        "compiler.mjs",
+        "timing.mjs",
+        "review.html",
+      );
+  }
   const pkg = join(dir, "node_modules/still-shift");
   const installed = ["bin", "tools", "packages"].flatMap((folder) =>
     readdirSync(join(pkg, folder), { recursive: true })

@@ -43,10 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P4 (2026-12-21)** Creator approved the pilot through
-  P4. No pending pilot renders. Preserve `dist/creative/p4` and its private
-  key. Per-item ratings, usage and break-even are unmeasured. Keep the
-  helpers experimental. Core promotion and production rollout are deferred.
+- **Creative authoring after P4 (2026-12-21)** The shared runner now
+  accepts named composition jobs. Preserve the approved P4 batch and key.
+  No pending renders. Use read-only audit for older completed proofs.
+  Independent discovery evaluation, per-item ratings and metered cost
+  comparisons remain open. No Core or production changes.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -308,6 +309,18 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Expanded discovery and generalized the authoring runner
+
+- Codex on `codex/creative-authoring-p0-p1` from `88eeed54`. The fixed
+  bilingual set improved from 0/10 to 10/10, with all four refusals
+  preserved. The author saw the targets. Keep P4 out of tuning.
+- New [project jobs](../tools/creative-authoring/projects.md) passed a
+  clean and staged recovery run. All 109 frames and three deliveries
+  matched. Opt-in bounds caught the P4 overrun at frame 47. See the
+  [results](../tools/creative-authoring/general-results.json).
+- All 52 authoring tests, the isolated queue test and 5,185 fast checks
+  passed. The earlier P3 proof passed the read-only audit.
 
 ### 2026-12-21 — Recorded P4 approval and updated the authoring plan
 

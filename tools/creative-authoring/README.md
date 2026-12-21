@@ -1,9 +1,11 @@
 # Creative authoring pilot
 
-Local shared-tool experiment for Creative Authoring Plan v2.1. It uses the
+Local shared-tool experiment for Creative Authoring Plan v2.2. It uses the
 public exports and CLI of an external installation. It does not install a
 preset, change the ledger, or ship the fixture media. The production pin is
 `258c64ae`. The development branch starts at `25166740`.
+
+For new inputs start with [the general project runner](projects.md).
 
 ## P0 discovery
 
@@ -23,6 +25,18 @@ up to three options. Supply structured constraints (`textFree`, `only` for
 allowed ledger IDs, `expected` for a saved pin). All suggestions are unreviewed.
 Reject the shortlist if an original treatment explains the exchange better.
 Record that choice in the passage brief. KT06 covers labels only.
+
+The CLI and `connector.discover(request)` return an explicit manual library
+route on an unrestricted miss. Text-free and allow-listed requests never
+fall back outside their constraints. The array-only `search` API remains
+available. Reference status is distinct from an available native text
+implementation. A reference-only recipe stays reference-only.
+
+Run `node "$T/evaluate.mjs" "$V"` for the new bilingual checks. The
+[frozen set](evaluation.json) was authored and scored before matcher
+changes. It is a developer regression set with visible targets, separate
+from P4. The [before and after results](general-results.json) do not
+establish performance on unseen work.
 
 [Local results](pilot-results.json) record the ten fixed prompts, reference
 hashes and three withheld tasks' combined fingerprint. Raw whole-prompt
@@ -223,7 +237,7 @@ node "$T/verify-resume.mjs" "$V" dist/creative/p2-01 "$O"
 The first command refreshes the review page and checks the decoded evidence
 against the local receipt. The second checks the completed cache, compares
 each frame with P2, then truncates and restores files only in a temporary
-copy. It uses the runner's check mode throughout. No render is dispatched.
+copy. It uses the runner's read-only audit mode throughout. No render is dispatched.
 
 ## P4 benchmark
 
