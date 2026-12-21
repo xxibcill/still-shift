@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-21",
+  "p2": {
+    "creator": "approved",
+    "proof": "p2-01",
+    "comprehension": null,
+    "preference": null
+  },
+  "preflight": {
+    "passage": {
+      "jobs": 5,
+      "fingerprint": "6bbcb80b001dd3b1c38def8d74608aad4d3e5299f09e6333353c17ad135794c4",
+      "wrongQueuedFingerprint": "rejected"
+    },
+    "comparison": {
+      "jobs": 2,
+      "fingerprint": "f5610922d20c7870fb2403b467f607a28a47102a22b8ac84ef73e864c795d1e5"
+    }
+  },
+  "isolatedRecovery": {
+    "worker": "stand-in",
+    "pendingJobsCreated": 1,
+    "leaseAcquires": 4,
+    "leaseReleases": 4,
+    "queueExits": [76, -15, 0],
+    "statuses": ["pending", "pending", "done"]
+  },
+  "live": {
+    "job": "223-Still-Shift-f5610922d20c7870",
+    "folder": "dist/creative/p3-chart-02",
+    "leaseExit": 75,
+    "statusAtRegistration": "pending",
+    "positionAtRegistration": 10,
+    "waiting": 10,
+    "deliveryVerified": false
+  }
+}

@@ -184,4 +184,8 @@ copyFileSync(
 );
 const done = join(root, "verified.json");
 if (existsSync(done)) assert.deepEqual(read(done), reports);
-else write(done, reports);
+else {
+  const receipt = join(mkdtempSync(join(root, "verified-")), "verified.json");
+  write(receipt, reports);
+  renameSync(receipt, done);
+}

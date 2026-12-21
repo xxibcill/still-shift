@@ -18,7 +18,8 @@ const labels = [
   ["right", "หลัง", 255, 642, 78, navy, "after", "right"],
   ["zero", "0", 360, 844, 56, navy, "before", "center"],
 ];
-export function chart(m, fonts, metrics, still = false) {
+export const style = { cues: [{ id: "difference", color: rust }] };
+export function chart(m, fonts, metrics, still = false, theme = style) {
   const model = compare(sample);
   validateChart(sample, model);
   const { before, after, delta, unit } = model;
@@ -42,7 +43,7 @@ export function chart(m, fonts, metrics, still = false) {
       middle,
       940,
       85,
-      rust,
+      theme.cues[0].color,
       "answer",
       "center",
     ],

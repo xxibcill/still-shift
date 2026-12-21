@@ -43,11 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P2 (2026-12-21)** Creator approved P1 v6. The P2
-  Thai comparison and matched still passed technical checks. Keep both proof
-  folders. Open `dist/creative/p2-01/review.html` in the pilot worktree for
-  viewer comprehension, preference and Creator review. No renders pending.
-  P3 has not started.
+- **Creative authoring P3 (2026-12-21)** Creator approved P1 v6 and P2.
+  Both pilots passed shared preflight. Job `223-Still-Shift-f5610922d20c7870`
+  was queued pending on BUSY. Leave start to the Creator. Preserve the
+  worktree and `dist/creative/p3-chart-02`. After completion validate the
+  receipt and compare both media hashes against P2. P4 has not started.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +309,16 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — P2 approval and P3 shared runner
+
+- Codex on `codex/creative-authoring-p0-p1` from `e2bc7af0`. Added revision
+  patches, source maps, diagnostics, fingerprint checks and guarded dispatch.
+  All 38 authoring tests passed. The isolated queue recovered from a yield
+  and a forced stop. The live job remains pending. Never retry BUSY in a loop.
+- Initial sandbox limits blocked localhost and process inspection. Both
+  checks passed with access. See [P3 notes](../tools/creative-authoring/README.md#p3-shared-runner)
+  and [run record](../tools/creative-authoring/p3-results.json).
 
 ### 2026-12-21 — Recorded P1 approval and rendered the P2 Thai comparison
 

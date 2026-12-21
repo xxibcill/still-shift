@@ -79,8 +79,8 @@ node "$T/record.mjs" "$V" "$O" "$O/baseline.json" "$O/bindings.json"
 bash "$T/render.sh" "$O"
 ```
 
-Run under the shared render policy. Exit 75 means register one pending job
-and stop without retry. Exit 76 means incomplete. Do not duplicate a queued
+Run under the shared render policy. On BUSY the wrapper registers one pending job
+and stops with exit 75. Exit 76 means incomplete. Do not duplicate a queued
 run. Completed frame directories and verified encodes resume by hash.
 A changed source or renderer needs a fresh run.
 
@@ -147,3 +147,60 @@ for the handoff, the flute under the reply and the return of percussion.
 ## P2 quantity comparison
 
 See the [numeric pilot, static control and negative fixtures](comparison/README.md).
+
+The Creator approved the P2 proof on 2026-12-21. The original technical
+receipt remains unchanged. No separate viewer responses were supplied.
+
+## P3 shared runner
+
+Both render scripts now use [dispatch.py](dispatch.py). Prepare a fresh
+folder as above or with the [chart adapter](comparison/README.md). Use
+the pinned toolchain and absolute vault path. Check can run independently.
+
+```sh
+node tools/creative-authoring/runner.mjs check "$V" "$O"
+bash tools/creative-authoring/render.sh "$O"
+```
+
+- The first check binds a clean prepared folder. Existing unbound media
+  are refused. Keep the original approved proof folders for review.
+  `source-map.json` records tool versions, input hashes and cue IDs joined
+  to layers. Local and full ranges are zero-based with an exclusive end.
+  Passage source spans use milliseconds. Chart cues can cover several
+  layers. Background decoration stays separately addressable by layer ID.
+- Change an input, runtime or runner and prepare a new folder. A queued
+  command carries the original fingerprint. The same run rechecks every
+  completed frame directory and delivery hash. Interrupted takes stay
+  in staging and restart at the shot boundary. The runner checks
+  `complete.json` before skipping all work. The two adapters keep their
+  own delivery and comparison checks. The KB evidence step stays separate.
+- A failed runner check writes `diagnostic.json` with stage, message and
+  details. Resolve the indicated frame through the layer ranges. Treat
+  this as the last error record, even after later success.
+- The dispatcher takes a folder lock and attempts the shared guard once.
+  BUSY adds a pending standalone job using job 195's EU convention and
+  prints its key and position. Stop there. Queued attempts return 75 or
+  76 to the owning queue. A direct yield leaves the folder resumable.
+  Keep the exact worktree available until verification. Use the shared
+  queue directly for planned long jobs and pass the fingerprint as the
+  third argument to `dispatch.py VAULT FOLDER FINGERPRINT` in the job.
+  Use `complete.json` as the done check.
+- [Patch transactions](patch.mjs) use stable IDs and an adapter's field
+  validators. A patch can change several distinct fields atomically.
+  Passage edits support color and integer frame offset. The chart accepts
+  a color for the difference label in both versions. Pass a JSON file as
+  the optional third argument to `comparison/prepare.mjs`. For example,
+  with the default theme revision from `plan.json`
+
+```json
+{
+  "revision": "c375d34dd8b9184374886dd547bcb647c6f8034dca092ab7126ac552e76e7e88",
+  "edits": [{ "id": "difference", "field": "color", "value": "#112C40" }]
+}
+```
+
+Run `node --test tools/creative-authoring/*.test.mjs` and, on the Mac with
+`V` exported, `python3 tools/creative-authoring/recovery_test.py`. The
+second test copies the guard and queue scripts into a temporary directory,
+uses a dummy worker, and exercises contention, duplicate prevention,
+yield, HOLD, release and a single-job restart. See the [P3 record](p3-results.json).

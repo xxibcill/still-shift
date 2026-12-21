@@ -1,19 +1,20 @@
 import { tickFrame, frameSample } from "./timing.mjs";
 import assert from "node:assert/strict";
-import { hash } from "./runtime.mjs";
-export const revision = (x) => hash(JSON.stringify(x));
+import { applyPatch, color, revision } from "./patch.mjs";
+export { revision };
 export const frame = (ms) => tickFrame(ms, 1000, 30);
 export function patch(spec, rev, id, delta) {
-  assert.equal(revision(spec), rev, "stale patch");
-  const next = globalThis.structuredClone(spec);
-  const targets = next.cues.filter((c) => c.id === id);
-  assert.equal(targets.length, 1, "unknown or ambiguous cue");
-  assert.ok(
-    Object.keys(delta).length === 1 &&
-      (/^#[\da-f]{6}$/i.test(delta.color) || Number.isInteger(delta.offset)),
+  const edits = Object.entries(delta).map(([field, value]) => ({
+    id,
+    field,
+    value,
+  }));
+  return applyPatch(
+    spec,
+    { revision: rev, edits },
+    { color, offset: Number.isSafeInteger },
+    compile,
   );
-  Object.assign(targets[0], delta);
-  return next;
 }
 // PCM edit at 7.4 s, both excerpts at native rate.
 function sourceSpans(a, b, locale) {

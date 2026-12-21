@@ -45,7 +45,7 @@ result. No viewer responses or approval are inferred from technical checks.
 Use the [pilot setup](../README.md) with the absolute vault path exported
 as `V`. Use a fresh ignored output folder. The first step measures fonts
 through the runtime's loopback server. The second takes the shared lease.
-On exit 75 register a pending job and stop per the queue manual. Run the
+On exit 75 the wrapper has registered or identified a pending job. Stop. Run the
 last step after the guarded job succeeds. It needs the original KB fixtures.
 
 ```sh

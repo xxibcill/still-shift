@@ -2,23 +2,13 @@ import process from "node:process";
 import { join, resolve } from "node:path";
 import assert from "node:assert/strict";
 import { copyFileSync, renameSync, existsSync, mkdtempSync } from "node:fs";
-import { load, digest, read, write, run } from "../runtime.mjs";
-import { renderFrames } from "../native-frames.mjs";
-import { validateChart, frames, beats } from "./model.mjs";
+import { digest, read, write, run } from "../runtime.mjs";
+import { frames, beats } from "./model.mjs";
 
-const [vault, out] = process.argv.slice(2),
-  root = resolve(out);
-const rt = await load(vault),
-  plan = read(join(root, "plan.json"));
-assert.deepEqual(plan.pin, rt.pin);
-validateChart(plan.sample, plan.model);
-assert.deepEqual(plan.beats, beats);
+const root = resolve(process.argv[2]);
 const shots = {};
 for (const id of ["control", "comparison"]) {
-  const dir = join(root, id),
-    path = join(dir, "composition.json");
-  assert.equal(digest(path), plan.jobs[id]);
-  renderFrames(rt, dir, id);
+  const dir = join(root, id);
   const files = read(join(dir, "frames/input.json")).files;
   assert.equal(files.length, id === "control" ? 1 : frames);
   shots[id] = files.map(([name, sum], i) => {
@@ -34,7 +24,9 @@ assert.ok(
 );
 const done = join(root, "rendered.json");
 if (existsSync(done)) {
-  for (const [file, sum] of Object.entries(read(done).outputs))
+  const { outputs } = read(done);
+  assert.deepEqual(Object.keys(outputs), ["control.png", "comparison.mp4"]);
+  for (const [file, sum] of Object.entries(outputs))
     assert.equal(digest(join(root, file)), sum);
 } else {
   const stage = mkdtempSync(join(root, "encode-"));
@@ -85,10 +77,12 @@ if (existsSync(done)) {
     else renameSync(join(stage, file), target);
     outputs[file] = digest(target);
   }
-  write(done, {
+  const receipt = join(stage, "rendered.json");
+  write(receipt, {
     outputs,
     frames,
     settled: beats.settled,
     identicalHold: frames - beats.settled,
   });
+  renameSync(receipt, done);
 }
