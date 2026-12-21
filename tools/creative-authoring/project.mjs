@@ -55,8 +55,8 @@ export function checkBounds(doc, rule, renderer) {
   fields(rule, ["layer", "rect"]);
   const l = doc.layers.find((x) => x.id === rule.layer);
   assert.ok(
-    l?.type === "solid" && !l.parent && !l.effects?.length,
-    "expected an unparented solid without effects",
+    l?.type === "solid" && !l.threeD && !l.parent && !l.effects?.length,
+    "expected an unparented 2D solid without effects",
   );
   const { rect } = rule;
   assert.ok(
@@ -68,26 +68,21 @@ export function checkBounds(doc, rule, renderer) {
     "invalid rectangle",
   );
   for (let f = l.inPoint ?? 0; f < (l.outPoint ?? doc.frameCount); f++) {
-    const get = (k) =>
-      renderer.evaluateProperty(doc, l.id + ".transform." + k, f);
-    const [x, y] = get("position"),
-      [ax, ay] = get("anchor"),
-      [sx, sy] = get("scale");
-    const radians = (get("rotation") * Math.PI) / 180;
-    const cos = Math.cos(radians),
-      sin = Math.sin(radians);
-    for (const u of [-ax, l.size[0] - ax])
-      for (const v of [-ay, l.size[1] - ay]) {
-        const px = x + u * sx * cos - v * sy * sin,
-          py = y + u * sx * sin + v * sy * cos;
-        assert.ok(
-          px >= rect[0] - 1e-6 &&
-            py >= rect[1] - 1e-6 &&
-            px <= rect[2] + 1e-6 &&
-            py <= rect[3] + 1e-6,
-          l.id + " outside bounds at frame " + f + " (" + px + ", " + py + ")",
-        );
-      }
+    const state = renderer
+      .evaluateComp(doc, f)
+      .layers.find((x) => x.id === l.id);
+    const { left, top, right, bottom } = state.bounds;
+    assert.ok(
+      left >= rect[0] - 1e-6 &&
+        top >= rect[1] - 1e-6 &&
+        right <= rect[2] + 1e-6 &&
+        bottom <= rect[3] + 1e-6,
+      l.id +
+        " outside bounds at frame " +
+        f +
+        " " +
+        JSON.stringify(state.bounds),
+    );
   }
 }
 export function projectInputs(root, pin, renderer) {

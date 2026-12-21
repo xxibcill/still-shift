@@ -65,7 +65,7 @@ folder for revisions. A generator can emit `project.json` directly, as in
   remain in the map even when no cue names them.
 - Bounds are opt-in composition-space rectangles [left, top, right, bottom]
   for flat unparented solids. Every active frame is checked at all four
-  transformed corners, including translation, rotation, anchor and scale.
+  transformed corners, including translation, rotation, anchor, scale and skew.
   Choose a larger rectangle to allow intentional overscan. This check
   covers geometry only. Inspect masks, other effects and text separately.
 

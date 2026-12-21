@@ -203,3 +203,17 @@ test("bind a fresh composition list once and reject drift after sealing", async 
     (e) => e.stderr.includes("stale input alternate"),
   );
 });
+
+test("bounds include renderer skew and reject projected solids", (t) => {
+  const { doc } = fixture(t);
+  const layer = doc.layers[0];
+  const rule = { layer: layer.id, rect: [10, 10, 30, 30] };
+  for (const axis of ["skewX", "skewY"]) {
+    layer.transform[axis] = 45;
+    assert.throws(() => checkBounds(doc, rule, renderer), /frame 2/);
+    checkBounds(doc, { ...rule, rect: [10, 10, 50, 50] }, renderer);
+    delete layer.transform[axis];
+  }
+  layer.threeD = true;
+  assert.throws(() => checkBounds(doc, rule, renderer), /2D solid/);
+});
