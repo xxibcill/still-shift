@@ -234,7 +234,12 @@
   "render": "v6 verified",
   "visual": "1:1 decoded crops and 360px boards, including turn frames 38–40",
   "listening": "v5 decoded downmix and v6 turn stereo at 1x, reviewed separately from frames",
-  "acceptance": null,
+  "acceptance": {
+    "status": "approved",
+    "by": "Creator",
+    "date": "2026-12-21",
+    "scope": "P1 v6, five previews"
+  },
   "history": [
     {
       "attempt": "v4",
@@ -318,7 +323,7 @@
         "windows": ["0.1 s", "midpoint", "0.1 s before end"],
         "bestOffsetSamplesAll15": 0
       },
-      "ownerAcceptance": null
+      "ownerAcceptance": "approved"
     }
   ]
 }

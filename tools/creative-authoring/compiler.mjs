@@ -1,7 +1,8 @@
+import { tickFrame, frameSample } from "./timing.mjs";
 import assert from "node:assert/strict";
 import { hash } from "./runtime.mjs";
 export const revision = (x) => hash(JSON.stringify(x));
-export const frame = (ms) => Math.floor((ms * 30 + 500) / 1000);
+export const frame = (ms) => tickFrame(ms, 1000, 30);
 export function patch(spec, rev, id, delta) {
   assert.equal(revision(spec), rev, "stale patch");
   const next = globalThis.structuredClone(spec);
@@ -72,7 +73,7 @@ export function compile(spec) {
       settle,
       holdUntil: stop,
       local: [start - first, stop - first],
-      sfxEndSample: c.sweep ? peak * 1600 : null,
+      sfxEndSample: c.sweep ? frameSample(peak, 30) : null,
     };
   });
   return {

@@ -43,10 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P0/P1 (2026-12-21):** Job 195 done. All five v6
-  proofs verified. Open `dist/creative/v6/review.html` in the pilot worktree
-  for synchronized playback and Creator acceptance. No pending P1 renders.
-  Keep the local proof folders until review.
+- **Creative authoring P2 (2026-12-21)** Creator approved P1 v6. The P2
+  Thai comparison and matched still passed technical checks. Keep both proof
+  folders. Open `dist/creative/p2-01/review.html` in the pilot worktree for
+  viewer comprehension, preference and Creator review. No renders pending.
+  P3 has not started.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -308,6 +309,17 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Recorded P1 approval and rendered the P2 Thai comparison
+
+- Codex on `codex/creative-authoring-p0-p1` from `1104910a`. Shared the
+  timing and native frame helpers. P1 bindings reproduced unchanged.
+- All 60 final native frames match the independent still. Both review
+  orders passed a simulated page test. Viewer results remain open.
+  The 32 authoring tests and 5,185 tests in `pnpm check:fast` passed.
+- Keep bar scans clear of the moving indicator and axis labels. See the
+  [P2 notes](../tools/creative-authoring/comparison/README.md) and
+  [results](../tools/creative-authoring/comparison/results.json).
 
 ### 2026-12-21 — Verified job 195 and the P1 punchline correction
 

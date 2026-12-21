@@ -42,7 +42,7 @@ const routes = [
     /จำนวน|เปรียบเทียบ|หน่วย|compar|units?|rates?/i,
     "ex:ho-comparison-bread-p05-p07",
     "Keep value and unit together",
-    "Static labels only. Ratio graphics deferred",
+    "Shared-zero pilot requires two known counts with identical units",
     "number-and-unit",
   ],
 ];

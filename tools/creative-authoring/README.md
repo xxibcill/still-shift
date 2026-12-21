@@ -120,7 +120,7 @@ lease returned BUSY before any frame was rendered.
   The grouped reply and overlapping voices are distinct on the split screen.
   The added percussion drops while the flute continues, then returns with
   the red burst. SMALL and STEP remain separated on the scale. Continuous
-  synchronized stereo playback and Creator acceptance are still open.
+  synchronized stereo playback was left for Creator review.
 - **v6, job 195** completed after the initial BUSY response. Reducing maximum
   bar travel by 60 px changed only local frames 1–39 of the punchline.
   The other four MP4s and all five decoded audio hashes match v5. The
@@ -134,7 +134,7 @@ lease returned BUSY before any frame was rendered.
   beginning, middle and end. Within ±1,600 samples, zero offset minimized
   squared error at all 15 probes. This checks timing independently of the
   subjective review. The revised stereo audio was heard at normal speed
-  separately from the frame samples. Creator acceptance is still pending.
+  separately from the frame samples. The Creator approved P1 v6 on 2026-12-21.
 
 ### Review the proofs
 
@@ -143,3 +143,7 @@ Jump to emphasis to inspect full-timeline frame 405, then play through the
 cut at 406. Switch among Baseline, Color edit and Timing edit to compare the
 same instant. The 360 px control previews phone scale. Listen at normal speed
 for the handoff, the flute under the reply and the return of percussion.
+
+## P2 quantity comparison
+
+See the [numeric pilot, static control and negative fixtures](comparison/README.md).
