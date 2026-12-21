@@ -8,14 +8,10 @@ import { checkFrames } from "../native-frames.mjs";
 import { validate } from "./validate.mjs";
 import { report, variants } from "./score.mjs";
 
+import { reviewInputs } from "./review-inputs.mjs";
 const root = resolve(process.argv[2]),
   at = (...p) => join(root, ...p);
-const batch = read(at("batch.json")),
-  receipts = read(at("complete.json")),
-  record = read(join(import.meta.dirname, "record.json"));
-const key = hash(JSON.stringify(batch));
-assert.equal(key, record.render.fingerprint);
-assert.equal(digest(at("complete.json")), record.verification.complete);
+const { batch, key, receipts } = reviewInputs(root, process.argv.slice(3));
 report(batch.rows);
 assert.equal(receipts.length, 36);
 assert.equal(new Set(batch.blind).size, 12);

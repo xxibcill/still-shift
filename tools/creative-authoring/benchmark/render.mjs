@@ -1,3 +1,4 @@
+import console from "node:console";
 import assert from "node:assert/strict";
 import {
   readFileSync,
@@ -154,3 +155,4 @@ else {
   write(temp, results);
   renameSync(temp, complete);
 }
+console.log("complete", digest(complete));

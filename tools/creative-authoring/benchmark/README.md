@@ -39,7 +39,7 @@ notes stay with the local inputs. Only import trusted trial modules.
 
 ```sh
 B=tools/creative-authoring/benchmark
-O=dist/creative/p4
+O=dist/creative/p4-new
 node "$B/prepare.mjs" "$V" "$O" THA ENB DATAC
 node "$B/prepare.mjs" "$V" "$O"
 ```
@@ -52,15 +52,22 @@ check. Do not submit a second job for the same batch. An interrupted
 render reuses verified shot directories. Per-clip elapsed time includes
 checking and encoding and excludes earlier interrupted attempts.
 
-After completion check all 36 receipts and inspect the decoded clips.
+Save the batch hash printed by preparation as `BATCH` and the complete
+hash printed by rendering as `COMPLETE` outside the batch folder. Use
+these trusted values to check all 36 receipts and inspect the decoded clips.
 Open `review/index.html` locally. It shows randomized method-blind originals
 before either edit round. For a genuinely naive comprehension comparison,
 use only the first exposure per brief per viewer. Download responses after
 all clips. Keep the private key away from the reviewer.
 
 ```sh
-node "$B/results.mjs" "$O" "$RESPONSES" "$O/reviewed.json"
+node "$B/verify.mjs" "$O" "$BATCH" "$COMPLETE"
+node "$B/results.mjs" "$O" "$RESPONSES" "$O/reviewed.json" "$BATCH" "$COMPLETE"
 ```
+
+For a new ideas review, save the hash printed by `node "$B/ideas.mjs" "$O"`
+as `IDEA_KEY` and pass it as the fourth argument after the output path when
+importing responses. Omitting hashes selects the frozen job 243 records.
 
 ## Interpretation
 

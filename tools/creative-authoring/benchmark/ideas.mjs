@@ -1,10 +1,11 @@
+import console from "node:console";
 import assert from "node:assert/strict";
 import { randomInt } from "node:crypto";
 import { join, resolve } from "node:path";
 import { writeFileSync, readFileSync } from "node:fs";
 import process from "node:process";
 import { read, write, digest } from "../runtime.mjs";
-const [folder, answers, output] = process.argv.slice(2);
+const [folder, answers, output, expected] = process.argv.slice(2);
 const dir = resolve(folder, "ideas");
 const key = join(dir, "private-key.json");
 const fields = ["goal", "before", "during", "after", "sound", "implementation"];
@@ -48,10 +49,12 @@ if (!answers) {
   assert.notEqual(html, template);
   write(key, cards);
   writeFileSync(join(dir, "index.html"), html, { flag: "wx" });
+  console.log("review key", digest(key));
 } else {
   assert.equal(
     digest(key),
-    read(join(import.meta.dirname, "record.json")).equalBudget.reviewKey,
+    expected ??
+      read(join(import.meta.dirname, "record.json")).equalBudget.reviewKey,
     "stale blind key",
   );
   const cards = read(key),
