@@ -1,3 +1,6 @@
+import { frames } from "./comparison/model.mjs";
+import { execFileSync } from "node:child_process";
+import process from "node:process";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
@@ -112,4 +115,49 @@ test("resume verifies stage fingerprint, composition and each numbered frame", (
   assert.throws(() => checkFrames(dir, "bound", 1), /frame 0 changed/);
   writeFileSync(doc, "{}");
   assert.throws(() => checkFrames(dir, "bound", 1), /stale composition/);
+});
+
+test("comparison resume binds both frame manifests and the control image", (t) => {
+  const root = folder(t),
+    sources = {},
+    outputs = {};
+  for (const id of ["comparison", "control"]) {
+    const dir = join(root, id, "frames");
+    mkdirSync(dir, { recursive: true });
+    const files = Array.from(
+      { length: id === "control" ? 1 : frames },
+      (_, i) => {
+        const name = "frame_" + String(i).padStart(6, "0") + ".png";
+        writeFileSync(join(dir, name), "still");
+        return [name, digest(join(dir, name))];
+      },
+    );
+    write(join(dir, "input.json"), { files });
+    sources[id] = digest(join(dir, "input.json"));
+  }
+  for (const name of ["control.png", "comparison.mp4"]) {
+    writeFileSync(join(root, name), "still");
+    outputs[name] = digest(join(root, name));
+  }
+  function resume() {
+    writeFileSync(
+      join(root, "rendered.json"),
+      JSON.stringify({ sources, outputs }),
+    );
+    execFileSync(
+      process.execPath,
+      [join(import.meta.dirname, "comparison/render.mjs"), root],
+      { stdio: "pipe" },
+    );
+  }
+  resume();
+  for (const id of Object.keys(sources)) {
+    const current = sources[id];
+    sources[id] = "old";
+    assert.throws(resume, /stale comparison sources/);
+    sources[id] = current;
+  }
+  writeFileSync(join(root, "control.png"), "old");
+  outputs["control.png"] = digest(join(root, "control.png"));
+  assert.throws(resume, /stale control/);
 });
