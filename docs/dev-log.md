@@ -43,11 +43,10 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P4 (2026-12-21)** Job 243 verified. No pilot renders
-  pending. Preserve `dist/creative/p4`, including the private idea key.
-  Creator review is open in `review/index.html` then `ideas/index.html`.
-  Import both downloads after review. No usage receipts or verified
-  equal-budget results. Keep the benchmark originals unchanged.
+- **Creative authoring P4 (2026-12-21)** Creator approved the pilot through
+  P4. No pending pilot renders. Preserve `dist/creative/p4` and its private
+  key. Per-item ratings, usage and break-even are unmeasured. Keep the
+  helpers experimental. Core promotion and production rollout are deferred.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +308,15 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Recorded P4 approval and updated the authoring plan
+
+- Codex on `codex/creative-authoring-p0-p1` from `3e27c93b`. Updated the
+  vault's Creative Authoring Plan v2.2 with P0–P4 evidence and recommendations.
+  Verified the seven new file links. The [P4 record](../tools/creative-authoring/benchmark/record.json)
+  keeps milestone approval separate from individual ratings and token costs.
+- Recommended testing discovery on fresh prompts and supporting new
+  runner inputs before repeating the [benchmark](../tools/creative-authoring/benchmark/README.md).
 
 ### 2026-12-21 — P4 delivery verification and blind idea review
 

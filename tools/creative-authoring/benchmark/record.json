@@ -55,7 +55,7 @@
     "protocol": "d2766e0fdbb3df07201c16973665630f4c43024659aed5bf14ec8af7e720a0bf",
     "reviewKey": "c9b7114cae7d78b4c8e83d55c3c610df2a55e62c4e035fb2eb10e2f925a2642b"
   },
-  "decision": "Keep experimental pending blind review and usage evidence.",
+  "decision": "Retain pilot helpers. Defer Core promotion pending broader runner support, measured costs and item-level review.",
   "verification": {
     "clips": 36,
     "nativeFrames": 4860,
@@ -73,5 +73,11 @@
     "complete": "9a66604f61b97c85caa0799e228c849f4175894a29e5217ab34557e870347342",
     "timingsUnit": "ms by variant across twelve clips",
     "visualAdvisory": "One Thai design has a 60 px conveyor overrun at frame 134 in all variants."
+  },
+  "creatorApproval": {
+    "phase": "P4",
+    "date": "2026-12-21",
+    "status": "approved",
+    "scope": "Pilot milestone only"
   }
 }
