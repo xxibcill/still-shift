@@ -43,11 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P3 (2026-12-21)** Creator approved P1 v6 and P2.
-  Both pilots passed shared preflight. Job `223-Still-Shift-f5610922d20c7870`
-  was queued pending on BUSY. Leave start to the Creator. Preserve the
-  worktree and `dist/creative/p3-chart-02`. After completion validate the
-  receipt and compare both media hashes against P2. P4 has not started.
+- **Creative authoring P3 (2026-12-21)** Technical verification complete.
+  Creator approved P1 v6 and P2. Job 223 finished with both deliveries and
+  all 166 native frames identical to P2. Keep `dist/creative/p2-01` and
+  `dist/creative/p3-chart-02` for the offline comparison. No pending pilot
+  renders. P4 has not started.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +309,17 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Verified job 223 and P3 cache recovery
+
+- Codex on `codex/creative-authoring-p0-p1` from `61af0acb`. The shared
+  queue finished job 223 with exit 0. Only builder source locations
+  changed in the composition documents. The decoded checks matched P2.
+- The [offline regression](../tools/creative-authoring/verify-resume.mjs)
+  rejected a truncated MP4, frame 56 and a changed composition in temporary
+  copies. Each restored copy passed. All 38 authoring tests and 5,185
+  repository tests in `pnpm check:fast` passed.
+  See the [P3 record](../tools/creative-authoring/p3-results.json).
 
 ### 2026-12-21 — P2 approval and P3 shared runner
 

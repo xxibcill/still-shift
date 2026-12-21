@@ -204,3 +204,23 @@ Run `node --test tools/creative-authoring/*.test.mjs` and, on the Mac with
 second test copies the guard and queue scripts into a temporary directory,
 uses a dummy worker, and exercises contention, duplicate prevention,
 yield, HOLD, release and a single-job restart. See the [P3 record](p3-results.json).
+
+### Verify job 223 against the approved proof
+
+The queue finished on 2026-12-21 at 15:12:43 local time with exit 0.
+Both deliveries and all native frames matched P2. The refactor moved
+builder source locations in both composition files. The comparison
+checks each file's own hash before allowing that one metadata difference.
+Reproduce from the worktree root with the original proof folders in place.
+
+```sh
+T=tools/creative-authoring
+O=dist/creative/p3-chart-02
+node "$T/comparison/evidence.mjs" "$V" "$O"
+node "$T/verify-resume.mjs" "$V" dist/creative/p2-01 "$O"
+```
+
+The first command refreshes the review page and checks the decoded evidence
+against the local receipt. The second checks the completed cache, compares
+each frame with P2, then truncates and restores files only in a temporary
+copy. It uses the runner's check mode throughout. No render is dispatched.

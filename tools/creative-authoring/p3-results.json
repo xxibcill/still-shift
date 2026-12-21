@@ -32,6 +32,31 @@
     "statusAtRegistration": "pending",
     "positionAtRegistration": 10,
     "waiting": 10,
-    "deliveryVerified": false
+    "deliveryVerified": true,
+    "status": "done",
+    "started": "2026-12-21T15:12:24",
+    "finished": "2026-12-21T15:12:43",
+    "queueExit": 0,
+    "doneCheck": "1 of 1 files",
+    "outputs": {
+      "control.png": "5a45a7dcfbb6a002f573378cdfdfa4a647fd7ce437d9737b1cbce6c9c7df25bc",
+      "comparison.mp4": "c2da29652c05ad509bcb79bd105437d6c5a5a2d9cd89029a5796ae1d1b80d28d",
+      "rendered.json": "46dc44f6441b7eeac91f780c5823728663d6efdc8fbb808c281fd11131844551"
+    }
+  },
+  "verification": {
+    "reference": "comparison/results.json",
+    "compositionChanges": ["metadata.builder.sites"],
+    "matchingNativeFrames": {
+      "comparison": 165,
+      "control": 1
+    },
+    "identicalDeliveries": ["comparison.mp4", "control.png"],
+    "rejectedAndRestored": [
+      "comparison.mp4",
+      "comparison/frames/frame_000056.png",
+      "control/composition.json"
+    ],
+    "check": "verify-resume.mjs"
   }
 }
