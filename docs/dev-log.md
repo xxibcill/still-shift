@@ -43,11 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P3 (2026-12-21)** Technical verification complete.
-  Creator approved P1 v6 and P2. Job 223 finished with both deliveries and
-  all 166 native frames identical to P2. Keep `dist/creative/p2-01` and
-  `dist/creative/p3-chart-02` for the offline comparison. No pending pilot
-  renders. P4 has not started.
+- **Creative authoring P4 (2026-12-21)** Creator approved P1 through P3.
+  Job `243-Still-Shift-P4-db72b3fd` registered first of two waiting jobs.
+  Preserve this worktree and `dist/creative/p4`. After completion verify
+  36 clips and the review page before blind review. No usage receipts.
+  Keep cost and equal-budget comparisons open.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +309,19 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — P3 approval and P4 authoring trials
+
+- Codex on `codex/creative-authoring-p0-p1` from `ea91ad0b`. Twelve isolated
+  contexts authored 12 originals and 24 edits. All structural checks and
+  42 authoring tests passed, along with 5,185 repository tests.
+  Local speech and font measurement required
+  host access. The timing check now preserves a native frame-zero hold.
+- Discovery returned an option for one of three exact briefs. D used
+  patches and source maps with the common render driver. Keep these
+  limitations in the [protocol](../tools/creative-authoring/benchmark/README.md)
+  and [record](../tools/creative-authoring/benchmark/record.json). No
+  blind responses, token savings or Core promotion inferred.
 
 ### 2026-12-21 — Verified job 223 and P3 cache recovery
 

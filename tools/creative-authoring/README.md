@@ -224,3 +224,9 @@ The first command refreshes the review page and checks the decoded evidence
 against the local receipt. The second checks the completed cache, compares
 each frame with P2, then truncates and restores files only in a temporary
 copy. It uses the runner's check mode throughout. No render is dispatched.
+
+## P4 benchmark
+
+The Creator approved P3 on 2026-12-21. See the [benchmark protocol](benchmark/README.md)
+and [P4 record](benchmark/record.json). The private inputs and review key stay
+in the pilot worktree.

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-21",
+  "p3": {
+    "creator": "approved",
+    "proof": "p3-chart-02",
+    "job": 223
+  },
+  "holdout": "96454fb188220cbd9f4fa1a3224b9dcb2df57f3bbfcc9a88c1b1e53b80c8621c",
+  "protocol": "3784ce4786fbe5d9f812a93117cea012af831f6d3f2cad46167f0a904c8f5d98",
+  "pin": "258c64aebc80a21547f5cdd566a8f233a9a39efd",
+  "authoring": {
+    "contexts": 12,
+    "base": 12,
+    "color": 12,
+    "timing": 12,
+    "isolatedBuilds": true,
+    "separateEditTurns": false,
+    "fontCoverage": 12,
+    "exactDiscovery": {
+      "TH": [],
+      "EN": [],
+      "DATA": ["KT06"]
+    },
+    "D": "compiler, source maps and revision patches with shared benchmark rendering",
+    "audio": {
+      "TH": "b0df88497c2b876fb9f1ccc6e8c0a328b1a62eede3ce00ca246d6dbc5459237a",
+      "EN": "19c4218810a4dbe3fe457936108959ec9e82b18723ec140a3694745ccdd431ed",
+      "DATA": null
+    }
+  },
+  "render": {
+    "job": "243-Still-Shift-P4-db72b3fd",
+    "fingerprint": "db72b3fdbe5b5e46730dcf91327a31c4450e291bcad4cfbc4fb777d4db2bcc32",
+    "statusAtRegistration": "pending",
+    "positionAtRegistration": 1,
+    "waiting": 2,
+    "folder": "dist/creative/p4",
+    "verified": false
+  },
+  "review": null,
+  "usage": null,
+  "cache": null,
+  "breakEven": null,
+  "equalBudget": {
+    "capPerSession": 12000,
+    "attempted": 0,
+    "comparable": false
+  },
+  "decision": "Keep experimental pending playback, blind review and usage evidence."
+}

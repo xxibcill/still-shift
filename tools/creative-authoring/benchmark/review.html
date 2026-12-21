@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Still Shift · Blind review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101d28;
+      color: #f7efdf;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px;
+      font:
+        17px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header {
+      color: #96ddcd;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 38px);
+      margin: 18px 0;
+    }
+    video {
+      width: 100%;
+      display: block;
+      background: #08131b;
+      aspect-ratio: 16/9;
+      margin: 0 auto 16px;
+    }
+    video.phone {
+      max-width: 360px;
+    }
+    textarea,
+    button,
+    select {
+      font: inherit;
+      padding: 10px 14px;
+      border: 1px solid #647786;
+      border-radius: 6px;
+      background: #1a3141;
+      color: inherit;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    button[type="submit"] {
+      color: #112330;
+      background: #96ddcd;
+      font-weight: bold;
+    }
+    form {
+      margin: 20px 0;
+    }
+    #ratings {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    label {
+      display: block;
+    }
+    select {
+      display: block;
+    }
+    small {
+      color: #abc1cb;
+    }
+  </style>
+  <header><span>STILL SHIFT / P4</span><span id="count"></span></header>
+  <h1 id="heading"></h1>
+  <section id="player">
+    <video controls playsinline preload="metadata"></video>
+    <nav>
+      <button id="size">360 px / Full width</button
+      ><small>Watch once at normal speed before answering.</small>
+    </nav>
+    <form id="recall">
+      <label
+        >What happened or changed? Include any details you remember.<textarea
+          name="answer"
+          required
+          rows="2"
+        ></textarea>
+      </label>
+      <button type="submit" disabled>Save answer</button>
+    </form>
+    <form id="quality" hidden>
+      <div id="ratings"></div>
+      <small>1 = poor · 5 = excellent · Use N/A for silent clips.</small>
+      <label
+        >Anything missed, misleading, hard to read or mistimed?<textarea
+          name="reason"
+          rows="2"
+        ></textarea>
+      </label>
+      <nav>
+        <label
+          >Accept this version?<select required name="decision">
+            <option value="">Choose</option>
+            <option>Yes</option>
+            <option>No</option>
+          </select></label
+        ><button type="submit" disabled>Save and continue</button>
+      </nav>
+    </form>
+  </section>
+  <button id="save">Download responses</button>
+  <script>
+    const order = /*ORDER*/ [];
+    const list = ["base", "color", "timing"].flatMap((variant) =>
+      order.map((code) => ({ code, variant })),
+    );
+    const $ = (s) => document.querySelector(s),
+      video = $("video"),
+      recall = $("#recall"),
+      quality = $("#quality");
+    const responses = [];
+    let answer = null;
+    for (const title of [
+      "Accuracy",
+      "Readability",
+      "Audio sync",
+      "Character",
+      "Preference",
+    ]) {
+      const label = document.createElement("label");
+      label.textContent = title;
+      const s = document.createElement("select");
+      s.name = title;
+      s.required = true;
+      for (const v of [
+        "",
+        1,
+        2,
+        3,
+        4,
+        5,
+        ...(title === "Audio sync" ? ["N/A"] : []),
+      ])
+        s.add(new Option(v || "Choose", v));
+      label.append(s);
+      $("#ratings").append(label);
+    }
+    function next() {
+      const i = responses.length,
+        item = list[i];
+      $("#count").textContent = i + " / " + list.length + " reviewed";
+      if (!item) {
+        $("#player").hidden = true;
+        $("#heading").textContent = "Review complete. Download your responses.";
+        return;
+      }
+      $("#heading").textContent =
+        "Clip " +
+        ((i % order.length) + 1) +
+        " · " +
+        { base: "First viewing", color: "Color edit", timing: "Timing edit" }[
+          item.variant
+        ];
+      video.src = item.code + "-" + item.variant + ".mp4";
+      recall.reset();
+      quality.reset();
+      answer = null;
+      recall.hidden = item.variant !== "base";
+      quality.hidden = !recall.hidden;
+      for (const b of document.querySelectorAll("button[type=submit]"))
+        b.disabled = true;
+    }
+    video.onended = () => {
+      for (const b of document.querySelectorAll("button[type=submit]"))
+        b.disabled = false;
+    };
+    recall.onsubmit = (e) => {
+      e.preventDefault();
+      answer = recall.elements.answer.value.trim();
+      if (!answer) return;
+      recall.hidden = true;
+      quality.hidden = false;
+    };
+    quality.onsubmit = (e) => {
+      e.preventDefault();
+      responses.push({
+        ...list[responses.length],
+        answer,
+        ...Object.fromEntries(new FormData(quality)),
+      });
+      next();
+    };
+    $("#size").onclick = () => video.classList.toggle("phone");
+    $("#save").onclick = () => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(responses, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      link.download = "p4-review.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    next();
+  </script>
+</html>
