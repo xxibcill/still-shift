@@ -161,3 +161,19 @@ test("comparison resume binds both frame manifests and the control image", (t) =
   outputs["control.png"] = digest(join(root, "control.png"));
   assert.throws(resume, /stale control/);
 });
+
+test("a partial passage proof cannot certify a replaced mobile sheet", async (t) => {
+  const { checkPassageProof } = await import("./checks.mjs");
+  const dir = folder(t),
+    mobile = join(dir, "mobile.png"),
+    movie = join(dir, "preview.mp4");
+  writeFileSync(mobile, "sheet");
+  writeFileSync(movie, "movie");
+  write(join(dir, "verified.json"), {
+    mp4: digest(movie),
+    mobile: digest(mobile),
+  });
+  checkPassageProof(dir);
+  writeFileSync(mobile, "");
+  assert.throws(() => checkPassageProof(dir), /stale mobile sheet/);
+});

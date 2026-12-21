@@ -1,3 +1,4 @@
+import { checkPassageProof } from "./checks.mjs";
 import { deliver } from "./project.mjs";
 import process from "node:process";
 import console from "node:console";
@@ -67,6 +68,9 @@ async function main() {
     stage = "check " + id;
     if (complete || existsSync(path(id + "/frames")))
       checkFrames(path(id), fingerprint, maps[id].frames);
+    // Historical audits rely on the original complete.json output hashes.
+    if (!audit && kind === "passage" && existsSync(path(id + "/proof")))
+      checkPassageProof(path(id + "/proof"));
     if (kind === "project" && existsSync(path(id + "/proof"))) {
       assert.ok(
         existsSync(path(id + "/frames")),

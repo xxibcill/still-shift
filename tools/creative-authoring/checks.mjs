@@ -1,3 +1,5 @@
+import { join } from "node:path";
+import { digest, read } from "./runtime.mjs";
 import assert from "node:assert/strict";
 
 // The pilot has one foreground text layer per cue and no text mattes.
@@ -76,4 +78,15 @@ export function pressureRows(gray, width, height) {
     return 0;
   }
   return Math.min(gap(0, 1), gap(height - 1, -1));
+}
+
+export function checkPassageProof(dir) {
+  const receipt = read(join(dir, "verified.json"));
+  assert.equal(digest(join(dir, "preview.mp4")), receipt.mp4, "stale preview");
+  assert.equal(
+    digest(join(dir, "mobile.png")),
+    receipt.mobile,
+    "stale mobile sheet",
+  );
+  return receipt;
 }

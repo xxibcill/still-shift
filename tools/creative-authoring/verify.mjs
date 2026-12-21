@@ -1,5 +1,5 @@
 import { checkTurnVideo } from "./clearance.mjs";
-import { checkEdit } from "./checks.mjs";
+import { checkEdit, checkPassageProof } from "./checks.mjs";
 import process from "node:process";
 import { join, resolve } from "node:path";
 import { copyFileSync, existsSync, mkdtempSync, renameSync } from "node:fs";
@@ -34,9 +34,8 @@ for (const id of read(join(root, "ready.json")).jobs) {
   const key = hash(JSON.stringify([input.hash, pictures[id], soundHash, plan]));
   const delivery = join(dir, "proof");
   if (existsSync(delivery)) {
-    const receipt = read(join(delivery, "verified.json"));
+    const receipt = checkPassageProof(delivery);
     assert.equal(key, receipt.key);
-    assert.equal(digest(join(delivery, "preview.mp4")), receipt.mp4);
     reports[id] = receipt;
     continue;
   }
@@ -136,6 +135,7 @@ for (const id of read(join(root, "ready.json")).jobs) {
   reports[id] = {
     key,
     mp4: digest(file),
+    mobile: digest(join(tmp, "mobile.png")),
     decoded,
     frames: plan.frames,
     ids,
