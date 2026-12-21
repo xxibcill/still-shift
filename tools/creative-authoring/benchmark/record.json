@@ -35,7 +35,11 @@
     "positionAtRegistration": 1,
     "waiting": 2,
     "folder": "dist/creative/p4",
-    "verified": false
+    "verified": true,
+    "status": "done",
+    "started": "2026-12-21T20:11:49",
+    "finished": "2026-12-21T20:15:45",
+    "exit": 0
   },
   "review": null,
   "usage": null,
@@ -43,8 +47,31 @@
   "breakEven": null,
   "equalBudget": {
     "capPerSession": 12000,
-    "attempted": 0,
-    "comparable": false
+    "attempted": 6,
+    "comparable": false,
+    "submitted": 18,
+    "groups": null,
+    "usage": null,
+    "protocol": "d2766e0fdbb3df07201c16973665630f4c43024659aed5bf14ec8af7e720a0bf",
+    "reviewKey": "c9b7114cae7d78b4c8e83d55c3c610df2a55e62c4e035fb2eb10e2f925a2642b"
   },
-  "decision": "Keep experimental pending playback, blind review and usage evidence."
+  "decision": "Keep experimental pending blind review and usage evidence.",
+  "verification": {
+    "clips": 36,
+    "nativeFrames": 4860,
+    "edits": 24,
+    "timings": {
+      "base": 78566,
+      "color": 78183,
+      "timing": 78305
+    },
+    "decoded": {
+      "TH": "SHA256=4415026c1185160619ac7e56accb77cb246d023f2924ced72ef5384e2f41969b",
+      "EN": "SHA256=1532ae7b5defd4d3265edf6b041e703c8ab930d866902f64b2ff23353b109371",
+      "DATA": null
+    },
+    "complete": "9a66604f61b97c85caa0799e228c849f4175894a29e5217ab34557e870347342",
+    "timingsUnit": "ms by variant across twelve clips",
+    "visualAdvisory": "One Thai design has a 60 px conveyor overrun at frame 134 in all variants."
+  }
 }

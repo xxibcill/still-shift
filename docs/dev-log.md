@@ -43,11 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P4 (2026-12-21)** Creator approved P1 through P3.
-  Job `243-Still-Shift-P4-db72b3fd` registered first of two waiting jobs.
-  Preserve this worktree and `dist/creative/p4`. After completion verify
-  36 clips and the review page before blind review. No usage receipts.
-  Keep cost and equal-budget comparisons open.
+- **Creative authoring P4 (2026-12-21)** Job 243 verified. No pilot renders
+  pending. Preserve `dist/creative/p4`, including the private idea key.
+  Creator review is open in `review/index.html` then `ideas/index.html`.
+  Import both downloads after review. No usage receipts or verified
+  equal-budget results. Keep the benchmark originals unchanged.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +309,17 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — P4 delivery verification and blind idea review
+
+- Codex on `codex/creative-authoring-p0-p1` from `c47e56f6`. Job 243
+  exited zero. Verified 36 clips, 4,860 source frames and 24 edit ranges.
+  One conveyor mark overruns the rail. All 42 authoring tests passed.
+- Six sessions proposed 18 treatments. Both review flows passed simulated
+  export and import. The initial mock lacked an input default. Corrected
+  the mock and reran. No human results or token claims. See the
+  [review guide](../tools/creative-authoring/benchmark/README.md#job-243-verification-and-review)
+  and [record](../tools/creative-authoring/benchmark/record.json).
 
 ### 2026-12-21 — P3 approval and P4 authoring trials
 
