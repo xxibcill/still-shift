@@ -43,9 +43,9 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring after P4 (2026-12-21)** The shared runner now
+- **Creative authoring after P4 (2026-12-22)** The shared runner now
   accepts named composition jobs. Draft [PR #106](https://github.com/xxibcill/still-shift/pull/106)
-  awaits review against `main`. Preserve the approved P4 batch and key.
+  has six review follow-ups ready for re-review. Preserve the approved P4 batch and key.
   No pending renders. Use read-only audit for older completed proofs.
   Independent discovery evaluation, per-item ratings and metered cost
   comparisons remain open. No Core or production changes.
@@ -310,6 +310,16 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-22 — Addressed PR 106 review findings
+
+- Codex on `codex/creative-authoring-p0-p1` from `0aa57c95`. Fixed bounds,
+  comparison reuse, passage sheets and fresh benchmark imports. Shared
+  the preview encoder and verified the runtime tier in stages.
+- All 58 authoring tests passed. Seventeen regenerated files matched.
+  The integration run had 31 missing-environment failures and three
+  timeouts. Both files passed on rerun. See the
+  [verification record](../tools/creative-authoring/review-verification.md).
 
 ### 2026-12-21 — Opened the creative authoring draft PR
 
