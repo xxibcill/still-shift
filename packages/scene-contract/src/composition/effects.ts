@@ -123,8 +123,20 @@ export const COMPOSITION_EFFECTS: Readonly<
   "stylize.grain": defineEffect(
     {
       amount: { default: 0, min: 0, max: 1 },
-      seed: { default: 1, min: 0, max: 2147483647, integer: true },
-      evolution: { default: 0, min: -216000, max: 216000 },
+      // seed and evolution pick the pattern: one pattern per exposure.
+      seed: {
+        default: 1,
+        min: 0,
+        max: 2147483647,
+        integer: true,
+        exposureHold: true,
+      },
+      evolution: {
+        default: 0,
+        min: -216000,
+        max: 216000,
+        exposureHold: true,
+      },
       size: { default: 1, min: 0.5, max: 8 },
       chroma: { default: 0, min: 0, max: 1 },
       response: { default: 1, min: 0, max: 2, integer: true },

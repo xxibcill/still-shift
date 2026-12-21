@@ -43,11 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
-- **Film grain 2.0.0, G1–G3 done (2026-12-12):** on `codex/film-grain-2`
+- **Film grain 2.0.0, G1–G4 done (2026-12-21):** on `codex/film-grain-2`
   (local, unpushed). `stylize.grain` is now the 2.0.0 plugin on both backends,
   so grain renders change. WebGL uses byte-exact integer shader passes, and
   falls back to a readback of the same kernel when a frame exceeds the effect
-  scratch budget. Until G5, the frozen CE6 catalogue hashes for
+  scratch budget. Grain now holds one pattern for the whole motion-blur exposure
+  (`exposureHold`). Until G5, the frozen CE6 catalogue hashes for
   `catalogue-stylize-light` fail as expected, as do the grain scenes in the
   adapter, legacy-oracle and baseline groups. Open the PR only after G5. The
   owner's decisions and the slices are in
@@ -313,6 +314,19 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Film grain 2.0.0 G4: exposure hold
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2`.
+- **Done:** an `exposureHold` flag on scalar effect properties, set on grain's
+  `seed` and `evolution`. `mixExposure` gives motion-blurred layers the frame's
+  own held values, so grain is the same with motion blur on or off.
+- **Results:** 4 new unit tests; the family timeline expectation changed from
+  per-sub-sample evolution to the frame's evolution. `pnpm check:fast` passes
+  (5,205 tests), and `test:browser:composition-exposure` passes.
+- **Open / next:** G5. Adapter groups with motion-blurred grain are expected to
+  change together with the baselines.
+- **Records:** [plan G4 checkpoint](film-grain-upgrade-plan.md#2026-12-21--g4-exposure-hold).
 
 ### 2026-12-12 — Film grain 2.0.0 G3: WebGL2 shader passes
 

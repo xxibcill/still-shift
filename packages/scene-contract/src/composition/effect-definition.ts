@@ -21,6 +21,11 @@ export type EffectScalar = {
   min: number;
   max: number;
   integer?: boolean;
+  /**
+   * Motion blur: every shutter sub-sample of a frame uses the value evaluated
+   * at the frame itself, so the property never changes within one exposure.
+   */
+  exposureHold?: boolean;
 };
 export type EffectColor = { type: "color"; default: string };
 export type EffectPoint = {
@@ -151,6 +156,12 @@ export function defineCompositionEffect(
         Object.hasOwn(Object.prototype, name)
       )
         throw Error("comp-effect-definition: invalid parameter identifier");
+      if (
+        property.type === "scalar" &&
+        property.exposureHold !== undefined &&
+        typeof property.exposureHold !== "boolean"
+      )
+        throw Error("comp-effect-definition: exposureHold must be a boolean");
       if (
         property.type === "curve" &&
         (!Array.isArray(property.default) || effectCurveIssue(property.default))

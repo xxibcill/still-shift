@@ -94,13 +94,18 @@ it differed from the reference at that time by delta 4 (dev log 2026-10-06).
 Decision 3 now makes it the intended behavior, and 2.0.0 regenerates the
 references anyway.
 
-Proposed mechanism: an `exposureHold` flag on an effect property in the
-contract. When an exposure is evaluated, properties with the flag are sampled
-at the exposure's centre frame rather than at the sub-sample time. Only
-`stylize.grain`'s `evolution` (and `seed`) set it. The central frame has to be
-passed from `compositionExposureFrames` into effect sampling. G4 confirms this
-reaches every exposure path (fixed, adaptive and scope cuts) and that it
-doesn't change any other effect.
+Mechanism (built in G4): a scalar effect property can set `exposureHold: true`
+in its contract definition. `stylize.grain` sets it on `seed` and `evolution`,
+the two values that choose the pattern. Every exposure path (fixed, adaptive
+and scope cuts) goes through `mixExposure`
+([exposure.ts](../packages/renderer-core/src/composition/evaluate/exposure.ts)).
+For each motion-blurred layer, `holdExposureEffects`
+([effects.ts](../packages/renderer-core/src/composition/evaluate/effects.ts))
+replaces held values with the frame's own evaluation. This is the same tree a
+render without motion blur uses, so enabling motion blur never changes the
+grain. It recurses into precomps, and returns the sub-sample's effects
+unchanged when nothing is held. It stays internal to built-ins for now; it is
+documented for plugin authors only if a plugin needs it.
 
 ## Slices
 
@@ -152,10 +157,11 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 
 ### G4 — Exposure hold
 
-- Add the contract flag and the evaluator plumbing.
-- Exposure tests in the `composition-exposure` and `composition-webgl-exposure`
-  groups must show every sub-sample of a frame carrying identical grain, and
-  other effects must be unchanged.
+- Add the `exposureHold` contract flag, mark grain's `seed` and `evolution`,
+  and apply it in `mixExposure`.
+- Unit tests: every sub-sample of a frame carries identical grain, other
+  values and effects still follow the sub-sample clock, precomps are covered,
+  and still layers are unchanged.
 
 ### G5 — Adapters, oracle, docs and baselines
 
@@ -201,8 +207,8 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 ## Not decided yet
 
 - Exact preset curve points, `amount` scaling and the `size` maximum come from G6.
-- Whether `exposureHold` becomes a general contract feature documented for
-  plugin authors, or stays internal to built-ins. Decide in G4.
+- Whether to document `exposureHold` for plugin authors. G4 kept it internal to
+  built-ins; revisit if a plugin needs it.
 
 ## Checkpoints
 
@@ -333,3 +339,27 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 - **Not measured yet:** shader timing compared with the readback, and the
   readback at 4K. Both belong to G6.
 - **Next:** G4, the exposure hold.
+
+### 2026-12-21 — G4 exposure hold
+
+- **Done:**
+  - `EffectScalar.exposureHold`, validated as a boolean when present.
+  - `stylize.grain` marks `seed` and `evolution`, and no other built-in marks
+    anything (a test scans every built-in definition).
+  - `holdExposureEffects` runs in `mixExposure` for motion-blurred layers. It
+    copies held values from the frame's own evaluation, recurses into precomps,
+    and returns the sub-sample's own array when nothing is held.
+- **Behavior change:** the family timeline test asserted that each shutter
+  sub-sample carried its own `evolution`, which was the 1.0.0 behavior. It now
+  expects the frame's value.
+- **Results:**
+  - [composition-exposure-hold.test.ts](../tests/unit/composition-exposure-hold.test.ts),
+    4 tests. They show sub-samples at 9.625–10.375 all carry the frame-10 seed
+    and evolution, while `amount`, the blur radius and position still vary.
+  - `pnpm check:fast` passes: 496 files, 5,205 tests.
+  - `test:browser:composition-exposure` passes (34 s).
+- **Not covered:** no browser fixture combines grain with motion blur. Those
+  scenes come from the commerce and story adapters, whose groups are already
+  deferred to G5, where held grain should show up as part of the expected
+  baseline changes.
+- **Next:** G5, which covers adapters, the legacy oracle, docs and baselines.

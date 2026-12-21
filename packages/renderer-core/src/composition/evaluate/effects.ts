@@ -43,6 +43,37 @@ export function primitiveBlurEffect(
   return undefined;
 }
 
+/**
+ * Motion blur: a shutter sub-sample keeps its own effect values except those
+ * the definition marks `exposureHold`, which take the frame's own evaluation
+ * (`atFrame`). Grain therefore shows one pattern for the whole exposure.
+ * Returns `atSample` unchanged when nothing is held.
+ */
+export function holdExposureEffects(
+  atSample: EvaluatedEffect[],
+  atFrame: readonly EvaluatedEffect[],
+): EvaluatedEffect[] {
+  let held: EvaluatedEffect[] | undefined;
+  for (let i = 0; i < atSample.length; i++) {
+    const effect = atSample[i]!,
+      frame = atFrame[i];
+    if (frame?.id !== effect.id || frame.effect !== effect.effect) continue;
+    const definition = compositionEffectDefinition(effect.effect);
+    if (!definition) continue;
+    let params: EvaluatedEffect["params"] | undefined;
+    for (const [name, property] of Object.entries(definition.properties))
+      if (
+        property.type === "scalar" &&
+        property.exposureHold &&
+        effect.params[name] !== frame.params[name]
+      )
+        (params ??= { ...effect.params })[name] = frame.params[name]!;
+    if (!params) continue;
+    (held ??= [...atSample])[i] = { ...effect, params };
+  }
+  return held ?? atSample;
+}
+
 export function sampleEffects(
   layer: CompositionLayer,
   time: number,

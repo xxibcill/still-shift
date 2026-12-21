@@ -7,6 +7,7 @@ import {
   type CompositionScope,
 } from "@still-shift/scene-contract";
 import { evaluateComp } from "./evaluate.ts";
+import { holdExposureEffects } from "./effects.ts";
 import {
   layerContentCut,
   layerContentTime,
@@ -328,7 +329,14 @@ function mixExposure(
       );
     const moving = enabled(state.layer),
       other = sample.layers[index]!;
-    const source = moving ? other : state;
+    const held = moving
+      ? holdExposureEffects(other.effects, state.effects)
+      : other.effects;
+    const source = !moving
+      ? state
+      : held === other.effects
+        ? other
+        : { ...other, effects: held };
     return {
       ...source,
       exposure: {

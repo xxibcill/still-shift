@@ -369,7 +369,10 @@ describe("bounded native family timelines", () => {
         const grain = tree.layers
           .flatMap((layer) => layer.effects)
           .find((effect) => effect.effect === "stylize.grain")!;
-        expect(grain.params.evolution).toBe(shutters[i]);
+        // stylize.grain 2.0.0 holds its pattern for the whole exposure:
+        // every sub-sample carries the frame's own evolution.
+        expect(shutters[i]).toBeDefined();
+        expect(grain.params.evolution).toBe(frame);
         expect(() => buildRenderGraph(comp, tree)).not.toThrow();
       });
       for (const time of expectedTimes) assertPose(scene, comp, time);
