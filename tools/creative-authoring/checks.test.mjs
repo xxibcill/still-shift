@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkStack, checkEdit, checkPressureGap } from "./checks.mjs";
+import {
+  checkStack,
+  checkEdit,
+  checkPressureGap,
+  pressureRows,
+} from "./checks.mjs";
 
 test("job 189: full-frame background cannot cover text", () => {
   const text = { id: "stress-2", type: "text" },
@@ -57,4 +62,16 @@ test("pressure bars leave the measured glyphs clear at maximum extension", () =>
   ];
   assert.throws(() => checkPressureGap(stack(258), measurement), /too close/);
   assert.equal(checkPressureGap(stack(198), measurement), 49);
+});
+test("decoded pressure clearance needs both bars and a visible title", () => {
+  const rows = (values) =>
+    pressureRows(
+      Uint8Array.from(values.flatMap((v) => [0, v])),
+      2,
+      values.length,
+    );
+  assert.equal(rows([200, 0, 0, 0, 224, 224, 0, 0, 200, 200]), 2);
+  assert.equal(rows([200, 0, 0, 0, 224, 224, 224, 224, 200, 200]), 0);
+  assert.equal(rows([200, 0, 0, 0, 0, 0, 0, 0, 0, 200]), 0);
+  assert.equal(rows([0, 0, 0, 0, 224, 224, 0, 0, 0, 200]), 0);
 });

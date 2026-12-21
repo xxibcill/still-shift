@@ -43,11 +43,10 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring P0/P1 (2026-12-21):** Five verified v5 clips and
-  local comparison page at `dist/creative/v5/review.html`. Creator starts
-  pending `195-Still-Shift-P1-turn-v6` for the punchline clearance revision.
-  Keep this worktree and both output folders. Review the replacement and
-  confirm synchronized playback before accepting P1.
+- **Creative authoring P0/P1 (2026-12-21):** Job 195 done. All five v6
+  proofs verified. Open `dist/creative/v6/review.html` in the pilot worktree
+  for synchronized playback and Creator acceptance. No pending P1 renders.
+  Keep the local proof folders until review.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -309,6 +308,17 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-21 — Verified job 195 and the P1 punchline correction
+
+- Codex on `codex/creative-authoring-p0-p1` from `fe5b120a`. Job 195 exited
+  zero. The replacement preserves audio, leaves 48 clear rows at full size
+  and nine on mobile, and changes only local frames 1–39 of the turn.
+- Added the decoded clearance check and review page. The check rejects v5
+  and passes v6. All 24 pilot tests and 5,185 repository tests passed. See the
+  [review notes](../tools/creative-authoring/README.md#render-recovery-and-review)
+  and [P1 results](../tools/creative-authoring/pilot-results.json).
+- Creator review remains open. Inspected frames and heard stereo separately.
 
 ### 2026-12-21 — Recovered hidden cue layers and reviewed P1
 

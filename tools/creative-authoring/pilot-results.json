@@ -130,7 +130,7 @@
       "validation": "valid",
       "frames": 129,
       "revision": "484365ce77e7ca15db5de658d59851462dcd2465284b3944c50009f8897de1a7",
-      "composition": "cf4456fc6f20ed231c9a51df937fdd71a5325d383348cb9159ee8dd65c0dd3a5",
+      "composition": "09dee5e930539b01a19814395e1977adeda6d7eea2ec5215e847ceb473108eff",
       "map": "3f8055e3c0de3f27f1692bff30d3105ce4d4efaea30c59ca9a90a8adad510fd3",
       "runs": 6,
       "fallbacks": 0
@@ -231,9 +231,9 @@
       }
     }
   },
-  "render": "v5 verified",
-  "visual": "sampled native frames, native-resolution decoded crops and 360px boards",
-  "listening": "complete decoded mono downmix at 1x, separate from frame review",
+  "render": "v6 verified",
+  "visual": "1:1 decoded crops and 360px boards, including turn frames 38–40",
+  "listening": "v5 decoded downmix and v6 turn stereo at 1x, reviewed separately from frames",
   "acceptance": null,
   "history": [
     {
@@ -289,7 +289,7 @@
     },
     {
       "attempt": "v6",
-      "status": "turn preflight only, lease BUSY",
+      "status": "technical pass after initial BUSY",
       "turn": {
         "validation": "valid",
         "frames": 129,
@@ -299,7 +299,26 @@
         "runs": 6,
         "fallbacks": 0
       },
-      "minimumPredictedGapPx": 49.24
+      "minimumPredictedGapPx": 49.24,
+      "queue": "195-Still-Shift-P1-turn-v6",
+      "exit": 0,
+      "frames": 684,
+      "turnMp4": "e7629c88bb5b2e5a754361f31c922ac9ddeaa00f151544efe103d331757c8ad7",
+      "decodedTurnAudio": "SHA256=455e44d23326c334dc93e9f7a5cd62a89b6c3473969bdc4b089cb37b40e1855e",
+      "unchangedMp4": ["loop", "color", "timing", "step"],
+      "changedTurnFramesInclusive": [1, 39],
+      "decodedClearRows": {
+        "1920x1080": 48,
+        "360x202": 9
+      },
+      "videoPtsAt30Fps": true,
+      "audioOffsetCheck": {
+        "rateHz": 48000,
+        "searchRadiusSamples": 1600,
+        "windows": ["0.1 s", "midpoint", "0.1 s before end"],
+        "bestOffsetSamplesAll15": 0
+      },
+      "ownerAcceptance": null
     }
   ]
 }

@@ -1,7 +1,8 @@
+import { checkTurnVideo } from "./clearance.mjs";
 import { checkEdit } from "./checks.mjs";
 import process from "node:process";
 import { join, resolve } from "node:path";
-import { existsSync, mkdtempSync, renameSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, renameSync } from "node:fs";
 import { read, run, write, digest, hash } from "./runtime.mjs";
 import { revision } from "./compiler.mjs";
 import assert from "node:assert/strict";
@@ -176,6 +177,11 @@ function outsideStress(id) {
   ).trim();
 }
 assert.equal(outsideStress("loop"), outsideStress("color"));
+checkTurnVideo(join(root, "turn/proof/preview.mp4"));
+copyFileSync(
+  join(import.meta.dirname, "review.html"),
+  join(root, "review.html"),
+);
 const done = join(root, "verified.json");
 if (existsSync(done)) assert.deepEqual(read(done), reports);
 else write(done, reports);

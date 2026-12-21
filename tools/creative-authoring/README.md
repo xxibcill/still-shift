@@ -121,10 +121,25 @@ lease returned BUSY before any frame was rendered.
   The added percussion drops while the flute continues, then returns with
   the red burst. SMALL and STEP remain separated on the scale. Continuous
   synchronized stereo playback and Creator acceptance are still open.
-- **v6** changes only the turn. At local frame 39 in v5 the bars met the
-  bottom of เครียด. Maximum travel was reduced by 60 px. The measured ink
-  check predicts 49.24 px clearance, above the pilot minimum of 32 px.
-  The lease returned BUSY before the replacement could render. The other
-  four compositions, maps and audio match v5 and reuse verified outputs.
-  Check turn frames 38–40, verify the unchanged audio and inspect the cut
-  at normal speed before accepting this replacement.
+- **v6, job 195** completed after the initial BUSY response. Reducing maximum
+  bar travel by 60 px changed only local frames 1–39 of the punchline.
+  The other four MP4s and all five decoded audio hashes match v5. The
+  measurement predicted 49.24 px of clearance. Decoding all 40 frames
+  before the cut found at least 48 clear rows at 1920×1080 and nine at
+  360×202. The regression check runs on the final two frames at full size
+  and all 40 at phone size. It rejects v5. The grayscale cutoff of 80 is
+  specific to this panel's dark background and bright bars.
+- **Timing** All 684 video presentation timestamps match the 30 fps grid.
+  Each decoded mono mix was compared with its aligned PCM source near the
+  beginning, middle and end. Within ±1,600 samples, zero offset minimized
+  squared error at all 15 probes. This checks timing independently of the
+  subjective review. The revised stereo audio was heard at normal speed
+  separately from the frame samples. Creator acceptance is still pending.
+
+### Review the proofs
+
+Open `review.html` in the verified output directory. It starts with Punchline.
+Jump to emphasis to inspect full-timeline frame 405, then play through the
+cut at 406. Switch among Baseline, Color edit and Timing edit to compare the
+same instant. The 360 px control previews phone scale. Listen at normal speed
+for the handoff, the flute under the reply and the return of percussion.

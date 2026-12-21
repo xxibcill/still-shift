@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Still Shift · P1 review</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #15131b;
+      color: #fff1d5;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 24px;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 40px);
+      letter-spacing: -0.04em;
+      margin: 0;
+    }
+    small,
+    output {
+      font: 13px monospace;
+      color: #6de5dc;
+    }
+    nav {
+      margin: 18px 0 12px;
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+      border: 1px solid #635965;
+      border-radius: 6px;
+      padding: 8px 13px;
+      background: none;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: #fff1d5;
+    }
+    button[aria-pressed="true"] {
+      background: #ffe065;
+      color: #17121e;
+      border-color: #ffe065;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #09080e;
+    }
+    video.phone {
+      max-width: 360px;
+      margin: auto;
+    }
+    p {
+      max-width: 75ch;
+    }
+    footer {
+      margin-top: 12px;
+    }
+    a {
+      color: #6de5dc;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Still Shift / P1</h1>
+      <small>P1 · 30 fps · local review</small>
+    </header>
+    <nav aria-label="Choose a proof"></nav>
+    <video
+      controls
+      playsinline
+      preload="auto"
+      aria-label="Passage preview"
+    ></video>
+    <footer>
+      <button id="size" aria-pressed="false">360 px view</button
+      ><button id="peak">Jump to emphasis</button><output></output
+      ><a>Open MP4</a>
+    </footer>
+    <p aria-live="polite"></p>
+    <small
+      >The first three clips share a timeline. Pause to compare the same frame.
+      Use Jump to emphasis on Punchline to check the last frame before the
+      cut.</small
+    >
+  </main>
+  <script>
+    const clips = [
+      [
+        "loop",
+        "Baseline",
+        132,
+        153,
+        "Watch the second เครียด peak, then listen for the reply as the frame splits.",
+      ],
+      [
+        "color",
+        "Color edit",
+        132,
+        153,
+        "Only เครียด changes from cream to turquoise. The audio is identical.",
+      ],
+      [
+        "timing",
+        "Timing edit",
+        132,
+        156,
+        "The peak and sweep land three frames later. Speech stays in place.",
+      ],
+      [
+        "turn",
+        "Punchline",
+        366,
+        405,
+        "At frame 405, check the gap around เครียด. Listen for the flute under ก็เลิกสิ and the beat returning with จน.",
+      ],
+      [
+        "step",
+        "Small Step",
+        126,
+        163,
+        "Check the pause, the landing of STEP and the gap between the two words.",
+      ],
+    ];
+    const $ = (s) => document.querySelector(s),
+      player = $("video"),
+      nav = $("nav");
+    let active = -1;
+    function choose(i) {
+      if (i === active) return;
+      const [name, title, start, peak, note] = clips[i];
+      const keep = active >= 0 && active < 3 && i < 3 && !player.ended;
+      const time = keep ? player.currentTime : 0;
+      player.pause();
+      active = i;
+      Array.from(nav.children).forEach((b, n) =>
+        b.setAttribute("aria-pressed", String(n === i)),
+      );
+      $("p").textContent = note;
+      $("a").href = player.src = name + "/proof/preview.mp4";
+      player.onloadedmetadata = () => {
+        player.currentTime = Math.min(time, player.duration);
+      };
+      $("#peak").onclick = () => {
+        player.pause();
+        player.currentTime = (peak - start + 0.5) / 30;
+      };
+    }
+    clips.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.textContent = c[1];
+      b.onclick = () => choose(i);
+      nav.appendChild(b);
+    });
+    $("#size").onclick = () =>
+      $("#size").setAttribute(
+        "aria-pressed",
+        String(player.classList.toggle("phone")),
+      );
+    choose(3);
+    function tick() {
+      const t = player.currentTime;
+      $("output").textContent =
+        "Frame " +
+        (clips[active][2] +
+          Math.max(
+            0,
+            Math.min(
+              Math.floor(t * 30),
+              Math.round((player.duration || 0) * 30) - 1,
+            ),
+          )) +
+        " · " +
+        t.toFixed(2) +
+        "s";
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</html>

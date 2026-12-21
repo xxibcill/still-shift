@@ -57,3 +57,23 @@ export function checkPressureGap(layers, measurement) {
   assert.ok(gap >= 32, "pressure bars too close to Thai ink: " + gap);
   return gap;
 }
+
+// Specific to the dark pressure panel. Scan inward from each painted edge
+// to the lettering. A missing bar or an empty title cannot supply a gap.
+export function pressureRows(gray, width, height) {
+  assert.equal(gray.length, width * height);
+  const lit = (y) =>
+    gray.subarray(y * width, (y + 1) * width).some((v) => v >= 80);
+  function gap(start, step) {
+    let rows = 0,
+      entered = false;
+    for (let i = 0; i < height / 2; i++) {
+      if (lit(start + i * step)) {
+        if (rows) return rows;
+        entered = true;
+      } else if (entered) rows++;
+    }
+    return 0;
+  }
+  return Math.min(gap(0, 1), gap(height - 1, -1));
+}
