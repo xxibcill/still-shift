@@ -191,14 +191,16 @@ test("production work stops without real stage evidence", (t) => {
     code: "missing-evidence",
   });
   mkdirSync(join(root, "stages"));
+  const { id, width, height, fps, frames } = read(reference);
   const purpose = {
     kind: "production",
-    id: read(reference).id,
+    id,
     plan: reference,
     stages: "stages",
   };
+  const whole = { id: "master", width, height, fps, first: 0, frames };
   // The installed Director refuses an empty evidence folder.
-  assert.throws(() => purposeGate(vault, root, purpose), {
+  assert.throws(() => purposeGate(vault, root, purpose, [whole]), {
     code: "production-gate",
     decision: "BLOCKED",
   });
@@ -209,7 +211,32 @@ test("production work stops without real stage evidence", (t) => {
     join(stub, "director.py"),
     'print(\'{"decision": "PASS", "sha256": "chain-1"}\')\n',
   );
-  const gate = purposeGate(join(root, "vault"), root, purpose);
+  const passes = (...jobs) =>
+    purposeGate(join(root, "vault"), root, purpose, jobs);
+  const gate = passes(whole);
   assert.equal(gate.chain, "chain-1");
   assert.match(gate.review, /not reviewed/);
+  // Passages in any order are fine when they add up to the whole video.
+  const cut = 200;
+  passes(
+    { ...whole, id: "b", first: cut, frames: frames - cut },
+    { ...whole, id: "a", frames: cut },
+  );
+  // A passing chain for one video cannot release another.
+  for (const jobs of [
+    [{ ...whole, width: 320, height: 180 }],
+    [{ ...whole, fps: 24 }],
+    [{ ...whole, frames: 1 }],
+    [{ ...whole, first: 1, frames: frames - 1 }],
+    [{ ...whole, frames: frames + 1 }],
+    [whole, { ...whole, id: "extra", width: 320 }],
+  ])
+    assert.throws(() => passes(...jobs), { code: "other-evidence" });
+  assert.throws(
+    () =>
+      purposeGate(join(root, "vault"), root, { ...purpose, id: "OTHER" }, [
+        whole,
+      ]),
+    { code: "other-evidence" },
+  );
 });

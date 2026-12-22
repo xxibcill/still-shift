@@ -27,7 +27,16 @@ async function main() {
   const load = () => {
     const found = inputs(root, rt.pin, rt.renderer);
     if (found.version === 2)
-      found.purpose = purposeGate(vault, root, found.purpose);
+      found.purpose = purposeGate(
+        vault,
+        root,
+        found.purpose,
+        found.jobs.map((id) => {
+          const { width, height } = read(join(root, id, "composition.json"));
+          const { first, frames, fps } = found.maps[id];
+          return { id, width, height, first, frames, fps };
+        }),
+      );
     return found;
   };
   const spec = load();

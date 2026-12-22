@@ -188,6 +188,10 @@ Director's stage 5 gate:
 }
 ```
 
+The plan must describe the same video: the same `id`, size and frame rate, and
+jobs that together cover its whole timeline. Render a single passage of a
+production piece as `preview`.
+
 The gate runs before the queue, in the worker and before completion. Passing it
 allows a render. It does not mean that anyone accepted the export.
 

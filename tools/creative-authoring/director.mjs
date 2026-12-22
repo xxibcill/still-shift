@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import { CueError } from "./cue-window.mjs";
 import { compileSpeech } from "./speech.mjs";
 
-import { write } from "./runtime.mjs";
+import { read, write } from "./runtime.mjs";
 
 const fail = (code, message, details) => {
   throw new CueError(code, message, details);
@@ -172,10 +172,45 @@ export function roundTrip(vault, plan) {
   }
 }
 
+// Evidence for one video says nothing about another. The jobs must be that
+// video: same size and rate, and together its whole timeline.
+function checkTimeline(plan, id, jobs) {
+  const other = (message, details) =>
+    fail(
+      "other-evidence",
+      "Director evidence is for another video: " + message,
+      {
+        ...details,
+      },
+    );
+  if (plan.id !== id) other(`plan ${plan.id}, purpose ${id}`);
+  for (const job of jobs) {
+    const actual = [job.width, job.height, job.fps],
+      expected = [plan.width, plan.height, plan.fps];
+    if (actual.some((x, i) => x !== expected[i]))
+      other(`job ${job.id} is ${actual}, the plan is ${expected}`, {
+        job: job.id,
+        actual,
+        expected,
+      });
+  }
+  let at = 0;
+  for (const { first, frames } of [...jobs].sort((a, b) => a.first - b.first)) {
+    if (first > at) break;
+    at = Math.max(at, first + frames);
+  }
+  if (at !== plan.frames)
+    other(`jobs cover frames [0, ${at}) of [0, ${plan.frames})`, {
+      actual: [0, at],
+      expected: [0, plan.frames],
+    });
+}
+
 export const purposes = ["experiment", "fixture", "preview", "production"];
 // Production work needs the Director's stage 5 gate, before the queue and again
 // inside the worker. The returned chain hash becomes part of the fingerprint.
-export function purposeGate(vault, root, purpose) {
+// `jobs` lists what the project will render: size, rate and timeline window.
+export function purposeGate(vault, root, purpose, jobs) {
   assert.ok(purpose && typeof purpose === "object", "invalid purpose");
   if (!purposes.includes(purpose.kind))
     fail("invalid-purpose", "purpose must be " + purposes.join(", "));
@@ -184,6 +219,7 @@ export function purposeGate(vault, root, purpose) {
   for (const field of ["id", "plan", "stages"])
     if (typeof purpose[field] !== "string" || !purpose[field])
       fail("missing-evidence", "production work needs Director " + field);
+  checkTimeline(read(resolve(root, purpose.plan)), purpose.id, jobs);
   const { code, out } = director(
     vault,
     "gate",
