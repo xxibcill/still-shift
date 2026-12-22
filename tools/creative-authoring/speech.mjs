@@ -312,6 +312,18 @@ export function compileSpeech(spec, passage) {
         trigger: hit >= bounds[0] && hit < bounds[1],
       });
     }
+    // Pre-roll may shorten at a cut. A beat may not land before its own shot.
+    if (place.onset >= last && full.peak < last && full.peak >= first)
+      fail(
+        "peak-outside-passage",
+        `cue ${c.id}: its offset moves the peak to frame ${full.peak} in passage ${passage}, but its onset at ${place.onset} belongs to a later shot`,
+        {
+          cue: c.id,
+          peak: full.peak,
+          onset: place.onset,
+          allowed: [first, last],
+        },
+      );
     if (place.end <= first || place.onset >= last) continue;
     const w =
       passage === undefined

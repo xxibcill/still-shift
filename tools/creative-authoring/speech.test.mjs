@@ -243,6 +243,28 @@ test("a passage clips local ranges and marks carry-in", () => {
   assert.throws(() => compileSpeech(project, "gone"), code("unknown-passage"));
 });
 
+test("a beat moved before its shot is refused, a pre-roll is only cut", () => {
+  const project = (visual) =>
+    spec({
+      passages: { early: [0, 1000], late: [1000, 3000] },
+      cues: [cue("first", 200, 800), cue("next", 1033, 2000, { visual })],
+    });
+  // Onset 31 and offset -6 put the beat on frame 25 of the earlier passage.
+  const moved = project({ offset: -6 });
+  assert.equal(one(compileSpeech(moved), "next").start, 25);
+  for (const passage of ["early", "late"])
+    assert.throws(
+      () => compileSpeech(moved, passage),
+      code("peak-outside-passage"),
+    );
+  const rolled = project({ pre: 6 });
+  assert.deepEqual(
+    compileSpeech(rolled, "early").map.map((c) => c.id),
+    ["first"],
+  );
+  assert.equal(one(compileSpeech(rolled, "late"), "next").start, 30);
+});
+
 test("words, repeats, parts and phrase timing stay distinct", () => {
   const word = (id, text, a, b) => ({ id, text, edit: [a, b] });
   const plan = compileSpeech(
