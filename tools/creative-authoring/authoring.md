@@ -89,6 +89,10 @@ cut or language.
 - `patchSpeech` edits `color`, `art` and `visual`. Words, sources and speech
   times cannot be patched.
 
+`prepareSpeech` joins speech only. When the spec has `sfx` or `music`, make the
+finished mix from the compiled `sounds` and `music`, and pass its path as `mix`.
+Without one the project is refused.
+
 `prepareSpeech` checks source hashes, joins the audio and requires one layer per
 cue on its exact frames. [speech-example.mjs](speech-example.mjs) builds a Thai
 30 fps piece and an English 24 fps piece with macOS voices.

@@ -159,3 +159,28 @@ test("a spec and artwork produce runner jobs without compiler changes", () => {
   );
   assert.ok(!readdirSync(dir).some((f) => /moved|bad/.test(f)));
 });
+
+test("declared sound needs a finished mix, never a silent omission", () => {
+  const sfx = [{ id: "click", bind: "speech", samples: 480, hit: 0 }];
+  const buses = { bed: "music" };
+  const music = [{ id: "bed-drop", bus: "bed", drop: 0, resume: 500 }];
+  const [hi, bye] = spec.cues;
+  const prepare = (name, extra) =>
+    prepareSpeech({ folder: join(dir, name), spec, files, draw, ...extra });
+  for (const extra of [{ cues: [{ ...hi, sfx }, bye] }, { buses, music }])
+    assert.throws(() => prepare("silent", { spec: { ...spec, ...extra } }), {
+      code: "missing-mix",
+    });
+  const loud = { ...spec, cues: [{ ...hi, sfx }, bye] };
+  assert.throws(() => prepare("silent", { spec: loud, mix: files.one }), {
+    code: "invalid-mix",
+  });
+  assert.ok(!existsSync(join(dir, "silent")));
+  const mix = tone("full-mix.wav", 330, 3);
+  const { root, audio } = prepare("mixed", { spec: loud, mix });
+  assert.equal(audio.sha256, digest(mix));
+  assert.equal(digest(join(root, "mix.wav")), digest(mix));
+  assert.equal(read(join(root, "jobs.json"))[0].audio.file, "mix.wav");
+  // The joined speech stays beside it for checks against the mix.
+  assert.ok(existsSync(join(root, "speech.wav")));
+});
