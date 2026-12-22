@@ -78,11 +78,6 @@ async function make(vault, folder) {
   const doc = m.comp(
     { id: "known-pixels", width, height, fps, frames, background: "#000000" },
     (c) => {
-      c.add(
-        m
-          .solid("white", { size: [width / 2, height], color: "#FFFFFF" })
-          .at(width / 2, 0),
-      );
       c.add(m.image("strip", image, { size: [width, 40] }).at(0, 0));
       c.add(
         m
@@ -94,6 +89,12 @@ async function make(vault, folder) {
           .at(10, 60),
       );
       c.add(m.video("footage", clip).at(100, 60));
+      // The first layer added is on top, so the backdrop comes last.
+      c.add(
+        m
+          .solid("white", { size: [width / 2, height], color: "#FFFFFF" })
+          .at(width / 2, 0),
+      );
     },
   );
   write(at("mixed/composition.json"), doc);

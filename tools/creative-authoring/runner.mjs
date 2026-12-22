@@ -32,11 +32,8 @@ async function main() {
   };
   const spec = load();
   const { kind, jobs, maps } = spec;
-  const current = () =>
-    revision([
-      inputs(root, rt.pin, rt.renderer),
-      toolchain(rt, kind, spec.version),
-    ]);
+  // Read the inputs exactly as above, or an unchanged project looks changed.
+  const current = () => revision([load(), toolchain(rt, kind, spec.version)]);
   const state = path("source-map.json"),
     done = path("complete.json");
   // Audit a completed historical proof against an externally supplied key.
