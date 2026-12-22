@@ -1,10 +1,10 @@
 // Bind once, before dispatch. Never refresh a stale project in place.
 import assert from "node:assert/strict";
-import { existsSync, lstatSync } from "node:fs";
+import { existsSync, lstatSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { inspectMedia } from "./media.mjs";
-import { digest, load, read, write } from "./runtime.mjs";
+import { digest, load, read, run, write } from "./runtime.mjs";
 
 const [vault, folder] = process.argv.slice(2);
 const root = resolve(folder);
@@ -21,7 +21,7 @@ assert.ok(
   Array.isArray(draft) && draft.length,
   "jobs.json must contain a nonempty array",
 );
-const { pin } = await load(vault);
+const { pin, cli } = await load(vault);
 // Media needs version 2. Font-only drafts keep the version 1 contract.
 const version = draft.some((job) => Object.hasOwn(job, "media")) ? 2 : 1;
 const jobs = draft.map((job) => {
@@ -41,7 +41,25 @@ const jobs = draft.map((job) => {
     "remove precomputed hashes from jobs.json",
   );
   const doc = read(path);
-  if (version === 2) inspectMedia(doc, job.media ?? {}, dir, { deep: true });
+  let measure;
+  if (version === 2) {
+    inspectMedia(doc, job.media ?? {}, dir, { deep: true });
+    // Measure real ink once when a layout rule may need it.
+    if (job.bounds?.length && doc.layers.some((l) => l.type === "text")) {
+      const file = join(dir, "measure.json");
+      writeFileSync(
+        file,
+        run(
+          process.execPath,
+          cli,
+          ..."comp measure --font-coverage strict --input".split(" "),
+          path,
+        ),
+        { flag: "wx" },
+      );
+      measure = digest(file);
+    }
+  }
   if (audio !== null) {
     assert.ok(
       typeof audio.file === "string" &&
@@ -65,6 +83,7 @@ const jobs = draft.map((job) => {
     ...job,
     audio,
     composition: digest(path),
+    ...(measure && { measure }),
   };
 });
 write(join(root, "project.json"), { version, pin, jobs });

@@ -452,6 +452,23 @@ test("damaged earlier stages and partial takes are never reused", (t) => {
   const fresh = revise(t, p, (dir) => mkdirSync(join(dir, "mixed/take-half")));
   assert.ok(!existsSync(join(fresh, "mixed/frames")));
 });
+test("layout rules run inside version 2 projects", (t) => {
+  const rule = (rect) => {
+    const p = fixture(t);
+    p.jobs[1].bounds = [{ layer: "photo", rect }];
+    writeFileSync(join(p.root, "jobs.json"), JSON.stringify(p.jobs));
+    p.bind();
+    return p;
+  };
+  const good = rule([0, 0, 64, 36]);
+  good.check();
+  const [report] = read(join(good.root, "source-map.json")).maps.still.layout;
+  assert.equal(report.status, "pass");
+  const bad = rule([0, 0, 60, 36]);
+  assert.throws(() => bad.check(), /outside-bounds/);
+  const diagnostic = read(join(bad.root, "diagnostic.json"));
+  assert.equal(diagnostic.report.worst.overflow, 4);
+});
 test("version 1 projects keep refusing media", (t) => {
   const p = fixture(t);
   writeFileSync(join(p.root, "jobs.json"), JSON.stringify([{ id: "still" }]));

@@ -160,7 +160,13 @@ export function toolchain(rt, kind, version) {
   ];
   if (kind !== "passage") files.push("preview.mjs");
   if (kind === "project")
-    files.push("project.mjs", "timing.mjs", "media.mjs", "cue-window.mjs");
+    files.push(
+      "project.mjs",
+      "timing.mjs",
+      "media.mjs",
+      "bounds.mjs",
+      "cue-window.mjs",
+    );
   else {
     files.push("comparison/model.mjs", "comparison/checks.mjs");
     if (kind === "comparison") files.push("comparison/render.mjs");

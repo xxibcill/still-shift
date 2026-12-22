@@ -92,7 +92,25 @@ async function main() {
       "stale delivery",
     );
   if (action === "check" || complete) {
-    console.log(JSON.stringify({ fingerprint, kind, complete }));
+    // Layout rules that geometry could not settle still need a picture.
+    const review = jobs.flatMap((id) =>
+      (maps[id].layout ?? [])
+        .filter((r) => r.status === "unsupported")
+        .map(({ subject, reasons, review }) => ({
+          job: id,
+          subject,
+          reasons,
+          frames: review,
+        })),
+    );
+    console.log(
+      JSON.stringify({
+        fingerprint,
+        kind,
+        complete,
+        ...(review.length && { review }),
+      }),
+    );
     return;
   }
   assert.equal(action, "render");

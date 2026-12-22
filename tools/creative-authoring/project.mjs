@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { digest, read, run, write } from "./runtime.mjs";
 import { frameSample } from "./timing.mjs";
+import { checkLayout, requireLayout, textBounds } from "./bounds.mjs";
 import { inspectMedia } from "./media.mjs";
 import { layerRanges } from "./ranges.mjs";
 import { revision } from "./patch.mjs";
@@ -116,7 +117,7 @@ export function projectInputs(root, pin, renderer) {
       "audio",
       "cues",
       "bounds",
-      ...(media ? ["media"] : []),
+      ...(media ? ["media", "measure"] : []),
     ]);
     const {
       id,
@@ -229,7 +230,19 @@ export function projectInputs(root, pin, renderer) {
       }
     }
     assert.ok(Array.isArray(bounds));
-    for (const rule of bounds) checkBounds(doc, rule, renderer);
+    let layout;
+    if (media) {
+      // Text rules use the measurement bound with this composition.
+      const measured =
+        job.measure === undefined
+          ? null
+          : read(bind(id + "/measure.json", job.measure));
+      layout = requireLayout(
+        checkLayout(doc, bounds, renderer, {
+          textBounds: textBounds(doc, measured),
+        }),
+      );
+    } else for (const rule of bounds) checkBounds(doc, rule, renderer);
     maps[id] = {
       first,
       frames,
@@ -238,7 +251,7 @@ export function projectInputs(root, pin, renderer) {
       layers,
       format,
       audio,
-      ...(media && { composition, assets }),
+      ...(media && { composition, assets, layout }),
     };
     outputs.push(id + "/proof/preview." + format, id + "/proof/verified.json");
   }
