@@ -21,3 +21,28 @@ export function frameSample(frame, fps) {
   );
   return value;
 }
+
+export const fpsRates = [24, 30, 60];
+// Explicit conversion policies. A peak lands on the nearest frame. Text that
+// must not precede the voice becomes readable on the first frame at or after it.
+export const visualEvents = ["peak", "first-readable"];
+export function visualFrame(tick, rate, fps, event) {
+  assert.ok(visualEvents.includes(event), "unknown visual event " + event);
+  if (event === "peak") return tickFrame(tick, rate, fps);
+  tickFrame(tick, rate, fps);
+  return Math.ceil((tick * fps) / rate);
+}
+// Speech positions stay exact. Rates that do not divide the sample clock are
+// refused instead of being rounded.
+export function tickSample(tick, rate, sampleRate = 48000) {
+  assert.equal(sampleRate, 48000, "unsupported sample rate");
+  assert.ok(
+    Number.isSafeInteger(rate) && rate > 0 && sampleRate % rate === 0,
+    "unsupported timebase",
+  );
+  const value = tick * (sampleRate / rate);
+  assert.ok(
+    Number.isSafeInteger(tick) && tick >= 0 && Number.isSafeInteger(value),
+  );
+  return value;
+}

@@ -39,6 +39,9 @@ export function cueWindow({
   offset = 0,
   pre = 0,
   settle = 6,
+  // A passage cut from a larger project may carry in an already offset beat,
+  // as long as that beat landed before the cut.
+  projectOffsets = false,
 }) {
   clock(offset, "offset", { cue }, -Infinity);
   clock(pre, "pre", { cue });
@@ -58,7 +61,7 @@ export function cueWindow({
       { cue, actual: [onset, end] },
     );
   if (onset < first) {
-    if (offset !== 0)
+    if (offset !== 0 && (!projectOffsets || peak >= first))
       throw new CueError(
         "carry-in-offset",
         `cue ${cue}: its onset at frame ${onset} belongs to the shot before ${first}. Move it there, not with an offset here`,
@@ -66,10 +69,10 @@ export function cueWindow({
       );
     return {
       carryIn: true,
-      sourcePeak: onset,
+      sourcePeak: peak,
       peak: null,
       start: first,
-      settle: Math.min(stop - 1, Math.max(first, onset + settle)),
+      settle: Math.min(stop - 1, Math.max(first, peak + settle)),
       stop,
     };
   }

@@ -170,6 +170,9 @@ export function toolchain(rt, kind) {
         "clearance.mjs",
         "compiler.mjs",
         "cue-window.mjs",
+        "edit-map.mjs",
+        "passages.mjs",
+        "speech.mjs",
         "timing.mjs",
         "review.html",
       );

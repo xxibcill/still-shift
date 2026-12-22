@@ -1,6 +1,9 @@
 import { tickFrame, frameSample } from "./timing.mjs";
 import assert from "node:assert/strict";
 import { CueError, checkIds, clock, cueWindow } from "./cue-window.mjs";
+import { spans, speechSpans } from "./edit-map.mjs";
+import { pilotEditMaps } from "./passages.mjs";
+import { compileSpeech } from "./speech.mjs";
 import { applyPatch, color, revision } from "./patch.mjs";
 export { revision };
 export const frame = (ms) => tickFrame(ms, 1000, 30);
@@ -17,24 +20,15 @@ export function patch(spec, rev, id, delta) {
     compile,
   );
 }
-// PCM edit at 7.4 s, both excerpts at native rate.
-function sourceSpans(a, b, locale) {
-  const cuts =
-    locale === "th"
-      ? [
-          [0, 7400, 960],
-          [7400, 18402, 11600],
-        ]
-      : [[0, 15000, 0]];
-  return cuts
-    .filter(([s, e]) => s < b && e > a)
-    .map(([s, e, d]) => {
-      const start = Math.max(s, a),
-        end = Math.min(e, b);
-      return { edit: [start, end], source: [start + d, end + d] };
-    });
-}
+// Compatibility entry for the version 1 pilot passages. Their cut lists live
+// with the fixtures. Version 2 specs go to the general compiler.
+const pilotSpans = (window, locale, cue) =>
+  (cue
+    ? speechSpans(pilotEditMaps[locale], window, undefined, cue)
+    : spans(pilotEditMaps[locale], window)
+  ).map(({ edit, source }) => ({ edit, source }));
 export function compile(spec) {
+  if (spec.version !== undefined) return compileSpeech(spec);
   const { from, to, cues, locale } = spec;
   clock(from, "from");
   clock(to, "to");
@@ -66,7 +60,7 @@ export function compile(spec) {
       layer: id,
       speaker: role,
       wordIds: (c.words ?? [c.text]).map((_, i) => id + ".w" + i),
-      sourceSpans: sourceSpans(ms, end, locale),
+      sourceSpans: pilotSpans([ms, end], locale, id),
       speechSample: ms * 48,
       offset,
       peak: w.peak,
@@ -85,7 +79,7 @@ export function compile(spec) {
     locale,
     revision: revision(spec),
     map,
-    edit: sourceSpans(from, to, locale),
+    edit: pilotSpans([from, to], locale),
     mute: spec.mute,
   };
 }
