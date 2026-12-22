@@ -2,7 +2,7 @@
 // parents, rotation, repeaters, strokes, paths and effect growth. This file adds
 // measured text ink, groups, gaps between layers and an honest verdict when the
 // geometry cannot settle what is visible.
-import { CueError } from "./cue-window.mjs";
+import { fail, onlyFields } from "./cue-window.mjs";
 
 const epsilon = 1e-6;
 const isRect = (r) =>
@@ -11,9 +11,6 @@ const isRect = (r) =>
   r.every(Number.isFinite) &&
   r[2] > r[0] &&
   r[3] > r[1];
-const fail = (code, message, details) => {
-  throw new CueError(code, message, details);
-};
 
 // `comp measure` output to renderer bounds. Ink includes Thai vowels and tone
 // marks. Animated type uses its larger motion envelope.
@@ -173,11 +170,8 @@ function window(doc, ids, local) {
     fail("invalid-range", `bounds range [${range}) is outside the composition`);
   return range;
 }
-const fields = (rule, allowed) => {
-  for (const key of Object.keys(rule))
-    if (!allowed.includes(key))
-      fail("unknown-field", "unknown bounds field " + key);
-};
+const fields = (rule, allowed) =>
+  onlyFields(rule, allowed, "unknown bounds field");
 
 // Rules: {layer, rect} keeps a layer or group inside a rectangle.
 // {layers: [a, b], gap} keeps two subjects apart. {layer, bleed: "reason"}

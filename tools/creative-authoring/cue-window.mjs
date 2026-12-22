@@ -8,6 +8,15 @@ export class CueError extends Error {
     Object.assign(this, details);
   }
 }
+export function fail(code, message, details) {
+  throw new CueError(code, message, details);
+}
+// `label` ends in the word "field" and names the owner of the object.
+export function onlyFields(value, allowed, label, details = {}) {
+  for (const field of Object.keys(value))
+    if (!allowed.includes(field))
+      fail("unknown-field", `${label} ${field}`, { ...details, field });
+}
 export function clock(value, field, details = {}, minimum = 0) {
   if (!Number.isSafeInteger(value) || value < minimum)
     throw new CueError(

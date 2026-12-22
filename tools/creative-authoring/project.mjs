@@ -1,4 +1,4 @@
-import { encodePreview, jobSound, probe } from "./preview.mjs";
+import { encodePreview, isPcm48, jobSound, probe } from "./preview.mjs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import {
@@ -9,7 +9,8 @@ import {
   lstatSync,
 } from "node:fs";
 import { digest, read, run, write } from "./runtime.mjs";
-import { frameSample } from "./timing.mjs";
+import { onlyFields } from "./cue-window.mjs";
+import { fpsRates, frameSample } from "./timing.mjs";
 import { checkLayout, requireLayout, textBounds } from "./bounds.mjs";
 import { inspectMedia } from "./media.mjs";
 import { layerRanges } from "./ranges.mjs";
@@ -20,8 +21,7 @@ function fields(value, allowed) {
     value && typeof value === "object" && !Array.isArray(value),
     "expected object",
   );
-  for (const k of Object.keys(value))
-    assert.ok(allowed.includes(k), "unknown field " + k);
+  onlyFields(value, allowed, "unknown field");
 }
 function identifier(id) {
   assert.ok(
@@ -33,11 +33,7 @@ function checkAudio(path, first, count) {
   const streams = probe(path);
   const [s] = streams;
   assert.ok(
-    streams.length === 1 &&
-      s.codec_name === "pcm_s16le" &&
-      s.sample_rate === "48000" &&
-      [1, 2].includes(s.channels) &&
-      s.time_base === "1/48000",
+    isPcm48(streams) && s.time_base === "1/48000",
     "expected mono or stereo PCM16 WAV at 48 kHz",
   );
   assert.ok(
@@ -158,9 +154,7 @@ export function projectInputs(root, pin, renderer) {
       "invalid frame window",
     );
     assert.ok(
-      [24, 30, 60].includes(fps) &&
-        doc.fps === fps &&
-        doc.frameCount === frames,
+      fpsRates.includes(fps) && doc.fps === fps && doc.frameCount === frames,
       "clock mismatch",
     );
     assert.ok(format === "mp4" || format === "png", "unsupported format");

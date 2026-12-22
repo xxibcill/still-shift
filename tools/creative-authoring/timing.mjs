@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 
+export const fpsRates = [24, 30, 60];
+
 // Integer ticks, nonnegative edit clock. Round once, including exact halves.
 export function tickFrame(tick, rate, fps) {
   assert.ok(
@@ -8,13 +10,13 @@ export function tickFrame(tick, rate, fps) {
       Number.isSafeInteger(rate) &&
       rate > 0,
   );
-  assert.ok([24, 30, 60].includes(fps), "unsupported clock");
+  assert.ok(fpsRates.includes(fps), "unsupported clock");
   const n = 2 * tick * fps + rate;
   assert.ok(Number.isSafeInteger(n) && Number.isSafeInteger(2 * rate));
   return Math.floor(n / (2 * rate));
 }
 export function frameSample(frame, fps) {
-  assert.ok([24, 30, 60].includes(fps), "unsupported clock");
+  assert.ok(fpsRates.includes(fps), "unsupported clock");
   const value = frame * (48000 / fps);
   assert.ok(
     Number.isSafeInteger(frame) && frame >= 0 && Number.isSafeInteger(value),
@@ -22,7 +24,6 @@ export function frameSample(frame, fps) {
   return value;
 }
 
-export const fpsRates = [24, 30, 60];
 // Explicit conversion policies. A peak lands on the nearest frame. Text that
 // must not precede the voice becomes readable on the first frame at or after it.
 export const visualEvents = ["peak", "first-readable"];

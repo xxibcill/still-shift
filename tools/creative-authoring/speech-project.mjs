@@ -10,8 +10,8 @@ import {
   rmSync,
 } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { CueError } from "./cue-window.mjs";
-import { probe } from "./preview.mjs";
+import { fail } from "./cue-window.mjs";
+import { isPcm48, probe } from "./preview.mjs";
 import { layerRanges } from "./ranges.mjs";
 import { digest, write } from "./runtime.mjs";
 import { assembleSpeech } from "./speech-audio.mjs";
@@ -20,14 +20,10 @@ import { compileSpeech } from "./speech.mjs";
 const copy = (text) => text.normalize("NFC").replace(/\s+/gu, "");
 // The mix replaces the speech file in every job, so it must cover the project.
 function copyMix(from, to, speech) {
-  const [stream, ...rest] = probe(from);
-  if (
-    rest.length ||
-    stream?.codec_name !== "pcm_s16le" ||
-    stream.sample_rate !== "48000" ||
-    Number(stream.duration_ts) < speech.samples
-  )
-    throw new CueError(
+  const streams = probe(from);
+  const [stream] = streams;
+  if (!isPcm48(streams) || Number(stream.duration_ts) < speech.samples)
+    fail(
       "invalid-mix",
       `the mix must be one PCM16 WAV stream at 48 kHz with at least ${speech.samples} samples`,
     );
@@ -53,7 +49,7 @@ export function prepareSpeech({ folder, spec, files, draw, jobs, mix }) {
     ...(spec.music ?? []).map((m) => m.id),
   ];
   if (planned.length && !mix)
-    throw new CueError(
+    fail(
       "missing-mix",
       `the spec declares ${planned.join(", ")}, but speech alone is assembled here. Supply the finished mix`,
       { sounds: planned },
@@ -91,7 +87,7 @@ export function prepareSpeech({ folder, spec, files, draw, jobs, mix }) {
           const spoken = spec.cues.find((c) => c.id === cue.id).text;
           // Compare with the spec. Only line breaks and spacing may differ.
           if (typeof text === "string" && copy(text) !== copy(spoken))
-            throw new CueError(
+            fail(
               "changed-copy",
               `${name}: layer ${cue.layer} shows "${text}", the cue says "${spoken}"`,
               { cue: cue.id },

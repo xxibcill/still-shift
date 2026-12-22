@@ -11,7 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
-import { CueError } from "./cue-window.mjs";
+import { CueError, onlyFields } from "./cue-window.mjs";
 import { digest, hash, run } from "./runtime.mjs";
 
 const fail = (code, asset, message, details = {}) => {
@@ -381,9 +381,12 @@ export function inspectMedia(doc, declared, folder, { deep = false } = {}) {
         a.id,
         "declare it by ID in the job's media object",
       );
-    for (const key of Object.keys(use))
-      if (!["alpha", "embeddedAudio"].includes(key))
-        fail("unknown-field", a.id, "unknown media field " + key);
+    onlyFields(
+      use,
+      ["alpha", "embeddedAudio"],
+      `asset ${a.id}: unknown media field`,
+      { asset: a.id },
+    );
     const facts =
       a.type === "image"
         ? inspectImage(a, use, path, deep)

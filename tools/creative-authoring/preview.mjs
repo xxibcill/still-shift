@@ -8,6 +8,13 @@ export function probe(file) {
   ).streams;
 }
 
+// The one sound format that every tool here reads and joins.
+export const isPcm48 = ([stream, ...rest]) =>
+  !rest.length &&
+  stream?.codec_name === "pcm_s16le" &&
+  stream.sample_rate === "48000" &&
+  [1, 2].includes(stream.channels);
+
 export function checkStreams(streams, { frames, fps, audio }) {
   assert.equal(streams.length, audio ? 2 : 1);
   const [video, sound] = streams;

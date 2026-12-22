@@ -1,7 +1,7 @@
 // General speech-to-picture compiler. Every clock, source and cut comes from
 // the spec. This file knows no project, language, font or layout.
 import assert from "node:assert/strict";
-import { CueError, checkIds, clock, cueWindow } from "./cue-window.mjs";
+import { checkIds, clock, cueWindow, fail, onlyFields } from "./cue-window.mjs";
 import { checkEditMap, range, spans, speechSpans } from "./edit-map.mjs";
 import { applyPatch, color, revision } from "./patch.mjs";
 import {
@@ -13,18 +13,13 @@ import {
   visualFrame,
 } from "./timing.mjs";
 
-const fail = (code, message, details) => {
-  throw new CueError(code, message, details);
-};
 function fields(value, required, optional, name) {
   if (!value || typeof value !== "object" || Array.isArray(value))
     fail("invalid-field", name + " must be an object");
   for (const key of required)
     if (value[key] === undefined)
       fail("missing-field", `${name} needs ${key}`, { field: key });
-  for (const key of Object.keys(value))
-    if (!required.includes(key) && !optional.includes(key))
-      fail("unknown-field", `${name} has unknown field ${key}`, { field: key });
+  onlyFields(value, [...required, ...optional], name + " has unknown field");
 }
 const list = (value, name) =>
   Array.isArray(value)

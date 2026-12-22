@@ -1,11 +1,8 @@
 // A track is one continuous run of 1x source cuts and declared silences from
 // the first tick of the project to its last.
 // Sources may repeat in several cuts. Simultaneous recordings use other tracks.
-import { CueError, clock } from "./cue-window.mjs";
+import { clock, fail } from "./cue-window.mjs";
 
-const fail = (code, message, details) => {
-  throw new CueError(code, message, details);
-};
 export function range(value, field, details = {}) {
   if (!Array.isArray(value) || value.length !== 2)
     fail("invalid-range", `${field} must be [start, end)`, details);

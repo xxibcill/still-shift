@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { CueError } from "./cue-window.mjs";
-import { probe } from "./preview.mjs";
+import { isPcm48, probe } from "./preview.mjs";
 import { digest, hash } from "./runtime.mjs";
 import { checkSpeech } from "./speech.mjs";
 import { frameSample, tickFrame, tickSample } from "./timing.mjs";
@@ -27,12 +27,7 @@ export function checkSources(spec, files) {
       stop("stale-source", "the file does not match its SHA-256");
     const streams = probe(files[s.id]);
     const [a] = streams;
-    if (
-      streams.length !== 1 ||
-      a.codec_name !== "pcm_s16le" ||
-      a.sample_rate !== String(spec.sampleRate) ||
-      ![1, 2].includes(a.channels)
-    )
+    if (!isPcm48(streams))
       stop("unsupported-audio", "expected mono or stereo PCM16 WAV at 48 kHz");
     const pcm = decode(files[s.id]);
     const samples = pcm.length / 2 / a.channels;
