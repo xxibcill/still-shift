@@ -8,6 +8,13 @@ export function probe(file) {
   ).streams;
 }
 
+// The one sound format that every tool here reads and joins.
+export const isPcm48 = ([stream, ...rest]) =>
+  !rest.length &&
+  stream?.codec_name === "pcm_s16le" &&
+  stream.sample_rate === "48000" &&
+  [1, 2].includes(stream.channels);
+
 export function checkStreams(streams, { frames, fps, audio }) {
   assert.equal(streams.length, audio ? 2 : 1);
   const [video, sound] = streams;
@@ -26,6 +33,14 @@ export function checkStreams(streams, { frames, fps, audio }) {
     "delivery clock mismatch",
   );
 }
+
+// How a job's window of its WAV is cut and encoded. It lives here because the
+// delivery key hashes this file, so a change also retires finished previews.
+export const jobSound = (file, first, count) => ({
+  file,
+  bitrate: "192k",
+  filter: `atrim=start_sample=${first}:end_sample=${first + count},asetpts=PTS-STARTPTS`,
+});
 
 export function encodePreview(dir, file, options) {
   const { fps, audio } = options;

@@ -100,3 +100,66 @@ export const passages = {
     ],
   },
 };
+
+// Compatibility data for the approved pilots only. New work declares its own
+// edit map in a version 2 speech spec. Milliseconds on the pilot edit clocks.
+export const pilotEditMaps = {
+  th: [
+    { id: "cut-a", sourceId: "th", edit: [0, 7400], source: [960, 8360] },
+    {
+      id: "cut-b",
+      sourceId: "th",
+      edit: [7400, 18402],
+      source: [19000, 30002],
+    },
+  ],
+  en: [{ id: "cut-a", sourceId: "en", edit: [0, 15000], source: [0, 15000] }],
+};
+// Express one pilot passage in the general contract. The caller supplies the
+// recording hash and duration. Frames, samples and source spans stay the same.
+export function pilotSpeech(name, source) {
+  const { from, to, locale, cues, mute } = passages[name];
+  const editMap = pilotEditMaps[locale].map((s) => ({
+    ...s,
+    sourceId: source.id,
+  }));
+  return {
+    version: 2,
+    ticksPerSecond: 1000,
+    fps: 30,
+    sampleRate: 48000,
+    locale,
+    visualEvent: "peak",
+    duration: editMap.at(-1).edit[1],
+    sources: [source],
+    editMap,
+    speakers: [...new Set(cues.map((c) => c.role))],
+    passages: { [name]: [from, to] },
+    ...(mute && {
+      buses: { [mute.bus]: "music" },
+      music: [
+        { id: "drop", bus: mute.bus, drop: mute.start, resume: mute.resume },
+      ],
+    }),
+    cues: cues.map((c) => {
+      const { id, text, ms, end, role, color, pre, words, sweep, ...rest } = c;
+      delete rest.together;
+      return {
+        id,
+        text,
+        edit: [ms, end],
+        speaker: role,
+        color,
+        art: rest,
+        ...(words && { parts: words }),
+        ...(pre && { visual: { pre } }),
+        // The pilot sweep lasts 0.245 s and ends on the beat.
+        ...(sweep && {
+          sfx: [
+            { id: id + ".sweep", bind: "visual", samples: 11760, hit: 11760 },
+          ],
+        }),
+      };
+    }),
+  };
+}

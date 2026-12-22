@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkStreams } from "./preview.mjs";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkStreams, jobSound } from "./preview.mjs";
 
 test("all preview adapters enforce video and audio clocks", () => {
   const video = {
@@ -41,4 +44,21 @@ test("all preview adapters enforce video and audio clocks", () => {
   assert.throws(() =>
     checkStreams([video, { ...audio, sample_rate: "44100" }], voiced),
   );
+});
+
+test("a job's sound window is exact and defined beside the encoder", () => {
+  const { filter } = jobSound("mix.wav", 1600, 4800);
+  const pcm = execFileSync("ffmpeg", [
+    ..."-v error -f lavfi -i aevalsrc=n/48000:s=48000:d=1 -af".split(" "),
+    filter,
+    ..."-f f64le -c:a pcm_f64le -".split(" "),
+  ]);
+  assert.equal(pcm.length / 8, 4800);
+  assert.equal(Math.round(pcm.readDoubleLE(0) * 48000), 1600);
+  // The delivery key hashes preview.mjs alone, so no setting may move away.
+  const project = readFileSync(
+    join(import.meta.dirname, "project.mjs"),
+    "utf8",
+  );
+  assert.ok(!/bitrate|atrim|"-(vf|af|crf)"/.test(project));
 });

@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-22",
+  "branch": "codex/creative-authoring-p5-p11",
+  "base": "0bbab153",
+  "runtimePin": "258c64aebc80a21547f5cdd566a8f233a9a39efd",
+  "commits": [
+    "cd4fb229 fix(creative-authoring): validate cue windows once for direct and patched edits",
+    "13d6b09c feat(creative-authoring): compile speech from declared clocks, sources and edit maps",
+    "f42d3071 test(creative-authoring): freeze a second bilingual discovery evaluation before changing the matcher",
+    "4950a3fe feat(creative-authoring): match briefs by viewer task with scoped prohibitions",
+    "4173855a fix(creative-authoring): compare only amounts that share a unit",
+    "764e8fc7 feat(creative-authoring): bind images, PNG sequences and video in project version 2",
+    "c90cec70 feat(creative-authoring): check layer extents, groups and gaps on every frame",
+    "ad6ee3ee feat(creative-authoring): hand one clock to the Director and gate production runs",
+    "5705924d feat(creative-authoring): pick suspicious frames and uneven word gaps for review",
+    "3a93e3e8 feat(creative-authoring): meter authoring usage and freeze a second benchmark",
+    "8edd6824 feat(creative-authoring): add a mixed-media example with known pixels",
+    "ed941da8 fix(creative-authoring): let version 2 projects complete and draw the media example in order",
+    "122bada1 fix(creative-authoring): space the Thai example so its marks do not touch"
+  ],
+  "statusMeaning": {
+    "implemented": "code and tests exist",
+    "technicallyVerified": "automated checks passed on real tools or files",
+    "visuallyInspected": "an agent looked at still pictures",
+    "playbackReviewed": "someone watched and listened at normal speed",
+    "creatorAccepted": "the Creator said yes",
+    "productionReady": "allowed for release work"
+  },
+  "phases": {
+    "P5": {
+      "implemented": true,
+      "technicallyVerified": true,
+      "defectsReproduced": [
+        "offset -30 and -22 put the peak outside its shot",
+        "fractional offset 0.5 gave frame 6.5",
+        "a cue past the source gave empty sourceSpans"
+      ],
+      "frozenMaps": "identical except reply-1, a cue carried in from the previous shot"
+    },
+    "P6": {
+      "implemented": true,
+      "technicallyVerified": "pilot frames and samples match through version 2, and both new examples render with words on their mapped frames and speech on its mapped samples",
+      "rendered": {
+        "thai": "367-Still-Shift-38e719b5dae364bd",
+        "english": "357-Still-Shift-b1ee98c1d1a64953"
+      },
+      "renderChecks": {
+        "thai": {
+          "frames": 98,
+          "fps": 30,
+          "words": {
+            "rise": [9, 35],
+            "scoop": [46, 71]
+          }
+        },
+        "english": {
+          "frames": 76,
+          "fps": 24,
+          "words": {
+            "notice": [6, 25],
+            "doubt": [45, 64]
+          }
+        },
+        "both": "each word is absent one frame before its range, complete on its first and last frame, and gone on the next. Speech in the mix equals its source sample for sample, authored silence is zero, and the MP4 sound has no shift",
+        "visuallyInspected": "12 Thai stills of job 356, 3 of job 367 and 10 English stills, by an agent"
+      },
+      "thaiMarks": {
+        "job356": "the tone mark of ให้ met the vowel of รีบ. HarfBuzz draws the same, so the bold font causes it",
+        "job367": "tracking of 50 thousandths leaves 6 empty pixels between them. Timing and sound are unchanged"
+      },
+      "creatorReview": {
+        "date": "2026-12-22",
+        "decision": "passed",
+        "words": "ผ่านทั้งสองคลิป",
+        "asked": "watch and listen at normal speed for timing, reading time and meaning",
+        "clips": {
+          "thai": "d6b4ae22f6f6f7f9a229853eaadd2f491e7566209323994f9c4f66f491c41514",
+          "english": "d59b46ba38a137cf65f5a7332dbc2d07023e0088b14e384c3611dbb33ce9035c"
+        },
+        "scope": "these two MP4 files only. Not the media example, the toolkit or production use"
+      }
+    },
+    "P7": {
+      "implemented": true,
+      "technicallyVerified": true,
+      "scores": {
+        "oldMatcherOnSetV2": {
+          "th": "0/12",
+          "en": "1/12"
+        },
+        "newMatcherOnSetV2": {
+          "th": "12/12",
+          "en": "12/12",
+          "constraints": "10/10"
+        },
+        "textByOthersFirstSealed": {
+          "th": "7/9",
+          "en": "4/16"
+        },
+        "textByOthersAfterChanges": {
+          "th": "9/9",
+          "en": "15/16"
+        },
+        "unrelatedProseFalseMatches": "65/209 English passages"
+      },
+      "caution": "The toolkit author wrote set v2. The other text became a development set after the first score. An unseen independent set is still needed."
+    },
+    "P8": {
+      "implemented": true,
+      "technicallyVerified": "binding, faults, mapping and reuse on real files, and one real render checked by pixel and sample",
+      "rendered": "355-Still-Shift-0ddd207c8bd202b1",
+      "pixelChecker": {
+        "reference": "an independent FFmpeg composite of the same inputs passes, worst difference 0.41 of 255 in frames and 2.39 in the preview",
+        "faultsCaught": [
+          "sequence one frame late",
+          "sequence one frame early",
+          "alpha lost",
+          "alpha applied twice",
+          "click 1,600 samples late"
+        ],
+        "note": "proves the checker, not the renderer"
+      },
+      "firstRender": {
+        "job": "344-Still-Shift-37e26bd6fa2d7589",
+        "result": "failed",
+        "framesDrawn": 12,
+        "defects": [
+          "runner: the final fingerprint left out the purpose gate answer, so no version 2 project could complete",
+          "example: the white backdrop was added first and covered the right half"
+        ],
+        "pixels": {
+          "checker": "failed, image over white was 255,255,255 instead of 227,177,152",
+          "leftHalfAgainstReference": "identical in all 12 frames",
+          "rightHalf": "wrong, hidden by the backdrop",
+          "clickSample": {
+            "found": 9600,
+            "expected": 9600
+          }
+        },
+        "note": "partial evidence from a refused run, replaced by job 355"
+      },
+      "visuallyInspected": "all 12 frames as stills, by an agent",
+      "secondRender": {
+        "job": "355-Still-Shift-0ddd207c8bd202b1",
+        "result": "passed",
+        "sampledPixels": {
+          "frames": {
+            "worst": 0.41,
+            "margin": 2
+          },
+          "preview": {
+            "worst": 2.39,
+            "margin": 6
+          }
+        },
+        "fullFramesAgainstReference": {
+          "frames": "identical, 2,073,600 of 2,073,600 values",
+          "previewWorst": 5
+        },
+        "clickSample": {
+          "found": 9600,
+          "expected": 9600
+        },
+        "scope": "320x180, 12 frames, straight-alpha image, PNG sequence, opaque video and one sound"
+      }
+    },
+    "P9": {
+      "implemented": true,
+      "technicallyVerified": true,
+      "visuallyInspected": "KT02 v001 and v002 stills for word spacing",
+      "layout": "the P4 defect (60 px at frame 134) is caught, wrapped travel passes, masks return unsupported",
+      "director": "before the adapter 11 of 18 cues agreed. With the adapter every difference has an authored reason",
+      "diagnose": "three seeded defects rank first at frame 71. The clean control also lists small local movements"
+    },
+    "P10": {
+      "implemented": true,
+      "technicallyVerified": "receipt reader matches an independent count of one Claude Code session and the final total of one Codex session",
+      "benchmark": "not run",
+      "decision": "inconclusive"
+    },
+    "P11": {
+      "decision": "no recipes added",
+      "reason": "no P10 evidence",
+      "backlog": "tools/creative-authoring/benchmark/v2/recipe-backlog.md"
+    }
+  },
+  "checks": {
+    "toolkitNode": "133/133",
+    "recovery": "1/1",
+    "director": "20/20",
+    "repositoryUnit": "5185/5185 in 494 files",
+    "schemaBoundariesFormatLintBuildTypes": "pass",
+    "notRun": [
+      "full pnpm check",
+      "browser test groups, no engine source changed",
+      "clean and resumed render comparison"
+    ],
+    "when": "toolkit tests, recovery, format and lint on ed941da8. Director, repository unit, schema, boundaries, build and types on 8edd6824, with only toolkit files and documents changed after it. Toolkit tests again on 122bada1"
+  },
+  "queue": {
+    "367-Still-Shift-38e719b5dae364bd": "done. Thai speech example with spaced marks",
+    "356-Still-Shift-e13266e93aa0def6": "done. Thai speech example, replaced by 367",
+    "357-Still-Shift-b1ee98c1d1a64953": "done. English speech example",
+    "355-Still-Shift-0ddd207c8bd202b1": "done. Corrected media example, pixel check passed",
+    "344-Still-Shift-37e26bd6fa2d7589": "failed. Replaced by 355, do not run again",
+    "341-Still-Shift-01f90674d9c62fb9": "held. Added by mistake while tools were changing, do not run",
+    "342-Still-Shift-f6e2d79bda899f67": "held. Added by mistake while tools were changing, do not run"
+  },
+  "acceptance": {
+    "playbackReviewed": "the two speech examples",
+    "creatorAccepted": "the two speech examples",
+    "productionReady": false
+  },
+  "unchanged": [
+    "P4 record, holdout and review key",
+    "production runtime and Director files",
+    "pilot worktree and frozen renders"
+  ]
+}

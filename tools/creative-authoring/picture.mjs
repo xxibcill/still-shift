@@ -180,18 +180,28 @@ export async function picture(runtime, fonts, dir, name, spec) {
     for (const [i, t] of spec.cues.entries()) {
       const cue = map[i],
         [start, end] = cue.local,
-        peak = cue.peak - first;
+        // The beat of a carried-in phrase belongs to the previous shot.
+        peak = cue.carryIn ? null : cue.peak - first;
       const box = metrics.layers.find((l) => l.layer === t.id).states[0].ink;
       const scale = t.width / box.width;
       const point = (f, k) => [f, [k * scale, k * scale]];
       let motion = [scale, scale];
       if (
-        (peak >= 0 && cue.settle - first > peak && name !== "turn") ||
+        (peak !== null && cue.settle - first > peak && name !== "turn") ||
         t.id === "again"
       ) {
         motion = keys([
           ...(peak > start ? [point(start, 0.68)] : []),
           point(peak, t.pre ? 1.09 : 0.82),
+          point(cue.settle - first, 1),
+        ]);
+      }
+      // A cut inside an entrance continues it from the state at the cut.
+      if (cue.carryIn && cue.settle > cue.start && name !== "turn") {
+        const elapsed = cue.start - cue.sourcePeak;
+        const span = cue.settle - cue.sourcePeak;
+        motion = keys([
+          point(0, 0.82 + (0.18 * elapsed) / span),
           point(cue.settle - first, 1),
         ]);
       }
@@ -202,7 +212,7 @@ export async function picture(runtime, fonts, dir, name, spec) {
         .rotate(t.tilt ?? 0)
         .transform({ scale: motion });
       layers.push(layer);
-      if (peak >= 0) c.marker(t.id, peak);
+      if (peak !== null) c.marker(t.id, peak);
       cue.scale = scale;
     }
     // Helpers paint background first. Still Shift stacks the first layer on top.

@@ -5,7 +5,10 @@ public exports and CLI of an external installation. It does not install a
 preset, change the ledger, or ship the fixture media. The production pin is
 `258c64ae`. The development branch starts at `25166740`.
 
-For new inputs start with [the general project runner](projects.md).
+For new inputs start with [the authoring guide](authoring.md) and
+[the general project runner](projects.md). The rest of this page records the
+P0–P4 pilot. Later work is in the
+[P5–P11 record](../../docs/creative-authoring-p5-p11-handoff.md).
 
 ## P0 discovery
 

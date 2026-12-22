@@ -1,11 +1,12 @@
 import { checkPassageProof } from "./checks.mjs";
-import { deliver } from "./project.mjs";
+import { deliver, stageKeys, supports } from "./project.mjs";
 import process from "node:process";
 import console from "node:console";
 import assert from "node:assert/strict";
 import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { load, read, run, digest } from "./runtime.mjs";
+import { purposeGate } from "./director.mjs";
+import { load as loadRuntime, read, run, digest } from "./runtime.mjs";
 import { inputs, toolchain, deliveryPlan } from "./manifest.mjs";
 import { revision } from "./patch.mjs";
 import { renderFrames, checkFrames } from "./native-frames.mjs";
@@ -20,11 +21,28 @@ function save(name, data) {
   renameSync(tmp, path(name));
 }
 async function main() {
-  const rt = await load(vault);
-  const spec = inputs(root, rt.pin, rt.renderer);
+  const rt = await loadRuntime(vault);
+  // A production gate is evaluated here, so it runs before the queue, again in
+  // the worker, and once more before completion.
+  const load = () => {
+    const found = inputs(root, rt.pin, rt.renderer);
+    if (supports(found.version, "purpose"))
+      found.purpose = purposeGate(
+        vault,
+        root,
+        found.purpose,
+        found.jobs.map((id) => {
+          const { width, height } = read(join(root, id, "composition.json"));
+          const { first, frames, fps } = found.maps[id];
+          return { id, width, height, first, frames, fps };
+        }),
+      );
+    return found;
+  };
+  const spec = load();
   const { kind, jobs, maps } = spec;
-  const current = () =>
-    revision([inputs(root, rt.pin, rt.renderer), toolchain(rt, kind)]);
+  // Read the inputs exactly as above, or an unchanged project looks changed.
+  const current = () => revision([load(), toolchain(rt, kind, spec.version)]);
   const state = path("source-map.json"),
     done = path("complete.json");
   // Audit a completed historical proof against an externally supplied key.
@@ -39,10 +57,13 @@ async function main() {
       expected && existsSync(done) && existsSync(state),
       "audit requires a completed proof and its original fingerprint",
     );
-  const tools = audit ? read(state).tools : toolchain(rt, kind);
+  const tools = audit ? read(state).tools : toolchain(rt, kind, spec.version);
   const fingerprint = revision([spec, tools]);
   if (expected) assert.equal(fingerprint, expected, "stale queued input");
 
+  const keys = Object.fromEntries(
+    jobs.map((id) => [id, stageKeys(spec, tools, id, fingerprint)]),
+  );
   const { outputs, script } = deliveryPlan(spec);
   if (!existsSync(state)) {
     assert.equal(action, "check", "missing source map");
@@ -67,7 +88,7 @@ async function main() {
   for (const id of jobs) {
     stage = "check " + id;
     if (complete || existsSync(path(id + "/frames")))
-      checkFrames(path(id), fingerprint, maps[id].frames);
+      checkFrames(path(id), keys[id].frames, maps[id].frames);
     // Historical audits rely on the original complete.json output hashes.
     if (!audit && kind === "passage" && existsSync(path(id + "/proof")))
       checkPassageProof(path(id + "/proof"));
@@ -76,7 +97,7 @@ async function main() {
         existsSync(path(id + "/frames")),
         "missing source frames " + id,
       );
-      deliver(root, id, maps[id], fingerprint, true);
+      deliver(root, id, maps[id], keys[id].proof, true);
     }
   }
   if (complete)
@@ -86,7 +107,26 @@ async function main() {
       "stale delivery",
     );
   if (action === "check" || complete) {
-    console.log(JSON.stringify({ fingerprint, kind, complete }));
+    // Layout rules that geometry could not settle still need a picture.
+    const review = jobs.flatMap((id) =>
+      (maps[id].layout ?? [])
+        .filter((r) => r.status === "unsupported")
+        .map(({ subject, reasons, review }) => ({
+          job: id,
+          subject,
+          reasons,
+          frames: review,
+        })),
+    );
+    console.log(
+      JSON.stringify({
+        fingerprint,
+        kind,
+        complete,
+        ...(spec.purpose && { purpose: spec.purpose.kind }),
+        ...(review.length && { review }),
+      }),
+    );
     return;
   }
   assert.equal(action, "render");
@@ -97,11 +137,11 @@ async function main() {
   assert.equal(expected, fingerprint);
   for (const id of jobs) {
     stage = "render " + id;
-    renderFrames(rt, path(id), id, fingerprint);
-    checkFrames(path(id), fingerprint, maps[id].frames);
+    renderFrames(rt, path(id), id, keys[id].frames);
+    checkFrames(path(id), keys[id].frames, maps[id].frames);
     if (kind === "project") {
       stage = "delivery " + id;
-      deliver(root, id, maps[id], fingerprint);
+      deliver(root, id, maps[id], keys[id].proof);
     }
   }
   stage = "delivery";
@@ -118,11 +158,14 @@ try {
     save("diagnostic.json", {
       stage,
       message,
+      // Validators attach the cue, asset, frame and allowed range.
+      ...(error.name === "CueError" && { ...error }),
       detail: error.stack,
       sourceMap: "source-map.json",
     });
   console.error(
     stage,
+    ...(error.name === "CueError" ? [error.code] : []),
     message,
     action === "audit" ? "" : path("diagnostic.json"),
   );
