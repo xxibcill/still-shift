@@ -179,6 +179,15 @@ function check(name: string, value: number, min: number, max: number) {
     throw Error(`comp-film-grain: ${name} must be within ${min}–${max}`);
 }
 
+/**
+ * Interpolating a linear key gives values such as 6.999999999999999 for frame 7.
+ * Treat float error as the whole number, so it does not crossfade two epochs.
+ */
+function snapEvolution(evolution: number): number {
+  const whole = Math.round(evolution);
+  return Math.abs(evolution - whole) < 1e-6 ? whole : evolution;
+}
+
 /** All floating-point work, done once; both backends consume the result. */
 export function filmGrainPlan(params: FilmGrainParams): FilmGrainPlan {
   check("amount", params.amount, 0, 1);
@@ -219,8 +228,9 @@ export function filmGrainPlan(params: FilmGrainParams): FilmGrainPlan {
     shift++;
   const scale = Math.round(ratio * 2 ** shift);
 
-  const epoch = Math.floor(params.evolution);
-  const weight = Math.floor((params.evolution - epoch) * 256);
+  const evolution = snapEvolution(params.evolution);
+  const epoch = Math.floor(evolution);
+  const weight = Math.floor((evolution - epoch) * 256);
   const hypotenuse = Math.hypot(256 - weight, weight);
   const planes = params.chroma > 0 ? [0, 1, 2, 3] : [0];
   const epochs = weight ? [epoch, epoch + 1] : [epoch];

@@ -260,6 +260,20 @@ describe("film grain 2.0.0 reference kernel", () => {
     expect(correlation(at(3.98), four)).toBeGreaterThan(0.99);
   });
 
+  it("computes one epoch when a whole evolution carries float error", () => {
+    // Frame 7 of a linear 0–299 key.
+    const keyed = (299 * 7) / 299 - 2 ** -50;
+    expect(keyed).toBeLessThan(7);
+    for (const evolution of [keyed, 7 + 1e-9]) {
+      const plan = filmGrainPlan(params({ evolution }));
+      expect(plan).toEqual(filmGrainPlan(params({ evolution: 7 })));
+      expect(plan.keys).toHaveLength(1);
+    }
+    // Real fractions still crossfade, down to one weight step.
+    for (const evolution of [7 - 1 / 256, 7 + 1 / 256, -3.5])
+      expect(filmGrainPlan(params({ evolution })).keys).toHaveLength(2);
+  });
+
   it("mixes shared and per-channel grain by chroma", () => {
     expect(field({ chroma: 0 })).toHaveLength(1);
     const independent = field({ chroma: 1 });
