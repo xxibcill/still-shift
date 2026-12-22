@@ -1,0 +1,20 @@
+{
+  "id": "creative-authoring-bench-v2",
+  "date": "2026-12-22",
+  "status": "not run",
+  "decision": "inconclusive",
+  "tasks": "2bb982cd4357390c75f1462b914be7e59ad3d6d8ecd34d7287489ad767713b39",
+  "revisions": "abd42877b324a0875509dc0a688ded50d415045318e6eda643af53737ba05ce8",
+  "attempts": [],
+  "review": null,
+  "usage": null,
+  "blockedBy": [
+    "Owner approval to start metered authoring sessions and their token spend",
+    "Reviewers who did not write the toolkit",
+    "A render slot under the shared lease"
+  ],
+  "development": {
+    "file": "development-usage.json",
+    "note": "Usage of building the toolkit in one session, up to the receipt's end time. Not a benchmark arm and not a break-even input."
+  }
+}

@@ -1,0 +1,229 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { compare } from "./compare.mjs";
+import { checkReceipts, readUsage, receipt } from "./usage.mjs";
+
+const root = mkdtempSync(join(tmpdir(), "usage-"));
+test.after(() => rmSync(root, { recursive: true }));
+const log = (name, rows) => {
+  const file = join(root, name);
+  writeFileSync(
+    file,
+    rows.map((r) => JSON.stringify(r)).join("\n") + '\n{"cut',
+  );
+  return file;
+};
+const at = (s) => new Date(Date.UTC(2026, 0, 1, 0, 0, s)).toISOString();
+const said = (id, second, usage, content = []) => ({
+  type: "assistant",
+  sessionId: "s-" + usage.session,
+  timestamp: at(second),
+  effort: "high",
+  message: { id, model: "model-x", usage: usage.tokens, content },
+});
+const spend = (fresh, read, write, out) => ({
+  session: 1,
+  tokens: {
+    input_tokens: fresh,
+    cache_read_input_tokens: read,
+    cache_creation_input_tokens: write,
+    output_tokens: out,
+  },
+});
+const meta = (extra = {}) => ({
+  runId: "r1",
+  taskId: "t1",
+  arm: "A",
+  phase: "author",
+  revision: "base",
+  attempt: 1,
+  pin: "p",
+  briefHash: "b",
+  ...extra,
+});
+
+test("repeated rows of one message count once and private text is dropped", () => {
+  const tool = [
+    { type: "tool_use", id: "call-1", input: { secret: "private" } },
+  ];
+  const file = log("claude.jsonl", [
+    { type: "user", sessionId: "s-1", message: { content: "private" } },
+    said("m1", 1, spend(100, 400, 500, 20), [
+      { type: "text", text: "private" },
+    ]),
+    said("m1", 2, spend(100, 400, 500, 200), tool),
+    said("m2", 9, spend(10, 0, 0, 5)),
+  ]);
+  const r = receipt([file], meta());
+  assert.deepEqual(
+    [
+      r.inputTokens,
+      r.cachedInputTokens,
+      r.outputTokens,
+      r.toolCalls,
+      r.messages,
+    ],
+    [1010, 400, 205, 1, 2],
+  );
+  assert.deepEqual([r.model, r.effort, r.wallSeconds], ["model-x", "high", 8]);
+  assert.ok(!JSON.stringify(r).includes("private"));
+  assert.ok(!JSON.stringify(r).includes("s-1"));
+  // A window separates authoring from a later revision in the same session.
+  const later = receipt([file], meta(), { from: Date.parse(at(5)) });
+  assert.equal(later.inputTokens, 10);
+  assert.throws(() => receipt([file, file], meta()), /supplied twice/);
+});
+test("cumulative Codex totals become steps", () => {
+  const total = (second, input, cached, output) => ({
+    type: "event_msg",
+    timestamp: at(second),
+    payload: {
+      type: "token_count",
+      info: {
+        total_token_usage: {
+          input_tokens: input,
+          cached_input_tokens: cached,
+          output_tokens: output,
+          total_tokens: input + output,
+        },
+      },
+    },
+  });
+  const file = log("codex.jsonl", [
+    { type: "session_meta", payload: { id: "c1" } },
+    { type: "turn_context", payload: { model: "model-y", effort: "high" } },
+    total(1, 1000, 400, 200),
+    total(2, 1000, 400, 200),
+    { type: "response_item", payload: { type: "function_call" } },
+    total(3, 1500, 800, 260),
+  ]);
+  const { source, events } = readUsage(file);
+  assert.equal(source, "codex");
+  assert.deepEqual(
+    events.map((e) => [e.input, e.cached, e.output, e.toolCalls]),
+    [
+      [1000, 400, 200, 0],
+      [500, 400, 60, 1],
+    ],
+  );
+  const r = receipt([file], meta());
+  assert.equal(r.inputTokens + r.outputTokens, 1760);
+});
+test("an empty window stays unknown", () => {
+  const file = log("empty.jsonl", [said("m1", 1, spend(1, 0, 0, 1))]);
+  const r = receipt([file], meta(), { from: Date.parse(at(50)) });
+  assert.deepEqual(
+    [r.inputTokens, r.outputTokens, r.wallSeconds, r.actualCost, r.receiptRef],
+    [null, null, null, null, null],
+  );
+});
+
+let serial = 0;
+const paid = (arm, input, cached, output, extra = {}) => ({
+  ...meta({ arm }),
+  features: [],
+  model: "m",
+  effort: "high",
+  inputTokens: input,
+  cachedInputTokens: cached,
+  outputTokens: output,
+  receiptRef: "ref-" + serial++,
+  outcome: "accepted",
+  reviewRef: "review",
+  ...extra,
+});
+test("cached input is not added twice and failures are charged", () => {
+  const one = paid("A", 1000, 400, 200);
+  assert.equal(compare([one]).by.A.build.tokensPerAccepted, 1200);
+  const failed = paid("A", 250, 0, 50, {
+    attempt: 2,
+    outcome: "failed",
+    reviewRef: null,
+  });
+  const { build } = compare([one, failed]).by.A;
+  assert.deepEqual(
+    [build.tokensPerAccepted, build.items, build.failedAttempts, build.cached],
+    [1500, 1, 1, 400],
+  );
+});
+test("duplicates, unknowns and unreviewed work cannot look like savings", () => {
+  const one = paid("A", 1000, 400, 200);
+  assert.throws(
+    () => checkReceipts([one, { ...one, attempt: 2 }]),
+    /counted twice/,
+  );
+  assert.throws(
+    () => checkReceipts([one, { ...one, receiptRef: "other" }]),
+    /duplicate attempt/,
+  );
+  assert.throws(() => checkReceipts([paid("A", 10, 20, 1)]), /cached input/);
+  assert.throws(
+    () => checkReceipts([{ ...one, reviewRef: null }]),
+    /review record/,
+  );
+  assert.throws(
+    () => checkReceipts([{ ...one, outputTokens: null }]),
+    /measured together/,
+  );
+  const unknown = {
+    ...one,
+    inputTokens: null,
+    cachedInputTokens: null,
+    outputTokens: null,
+    receiptRef: null,
+  };
+  const blind = compare([unknown]).by.A.build;
+  assert.deepEqual([blind.tokens, blind.tokensPerAccepted], [null, null]);
+  const none = compare([{ ...one, outcome: "rejected" }]).by.A.build;
+  assert.deepEqual([none.passRate, none.tokensPerAccepted], [0, null]);
+  assert.equal(
+    compare([{ ...one, outcome: "pending" }]).by.A.build.passRate,
+    null,
+  );
+});
+const all = [
+  "discovery",
+  "compiler",
+  "recipes",
+  "runner",
+  "source-map",
+  "patch",
+  "diagnostics",
+];
+const pair = (arm, base, edit, features = []) => [
+  paid(arm, base, 0, 0, { features }),
+  paid(arm, edit, 0, 0, { features, phase: "revise", revision: "color" }),
+];
+test("the decision needs full evidence and both targets", () => {
+  const a = pair("A", 1000, 1000);
+  const run = (rows, options) => compare(rows, options);
+  assert.equal(
+    run([...a, ...pair("D", 700, 500, all)]).decision,
+    "targets met",
+  );
+  assert.equal(
+    run([...a, ...pair("D", 700, 700, all)]).decision,
+    "targets not met",
+  );
+  const partial = run([...a, ...pair("D", 700, 500, ["patch"])]);
+  assert.equal(partial.by.D.label, "D-partial");
+  assert.equal(partial.decision, "inconclusive");
+  assert.equal(run(a).decision, "inconclusive");
+  const mixed = pair("D", 700, 500, all).map((r) => ({ ...r, model: "other" }));
+  assert.match(run([...a, ...mixed]).gaps[0], /models/);
+  assert.throws(
+    () => run([...pair("A", 1, 1, ["patch"])]),
+    /outside its definition/,
+  );
+  // Upkeep larger than the saving means stop.
+  assert.equal(
+    run([...a, ...pair("D", 700, 500, all)], {
+      development: 5000,
+      maintenance: 400,
+    }).breakEven,
+    "stop",
+  );
+});
