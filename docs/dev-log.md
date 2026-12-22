@@ -45,7 +45,8 @@ still hold before relying on them.
 
 - **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
   speech, discovery, media, layout, Director and metering tools are built on
-  `codex/creative-authoring-p5-p11`, not pushed. No new picture is rendered.
+  `codex/creative-authoring-p5-p11` in draft
+  [PR #107](https://github.com/xxibcill/still-shift/pull/107). No new picture is rendered.
   Queue job 344 is pending, so keep that worktree and its `.mjs` files
   unchanged. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
   P11 waits for it. The owner decides on metered sessions, independent
