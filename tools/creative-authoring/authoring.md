@@ -116,6 +116,8 @@ Add `media` to a job in `jobs.json`. `bind.mjs` then writes project version 2.
   colour and hashes from the files.
 - Images and sequences are 8-bit RGB or RGBA PNG with straight alpha. Video is
   opaque with a constant frame rate. Use a sequence for transparent motion.
+- A clip must last as long as its layer at any frame rate or `stretch`. Only
+  `holdFrame` and `timeRemap` may stop the picture on purpose.
 - Missing, changed, swapped or resized sequence frames are named by number.
 - The job WAV owns all sound. Video with its own sound needs
   `"embeddedAudio": "ignored"`.

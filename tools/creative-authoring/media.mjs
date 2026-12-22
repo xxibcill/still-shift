@@ -370,20 +370,35 @@ export function inspectMedia(doc, declared, folder, { deep = false } = {}) {
         end = node.sourceOutFrame ?? a.frameCount;
       if (first < 0 || end > a.frameCount || first >= end)
         fail("source-overrun", a.id, `layer ${layer} trims [${first}, ${end})`);
-      const rate = a.frameRate.numerator / a.frameRate.denominator;
+      const rate = a.frameRate.numerator / a.frameRate.denominator,
+        fps = comp.fps ?? doc.fps;
       const native =
         node.timeRemap === undefined &&
+        node.holdFrame === undefined &&
         (node.stretch ?? 1) === 1 &&
-        rate === (comp.fps ?? doc.fps);
+        rate === fps;
       // Source frame 0 plays at startFrame, which defaults to composition frame
       // 0 even when the layer appears later.
-      const origin = node.startFrame ?? 0,
-        shown = [local[0] - origin, local[1] - origin];
-      if (native && (shown[0] < 0 || shown[1] > end - first))
+      const origin = node.startFrame ?? 0;
+      // The renderer's own clock. It holds the last picture when a source runs
+      // out, which looks like a freeze. An authored remap is left to the author.
+      const sourceFrame = (f) => {
+        const content = node.holdFrame ?? (f - origin) / (node.stretch ?? 1);
+        return Math.floor(
+          Math.round(((content * rate) / fps) * 2 ** 32) / 2 ** 32,
+        );
+      };
+      const shown = [local[0], local[1] - 1]
+        .map(sourceFrame)
+        .sort((x, y) => x - y);
+      if (
+        node.timeRemap === undefined &&
+        (shown[0] < 0 || shown[1] >= end - first)
+      )
         fail(
           "source-too-short",
           a.id,
-          `layer ${layer} needs source frames [${shown}) of [0, ${end - first}). Check startFrame, inPoint and outPoint`,
+          `layer ${layer} needs source frames [${shown[0]},${shown[1] + 1}) of [0, ${end - first}). Check startFrame, inPoint and outPoint`,
           { layer },
         );
       return {

@@ -373,6 +373,30 @@ test("a source shorter than its layer is refused", (t) => {
   assert.equal(plate.layers[0].firstFile, 2);
 });
 
+test("a source at another rate or speed must also last", (t) => {
+  const p = fixture(t);
+  // Twelve frames at 30 fps play for 0.4 s in any composition.
+  const clip = p.docs.mixed.assets.find((a) => a.id === "clip");
+  const play = (fps, frames, extra = {}) => {
+    const doc = m.comp({ id: "x", width: 64, height: 36, fps, frames }, (c) =>
+      c.add(m.video("footage", clip)),
+    );
+    Object.assign(doc.layers[0], extra);
+    return () => p.inspect(doc, { clip: { alpha: "opaque" } });
+  };
+  const short = code("source-too-short", { layer: "footage" });
+  play(24, 10)();
+  assert.throws(play(24, 11), short);
+  play(60, 24)();
+  assert.throws(play(60, 25), short);
+  play(30, 24, { stretch: 2 })();
+  assert.throws(play(30, 12, { stretch: 0.5 }), short);
+  // A held picture and an authored remap are choices, not accidents.
+  play(30, 90, { holdFrame: 3 })();
+  play(30, 90, { timeRemap: 0 })();
+  assert.throws(play(30, 90, { holdFrame: 12 }), short);
+});
+
 // Stand-in stages let the dependency rules run without the render lease.
 function finish(root) {
   const map = read(join(root, "source-map.json"));
