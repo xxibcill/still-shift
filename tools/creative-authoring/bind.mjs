@@ -22,8 +22,12 @@ assert.ok(
   "jobs.json must contain a nonempty array",
 );
 const { pin, cli } = await load(vault);
-// Media needs version 2. Font-only drafts keep the version 1 contract.
-const version = draft.some((job) => Object.hasOwn(job, "media")) ? 2 : 1;
+// purpose.json is optional and separates fixtures from production work. Media
+// or a stated purpose needs version 2, or a gate would be skipped in silence.
+const purpose = join(root, "purpose.json");
+const stated = existsSync(purpose);
+const version =
+  stated || draft.some((job) => Object.hasOwn(job, "media")) ? 2 : 1;
 const jobs = draft.map((job) => {
   const { id, audio = null } = job;
   assert.ok(
@@ -86,11 +90,9 @@ const jobs = draft.map((job) => {
     ...(measure && { measure }),
   };
 });
-// purpose.json is optional and separates fixtures from production work.
-const purpose = join(root, "purpose.json");
 write(join(root, "project.json"), {
   version,
   pin,
-  ...(version === 2 && existsSync(purpose) && { purpose: read(purpose) }),
+  ...(stated && { purpose: read(purpose) }),
   jobs,
 });

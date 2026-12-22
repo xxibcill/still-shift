@@ -94,6 +94,13 @@ export function projectInputs(root, pin, renderer) {
   assert.ok([1, 2].includes(project.version), "unsupported project version");
   const media = project.version === 2;
   assert.ok(media || project.purpose === undefined, "purpose needs version 2");
+  // A purpose written or edited after binding must not be ignored.
+  if (existsSync(join(root, "purpose.json")))
+    assert.deepEqual(
+      project.purpose,
+      read(join(root, "purpose.json")),
+      "stale purpose, bind a fresh folder",
+    );
   assert.deepEqual(project.pin, pin, "stale pin");
   assert.ok(
     Array.isArray(project.jobs) && project.jobs.length,

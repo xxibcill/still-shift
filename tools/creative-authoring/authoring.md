@@ -175,8 +175,8 @@ at or after its time. A `peak` cue uses the nearest frame. The adapter records
 that as an authored offset with a reason and never moves speech. The Director
 works in whole milliseconds, so a finer sample is listed under `limits`.
 
-An optional `purpose.json` beside `jobs.json` states what a version 2 project is
-for. `experiment`, `fixture` and `preview` run as before. `production` needs the
+An optional `purpose.json` beside `jobs.json` states what a project is for. A
+stated purpose always binds as version 2, with or without media. `experiment`, `fixture` and `preview` run as before. `production` needs the
 Director's stage 5 gate:
 
 ```json
