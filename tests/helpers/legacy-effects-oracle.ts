@@ -1,7 +1,9 @@
 /** CE4d test-only independent old Canvas oracle, preserved from 0d23767.
  * Frozen CE0 hashes verify this path; production must never import it.
  * Grain is the exception: stylize.grain 2.0.0 replaced the old tile, so this
- * path applies the 2.0.0 reference kernel (docs/film-grain-upgrade-plan.md). */
+ * path applies the 2.0.0 kernel (docs/film-grain-upgrade-plan.md). The adapter
+ * speed checks time this path, so it uses the production kernel, which
+ * film-grain-reference.ts checks independently. */
 import {
   paintRadialLight,
   paintRisingParticles,

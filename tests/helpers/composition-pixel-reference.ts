@@ -1,9 +1,8 @@
 import type { CompositionLayer } from "@still-shift/scene-contract";
 import {
-  applyFilmGrain,
-  filmGrainPlan,
-  type FilmGrainParams,
-} from "../../packages/renderer-core/src/composition/render/film-grain.ts";
+  referenceFilmGrain,
+  type GrainReferenceParams,
+} from "./film-grain-reference.ts";
 
 export const pixelStacks: Record<
   string,
@@ -188,7 +187,7 @@ export function pixelReference(
       ctx.fill();
     }
   } else if (effect.effect === "stylize.grain") {
-    // 2.0.0: the integer reference kernel on straight bytes recovered with the
+    // 2.0.0: the independent reference on straight bytes recovered with the
     // backends' half-up premultiplied rounding.
     ctx.drawImage(source, 0, 0);
     const image = ctx.getImageData(0, 0, width, height);
@@ -201,8 +200,8 @@ export function pixelReference(
           : 0;
       }
     }
-    applyFilmGrain(
-      filmGrainPlan(p as unknown as FilmGrainParams),
+    referenceFilmGrain(
+      p as unknown as GrainReferenceParams,
       image.data,
       width,
       height,

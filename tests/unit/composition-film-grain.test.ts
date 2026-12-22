@@ -16,6 +16,7 @@ import {
   FILM_GRAIN_UNIT,
   type FilmGrainParams,
 } from "../../packages/renderer-core/src/composition/render/film-grain.ts";
+import { referenceFilmGrain } from "../helpers/film-grain-reference.ts";
 
 const params = (overrides: Partial<FilmGrainParams> = {}): FilmGrainParams => ({
   amount: 0.5,
@@ -354,6 +355,29 @@ describe("film grain 2.0.0 reference kernel", () => {
     const before = pixels.slice();
     applyFilmGrain(filmGrainPlan(params({ amount: 0 })), pixels, 48, 48);
     expect(pixels).toEqual(before);
+  });
+});
+
+describe("film grain against an independent implementation", () => {
+  it.each<Partial<FilmGrainParams>>([
+    { size: 1 },
+    { size: 0.5, amount: 1, response: FILM_GRAIN_RESPONSE.negative },
+    { size: 1.5, chroma: 0.4, evolution: 11.4, bandpass: 0.3 },
+    { size: 2.5, chroma: 1, seed: 2147483647, evolution: -65535.25 },
+    { size: 8, bandpass: 1, response: FILM_GRAIN_RESPONSE.print },
+  ])("matches every byte with %o", (overrides) => {
+    const width = 41,
+      height = 23,
+      pixels = new Uint8ClampedArray(width * height * 4);
+    // Every brightness, uneven colors and some clear pixels.
+    for (let i = 0; i < pixels.length; i++)
+      pixels[i] = i % 4 === 3 ? (i % 28 === 3 ? 0 : 255) : (i * 37) % 256;
+    const expected = pixels.slice(),
+      before = pixels.slice();
+    applyFilmGrain(filmGrainPlan(params(overrides)), pixels, width, height);
+    referenceFilmGrain(params(overrides), expected, width, height);
+    expect(pixels).toEqual(expected);
+    expect(pixels).not.toEqual(before);
   });
 });
 
