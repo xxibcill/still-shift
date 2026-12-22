@@ -46,8 +46,9 @@ still hold before relying on them.
 - **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
   with a PR open against `main`. 4K no longer falls back to a multi-second
   JavaScript path. By owner decision, family scenes use three times their grain
-  `amount` at `size` 0.5; native `stylize.grain` is unchanged. Linux baselines are
-  stale and deferred. See
+  `amount` at `size` 0.5; native `stylize.grain` is unchanged. The nine PR #108
+  review findings are fixed (2026-12-23) and it is ready to merge. Linux baselines
+  are stale and deferred. See
   [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
 - **Creative authoring after P4 (2026-12-22)** The shared runner now
@@ -317,6 +318,23 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-23 — Film grain: PR #108 review fixes
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `0332f9ef`)
+- **Scope:** the nine review findings on
+  [PR #108](https://github.com/xxibcill/still-shift/pull/108), one commit each.
+- **Done:** grain is now held in effect inputs and echo history too; float error in
+  `evolution` no longer doubles the work; shutter samples share the grain fields; an
+  independent grain reference checks the kernel; shared helpers; corrected evidence,
+  cost, decision-log and [next-release](npm-release-next.md) notes.
+- **Results:** 16-sample 1080p frame 711 → 468 ms on Canvas, 548 → 367 ms on pinned
+  WebGL, same bytes. The `check:fast` steps pass; one unrelated plate test hit its
+  30 s limit while everything ran in parallel, and passes alone in 18 s. Seven
+  browser groups, `commerce-effects` and the grain-only adapter cases pass.
+- **Not run:** `composition-baselines`, the full adapter groups, `pnpm check`.
+- **Open / next:** merge decision (owner); Linux baselines (need Docker).
+- **Records:** [plan](film-grain-upgrade-plan.md#checkpoints)
 
 ### 2026-12-22 — Film grain G6: performance and family look
 
