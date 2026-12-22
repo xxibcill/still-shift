@@ -227,3 +227,43 @@ test("the decision needs full evidence and both targets", () => {
     "stop",
   );
 });
+test("arms that did different work are never compared", () => {
+  const scene = (arm, taskId, cost, extra = {}) => {
+    const features = arm === "D" ? all : [];
+    return [
+      paid(arm, cost, 0, 0, { features, taskId, ...extra }),
+      paid(arm, cost, 0, 0, {
+        features,
+        taskId,
+        phase: "revise",
+        revision: "color",
+        ...extra,
+      }),
+    ];
+  };
+  const a = [...scene("A", "easy", 100), ...scene("A", "hard", 1000)];
+  // The same cost on the cheap task alone looked like a large saving.
+  const cheap = compare([...a, ...scene("D", "easy", 100)]);
+  assert.equal(cheap.decision, "inconclusive");
+  assert.match(cheap.gaps[0], /Missing from D: hard\/base/);
+  assert.equal(cheap.pairs["D-A"].build.reduction, null);
+  const d = [...scene("D", "easy", 50), ...scene("D", "hard", 500)];
+  assert.equal(compare([...a, ...d]).decision, "targets met");
+  // Run names are free, the number of repeats is not.
+  const renamed = d.map((r) => ({ ...r, runId: "r2" }));
+  assert.equal(compare([...a, ...renamed]).decision, "targets met");
+  assert.equal(
+    compare([
+      ...a,
+      ...d,
+      ...renamed.map((r) => ({ ...r, receiptRef: r.receiptRef + "x" })),
+    ]).decision,
+    "inconclusive",
+  );
+  assert.equal(compare([...a, ...d.slice(0, 3)]).decision, "inconclusive");
+  for (const delta of [{ briefHash: "other" }, { pin: "other" }])
+    assert.equal(
+      compare([...a, ...d.map((r) => ({ ...r, ...delta }))]).decision,
+      "inconclusive",
+    );
+});

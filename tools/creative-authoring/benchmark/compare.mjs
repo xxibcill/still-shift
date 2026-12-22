@@ -66,10 +66,33 @@ function group(list) {
       reviewed && accepted && total !== null ? total / accepted : null,
   };
 }
+// Two arms compare only when both did the same work: the same tasks, repeats
+// and revisions, from the same brief on the same runtime.
+function difference(now, before) {
+  const work = (list) =>
+    [
+      ...new Set(
+        list.map((r) =>
+          JSON.stringify([r.taskId, r.revision, r.briefHash, r.pin, r.runId]),
+        ),
+      ),
+    ]
+      // Run names may differ between arms. Their number may not.
+      .map((x) => JSON.parse(x).slice(0, 4).join("/"))
+      .sort();
+  const left = work(before);
+  const extra = work(now).filter((x) => {
+    const i = left.indexOf(x);
+    if (i >= 0) left.splice(i, 1);
+    return i < 0;
+  });
+  return left.length || extra.length ? { missing: left, extra } : null;
+}
 const build = (r) =>
   r.phase === "author" || (r.phase === "repair" && r.revision === "base");
 const revision = (r) =>
   r.revision !== "base" && ["revise", "repair"].includes(r.phase);
+const parts = { build, revision };
 const reduction = (now, before) =>
   now === null || before === null || before === 0 ? null : 1 - now / before;
 
@@ -99,8 +122,16 @@ export function compare(list, { maintenance = null, development = null } = {}) {
     ["D", "A"],
   ]) {
     const get = (arm, part, key) => by[arm]?.[part][key] ?? null;
+    const rows = (arm, part) =>
+      list.filter((r) => r.arm === arm && parts[part](r));
     pairs[now + "-" + before] = Object.fromEntries(
       ["build", "revision"].map((part) => {
+        const unequal =
+          by[now] && by[before]
+            ? difference(rows(now, part), rows(before, part))
+            : null;
+        if (unequal)
+          return [part, { reduction: null, passRateChange: null, unequal }];
         const pass = [
           get(now, part, "passRate"),
           get(before, part, "passRate"),
@@ -124,6 +155,13 @@ export function compare(list, { maintenance = null, development = null } = {}) {
   if (by.D && by.D.missing.length)
     gaps.push("arm D did not use " + by.D.missing.join(", "));
   for (const part of ["build", "revision"]) {
+    const { unequal } = goal[part];
+    if (unequal) {
+      gaps.push(
+        `${part}: arms D and A did different work. Missing from D: ${unequal.missing.join(", ") || "none"}. Only in D: ${unequal.extra.join(", ") || "none"}`,
+      );
+      continue;
+    }
     if (goal[part].reduction === null)
       gaps.push(part + " tokens or reviews are missing");
     if (goal[part].passRateChange === null)
