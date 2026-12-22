@@ -319,27 +319,16 @@ still hold before relying on them.
 ### 2026-12-22 — First media render failed and exposed two defects
 
 - **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11`
-- **Scope:** pixel check of the P8 media example, queue job 344
-- **Done:** `ed941da8` compares the same inputs at the start and end of a run, and
-  puts the example's backdrop at the back. A new test runs the real worker to
-  its completion record.
-- **Results:** job 344 drew 12 frames and was refused. No version 2 project could
-  have completed. The left half matches the FFmpeg reference exactly and the
-  right half was covered. Toolkit tests 133 of 133. The corrected job 355
-  completed. All 12 frames match the reference in every pixel, the MP4 is within
-  5 of 255, and the click is on its sample.
+- **Scope:** real renders of the P8 media and P6 speech examples
+- **Done:** `ed941da8` lets version 2 projects complete and puts the example's
+  backdrop at the back. `122bada1` spaces the Thai example.
+- **Results:** job 344 failed. Its replacement, 355, passed the pixel check. The
+  owner passed speech jobs 367 and 357 in playback, which covers those clips only.
 - **Rejected / do not repeat:** stand-in stages alone do not prove the runner.
   The first layer added is on top.
-- **Speech examples:** jobs 356 and 357 put words and speech on their mapped
-  frames and samples. In the Thai line the marks of ให้ and รีบ touch. HarfBuzz
-  draws the same, so the bold font causes it. `122bada1` adds a little tracking
-  and job 367 shows them 6 pixels apart.
-- **Owner review:** both speech clips passed in playback. This does not cover the
-  toolkit or production use.
-- **PR:** the owner moved PR #107 from draft to ready for review. This is not
-  approval to merge.
 - **Open / next:** the benchmark, unseen discovery briefs and a real scene.
-- **Records:** [handoff](creative-authoring-p5-p11-handoff.md)
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md), PR #107 (ready
+  for review, not approved to merge)
 
 ### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
 
