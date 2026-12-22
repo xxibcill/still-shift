@@ -15,7 +15,8 @@
     "5705924d feat(creative-authoring): pick suspicious frames and uneven word gaps for review",
     "3a93e3e8 feat(creative-authoring): meter authoring usage and freeze a second benchmark",
     "8edd6824 feat(creative-authoring): add a mixed-media example with known pixels",
-    "ed941da8 fix(creative-authoring): let version 2 projects complete and draw the media example in order"
+    "ed941da8 fix(creative-authoring): let version 2 projects complete and draw the media example in order",
+    "122bada1 fix(creative-authoring): space the Thai example so its marks do not touch"
   ],
   "statusMeaning": {
     "implemented": "code and tests exist",
@@ -40,10 +41,10 @@
       "implemented": true,
       "technicallyVerified": "pilot frames and samples match through version 2, and both new examples render with words on their mapped frames and speech on its mapped samples",
       "rendered": {
-        "thai": "356-Still-Shift-e13266e93aa0def6",
+        "thai": "367-Still-Shift-38e719b5dae364bd",
         "english": "357-Still-Shift-b1ee98c1d1a64953"
       },
-      "openGap": "No playback review. In the Thai example the tone mark of one word touches the vowel of the next at bold weight. HarfBuzz draws the same shape, so it comes from the font metrics, not the renderer",
+      "openGap": "no playback review",
       "renderChecks": {
         "thai": {
           "frames": 98,
@@ -62,7 +63,11 @@
           }
         },
         "both": "each word is absent one frame before its range, complete on its first and last frame, and gone on the next. Speech in the mix equals its source sample for sample, authored silence is zero, and the MP4 sound has no shift",
-        "visuallyInspected": "12 Thai and 10 English stills, by an agent"
+        "visuallyInspected": "12 Thai stills of job 356, 3 of job 367 and 10 English stills, by an agent"
+      },
+      "thaiMarks": {
+        "job356": "the tone mark of ให้ met the vowel of รีบ. HarfBuzz draws the same, so the bold font causes it",
+        "job367": "tracking of 50 thousandths leaves 6 empty pixels between them. Timing and sound are unchanged"
       }
     },
     "P7": {
@@ -180,10 +185,11 @@
       "browser test groups, no engine source changed",
       "clean and resumed render comparison"
     ],
-    "when": "toolkit tests, recovery, format and lint on ed941da8. Director, repository unit, schema, boundaries, build and types on 8edd6824, with only toolkit files and documents changed after it"
+    "when": "toolkit tests, recovery, format and lint on ed941da8. Director, repository unit, schema, boundaries, build and types on 8edd6824, with only toolkit files and documents changed after it. Toolkit tests again on 122bada1"
   },
   "queue": {
-    "356-Still-Shift-e13266e93aa0def6": "done. Thai speech example",
+    "367-Still-Shift-38e719b5dae364bd": "done. Thai speech example with spaced marks",
+    "356-Still-Shift-e13266e93aa0def6": "done. Thai speech example, replaced by 367",
     "357-Still-Shift-b1ee98c1d1a64953": "done. English speech example",
     "355-Still-Shift-0ddd207c8bd202b1": "done. Corrected media example, pixel check passed",
     "344-Still-Shift-37e26bd6fa2d7589": "failed. Replaced by 355, do not run again",

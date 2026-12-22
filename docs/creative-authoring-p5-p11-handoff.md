@@ -7,15 +7,15 @@ Numbers and hashes: [p5-p11-results.json](../tools/creative-authoring/p5-p11-res
 
 ## Status
 
-| Phase                          | Implemented          | Technically verified              | Seen or heard                    | Open                                             |
-| ------------------------------ | -------------------- | --------------------------------- | -------------------------------- | ------------------------------------------------ |
-| P5 timing fixes                | Yes                  | Yes                               | Not needed                       | None                                             |
-| P6 speech compiler             | Yes                  | Yes, two real renders             | 22 stills inspected by an agent  | Play both, and decide on the touching Thai marks |
-| P7 discovery                   | Yes                  | Yes, on sets the author could see | Not needed                       | An unseen set by someone else                    |
-| P8 media                       | Yes                  | Yes, one real render              | 12 stills inspected by an agent  | Play it back and use it on a real scene          |
-| P9 layout, Director, diagnosis | Yes                  | Yes                               | Two stills inspected by an agent | Use on a real scene                              |
-| P10 metering                   | Yes                  | Yes, on real logs                 | Not applicable                   | **Benchmark not run. Result inconclusive**       |
-| P11 recipes                    | Not started, by rule | Not applicable                    | Not applicable                   | Needs P10 evidence                               |
+| Phase                          | Implemented          | Technically verified              | Seen or heard                    | Open                                       |
+| ------------------------------ | -------------------- | --------------------------------- | -------------------------------- | ------------------------------------------ |
+| P5 timing fixes                | Yes                  | Yes                               | Not needed                       | None                                       |
+| P6 speech compiler             | Yes                  | Yes, real renders                 | 25 stills inspected by an agent  | Play both                                  |
+| P7 discovery                   | Yes                  | Yes, on sets the author could see | Not needed                       | An unseen set by someone else              |
+| P8 media                       | Yes                  | Yes, one real render              | 12 stills inspected by an agent  | Play it back and use it on a real scene    |
+| P9 layout, Director, diagnosis | Yes                  | Yes                               | Two stills inspected by an agent | Use on a real scene                        |
+| P10 metering                   | Yes                  | Yes, on real logs                 | Not applicable                   | **Benchmark not run. Result inconclusive** |
+| P11 recipes                    | Not started, by rule | Not applicable                    | Not applicable                   | Needs P10 evidence                         |
 
 Nothing here has had a playback review or Creator acceptance. Nothing is
 production ready. The Core package, the production runtime, the Director and the
@@ -61,7 +61,8 @@ because no engine source changed.
 
 | Job                                | State  | Note                                                                                                   |
 | ---------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
-| `356-…`, `357-…`                   | Done   | Thai and English speech examples                                                                       |
+| `367-…`, `357-…`                   | Done   | Final Thai and English speech examples                                                                 |
+| `356-…`                            | Done   | First Thai version. Replaced by 367                                                                    |
 | `355-Still-Shift-0ddd207c8bd202b1` | Done   | Corrected media example. Pixel check passed                                                            |
 | `344-Still-Shift-37e26bd6fa2d7589` | Failed | First media example. Replaced by 355. Do not run it again                                              |
 | `341-…`, `342-…`                   | Held   | Speech examples queued by mistake while the tools were still changing. Do not run. They can be deleted |
@@ -84,15 +85,16 @@ image, a PNG sequence, an opaque video and one sound. Repeat the check with:
 node tools/creative-authoring/media-example.mjs verify dist/creative/final-02/media
 ```
 
-Jobs 356 and 357 are the speech examples in `dist/creative/final-02/speech`.
-Each word is absent one frame before its mapped range, complete on the first and
-last frame, and gone on the next. Speech in the mix equals its source sample for
-sample, and the MP4 sound has no shift.
+The final speech examples are job 367 in `dist/creative/final-03/speech/thai` and
+job 357 in `dist/creative/final-02/speech/english`. Each word is absent one frame
+before its mapped range, complete on the first and last frame, and gone on the
+next. Speech in the mix equals its source sample for sample, and the MP4 sound
+has no shift.
 
-One flaw is open. In the Thai line the tone mark of ให้ touches the vowel of รีบ
-and the two read as one shape. HarfBuzz draws the same shape, because the marks
-meet exactly in the bold font's own metrics. The renderer is correct. The
-example needs more space between those words or another weight.
+Job 356 showed a flaw in the first Thai version. The tone mark of ให้ met the
+vowel of รีบ and the two read as one shape. HarfBuzz draws the same shape, so the
+bold font causes it. Tracking of 50 thousandths now leaves 6 empty pixels between
+them, and every mark stays on its own letter.
 
 ## Known limits
 
