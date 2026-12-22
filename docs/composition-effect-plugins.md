@@ -628,8 +628,12 @@ medians; cached staged map inputs are permitted. These are measured costs for th
 [representative controls](../benchmarks/fixtures/composition/ce6/catalogue.ts),
 not maximum-cost limits or CE6-P speed acceptance. The raw samples and environment
 are in `benchmarks/results/composition-ce6-completion/effect-cost.json`. The
-`stylize.grain` row was measured on version 1.0.0; 2.0.0 is slower and is not
-measured yet.
+`stylize.grain` row was measured on version 1.0.0. Version 2.0.0 is slower: at its
+defaults a 1080p frame takes about 34 ms on Canvas and 32 ms on SwiftShader, and
+large `size` values with `bandpass`, `chroma` and a fractional `evolution` take
+seconds. Those figures come from a
+[separate benchmark](./film-grain-g6-timing-results.json) of one full-frame effect,
+so do not compare them with this table.
 
 | Effect                         | Canvas warm ms | SwiftShader cold ms | SwiftShader warm ms |
 | ------------------------------ | -------------: | ------------------: | ------------------: |
