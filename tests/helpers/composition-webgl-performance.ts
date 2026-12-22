@@ -5,6 +5,10 @@ import {
   type WebglSurface,
 } from "../../packages/renderer-core/src/composition/render/webgl-device.ts";
 import { WebglEffects } from "../../packages/renderer-core/src/composition/render/webgl-effects.ts";
+import {
+  closeExposureShare,
+  openExposureShare,
+} from "../../packages/renderer-core/src/composition/render/exposure-share.ts";
 import type { Rgba } from "../../packages/renderer-core/src/composition/evaluate/types.ts";
 import {
   applyFilmGrain,
@@ -138,15 +142,32 @@ export function checkWebglFilmGrain() {
           effects.apply(surface, [
             { id: "grain", effect: "stylize.grain", enabled: true, params },
           ]);
-          const actual = read(surface);
-          // The opaque canvas keeps alpha at one; compare color there.
-          const differing = expected.findIndex(
-            (v, i) => v !== actual[i] && !(target === "screen" && i % 4 === 3),
-          );
-          if (differing >= 0)
-            throw new Error(
-              `grain ${target} ${width}x${height} ${JSON.stringify(params)} differs at byte ${differing}: ${expected[differing]} != ${actual[differing]}`,
+          const compare = (pass: string) => {
+            const actual = read(surface);
+            // The opaque canvas keeps alpha at one; compare color there.
+            const differing = expected.findIndex(
+              (v, i) =>
+                v !== actual[i] && !(target === "screen" && i % 4 === 3),
             );
+            if (differing >= 0)
+              throw new Error(
+                `grain ${pass} ${target} ${width}x${height} ${JSON.stringify(params)} differs at byte ${differing}: ${expected[differing]} != ${actual[differing]}`,
+              );
+          };
+          compare("alone");
+          // Shutter samples: the first fills the shared fields, the next reuses them.
+          openExposureShare(effects, surface, (kept) => device.release(kept));
+          try {
+            for (const pass of ["first sample", "next sample"]) {
+              device.pass(COPY, surface, [source]);
+              effects.apply(surface, [
+                { id: "grain", effect: "stylize.grain", enabled: true, params },
+              ]);
+              compare(pass);
+            }
+          } finally {
+            closeExposureShare(effects);
+          }
           results.push({
             id: `${target}/${width}x${height}/${JSON.stringify(params)}`,
             pixels: width * height,

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   applyFilmGrain,
+  applyFilmGrainFields,
+  fillFilmGrainFields,
   filmGrainBounds,
   filmGrainChannels,
+  filmGrainFieldCount,
   filmGrainKernel,
   filmGrainKey,
   filmGrainNoise,
@@ -377,6 +380,52 @@ describe("film grain working memory", () => {
     expect(() =>
       applyFilmGrain(plan, lent, 24, 16, 0, 0, work.subarray(1)),
     ).toThrow(/working buffer/);
+  });
+});
+
+describe("film grain shared by shutter samples", () => {
+  it("draws the same bytes from kept fields as from the kernel", () => {
+    for (const chroma of [0, 0.5]) {
+      const plan = filmGrainPlan(params({ chroma, evolution: 2.5, size: 2 }));
+      const fields = Array.from(
+        { length: filmGrainFieldCount(plan) },
+        () => new Int16Array(40 * 24),
+      );
+      expect(fields).toHaveLength(chroma ? 3 : 1);
+      const work = new Int32Array(filmGrainWorkLength(plan, 40));
+      fillFilmGrainFields(plan, fields, 40, 24, work);
+      // Each sample has its own picture; the fields stay as they are.
+      for (const value of [30, 128, 220]) {
+        const direct = new Uint8ClampedArray(40 * 24 * 4).fill(value),
+          reused = direct.slice();
+        applyFilmGrain(plan, direct, 40, 24);
+        applyFilmGrainFields(plan, reused, 40, 24, fields);
+        expect(reused).toEqual(direct);
+      }
+    }
+  });
+
+  it("keeps values within its limit and releases them once", async () => {
+    const { ExposureShare } = await import(
+      "../../packages/renderer-core/src/composition/render/exposure-share.ts"
+    );
+    const released: object[] = [];
+    const share = new ExposureShare<object>(100, (value) => {
+      released.push(value);
+    });
+    const kept = {};
+    expect(share.get("a")).toBeUndefined();
+    expect(share.open("a", 80)).toBe(true);
+    share.add("a", kept);
+    expect(share.get("a")).toEqual([kept]);
+    expect(share.has(kept)).toBe(true);
+    expect(share.open("a", 1)).toBe(false);
+    expect(share.open("b", 30)).toBe(false);
+    expect(share.get("b")).toBeUndefined();
+    share.dispose();
+    share.dispose();
+    expect(released).toEqual([kept]);
+    expect(share.get("a")).toBeUndefined();
   });
 });
 

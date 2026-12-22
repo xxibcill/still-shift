@@ -26,6 +26,7 @@ import { cssColor, type Canvas2dBackend } from "./canvas2d.ts";
 import type { Bounds, Rgba } from "../evaluate/types.ts";
 import type { RenderEffect } from "./graph.ts";
 import type { WebglDevice, WebglSurface } from "./webgl-device.ts";
+import type { ExposureShare } from "./exposure-share.ts";
 import { blendShader } from "./webgl-blend.ts";
 
 type BuiltinLifetime = {
@@ -390,6 +391,8 @@ vec4 translatedX(float shift) {
 export class WebglEffects {
   private readonly paints: WebglPaint;
   private readonly disjointPaints: WebglDisjointPaints;
+  /** Set by the backend while it averages shutter samples. */
+  share: ExposureShare<WebglSurface> | undefined;
   constructor(
     private readonly device: WebglDevice,
     private readonly raster: Canvas2dBackend,
@@ -776,7 +779,9 @@ export class WebglEffects {
         this.bounds.full(dst);
         continue;
       }
-      if (renderGpuEffect(this.device, dst, effect, layers)) {
+      if (
+        renderGpuEffect(this.device, dst, effect, layers, undefined, this.share)
+      ) {
         this.bounds.full(dst);
         continue;
       }

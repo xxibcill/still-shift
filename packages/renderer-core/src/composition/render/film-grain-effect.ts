@@ -6,6 +6,9 @@ import {
 } from "../../managed-memory-context.ts";
 import {
   applyFilmGrain,
+  applyFilmGrainFields,
+  fillFilmGrainFields,
+  filmGrainFieldCount,
   filmGrainPlan,
   filmGrainWorkLength,
   type FilmGrainParams,
@@ -17,6 +20,7 @@ import type {
   GpuEffectContext,
 } from "./effect-plugins.ts";
 import type { WebglSurface } from "./webgl-device.ts";
+import type { EffectShare } from "./exposure-share.ts";
 
 type Params = Parameters<CompositionEffectPlugin["renderGpu"]>[2];
 
@@ -34,6 +38,19 @@ function plan(params: Params) {
     bandpass: params.bandpass,
   } as FilmGrainParams);
 }
+
+/** Everything the grain fields depend on; `amount` and `response` apply later. */
+const fieldKey = (params: Params, width: number, height: number) =>
+  JSON.stringify([
+    GRAIN,
+    width,
+    height,
+    params.seed,
+    params.evolution,
+    params.size,
+    params.chroma,
+    params.bandpass,
+  ]);
 
 /**
  * Convert a stored premultiplied byte to a straight byte with half-up rounding,
@@ -226,8 +243,14 @@ function renderGpuPasses(
   context: GpuEffectContext,
   input: WebglSurface,
   grain: FilmGrainPlan,
+  shareKey: string,
 ): WebglSurface {
-  const { width, height } = input;
+  const { width, height } = input,
+    planeCount = grain.keys[0]!.length,
+    { share } = context;
+  // An earlier shutter sample's planes, strip by strip.
+  const kept = share?.get(shareKey),
+    keep = !kept && share?.open(shareKey, planeCount * width * height * 4);
   const owned = new Set<WebglSurface>();
   const create = (w: number, h: number) => {
     const surface = context.createSurface(w, h);
@@ -247,8 +270,8 @@ function renderGpuPasses(
   const narrowRadius = kernelRadius(grain.narrow),
     wideRadius = kernelRadius(grain.wide);
   try {
-    const narrow = table(grain.narrow),
-      wide = grain.wide ? table(grain.wide) : undefined,
+    const narrow = kept ? undefined : table(grain.narrow),
+      wide = !kept && grain.wide ? table(grain.wide) : undefined,
       response = table(grain.response),
       output = create(width, height);
     const rows = (
@@ -273,12 +296,12 @@ function renderGpuPasses(
       count: number,
       first: WebglSurface | undefined,
     ) => {
-      const narrowRows = rows(key, narrow, narrowRadius, top, count);
+      const narrowRows = rows(key, narrow!, narrowRadius, top, count);
       const wideRows = wide
         ? rows(key, wide, wideRadius, top, count)
         : undefined;
       const result = create(width, count);
-      const inputs = [narrowRows, narrow];
+      const inputs = [narrowRows, narrow!];
       if (wideRows) inputs.push(wideRows, wide!);
       if (first) inputs.push(first);
       context.pass(
@@ -300,9 +323,12 @@ function renderGpuPasses(
       return result;
     };
     const strip = filmGrainStripHeight(grain, width, height);
-    for (let top = 0; top < height; top += strip) {
-      const count = Math.min(strip, height - top);
+    const strips = Math.ceil(height / strip);
+    for (let index = 0; index < strips; index++) {
+      const top = index * strip,
+        count = Math.min(strip, height - top);
       const planes = grain.keys[0]!.map((_, plane) => {
+        if (kept) return kept[index * planeCount + plane]!;
         const first = field(grain.keys[0]![plane]!, top, count, undefined);
         if (!grain.fade1) return first;
         const faded = field(grain.keys[1]![plane]!, top, count, first);
@@ -320,13 +346,60 @@ function renderGpuPasses(
           stripTop: top,
         },
       );
-      for (const plane of planes) release(plane);
+      for (const plane of planes)
+        if (keep) {
+          share!.add(shareKey, plane);
+          owned.delete(plane);
+        } else release(plane);
     }
     owned.delete(output);
     return output;
   } finally {
     for (const surface of [...owned]) release(surface);
   }
+}
+
+function withWork(
+  grain: FilmGrainPlan,
+  width: number,
+  use: (work: Int32Array) => void,
+) {
+  const length = filmGrainWorkLength(grain, width);
+  const work = allocateRenderPixels(
+    length * Int32Array.BYTES_PER_ELEMENT,
+    () => new Int32Array(length),
+  );
+  try {
+    use(work);
+  } finally {
+    releaseRenderPixels(work);
+  }
+}
+
+/** During motion blur, the frame's grain fields; computed by its first sample. */
+function sharedFields(
+  share: EffectShare<Int16Array> | undefined,
+  { width, height }: { width: number; height: number },
+  grain: FilmGrainPlan,
+  params: Params,
+): readonly Int16Array[] | undefined {
+  if (!share) return undefined;
+  const key = fieldKey(params, width, height),
+    kept = share.get(key);
+  if (kept) return kept;
+  const count = filmGrainFieldCount(grain),
+    bytes = width * height * Int16Array.BYTES_PER_ELEMENT;
+  if (!share.open(key, count * bytes)) return undefined;
+  for (let i = 0; i < count; i++)
+    share.add(
+      key,
+      allocateRenderPixels(bytes, () => new Int16Array(width * height), true),
+    );
+  const fields = share.get(key)!;
+  withWork(grain, width, (work) =>
+    fillFilmGrainFields(grain, fields, width, height, work),
+  );
+  return fields;
 }
 
 /**
@@ -347,9 +420,14 @@ export function filmGrainEffectKernel(
     renderGpu(context, input, params) {
       const grain = plan(params);
       if (!grain.sigma) return input;
-      return renderGpuPasses(context, input, grain);
+      return renderGpuPasses(
+        context,
+        input,
+        grain,
+        fieldKey(params, input.width, input.height),
+      );
     },
-    renderCanvas(_context, input, params) {
+    renderCanvas(context, input, params) {
       const grain = plan(params);
       if (!grain.sigma) return input;
       const image = readRenderImageData(
@@ -372,16 +450,13 @@ export function filmGrainEffectKernel(
               alpha,
             );
         }
-        const length = filmGrainWorkLength(grain, input.width);
-        const work = allocateRenderPixels(
-          length * Int32Array.BYTES_PER_ELEMENT,
-          () => new Int32Array(length),
-        );
-        try {
-          applyFilmGrain(grain, data, input.width, input.height, 0, 0, work);
-        } finally {
-          releaseRenderPixels(work);
-        }
+        const fields = sharedFields(context.share, input, grain, params);
+        if (fields)
+          applyFilmGrainFields(grain, data, input.width, input.height, fields);
+        else
+          withWork(grain, input.width, (work) =>
+            applyFilmGrain(grain, data, input.width, input.height, 0, 0, work),
+          );
         // The input is this effect's own copy, so it can carry the result.
         input.ctx.putImageData(image, 0, 0);
         return input;

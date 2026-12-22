@@ -484,3 +484,29 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   unchanged, so native documents keep the 2.0.0 meaning of `amount`. The default
   negative curve stays. At the same source `amount`, midtones are back to the 1.0.0
   strength; shadows have about two thirds of it and near-white about one third.
+
+### 2026-12-23 — PR #108 review fixes: speed
+
+- **Done:** shutter samples of one frame share the grain fields. Each backend owns
+  a bounded store for the length of an exposure
+  ([exposure-share.ts](../packages/renderer-core/src/composition/render/exposure-share.ts));
+  the first sample fills it and the rest only apply the grain. When the fields do
+  not fit, each sample computes its own as before.
+- **Output:** unchanged. The four motion-blurred grain cases stay at maxDelta 0,
+  and `checkWebglFilmGrain` now also compares a filled and a reused store with the
+  kernel, including the two-strip frame.
+- **Timing**, median ms per 1080p frame at `size` 0.5 with an adjustment layer over
+  one moving solid. The machine was busy, more so for the "before" runs:
+
+  | Case                                   | Canvas | Pinned WebGL |
+  | -------------------------------------- | ------ | ------------ |
+  | Grain, no motion blur                  | 39     | 35           |
+  | 16 samples, no grain                   | 201    | 33           |
+  | 16 samples with grain, before this fix | 711    | 548          |
+  | 16 samples with grain, after           | 468    | 367          |
+
+  Applying the grain to each sample is the remaining cost.
+
+- **Compared with 1.0.0:** grain is much slower on Canvas. The `commerce/atom-grain`
+  baseline (1080×1350) went from 2.19 to 19.4 ms per frame. The 1.07 and 1.10
+  ratios in G6 cannot show this, because the legacy oracle runs the same new kernel.

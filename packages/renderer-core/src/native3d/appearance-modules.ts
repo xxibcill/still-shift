@@ -431,6 +431,10 @@ export const native3DAppearanceModules: readonly {
     url: new URL("../composition/render/effects.ts", import.meta.url),
   },
   {
+    name: "renderer-core/src/composition/render/exposure-share.ts",
+    url: new URL("../composition/render/exposure-share.ts", import.meta.url),
+  },
+  {
     name: "renderer-core/src/composition/render/exposure.ts",
     url: new URL("../composition/render/exposure.ts", import.meta.url),
   },

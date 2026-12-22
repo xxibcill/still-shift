@@ -35,6 +35,7 @@ import {
   registerCompositionEffectDefinition,
   type CompositionEffectDefinition,
 } from "@still-shift/scene-contract";
+import type { EffectShare, ExposureShare } from "./exposure-share.ts";
 import type { RenderEffect } from "./graph.ts";
 import type { CanvasSurface } from "./canvas2d.ts";
 import type { CanvasEffectContext } from "./effects.ts";
@@ -51,6 +52,8 @@ export type GpuEffectContext = {
     vertices: Float32Array<ArrayBuffer>,
   ): void;
   readonly layers: ReadonlyMap<string, WebglSurface>;
+  /** Set while shutter samples are averaged. Internal to built-in effects. */
+  readonly share?: EffectShare<WebglSurface> | undefined;
   createSurface(width: number, height: number): WebglSurface;
   releaseSurface(surface: WebglSurface): void;
   /** Upload deterministic byte control data or premultiplied color bytes to an owned texture. */
@@ -310,6 +313,12 @@ class EffectSurfaces<S extends { width: number; height: number }> {
     this.pixels -= surface.width * surface.height;
     this.release!(surface);
   };
+  /** Give up ownership without releasing the surface. */
+  detach(surface: S): void {
+    this.require(surface);
+    this.owned!.delete(surface);
+    this.pixels -= surface.width * surface.height;
+  }
   dispose(): void {
     if (this.closed) return;
     let failed = false,
@@ -359,6 +368,8 @@ export function renderGpuEffect(
   layers?: ReadonlyMap<string, WebglSurface>,
   /** A fused run (CG2 float grade) that stands in for `effect`'s plugin. */
   override?: Readonly<CompositionEffectPlugin>,
+  /** Results shared by the shutter samples of one exposure. */
+  exposure?: ExposureShare<WebglSurface>,
 ): boolean {
   const plugin = override ?? checkedPlugin(effect);
   if (!plugin) return false;
@@ -381,6 +392,14 @@ export function renderGpuEffect(
     const context: GpuEffectContext = (phase.context = {
       layers: inputs,
       placement: effect.placement,
+      share: exposure && {
+        get: (key: string) => exposure.get(key),
+        open: (key: string, bytes: number) => exposure.open(key, bytes),
+        add(key: string, surface: WebglSurface) {
+          surfaces.detach(surface);
+          exposure.add(key, surface);
+        },
+      },
       readBytes(source) {
         surfaces.require(source);
         if (!phase.readbacks) {
@@ -416,7 +435,7 @@ export function renderGpuEffect(
       pass(fragment, output, inputs, uniforms) {
         surfaces.require(output);
         for (const source of inputs) {
-          surfaces.require(source);
+          if (!exposure?.has(source)) surfaces.require(source);
           if (source === output || source.texture === output.texture)
             throw Error(
               "comp-effect-surface: input and output textures overlap",
@@ -480,6 +499,7 @@ export function renderCanvasEffect(
       (phase.context = {
         layers: inputs,
         placement: effect.placement,
+        share: context.share,
         createSurface: surfaces.create,
         releaseSurface: surfaces.remove,
         clear(surface, background) {

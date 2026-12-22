@@ -15,12 +15,15 @@ import {
   lightSweep,
   type LightSweepParams,
 } from "../../pixel-effects.ts";
+import type { EffectShare } from "./exposure-share.ts";
 import type { EvaluatedEffect } from "../evaluate/effects.ts";
 import type { CanvasSurface } from "./canvas2d.ts";
 
 export type CanvasEffectContext = {
   readonly placement?: RenderEffect["placement"];
   readonly layers?: ReadonlyMap<string, CanvasSurface>;
+  /** Set while shutter samples are averaged. Internal to built-in effects. */
+  readonly share?: EffectShare<Int16Array> | undefined;
   createSurface(width: number, height: number): CanvasSurface;
   releaseSurface(surface: CanvasSurface): void;
   clear(surface: CanvasSurface, background: null): void;

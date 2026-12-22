@@ -473,6 +473,23 @@ export function filmGrainChannels(
   return channels;
 }
 
+/** Fields one plan fills: one shared by every channel, or R, G and B. */
+export const filmGrainFieldCount = (plan: FilmGrainPlan) =>
+  plan.keys[0]!.length > 1 ? 3 : 1;
+
+/** Write the whole frame's grain, clamped to ±8σ, for `applyFilmGrainFields`. */
+export function fillFilmGrainFields(
+  plan: FilmGrainPlan,
+  fields: readonly Int16Array[],
+  width: number,
+  height: number,
+  work: Int32Array,
+): void {
+  const next = grainRows(plan, 0, 0, width, work);
+  for (let y = 0; y < height; y++)
+    next().forEach((row, c) => fields[c]!.set(row, y * width));
+}
+
 /** One straight color byte with grain added at this strength. */
 function grained(
   value: number,
@@ -512,6 +529,31 @@ export function applyFilmGrain(
     width,
     work ?? new Int32Array(length),
   );
+  addGrain(plan, pixels, width, height, next);
+}
+
+/** `applyFilmGrain` with the fields of an earlier `fillFilmGrainFields`. */
+export function applyFilmGrainFields(
+  plan: FilmGrainPlan,
+  pixels: Uint8Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+  fields: readonly Int16Array[],
+): void {
+  let y = 0;
+  addGrain(plan, pixels, width, height, () => {
+    const start = y++ * width;
+    return fields.map((field) => field.subarray(start, start + width));
+  });
+}
+
+function addGrain(
+  plan: FilmGrainPlan,
+  pixels: Uint8Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+  next: () => readonly (Int32Array | Int16Array)[],
+) {
   for (let y = 0, p = 0; y < height; y++) {
     const rows = next();
     const red = rows[0]!,
