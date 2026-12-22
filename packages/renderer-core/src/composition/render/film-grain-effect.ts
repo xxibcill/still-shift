@@ -11,10 +11,15 @@ import {
   filmGrainFieldCount,
   filmGrainPlan,
   filmGrainWorkLength,
+  kernelRadius,
   type FilmGrainParams,
   type FilmGrainPlan,
 } from "./film-grain.ts";
-import { EFFECT_SCRATCH_SIDE, effectScratchPixels } from "./effect-shared.ts";
+import {
+  EFFECT_SCRATCH_SIDE,
+  effectScratchPixels,
+  straightByte,
+} from "./effect-shared.ts";
 import type {
   CompositionEffectPlugin,
   GpuEffectContext,
@@ -51,14 +56,6 @@ const fieldKey = (params: Params, width: number, height: number) =>
     params.chroma,
     params.bandpass,
   ]);
-
-/**
- * Convert a stored premultiplied byte to a straight byte with half-up rounding,
- * the convention the color effects share on both backends
- * (`colorEffectChannel`, and the GPU color shader).
- */
-const straight = (stored: number, alpha: number) =>
-  alpha ? Math.floor((stored * 255) / alpha + 0.5) : 0;
 
 /*
  * GPU passes. Every value is an integer computed exactly as in film-grain.ts.
@@ -206,9 +203,6 @@ function tableBytes(values: Int32Array) {
   }
   return bytes;
 }
-
-const kernelRadius = (kernel: Int32Array | undefined) =>
-  kernel ? (kernel.length - 1) / 2 : 0;
 
 /**
  * Rows per strip for the shader passes. A strip owns row and field textures;
@@ -445,7 +439,7 @@ export function filmGrainEffectKernel(
           if (alpha === 255 || alpha === 0) continue;
           // Recover the stored premultiplied byte, then round as the GPU does.
           for (let c = 0; c < 3; c++)
-            data[i + c] = straight(
+            data[i + c] = straightByte(
               Math.round((data[i + c]! * alpha) / 255),
               alpha,
             );
@@ -455,7 +449,7 @@ export function filmGrainEffectKernel(
           applyFilmGrainFields(grain, data, input.width, input.height, fields);
         else
           withWork(grain, input.width, (work) =>
-            applyFilmGrain(grain, data, input.width, input.height, 0, 0, work),
+            applyFilmGrain(grain, data, input.width, input.height, work),
           );
         // The input is this effect's own copy, so it can carry the result.
         input.ctx.putImageData(image, 0, 0);

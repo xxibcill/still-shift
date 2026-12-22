@@ -240,15 +240,6 @@ describe("film grain 2.0.0 reference kernel", () => {
       for (let y = 0; y < 24; y++)
         for (let x = 0; x < 40; x++)
           expect(part[c]![y * 40 + x]).toBe(full[c]![(y + 31) * 96 + x + 17]);
-
-    const plan = filmGrainPlan(params({ size: 1.5 }));
-    const whole = gray(64, 128);
-    applyFilmGrain(plan, whole, 64, 64);
-    const crop = gray(20, 128);
-    applyFilmGrain(plan, crop, 20, 20, 9, 13);
-    for (let y = 0; y < 20; y++)
-      for (let x = 0; x < 20; x++)
-        expect(crop[(y * 20 + x) * 4]).toBe(whole[((y + 13) * 64 + x + 9) * 4]);
   });
 
   it("crossfades evolution without losing strength", () => {
@@ -399,11 +390,11 @@ describe("film grain working memory", () => {
       lent = own.slice();
     const work = new Int32Array(filmGrainWorkLength(plan, 24)).fill(-7);
     applyFilmGrain(plan, own, 24, 16);
-    applyFilmGrain(plan, lent, 24, 16, 0, 0, work);
+    applyFilmGrain(plan, lent, 24, 16, work);
     expect(lent).toEqual(own);
-    expect(() =>
-      applyFilmGrain(plan, lent, 24, 16, 0, 0, work.subarray(1)),
-    ).toThrow(/working buffer/);
+    expect(() => applyFilmGrain(plan, lent, 24, 16, work.subarray(1))).toThrow(
+      /working buffer/,
+    );
   });
 });
 

@@ -18,3 +18,7 @@ export const effectScratchPixels = (input: { width: number; height: number }) =>
 /** Most surfaces, and the largest side, one effect callback may own. */
 export const EFFECT_SCRATCH_SURFACES = 32;
 export const EFFECT_SCRATCH_SIDE = 8192;
+
+/** Stored premultiplied byte to straight byte, half-up, as the color shaders round. */
+export const straightByte = (premultiplied: number, alpha: number) =>
+  Math.floor((2 * premultiplied * 255 + alpha) / (2 * alpha));

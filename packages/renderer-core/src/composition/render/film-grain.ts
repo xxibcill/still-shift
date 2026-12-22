@@ -336,7 +336,7 @@ function blurColumns(
     out[x] = (out[x]! + (1 << (VERTICAL_SHIFT - 1))) >> VERTICAL_SHIFT;
 }
 
-const kernelRadius = (kernel: Int32Array | undefined) =>
+export const kernelRadius = (kernel: Int32Array | undefined) =>
   kernel ? (kernel.length - 1) / 2 : 0;
 
 /** Rows of history one field keeps for each kernel, and its other row buffers. */
@@ -503,17 +503,15 @@ function grained(
 }
 
 /**
- * Add grain in place to straight (unpremultiplied) RGBA bytes whose top-left
- * pixel sits at screen coordinates (originX, originY). Alpha is unchanged;
- * pixels with alpha 0 are skipped. `work` lets a caller own the working buffer.
+ * Add grain in place to the straight (unpremultiplied) RGBA bytes of a whole
+ * screen-aligned surface. Alpha is unchanged; pixels with alpha 0 are skipped.
+ * `work` lets a caller own the working buffer.
  */
 export function applyFilmGrain(
   plan: FilmGrainPlan,
   pixels: Uint8Array | Uint8ClampedArray,
   width: number,
   height: number,
-  originX = 0,
-  originY = 0,
   work?: Int32Array,
 ): void {
   if (pixels.length !== width * height * 4)
@@ -522,13 +520,7 @@ export function applyFilmGrain(
   const length = filmGrainWorkLength(plan, width);
   if (work && work.length < length)
     throw Error("comp-film-grain: working buffer is too small");
-  const next = grainRows(
-    plan,
-    originX,
-    originY,
-    width,
-    work ?? new Int32Array(length),
-  );
+  const next = grainRows(plan, 0, 0, width, work ?? new Int32Array(length));
   addGrain(plan, pixels, width, height, next);
 }
 
