@@ -59,7 +59,7 @@ function timeline(parts, lead, tail) {
   });
   return { editMap, windows, duration: at };
 }
-const doc = (id, plan, background, draw) =>
+const doc = (id, plan, background, draw, textStyles) =>
   m.comp(
     {
       id,
@@ -69,10 +69,11 @@ const doc = (id, plan, background, draw) =>
       frames: plan.frames,
       assets: [font],
       background,
+      ...(textStyles && { textStyles }),
     },
     draw,
   );
-const line = (spec, plan, id, size, x, y) => {
+const line = (spec, plan, id, size, x, y, style) => {
   const cue = spec.cues.find((c) => c.id === id),
     { local } = plan.map.find((c) => c.id === id);
   return m
@@ -80,6 +81,7 @@ const line = (spec, plan, id, size, x, y) => {
       id,
       fontAsset: font.id,
       fontSize: size,
+      ...(style && { style }),
       locale: spec.locale,
       color: cue.color,
       inPoint: local[0],
@@ -91,6 +93,10 @@ const keys = (...points) => ({
   keys: points.map(([frame, value]) => ({ frame, value })),
 });
 const base = { version: 2, ticksPerSecond: 1000, sampleRate: 48000 };
+
+// This bold Thai font lets the mark of one word meet the vowel of the next, as
+// in "ให้รีบ". Tracking is in thousandths of the font size.
+const spaced = { spaced: { tracking: 50 } };
 
 // Thai: the tide keeps rising under the first phrase. The instruction arrives
 // as the water reaches the bucket line.
@@ -128,32 +134,38 @@ const base = { version: 2, ticksPerSecond: 1000, sampleRate: 48000 };
     spec,
     files: { rise: rise.file, scoop: scoop.file },
     draw: (plan) =>
-      doc("tide", plan, "#0B2B3A", (c) => {
-        const turn = plan.map.find((x) => x.id === "scoop").start;
-        c.add(line(spec, plan, "rise", 150, 86, 74));
-        c.add(line(spec, plan, "scoop", 150, 86, 250));
-        // The bucket line is the level where scooping becomes possible.
-        c.add(
-          m.solid("mark", { size: [150, 6], color: "#F2A65A" }).at(748, 236),
-        );
-        const levels = [
-          ["foam", "#D7F5EE", 14, -14],
-          ["water", "#5CC8C2", 540, 0],
-        ];
-        for (const [id, color, height, dy] of levels)
+      doc(
+        "tide",
+        plan,
+        "#0B2B3A",
+        (c) => {
+          const turn = plan.map.find((x) => x.id === "scoop").start;
+          c.add(line(spec, plan, "rise", 150, 86, 74, "spaced"));
+          c.add(line(spec, plan, "scoop", 150, 86, 250, "spaced"));
+          // The bucket line is the level where scooping becomes possible.
           c.add(
-            m
-              .solid(id, { size: [960, height], color })
-              .at(0, 520)
-              .transform({
-                position: keys(
-                  [0, [0, 520 + dy]],
-                  [turn, [0, 236 + dy]],
-                  [plan.frames - 1, [0, 196 + dy]],
-                ),
-              }),
+            m.solid("mark", { size: [150, 6], color: "#F2A65A" }).at(748, 236),
           );
-      }),
+          const levels = [
+            ["foam", "#D7F5EE", 14, -14],
+            ["water", "#5CC8C2", 540, 0],
+          ];
+          for (const [id, color, height, dy] of levels)
+            c.add(
+              m
+                .solid(id, { size: [960, height], color })
+                .at(0, 520)
+                .transform({
+                  position: keys(
+                    [0, [0, 520 + dy]],
+                    [turn, [0, 236 + dy]],
+                    [plan.frames - 1, [0, 196 + dy]],
+                  ),
+                }),
+            );
+        },
+        spaced,
+      ),
   });
 }
 
