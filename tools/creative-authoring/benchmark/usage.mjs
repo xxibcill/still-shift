@@ -189,6 +189,12 @@ export function checkReceipts(list) {
     for (const key of required)
       assert.ok(r[key] !== undefined, "receipt needs " + key);
     assert.ok(outcomes.includes(r.outcome), "unknown outcome " + r.outcome);
+    // Work outside both groups would be charged to neither.
+    const base = r.revision === "base";
+    assert.ok(
+      !(r.phase === "author" && !base) && !(r.phase === "revise" && base),
+      `${r.runId}: phase ${r.phase} cannot have revision ${r.revision}`,
+    );
     if (["accepted", "rejected"].includes(r.outcome))
       assert.ok(r.reviewRef, `${r.runId}: ${r.outcome} needs a review record`);
     const id = [r.runId, r.taskId, r.arm, r.phase, r.revision, r.attempt].join(

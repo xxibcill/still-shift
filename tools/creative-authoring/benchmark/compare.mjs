@@ -27,7 +27,14 @@ export function armLabel(arm, receipts) {
   const used = new Set(receipts.flatMap((r) => r.features));
   const extra = [...used].filter((f) => !arms[arm].includes(f));
   assert.ok(!extra.length, `arm ${arm} used ${extra} outside its definition`);
-  const missing = arms[arm].filter((f) => !used.has(f));
+  // Judge each scene with its revisions. One full scene cannot stand for others
+  // that never touched the runner.
+  const scenes = Map.groupBy(receipts, (r) => r.runId + "/" + r.taskId);
+  const missing = arms[arm].filter((f) =>
+    [...scenes.values()].some(
+      (scene) => !scene.some((r) => r.features.includes(f)),
+    ),
+  );
   return missing.length
     ? { label: arm + "-partial", missing }
     : { label: arm, missing };
@@ -162,7 +169,9 @@ export function compare(list, { maintenance = null, development = null } = {}) {
       );
       continue;
     }
-    if (goal[part].reduction === null)
+    // Reviewed work with nothing accepted has no cost per result. It failed.
+    const rejected = by.D?.[part].passRate === 0 && by.A?.[part].passRate > 0;
+    if (goal[part].reduction === null && !rejected)
       gaps.push(part + " tokens or reviews are missing");
     if (goal[part].passRateChange === null)
       gaps.push(part + " acceptance is missing");

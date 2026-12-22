@@ -18,8 +18,9 @@ expected results.
 | C   | B, plus the compiler and recipes                                 |
 | D   | C, plus the project runner, source maps, patches and diagnostics |
 
-Each receipt lists the features that were used. An arm that missed part of its
-definition is reported as partial, such as `D-partial`, and the decision stays
+Each receipt lists the features that were used. Every scene, with its revisions,
+must use all features of its arm. An arm that missed part of its definition is
+reported as partial, such as `D-partial`, and the decision stays
 inconclusive.
 
 ## Tasks

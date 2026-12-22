@@ -305,3 +305,40 @@ test("a forked session and overlapping windows charge each message once", () => 
     /event list/,
   );
 });
+test("one full scene, a misfiled receipt or a clean failure is stated as it is", () => {
+  const a = [
+    ...pair("A", 1000, 1000),
+    ...pair("A", 1000, 1000).map((r) => ({ ...r, taskId: "t2" })),
+  ];
+  const full = pair("D", 500, 500, all);
+  const bare = (features) =>
+    pair("D", 500, 500, features).map((r) => ({ ...r, taskId: "t2" }));
+  const partial = compare([...a, ...full, ...bare(["discovery"])]);
+  assert.equal(partial.by.D.label, "D-partial");
+  assert.ok(partial.by.D.missing.includes("runner"));
+  assert.equal(partial.decision, "inconclusive");
+  // A revision needs no discovery of its own when its scene used it.
+  const [first, edit] = bare(all);
+  const split = [first, { ...edit, features: ["patch"] }];
+  assert.equal(compare([...a, ...full, ...split]).by.D.label, "D");
+
+  for (const wrong of [
+    { phase: "revise", revision: "base" },
+    { phase: "author", revision: "color" },
+  ])
+    assert.throws(
+      () => checkReceipts([paid("A", 1, 0, 0, wrong)]),
+      /cannot have revision/,
+    );
+
+  const rejected = [...full, ...bare(all)].map((r) => ({
+    ...r,
+    outcome: "rejected",
+  }));
+  const failed = compare([...a, ...rejected]);
+  assert.equal(failed.decision, "targets not met");
+  assert.deepEqual(failed.gaps, []);
+  // Nothing accepted on either side still settles nothing.
+  const none = a.map((r) => ({ ...r, outcome: "rejected" }));
+  assert.equal(compare([...none, ...rejected]).decision, "inconclusive");
+});
