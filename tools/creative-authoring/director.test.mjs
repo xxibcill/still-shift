@@ -1,0 +1,215 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import process from "node:process";
+import test from "node:test";
+import {
+  directorOffset,
+  directorPlan,
+  purposeGate,
+  roundTrip,
+} from "./director.mjs";
+import { read } from "./runtime.mjs";
+import { compileSpeech } from "./speech.mjs";
+import { frameSample, tickSample, visualFrame } from "./timing.mjs";
+
+const vault = process.env.V;
+const reference = join(vault, "tools/motion-director/kt003.json");
+const anchors = Object.values(
+  JSON.parse(
+    execFileSync(
+      "python3",
+      [
+        "-B",
+        join(vault, "tools/motion-director/director.py"),
+        "compile",
+        reference,
+      ],
+      { encoding: "utf8" },
+    ),
+  ).cues,
+);
+const speech = (cues, extra = {}) => ({
+  version: 2,
+  ticksPerSecond: 1000,
+  fps: 30,
+  sampleRate: 48000,
+  locale: "th",
+  visualEvent: "first-readable",
+  duration: 20000,
+  sources: [{ id: "s", sha256: "a".repeat(64), duration: 20000 }],
+  editMap: [{ id: "all", sourceId: "s", edit: [0, 20000], source: [0, 20000] }],
+  cues,
+  ...extra,
+});
+const notes = (cues) => ({
+  id: "DEMO",
+  intent: "follow the reply",
+  benchmark: "synthetic clock check",
+  width: 1920,
+  height: 1080,
+  cues,
+});
+
+test("the 11 of 18 one-frame differences come only from the event type", () => {
+  assert.equal(anchors.length, 18);
+  const nearest = anchors.filter(
+    (c) => c.frame !== visualFrame(c.ms, 1000, 30, "peak"),
+  );
+  assert.equal(nearest.length, 11);
+  assert.ok(
+    nearest.every((c) => c.frame - visualFrame(c.ms, 1000, 30, "peak") === 1),
+  );
+  // Asking both tools for the same kind of event leaves nothing unexplained.
+  for (const c of anchors) {
+    assert.equal(c.frame, visualFrame(c.ms, 1000, 30, "first-readable"), c.key);
+    // Two anchors carry an authored sound offset with a written reason.
+    if (c.sample !== null)
+      assert.equal(
+        c.sample,
+        tickSample(c.ms + (c.sound_offset_ms ?? 0), 1000),
+        c.key,
+      );
+  }
+});
+test("215 ms separates voice, first readable frame, peak and frame-locked sound", () => {
+  const build = (event) =>
+    compileSpeech(
+      speech([
+        {
+          id: "word",
+          text: "จน",
+          edit: [215, 900],
+          visual: { event },
+          sfx: [
+            { id: "hit", bind: "visual", samples: 480, hit: 0 },
+            { id: "voice", bind: "speech", samples: 480, hit: 0 },
+          ],
+        },
+      ]),
+    );
+  const first = build("first-readable"),
+    peak = build("peak");
+  assert.equal(first.map[0].speechSample, 10320);
+  assert.equal(first.map[0].peak, 7);
+  assert.deepEqual(
+    first.sounds.map((s) => s.sample),
+    [11200, 10320],
+  );
+  assert.equal(peak.map[0].peak, 6);
+  assert.equal(peak.map[0].speechSample, 10320);
+});
+test("exact halves, ends and frame rates follow one rule", () => {
+  // 50 ms is exactly 1.5 frames at 30 fps.
+  assert.equal(visualFrame(50, 1000, 30, "peak"), 2);
+  assert.equal(visualFrame(50, 1000, 30, "first-readable"), 2);
+  assert.equal(visualFrame(0, 1000, 30, "first-readable"), 0);
+  assert.equal(visualFrame(100, 1000, 30, "first-readable"), 3);
+  for (const fps of [24, 30, 60])
+    for (let ms = 0; ms < 2000; ms += 7) {
+      const early = visualFrame(ms, 1000, fps, "first-readable");
+      assert.ok(frameSample(early, fps) >= tickSample(ms, 1000));
+      const near = visualFrame(ms, 1000, fps, "peak");
+      assert.ok(
+        Math.abs(frameSample(near, fps) - tickSample(ms, 1000)) <= 24000 / fps,
+      );
+    }
+});
+test("whole-millisecond offsets can name any frame for the Director", () => {
+  for (const fps of [24, 30, 60])
+    for (let frame = 0; frame < 300; frame++)
+      for (const ms of [0, 215, 1333, 4999]) {
+        const at = ms + directorOffset(ms, frame, fps);
+        assert.equal(Math.ceil((at * fps) / 1000), frame);
+      }
+});
+test("the Director compiles our clock back to the same frames and samples", () => {
+  const spec = speech(
+    anchors.map((c, i) => ({
+      id: c.key,
+      text: c.beat,
+      edit: [c.ms, (anchors[i + 1]?.ms ?? 19000) + 200],
+      visual: { event: i % 2 ? "peak" : "first-readable" },
+      ...(i % 3 === 0 && {
+        sfx: [{ id: c.key + ".s", bind: "speech", samples: 480, hit: 0 }],
+      }),
+    })),
+  );
+  const words = Object.fromEntries(
+    anchors.map((c, i) => [
+      c.key,
+      { visual: c.visual, sound: i % 3 === 0 ? "tick" : "none" },
+    ]),
+  );
+  const { plan, limits } = directorPlan(spec, notes(words));
+  assert.deepEqual(limits, []);
+  assert.deepEqual(roundTrip(vault, plan).differences, []);
+  assert.throws(
+    () => directorPlan(spec, notes({ ...words, shout: { sound: "tick" } })),
+    { code: "missing-direction", cue: "shout" },
+  );
+});
+test("a sample that milliseconds cannot express is reported, not moved", () => {
+  const spec = speech([
+    {
+      id: "word",
+      text: "จน",
+      edit: [215, 900],
+      sfx: [{ id: "hit", bind: "visual", samples: 480, hit: 0 }],
+    },
+  ]);
+  const { plan, limits } = directorPlan(
+    spec,
+    notes({ word: { visual: "snap", sound: "tick" } }),
+  );
+  assert.deepEqual(limits, [
+    {
+      cue: "word",
+      limit: "sound sample is not on a millisecond",
+      sample: 11200,
+      nearest: 11184,
+    },
+  ]);
+  assert.equal(plan.cues[0].ms, 215);
+  assert.deepEqual(roundTrip(vault, plan).differences, [
+    { cue: "word", frame: [7, 7], sample: [11200, 11184] },
+  ]);
+});
+test("production work stops without real stage evidence", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "gate-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  assert.deepEqual(purposeGate(vault, root, { kind: "fixture" }), {
+    kind: "fixture",
+    review: "not reviewed",
+  });
+  assert.throws(() => purposeGate(vault, root, { kind: "final" }), {
+    code: "invalid-purpose",
+  });
+  assert.throws(() => purposeGate(vault, root, { kind: "production" }), {
+    code: "missing-evidence",
+  });
+  mkdirSync(join(root, "stages"));
+  const purpose = {
+    kind: "production",
+    id: read(reference).id,
+    plan: reference,
+    stages: "stages",
+  };
+  // The installed Director refuses an empty evidence folder.
+  assert.throws(() => purposeGate(vault, root, purpose), {
+    code: "production-gate",
+    decision: "BLOCKED",
+  });
+  // Test double: only the pass-through of a recorded chain is under test.
+  const stub = join(root, "vault/tools/motion-director");
+  mkdirSync(stub, { recursive: true });
+  writeFileSync(
+    join(stub, "director.py"),
+    'print(\'{"decision": "PASS", "sha256": "chain-1"}\')\n',
+  );
+  const gate = purposeGate(join(root, "vault"), root, purpose);
+  assert.equal(gate.chain, "chain-1");
+  assert.match(gate.review, /not reviewed/);
+});

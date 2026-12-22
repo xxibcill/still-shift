@@ -5,7 +5,8 @@ import console from "node:console";
 import assert from "node:assert/strict";
 import { existsSync, renameSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { load, read, run, digest } from "./runtime.mjs";
+import { purposeGate } from "./director.mjs";
+import { load as loadRuntime, read, run, digest } from "./runtime.mjs";
 import { inputs, toolchain, deliveryPlan } from "./manifest.mjs";
 import { revision } from "./patch.mjs";
 import { renderFrames, checkFrames } from "./native-frames.mjs";
@@ -20,8 +21,16 @@ function save(name, data) {
   renameSync(tmp, path(name));
 }
 async function main() {
-  const rt = await load(vault);
-  const spec = inputs(root, rt.pin, rt.renderer);
+  const rt = await loadRuntime(vault);
+  // A production gate is evaluated here, so it runs before the queue, again in
+  // the worker, and once more before completion.
+  const load = () => {
+    const found = inputs(root, rt.pin, rt.renderer);
+    if (found.version === 2)
+      found.purpose = purposeGate(vault, root, found.purpose);
+    return found;
+  };
+  const spec = load();
   const { kind, jobs, maps } = spec;
   const current = () =>
     revision([
@@ -108,6 +117,7 @@ async function main() {
         fingerprint,
         kind,
         complete,
+        ...(spec.purpose && { purpose: spec.purpose.kind }),
         ...(review.length && { review }),
       }),
     );

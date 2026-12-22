@@ -86,4 +86,11 @@ const jobs = draft.map((job) => {
     ...(measure && { measure }),
   };
 });
-write(join(root, "project.json"), { version, pin, jobs });
+// purpose.json is optional and separates fixtures from production work.
+const purpose = join(root, "purpose.json");
+write(join(root, "project.json"), {
+  version,
+  pin,
+  ...(version === 2 && existsSync(purpose) && { purpose: read(purpose) }),
+  jobs,
+});

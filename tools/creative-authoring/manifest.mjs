@@ -165,6 +165,7 @@ export function toolchain(rt, kind, version) {
       "timing.mjs",
       "media.mjs",
       "bounds.mjs",
+      "director.mjs",
       "cue-window.mjs",
     );
   else {

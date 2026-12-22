@@ -90,9 +90,10 @@ export function projectInputs(root, pin, renderer) {
     jobs = [],
     outputs = [];
   const project = read(join(root, "project.json"));
-  fields(project, ["version", "pin", "jobs"]);
+  fields(project, ["version", "pin", "jobs", "purpose"]);
   assert.ok([1, 2].includes(project.version), "unsupported project version");
   const media = project.version === 2;
+  assert.ok(media || project.purpose === undefined, "purpose needs version 2");
   assert.deepEqual(project.pin, pin, "stale pin");
   assert.ok(
     Array.isArray(project.jobs) && project.jobs.length,
@@ -261,7 +262,10 @@ export function projectInputs(root, pin, renderer) {
     files,
     maps,
     outputs,
-    ...(media && { version: 2 }),
+    ...(media && {
+      version: 2,
+      purpose: project.purpose ?? { kind: "experiment" },
+    }),
   };
 }
 
