@@ -1,0 +1,135 @@
+{
+  "version": 2,
+  "date": "2026-12-22",
+  "provenance": "Written by the matcher's developer before the matcher and frozen by commit. Not independent of the developer. Contains no P4 prompt.",
+  "retrieval": [
+    [
+      "th",
+      "คนดูต้องเห็นว่าพัสดุออกจากโกดัง ผ่านศูนย์คัดแยก แล้วไปถึงหน้าบ้าน",
+      ["MG-001"]
+    ],
+    [
+      "th",
+      "ทำไมบัตรใบนี้ถึงแตะเข้าประตูไม่ได้ ทั้งที่อีกใบเข้าได้",
+      ["MG-002"]
+    ],
+    [
+      "th",
+      "ค่าไฟเดือนนี้ 1,200 บาท เดือนก่อน 800 บาท ให้เห็นว่าแพงขึ้นแค่ไหน",
+      ["MG-003", "KT06"]
+    ],
+    ["th", "ผ่าให้ดูข้างในกระบอกสูบว่าลูกสูบดันก้านอย่างไร", ["MG-004"]],
+    [
+      "th",
+      "ซูมจากแผนที่ประเทศลงไปที่ซอยเดียว โดยคนดูยังรู้ว่าอยู่ตรงไหน",
+      ["MG-005", "MG-008"]
+    ],
+    ["th", "เธอเปิดจดหมายแล้วสีหน้าเปลี่ยน จากมั่นใจเป็นลังเล", ["MG-006"]],
+    ["th", "มือซ้ายส่งแก้วให้มือขวา ต้องดูออกว่าใครถืออยู่ตอนไหน", ["MG-007"]],
+    [
+      "th",
+      "มีลูกศรชี้ที่วาล์วตัวเล็กพร้อมชื่อเรียก และต้องตามไปตอนกล้องขยับ",
+      ["MG-010"]
+    ],
+    ["th", "ราคาเก่าถูกแทนด้วยราคาใหม่ในช่องเดิม", ["KT03"]],
+    ["th", "พิธีกรเล่าจบ แล้วแขกรับช่วงพูดต่อทันที", ["KT02"]],
+    ["th", "ประโยคปิดท้ายสั้น ๆ ขอให้ขึ้นมาเต็มประโยคทีเดียว", ["KT01"]],
+    ["th", "เขาพูดเบามาก แล้วคำสุดท้ายตะเบ็งออกมา", ["KT05"]],
+    [
+      "en",
+      "Let people trace a donation from the giver to the village that receives it.",
+      ["MG-001"]
+    ],
+    [
+      "en",
+      "Why can't the truck fit under this bridge? Show what stops it.",
+      ["MG-002"]
+    ],
+    [
+      "en",
+      "One bottle holds 500 ml and the other 750 ml. Make the gap obvious.",
+      ["MG-003", "KT06"]
+    ],
+    ["en", "Slice the lock open so we can watch the pins lift.", ["MG-004"]],
+    [
+      "en",
+      "Start on the whole city, end on one window, and never lose the viewer.",
+      ["MG-005", "MG-008"]
+    ],
+    [
+      "en",
+      "He reads the bill, realises the mistake, and his plan falls apart.",
+      ["MG-006"]
+    ],
+    [
+      "en",
+      "The climber grabs the rope and we feel the moment it takes the weight.",
+      ["MG-007"]
+    ],
+    [
+      "en",
+      "A small tag should stay pinned to the leaking joint while the camera drifts.",
+      ["MG-010"]
+    ],
+    ["en", "The word CLOSED becomes OPEN on the same sign.", ["KT03"]],
+    [
+      "en",
+      "The lawyer finishes and the witness answers over her last word.",
+      ["KT02"]
+    ],
+    ["en", "Bring the whole closing sentence in as one block.", ["KT01"]],
+    ["en", "She murmurs the line, then yells the final word.", ["KT05"]]
+  ],
+  "constraints": [
+    [
+      "th",
+      "ไม่ต้องขยายคำ ไม่ต้องตะโกน ปล่อยตัวหนังสืออยู่นิ่ง ๆ ทั้งคลิป",
+      { "options": 0 }
+    ],
+    [
+      "th",
+      "ห้ามสั่น ห้ามเด้ง แต่ให้คำว่าฟรีเด่นด้วยสีเหลือง",
+      {
+        "include": ["KT05"],
+        "forbid": ["shake", "bounce"],
+        "treatment": "color"
+      }
+    ],
+    [
+      "th",
+      "เขาพูดว่า “อย่าหยุดนะ อย่าหยุด” ให้ภาพสองฝั่งสลับกันพูด",
+      { "include": ["KT02"], "exclude": ["hold"] }
+    ],
+    [
+      "th",
+      "เงินเดินทางจากบริษัทไปถึงพนักงาน โดยไม่ใช้ตัวหนังสือบนจอเลย",
+      { "include": ["MG-001"], "textFree": true }
+    ],
+    ["th", "วันนี้อากาศดี ออกไปเดินเล่นกัน", { "options": 0 }],
+    [
+      "en",
+      "No scaling, no shouting. Keep the caption still for the entire shot.",
+      { "options": 0 }
+    ],
+    [
+      "en",
+      "Never shake or bounce the type, but colour the last word red.",
+      {
+        "include": ["KT05"],
+        "forbid": ["shake", "bounce"],
+        "treatment": "color"
+      }
+    ],
+    [
+      "en",
+      "The coach says \"Don't stop, don't stop\" while the two runners take turns talking.",
+      { "include": ["KT02"], "exclude": ["hold"] }
+    ],
+    [
+      "en",
+      "Follow the water from the reservoir to the kitchen tap with no words on screen.",
+      { "include": ["MG-001"], "textFree": true }
+    ],
+    ["en", "It was a lovely afternoon and we had tea.", { "options": 0 }]
+  ]
+}
