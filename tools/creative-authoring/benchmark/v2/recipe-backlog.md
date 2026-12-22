@@ -8,7 +8,7 @@ Order below is a judgement from the plan and pilots, not a measurement.
 
 | Order | Candidate                           | Already possible                                   | Evidence that would justify it                                     |
 | ----- | ----------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ |
-| 1     | Phrase emphasis and pressure        | The pilot loop scene, speech cues           | The same emphasis code is rewritten in two or more accepted scenes |
+| 1     | Phrase emphasis and pressure        | The pilot loop scene, speech cues                  | The same emphasis code is rewritten in two or more accepted scenes |
 | 2     | Dialogue handoff and quiet hold     | Speakers and quiet passages in the speech compiler | Speaker changes or holds cause repeated repairs                    |
 | 3     | Quantity comparison with qualifiers | The pilot chart, `sharedAmounts`                   | Data scenes fail on scale or lost qualifiers                       |
 | 4     | Attached annotations                | Layer parents, bounds rules                        | Labels drift from their subject in review                          |
