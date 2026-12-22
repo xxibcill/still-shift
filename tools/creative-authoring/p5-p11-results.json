@@ -70,7 +70,18 @@
       "implemented": true,
       "technicallyVerified": "binding, faults, mapping and reuse on real files with stand-in render stages",
       "rendered": false,
-      "queued": "344-Still-Shift-37e26bd6fa2d7589"
+      "queued": "344-Still-Shift-37e26bd6fa2d7589",
+      "pixelChecker": {
+        "reference": "an independent FFmpeg composite of the same inputs passes, worst difference 0.41 of 255 in frames and 2.39 in the preview",
+        "faultsCaught": [
+          "sequence one frame late",
+          "sequence one frame early",
+          "alpha lost",
+          "alpha applied twice",
+          "click 1,600 samples late"
+        ],
+        "note": "proves the checker, not the renderer"
+      }
     },
     "P9": {
       "implemented": true,
