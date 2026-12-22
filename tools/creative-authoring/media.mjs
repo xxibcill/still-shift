@@ -98,6 +98,23 @@ function checkAlpha(asset, mode, header, sample) {
     fail("alpha-mismatch", asset, "declared opaque but contains transparency");
   return { mode, maybePremultiplied: found.maybePremultiplied };
 }
+// One pass over a numbered sequence. Returns the lowest alpha of every frame.
+const lowestAlpha = (pattern, first, count) =>
+  run(
+    "ffmpeg",
+    ..."-v error -xerror -nostdin -start_number".split(" "),
+    String(first),
+    "-i",
+    pattern,
+    "-frames:v",
+    String(count),
+    "-vf",
+    "alphaextract,format=gray,signalstats,metadata=print:key=lavfi.signalstats.YMIN:file=-",
+    ..."-f null -".split(" "),
+  )
+    .split("\n")
+    .filter((line) => line.startsWith("lavfi.signalstats.YMIN="))
+    .map((line) => Number(line.split("=")[1]));
 export const framePath = (pattern, number) =>
   pattern.replace(/%0?(\d*)d/, (_, width) =>
     String(number).padStart(Number(width || 0), "0"),
@@ -168,6 +185,18 @@ function inspectSequence(a, use, path, resolvePath, deep) {
       fail("alpha-mismatch", a.id, `frame ${number} changes its alpha channel`);
     if (deep) rgba(file);
   }
+  if (use.alpha === "opaque" && first.alpha) {
+    const alpha = lowestAlpha(path, a.firstFrame, listed.length);
+    const bad = alpha.findIndex((x) => x < 255);
+    if (bad >= 0 || alpha.length !== listed.length)
+      fail(
+        "alpha-mismatch",
+        a.id,
+        `declared opaque but frame ${a.firstFrame + (bad < 0 ? alpha.length : bad)} contains transparency or cannot be read`,
+        { sourceFrame: a.firstFrame + (bad < 0 ? alpha.length : bad) },
+      );
+  }
+  // One frame is enough for the premultiplied hint, which is never a verdict.
   const middle = framePath(path, a.firstFrame + (listed.length >> 1));
   return {
     sha256,

@@ -293,6 +293,33 @@ test("alpha intent and sound ownership must be declared", (t) => {
   });
 });
 
+test("one translucent frame anywhere breaks an opaque sequence", (t) => {
+  const p = fixture(t);
+  for (const soft of [null, 1, 3, 4]) {
+    const dir = mkdtempSync(join(p.root, "q-"));
+    for (let n = 1; n <= 4; n++)
+      ff(
+        ..."-f lavfi -i".split(" "),
+        // A single step below full alpha is already transparency.
+        `color=red:size=16x16,format=rgba,geq=r=255:g=0:b=0:a=${n === soft ? 254 : 255}`,
+        ..."-frames:v 1".split(" "),
+        join(dir, `q_000${n}.png`),
+      );
+    const asset = describeSequence("q", join(dir, "q_%04d.png"), {
+      firstFrame: 1,
+      frameCount: 4,
+      fps: 30,
+    });
+    const doc = m.comp(
+      { id: "q", width: 16, height: 16, fps: 30, frames: 4 },
+      (c) => c.add(m.sequence("plate", asset)),
+    );
+    const inspect = () => inspectMedia(doc, { q: { alpha: "opaque" } }, dir);
+    if (soft === null) assert.equal(inspect()[0].alpha.mode, "opaque");
+    else assert.throws(inspect, code("alpha-mismatch", { sourceFrame: soft }));
+  }
+});
+
 test("premultiplied looking artwork is reported", (t) => {
   const p = fixture(t);
   const dark = join(p.root, "dark.png");
