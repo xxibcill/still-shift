@@ -122,7 +122,8 @@ Add `media` to a job in `jobs.json`. `bind.mjs` then writes project version 2.
 - `maybePremultiplied` is a hint, not proof. Look at the edges.
 
 [media-example.mjs](media-example.mjs) builds a project whose pixels are known
-and checks them after rendering.
+and checks them after rendering. The first layer you add is on top, so add a
+backdrop last.
 
 ## Layout rules
 

@@ -14,7 +14,8 @@
     "ad6ee3ee feat(creative-authoring): hand one clock to the Director and gate production runs",
     "5705924d feat(creative-authoring): pick suspicious frames and uneven word gaps for review",
     "3a93e3e8 feat(creative-authoring): meter authoring usage and freeze a second benchmark",
-    "8edd6824 feat(creative-authoring): add a mixed-media example with known pixels"
+    "8edd6824 feat(creative-authoring): add a mixed-media example with known pixels",
+    "ed941da8 fix(creative-authoring): let version 2 projects complete and draw the media example in order"
   ],
   "statusMeaning": {
     "implemented": "code and tests exist",
@@ -68,9 +69,9 @@
     },
     "P8": {
       "implemented": true,
-      "technicallyVerified": "binding, faults, mapping and reuse on real files with stand-in render stages",
-      "rendered": false,
-      "queued": "344-Still-Shift-37e26bd6fa2d7589",
+      "technicallyVerified": "binding, faults, mapping and reuse on real files with stand-in render stages. The first real render was refused",
+      "rendered": "attempted once, not accepted",
+      "queued": "355-Still-Shift-0ddd207c8bd202b1",
       "pixelChecker": {
         "reference": "an independent FFmpeg composite of the same inputs passes, worst difference 0.41 of 255 in frames and 2.39 in the preview",
         "faultsCaught": [
@@ -81,6 +82,25 @@
           "click 1,600 samples late"
         ],
         "note": "proves the checker, not the renderer"
+      },
+      "firstRender": {
+        "job": "344-Still-Shift-37e26bd6fa2d7589",
+        "result": "failed",
+        "framesDrawn": 12,
+        "defects": [
+          "runner: the final fingerprint left out the purpose gate answer, so no version 2 project could complete",
+          "example: the white backdrop was added first and covered the right half"
+        ],
+        "pixels": {
+          "checker": "failed, image over white was 255,255,255 instead of 227,177,152",
+          "leftHalfAgainstReference": "identical in all 12 frames",
+          "rightHalf": "wrong, hidden by the backdrop",
+          "clickSample": {
+            "found": 9600,
+            "expected": 9600
+          }
+        },
+        "note": "partial evidence from a refused run. It does not replace the check on job 355"
       }
     },
     "P9": {
@@ -104,7 +124,7 @@
     }
   },
   "checks": {
-    "toolkitNode": "131/131",
+    "toolkitNode": "133/133",
     "recovery": "1/1",
     "director": "20/20",
     "repositoryUnit": "5185/5185 in 494 files",
@@ -114,10 +134,11 @@
       "browser test groups, no engine source changed",
       "clean and resumed render comparison"
     ],
-    "when": "on commit 8edd6824, documentation only after it"
+    "when": "toolkit tests, recovery, format and lint on ed941da8. Director, repository unit, schema, boundaries, build and types on 8edd6824, with only toolkit files and documents changed after it"
   },
   "queue": {
-    "344-Still-Shift-37e26bd6fa2d7589": "pending. Media example, final tools",
+    "355-Still-Shift-0ddd207c8bd202b1": "pending. Corrected media example",
+    "344-Still-Shift-37e26bd6fa2d7589": "failed. Replaced by 355, do not run again",
     "341-Still-Shift-01f90674d9c62fb9": "held. Added by mistake while tools were changing, do not run",
     "342-Still-Shift-f6e2d79bda899f67": "held. Added by mistake while tools were changing, do not run"
   },

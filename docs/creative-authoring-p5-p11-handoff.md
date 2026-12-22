@@ -12,7 +12,7 @@ Numbers and hashes: [p5-p11-results.json](../tools/creative-authoring/p5-p11-res
 | P5 timing fixes                | Yes                  | Yes                               | Not needed                       | None                                       |
 | P6 speech compiler             | Yes                  | Yes, without a render             | No                               | Render and play both examples              |
 | P7 discovery                   | Yes                  | Yes, on sets the author could see | Not needed                       | An unseen set by someone else              |
-| P8 media                       | Yes                  | Yes, with stand-in renders        | No                               | Queue job 344 and its pixel check          |
+| P8 media                       | Yes                  | Partly. First render was refused  | One failed frame, by an agent    | Queue job 355 and its pixel check          |
 | P9 layout, Director, diagnosis | Yes                  | Yes                               | Two stills inspected by an agent | Use on a real scene                        |
 | P10 metering                   | Yes                  | Yes, on real logs                 | Not applicable                   | **Benchmark not run. Result inconclusive** |
 | P11 recipes                    | Not started, by rule | Not applicable                    | Not applicable                   | Needs P10 evidence                         |
@@ -48,38 +48,49 @@ P4 evidence are unchanged.
   and six revision requests are frozen in [benchmark v2](../tools/creative-authoring/benchmark/v2/README.md).
 - **P11.** [Decision and ordered backlog](../tools/creative-authoring/benchmark/v2/recipe-backlog.md).
 
-## Checks on commit `8edd6824`
+## Checks
 
-Toolkit tests 131 of 131, isolated recovery test, Director tests 20 of 20,
-repository unit tests 5,185 of 5,185, plus schema, boundaries, format, lint,
-build and package types. Later commits change documents only. The full
-`pnpm check` and the browser groups were not run, because no engine source
-changed.
+On `ed941da8`: toolkit tests 133 of 133, isolated recovery test, format and lint.
+
+On `8edd6824`: Director tests 20 of 20, repository unit tests 5,185 of 5,185,
+schema, boundaries, build and package types. Only toolkit files and documents
+changed after it. The full `pnpm check` and the browser groups were not run,
+because no engine source changed.
 
 ## Render queue
 
-The shared lease was busy, so nothing was rendered.
-
 | Job                                | State   | Note                                                                                                   |
 | ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
-| `344-Still-Shift-37e26bd6fa2d7589` | Pending | Media example, 12 small frames. Keep this worktree and its `.mjs` files unchanged until it finishes    |
+| `355-Still-Shift-0ddd207c8bd202b1` | Pending | Corrected media example. Keep this worktree and its `.mjs` files unchanged until it finishes           |
+| `344-Still-Shift-37e26bd6fa2d7589` | Failed  | First media example. Replaced by 355. Do not run it again                                              |
 | `341-…`, `342-…`                   | Held    | Speech examples queued by mistake while the tools were still changing. Do not run. They can be deleted |
 
-After job 344 finishes:
+Job 344 drew all 12 frames and was then refused. It exposed two defects, both
+fixed in `ed941da8`:
+
+- **Runner.** The final input check left out the purpose gate's answer, so no
+  version 2 project could ever complete. Stand-in stages had hidden this. A test
+  now runs the real worker to its completion record.
+- **Example.** The white backdrop was added first, which puts it on top. It hid
+  the right half of the picture. The pixel checker caught it.
+
+The left half of job 344 is identical to the independent FFmpeg reference in all
+12 frames, and the click is on sample 9,600. That is partial evidence from a
+refused run. The check still has to pass on job 355:
 
 ```bash
-node tools/creative-authoring/media-example.mjs verify dist/creative/final-01/media
+node tools/creative-authoring/media-example.mjs verify dist/creative/final-02/media
 ```
 
-The speech examples are bound and checked in `dist/creative/final-01/speech`.
+The speech examples are bound and checked in `dist/creative/final-02/speech`.
 They are not queued. Render each once when the lease is free:
 
 ```bash
-bash tools/creative-authoring/render.sh dist/creative/final-01/speech/thai
+bash tools/creative-authoring/render.sh dist/creative/final-02/speech/thai
 ```
 
 ```bash
-bash tools/creative-authoring/render.sh dist/creative/final-01/speech/english
+bash tools/creative-authoring/render.sh dist/creative/final-02/speech/english
 ```
 
 ## Known limits

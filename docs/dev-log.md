@@ -46,9 +46,9 @@ still hold before relying on them.
 - **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
   speech, discovery, media, layout, Director and metering tools are built on
   `codex/creative-authoring-p5-p11` in draft
-  [PR #107](https://github.com/xxibcill/still-shift/pull/107). No new picture is rendered.
-  Queue job 344 is pending, so keep that worktree and its `.mjs` files
-  unchanged. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
+  [PR #107](https://github.com/xxibcill/still-shift/pull/107). The first real render, job
+  344, failed on two defects that are now fixed. Its replacement, job 355, is
+  pending, so keep that worktree and its `.mjs` files unchanged. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
   P11 waits for it. The owner decides on metered sessions, independent
   reviewers and playback. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
@@ -313,6 +313,21 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-22 — First media render failed and exposed two defects
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11`
+- **Scope:** pixel check of the P8 media example, queue job 344
+- **Done:** `ed941da8` compares the same inputs at the start and end of a run, and
+  puts the example's backdrop at the back. A new test runs the real worker to
+  its completion record.
+- **Results:** job 344 drew 12 frames and was refused. No version 2 project could
+  have completed. The left half matches the FFmpeg reference exactly and the
+  right half was covered. Toolkit tests 133 of 133.
+- **Rejected / do not repeat:** stand-in stages alone do not prove the runner.
+  The first layer added is on top.
+- **Open / next:** job 355, then `media-example.mjs verify`.
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md)
 
 ### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
 
