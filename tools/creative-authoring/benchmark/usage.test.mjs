@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import process from "node:process";
 import test from "node:test";
 import { compare } from "./compare.mjs";
 import { checkReceipts, readUsage, receipt } from "./usage.mjs";
@@ -341,4 +343,29 @@ test("one full scene, a misfiled receipt or a clean failure is stated as it is",
   // Nothing accepted on either side still settles nothing.
   const none = a.map((r) => ({ ...r, outcome: "rejected" }));
   assert.equal(compare([...none, ...rejected]).decision, "inconclusive");
+});
+test("the report takes development and maintenance costs", () => {
+  const folder = join(root, "receipts");
+  mkdirSync(folder);
+  for (const [i, r] of [
+    ...pair("A", 1000, 1000),
+    ...pair("D", 700, 500, all),
+  ].entries())
+    writeFileSync(join(folder, i + ".json"), JSON.stringify(r));
+  const report = (...options) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        [join(import.meta.dirname, "meter.mjs"), "report", folder, ...options],
+        { encoding: "utf8", stdio: "pipe" },
+      ),
+    ).breakEven;
+  assert.equal(report(), null);
+  assert.equal(report("--development", "5000"), null);
+  // 5,000 tokens at a net saving of 1000 - 700 - 50 per scene.
+  assert.equal(report("--development", "5000", "--maintenance", "50"), 20);
+  assert.throws(
+    () => report("--development", "many"),
+    (e) => /whole number of tokens/.test(e.stderr),
+  );
 });

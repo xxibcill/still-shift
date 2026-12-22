@@ -51,8 +51,11 @@ one 12-character run in two briefs.
 7. Record `accepted` or `rejected` with a `reviewRef`, then compare:
 
    ```bash
-   node tools/creative-authoring/benchmark/meter.mjs report receipts
+   node tools/creative-authoring/benchmark/meter.mjs report receipts --development TOKENS --maintenance TOKENS
    ```
+
+   Both costs are in tokens. Maintenance is per scene. Leave them out when they
+   are unknown, and the report gives no break-even.
 
 ## What a receipt counts
 
