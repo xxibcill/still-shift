@@ -123,6 +123,7 @@ test("an empty window stays unknown", () => {
 
 let serial = 0;
 const paid = (arm, input, cached, output, extra = {}) => ({
+  eventRefs: ["event-" + serial],
   ...meta({ arm }),
   features: [],
   model: "m",
@@ -256,7 +257,11 @@ test("arms that did different work are never compared", () => {
     compare([
       ...a,
       ...d,
-      ...renamed.map((r) => ({ ...r, receiptRef: r.receiptRef + "x" })),
+      ...renamed.map((r) => ({
+        ...r,
+        receiptRef: r.receiptRef + "x",
+        eventRefs: [r.eventRefs[0] + "x"],
+      })),
     ]).decision,
     "inconclusive",
   );
@@ -266,4 +271,37 @@ test("arms that did different work are never compared", () => {
       compare([...a, ...d.map((r) => ({ ...r, ...delta }))]).decision,
       "inconclusive",
     );
+});
+test("a forked session and overlapping windows charge each message once", () => {
+  const row = (session, id, second, out = 10) => ({
+    ...said(id, second, spend(100, 0, 0, out)),
+    sessionId: session,
+  });
+  const first = log("first.jsonl", [
+    row("s-a", "m1", 1),
+    row("s-a", "m2", 2, 4),
+  ]);
+  const fork = log("fork.jsonl", [
+    row("s-b", "m1", 1),
+    row("s-b", "m2", 2),
+    row("s-b", "m3", 3),
+  ]);
+  const r = receipt([first, fork], meta());
+  assert.deepEqual([r.messages, r.inputTokens, r.outputTokens], [3, 300, 30]);
+  const author = receipt([fork], meta(), { to: Date.parse(at(3)) });
+  const revise = (from) =>
+    receipt([fork], meta({ phase: "revise", revision: "color" }), {
+      from: Date.parse(at(from)),
+    });
+  assert.throws(() => checkReceipts([author, revise(2)]), /already counted/);
+  checkReceipts([author, revise(3)]);
+  // The copy in another log is the same usage.
+  assert.throws(
+    () => checkReceipts([receipt([first], meta()), { ...author, attempt: 2 }]),
+    /already counted|counted twice/,
+  );
+  assert.throws(
+    () => checkReceipts([{ ...author, eventRefs: [] }]),
+    /event list/,
+  );
 });

@@ -60,6 +60,9 @@ one 12-character run in two briefs.
 - Claude Code logs repeat a message on several rows. Each message counts once.
   Its cache reads and writes are added to input because the log keeps them apart.
 - Codex logs report a running total. Each step is the difference between totals.
+- A forked or resumed session copies earlier messages into a new log. Each
+  message still counts once.
+- Two receipts may not share usage. Overlapping time windows are refused.
 - A subagent writes its own log. Supply every log of the attempt.
 - A failed attempt is charged to its scene. Unknown stays `null`, and a scene
   with unknown usage has no cost per accepted output.

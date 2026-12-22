@@ -125,16 +125,22 @@ export function receipt(files, meta, { from = -Infinity, to = Infinity } = {}) {
     );
   assert.ok(phases.includes(meta.phase), "unknown phase " + meta.phase);
   const logs = files.map(readUsage);
-  const events = logs.flatMap((l) =>
-    l.events
-      .filter((e) => e.at >= from && e.at < to)
-      .map((e) => ({ ...e, key: l.session + "/" + e.id })),
-  );
-  assert.equal(
-    new Set(events.map((e) => e.key)).size,
-    events.length,
-    "one usage event was supplied twice",
-  );
+  const found = new Map();
+  for (const { source, session, events } of logs)
+    for (const e of events) {
+      if (e.at < from || e.at >= to) continue;
+      // Claude message IDs are unique across sessions. Codex counts steps.
+      const key = source === "codex" ? session + "/" + e.id : e.id;
+      const old = found.get(key);
+      assert.ok(
+        !old || old.session !== session,
+        "one usage event was supplied twice",
+      );
+      // A forked session copies earlier messages into its own log. The most
+      // complete copy is charged once.
+      if (!old || e.output > old.output) found.set(key, { ...e, key, session });
+    }
+  const events = [...found.values()];
   const sum = (key) =>
     events.length ? events.reduce((n, e) => n + e[key], 0) : null;
   const one = (key) => {
@@ -166,6 +172,8 @@ export function receipt(files, meta, { from = -Infinity, to = Infinity } = {}) {
     actualCost: meta.actualCost ?? null,
     outcome: meta.outcome ?? "pending",
     reviewRef: meta.reviewRef ?? null,
+    // One short hash per event, so receipts can be checked for overlap.
+    eventRefs: events.map((e) => hash(e.key).slice(0, 16)),
     // Identifies the exact events without naming the session.
     receiptRef: events.length
       ? hash(JSON.stringify(events.map((e) => [e.key, e.input, e.output])))
@@ -175,7 +183,8 @@ export function receipt(files, meta, { from = -Infinity, to = Infinity } = {}) {
 
 export function checkReceipts(list) {
   const attempts = new Set(),
-    refs = new Set();
+    refs = new Set(),
+    charged = new Map();
   for (const r of list) {
     for (const key of required)
       assert.ok(r[key] !== undefined, "receipt needs " + key);
@@ -198,6 +207,18 @@ export function checkReceipts(list) {
       assert.ok(r.receiptRef, id + ": measured tokens need a receipt");
       assert.ok(!refs.has(r.receiptRef), "receipt counted twice: " + id);
       refs.add(r.receiptRef);
+      assert.ok(
+        Array.isArray(r.eventRefs) && r.eventRefs.length,
+        id + ": measured tokens need their event list",
+      );
+      // Overlapping time windows would charge the same work to two attempts.
+      for (const event of r.eventRefs) {
+        assert.ok(
+          !charged.has(event),
+          `${id} charges usage already counted in ${charged.get(event)}`,
+        );
+        charged.set(event, id);
+      }
     }
   }
   return list;
