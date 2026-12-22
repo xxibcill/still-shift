@@ -13,7 +13,7 @@ Start with an empty local folder. Place a compiled Still Shift
 Use lowercase letters, numbers, underscores and dashes in IDs. The first
 character must be alphanumeric. Use local absolute paths and SHA-256 for
 font assets. Other asset types are outside version 1. A job with a `media`
-list becomes version 2, which adds images, PNG sequences, video, text and gap
+object, keyed by asset ID, becomes version 2, which adds images, PNG sequences, video, text and gap
 rules and per-stage reuse. See the [authoring guide](authoring.md). Put any
 external voice or mix WAVs at the folder root.
 

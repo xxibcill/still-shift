@@ -375,7 +375,12 @@ export function inspectMedia(doc, declared, folder, { deep = false } = {}) {
       return { id: a.id, type: a.type, sha256 };
     }
     const use = declared[a.id];
-    if (!use) fail("undeclared-media", a.id, "add it to the job media list");
+    if (!use)
+      fail(
+        "undeclared-media",
+        a.id,
+        "declare it by ID in the job's media object",
+      );
     for (const key of Object.keys(use))
       if (!["alpha", "embeddedAudio"].includes(key))
         fail("unknown-field", a.id, "unknown media field " + key);
