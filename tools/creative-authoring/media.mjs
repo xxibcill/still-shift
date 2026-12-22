@@ -221,6 +221,14 @@ const colorOf = (v) => ({
   matrix: v.color_space ?? "unspecified",
   range: v.color_range ?? "unspecified",
 });
+// The renderer accepts only an identity display matrix.
+const upright = "65536,0,0,0,65536,0,0,0,1073741824";
+const matrixOf = (text) =>
+  text
+    .split("\n")
+    .flatMap((line) => line.split(":")[1]?.match(/-?\d+/g) ?? [])
+    .map(Number)
+    .join();
 function inspectVideo(a, use, path) {
   const sha256 = digest(path);
   if (a.sha256 !== "sha256:" + sha256)
@@ -264,6 +272,17 @@ function inspectVideo(a, use, path) {
     });
   if (Number(v.start_time) !== 0)
     fail("nonzero-start", a.id, "picture must start at zero");
+  if (
+    Number(v.tags?.rotate ?? 0) % 360 ||
+    v.side_data_list?.some(
+      (d) => d.displaymatrix && matrixOf(d.displaymatrix) !== upright,
+    )
+  )
+    fail(
+      "unsupported-rotation",
+      a.id,
+      "carries a rotation or flip tag. Re-encode it upright first",
+    );
   if (!["1:1", "0:1", undefined].includes(v.sample_aspect_ratio))
     fail("unsupported-pixels", a.id, "normalize nonsquare pixels first");
   if (!same(colorOf(v), a.color))
@@ -274,7 +293,11 @@ function inspectVideo(a, use, path) {
     );
   if (
     use.alpha !== "opaque" ||
-    /^(yuva|.*rgba|bgra|argb|abgr|gbrap)/.test(v.pix_fmt)
+    /^(yuva|.*rgba|bgra|argb|abgr|gbrap|ya\d|ayuv|vuya|pal8)/.test(v.pix_fmt) ||
+    // WebM keeps alpha in a second stream that the pixel format never shows.
+    Object.entries(v.tags ?? {}).some(
+      ([k, x]) => k.toLowerCase() === "alpha_mode" && x === "1",
+    )
   )
     fail(
       "unsupported-alpha",

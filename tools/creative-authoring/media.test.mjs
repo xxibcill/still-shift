@@ -320,6 +320,45 @@ test("one translucent frame anywhere breaks an opaque sequence", (t) => {
   }
 });
 
+test("hidden alpha and rotation tags are refused before the queue", (t) => {
+  const p = fixture(t);
+  const inspect = (path) => {
+    const asset = describeVideo("clip", path);
+    const assets = p.docs.mixed.assets.map((a) =>
+      a.id === "clip" ? asset : a,
+    );
+    return () => p.inspect({ ...p.docs.mixed, assets });
+  };
+  const clear = join(p.root, "clear.webm");
+  ff(
+    ..."-f lavfi -i color=red@0.3:size=64x36:rate=30,format=yuva420p".split(
+      " ",
+    ),
+    ..."-frames:v 12 -c:v libvpx-vp9".split(" "),
+    ..."-color_primaries bt709 -color_trc bt709 -colorspace bt709".split(" "),
+    ..."-color_range tv".split(" "),
+    clear,
+  );
+  // The pixel format alone looks opaque.
+  const [stream] = JSON.parse(
+    execFileSync("ffprobe", [
+      ..."-v error -show_streams -of json".split(" "),
+      clear,
+    ]),
+  ).streams;
+  assert.equal(stream.pix_fmt, "yuv420p");
+  assert.throws(inspect(clear), code("unsupported-alpha"));
+  for (const [name, flags] of [
+    ["turned.mp4", ["-display_rotation", "90"]],
+    ["flipped.mp4", ["-display_hflip"]],
+  ]) {
+    const file = join(p.root, name);
+    ff(...flags, "-i", src("clip.mp4"), "-c", "copy", file);
+    assert.throws(inspect(file), code("unsupported-rotation"), name);
+  }
+  inspect(join(p.root, "clip.mp4"))();
+});
+
 test("premultiplied looking artwork is reported", (t) => {
   const p = fixture(t);
   const dark = join(p.root, "dark.png");
