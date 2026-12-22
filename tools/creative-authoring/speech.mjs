@@ -118,7 +118,7 @@ export function checkSpeech(spec) {
       ["sourceId", "source", "silence", "track"],
       "segment",
     );
-  const ends = checkEditMap(spec.editMap, sources);
+  const ends = checkEditMap(spec.editMap, sources, spec.duration);
   for (const [track, end] of ends)
     if (end > spec.duration)
       fail("edit-map-overrun", `track ${track} ends after the project`, {

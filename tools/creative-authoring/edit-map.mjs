@@ -1,4 +1,5 @@
-// A track is one continuous run of 1x source cuts and declared silences.
+// A track is one continuous run of 1x source cuts and declared silences from
+// the first tick of the project to its last.
 // Sources may repeat in several cuts. Simultaneous recordings use other tracks.
 import { CueError, clock } from "./cue-window.mjs";
 
@@ -14,7 +15,7 @@ export function range(value, field, details = {}) {
   if (a >= b) fail("invalid-range", `${field} [${a}, ${b}) is empty`, details);
   return value;
 }
-export function checkEditMap(editMap, sources) {
+export function checkEditMap(editMap, sources, duration) {
   if (!Array.isArray(editMap) || !editMap.length)
     fail("missing-edit-map", "declare an edit map, there is no default");
   const seen = new Set(),
@@ -26,11 +27,12 @@ export function checkEditMap(editMap, sources) {
     seen.add(s.id);
     const track = s.track ?? "main",
       [a, b] = range(s.edit, s.id + ".edit", at);
-    if (ends.has(track) && ends.get(track) !== a)
+    const expected = ends.get(track) ?? 0;
+    if (expected !== a)
       fail(
         "edit-map-gap",
-        `track ${track}: ${s.id} starts at ${a}, the previous cut ends at ${ends.get(track)}. Order cuts and declare silence explicitly`,
-        { ...at, expected: ends.get(track), actual: a },
+        `track ${track}: ${s.id} starts at ${a}, ${ends.has(track) ? "the previous cut ends" : "the project starts"} at ${expected}. Order cuts and declare silence explicitly`,
+        { ...at, expected, actual: a },
       );
     ends.set(track, b);
     if (s.silence === true) {
@@ -55,6 +57,13 @@ export function checkEditMap(editMap, sources) {
         at,
       );
   }
+  for (const [track, end] of ends)
+    if (end < duration)
+      fail(
+        "edit-map-gap",
+        `track ${track} ends at ${end}, before the project (${duration}). Declare the rest as silence`,
+        { track, expected: duration, actual: end },
+      );
   return ends;
 }
 export function spans(editMap, [a, b], track = "main") {

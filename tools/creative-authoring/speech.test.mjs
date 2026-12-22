@@ -67,8 +67,21 @@ test("cuts are half-open and keep full provenance", () => {
 
 test("speech without a complete recording fails, even with a partial match", () => {
   const late = [cue("late", 20200, 21000)];
+  // A map that simply stops is an undeclared gap. Declared silence has no voice.
   assert.throws(
     () => compileSpeech(spec({ duration: 22000, cues: late })),
+    code("edit-map-gap"),
+  );
+  const quiet = { id: "rest", silence: true, edit: [18402, 22000] };
+  assert.throws(
+    () =>
+      compileSpeech(
+        spec({
+          duration: 22000,
+          cues: late,
+          editMap: [...spec().editMap, quiet],
+        }),
+      ),
     (e) =>
       e.code === "source-gap" &&
       e.cue === "late" &&
@@ -133,6 +146,9 @@ test("edit maps reject gaps, overlaps, retiming and bad sources", () => {
       "edit-map-gap",
       [cut("b", [1000, 2000], [0, 1000]), cut("a", [0, 1000], [0, 1000])],
     ],
+    // Silence before the first cut or after the last must be declared too.
+    ["edit-map-gap", [cut("a", [500, 18402], [500, 18402])]],
+    ["edit-map-gap", [cut("a", [0, 18000], [0, 18000])]],
     ["speed-change", [cut("a", [0, 1000], [0, 900])]],
     ["source-overrun", [cut("a", [0, 1000], [30500, 31500])]],
     ["unknown-source", [cut("a", [0, 1000], [0, 1000], { sourceId: "gone" })]],
@@ -284,6 +300,7 @@ test("speakers may overlap on separate recordings", () => {
       sources: [source("radio", 31000), source("guest", 5000, "b")],
       editMap: [
         ...spec().editMap,
+        { id: "wait", silence: true, track: "guest", edit: [0, 1000] },
         {
           id: "guest-a",
           sourceId: "guest",
@@ -291,6 +308,7 @@ test("speakers may overlap on separate recordings", () => {
           edit: [1000, 4000],
           source: [500, 3500],
         },
+        { id: "gone", silence: true, track: "guest", edit: [4000, 18402] },
       ],
       cues: [
         cue("ask", 900, 2000, { speaker: "host" }),

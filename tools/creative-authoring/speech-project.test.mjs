@@ -43,6 +43,7 @@ const spec = {
     { id: "a", sourceId: "one", edit: [0, 1000], source: [500, 1500] },
     { id: "gap", silence: true, edit: [1000, 1500] },
     { id: "b", sourceId: "two", edit: [1500, 2500], source: [0, 1000] },
+    { id: "tail", silence: true, edit: [2500, 3000] },
   ],
   passages: { whole: [0, 3000] },
   cues: [
