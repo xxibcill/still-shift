@@ -48,9 +48,10 @@ still hold before relying on them.
   `codex/creative-authoring-p5-p11` in draft
   [PR #107](https://github.com/xxibcill/still-shift/pull/107). The first real render, job
   344, failed on two defects that are now fixed. Its replacement, job 355,
-  passed the pixel check. Speech examples 367 and 357 also rendered. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
-  P11 waits for it. The owner decides on metered sessions, independent
-  reviewers and playback. No Core or production changes. See the
+  passed the pixel check. The owner passed speech
+  examples 367 and 357 in playback. Jobs 341 and 342 are held mistakes.
+  Benchmark v2 has not run and P11 waits for it. The owner decides on metered
+  sessions and independent reviewers. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
@@ -332,7 +333,9 @@ still hold before relying on them.
   frames and samples. In the Thai line the marks of ให้ and รีบ touch. HarfBuzz
   draws the same, so the bold font causes it. `122bada1` adds a little tracking
   and job 367 shows them 6 pixels apart.
-- **Open / next:** playback review.
+- **Owner review:** both speech clips passed in playback. This does not cover the
+  toolkit or production use.
+- **Open / next:** the benchmark, unseen discovery briefs and a real scene.
 - **Records:** [handoff](creative-authoring-p5-p11-handoff.md)
 
 ### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11

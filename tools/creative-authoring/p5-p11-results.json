@@ -44,7 +44,6 @@
         "thai": "367-Still-Shift-38e719b5dae364bd",
         "english": "357-Still-Shift-b1ee98c1d1a64953"
       },
-      "openGap": "no playback review",
       "renderChecks": {
         "thai": {
           "frames": 98,
@@ -68,6 +67,17 @@
       "thaiMarks": {
         "job356": "the tone mark of ให้ met the vowel of รีบ. HarfBuzz draws the same, so the bold font causes it",
         "job367": "tracking of 50 thousandths leaves 6 empty pixels between them. Timing and sound are unchanged"
+      },
+      "creatorReview": {
+        "date": "2026-12-22",
+        "decision": "passed",
+        "words": "ผ่านทั้งสองคลิป",
+        "asked": "watch and listen at normal speed for timing, reading time and meaning",
+        "clips": {
+          "thai": "d6b4ae22f6f6f7f9a229853eaadd2f491e7566209323994f9c4f66f491c41514",
+          "english": "d59b46ba38a137cf65f5a7332dbc2d07023e0088b14e384c3611dbb33ce9035c"
+        },
+        "scope": "these two MP4 files only. Not the media example, the toolkit or production use"
       }
     },
     "P7": {
@@ -197,8 +207,8 @@
     "342-Still-Shift-f6e2d79bda899f67": "held. Added by mistake while tools were changing, do not run"
   },
   "acceptance": {
-    "playbackReviewed": false,
-    "creatorAccepted": false,
+    "playbackReviewed": "the two speech examples",
+    "creatorAccepted": "the two speech examples",
     "productionReady": false
   },
   "unchanged": [

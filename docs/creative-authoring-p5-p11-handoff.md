@@ -7,17 +7,18 @@ Numbers and hashes: [p5-p11-results.json](../tools/creative-authoring/p5-p11-res
 
 ## Status
 
-| Phase                          | Implemented          | Technically verified              | Seen or heard                    | Open                                       |
-| ------------------------------ | -------------------- | --------------------------------- | -------------------------------- | ------------------------------------------ |
-| P5 timing fixes                | Yes                  | Yes                               | Not needed                       | None                                       |
-| P6 speech compiler             | Yes                  | Yes, real renders                 | 25 stills inspected by an agent  | Play both                                  |
-| P7 discovery                   | Yes                  | Yes, on sets the author could see | Not needed                       | An unseen set by someone else              |
-| P8 media                       | Yes                  | Yes, one real render              | 12 stills inspected by an agent  | Play it back and use it on a real scene    |
-| P9 layout, Director, diagnosis | Yes                  | Yes                               | Two stills inspected by an agent | Use on a real scene                        |
-| P10 metering                   | Yes                  | Yes, on real logs                 | Not applicable                   | **Benchmark not run. Result inconclusive** |
-| P11 recipes                    | Not started, by rule | Not applicable                    | Not applicable                   | Needs P10 evidence                         |
+| Phase                          | Implemented          | Technically verified              | Seen or heard                       | Open                                       |
+| ------------------------------ | -------------------- | --------------------------------- | ----------------------------------- | ------------------------------------------ |
+| P5 timing fixes                | Yes                  | Yes                               | Not needed                          | None                                       |
+| P6 speech compiler             | Yes                  | Yes, real renders                 | Both examples passed by the Creator | Use on a real scene                        |
+| P7 discovery                   | Yes                  | Yes, on sets the author could see | Not needed                          | An unseen set by someone else              |
+| P8 media                       | Yes                  | Yes, one real render              | 12 stills inspected by an agent     | Play it back and use it on a real scene    |
+| P9 layout, Director, diagnosis | Yes                  | Yes                               | Two stills inspected by an agent    | Use on a real scene                        |
+| P10 metering                   | Yes                  | Yes, on real logs                 | Not applicable                      | **Benchmark not run. Result inconclusive** |
+| P11 recipes                    | Not started, by rule | Not applicable                    | Not applicable                      | Needs P10 evidence                         |
 
-Nothing here has had a playback review or Creator acceptance. Nothing is
+The Creator passed the two speech examples in playback on 2026-12-22. That covers
+those two files only. Nothing else has been reviewed in playback, and nothing is
 production ready. The Core package, the production runtime, the Director and the
 P4 evidence are unchanged.
 
@@ -111,7 +112,6 @@ them, and every mark stays on its own letter.
    3 tasks × 4 arms, plus 2 revisions each, so 12 first builds and 24 revisions.
 2. Name reviewers, and someone to write unseen discovery briefs, who did not
    build the toolkit.
-3. Review the rendered examples in playback.
 
 ## Towards the Core package
 
