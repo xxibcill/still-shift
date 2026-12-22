@@ -177,6 +177,35 @@ test("a sample that milliseconds cannot express is reported, not moved", () => {
     { cue: "word", frame: [7, 7], sample: [11200, 11184] },
   ]);
 });
+test("sounds after the first are listed, not lost", () => {
+  const hit = (id, offset) => ({
+    id,
+    bind: "speech",
+    samples: 480,
+    hit: 0,
+    offset,
+  });
+  const spec = speech([
+    {
+      id: "word",
+      text: "จน",
+      edit: [200, 900],
+      sfx: [hit("tick", 0), hit("tail", 4800), hit("ring", 9600)],
+    },
+  ]);
+  const { plan, limits } = directorPlan(
+    spec,
+    notes({ word: { visual: "snap", sound: "tick" } }),
+  );
+  assert.equal(plan.cues[0].exact.soundSample, 9600);
+  assert.deepEqual(
+    limits.map((l) => [l.cue, l.sound, l.sample]),
+    [
+      ["word", "tail", 14400],
+      ["word", "ring", 19200],
+    ],
+  );
+});
 test("production work stops without real stage evidence", (t) => {
   const root = mkdtempSync(join(tmpdir(), "gate-"));
   t.after(() => rmSync(root, { recursive: true }));

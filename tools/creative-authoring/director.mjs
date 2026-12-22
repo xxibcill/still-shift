@@ -68,7 +68,15 @@ export function directorPlan(spec, notes) {
       });
     const ms = toMs(source.edit[0], cue.id);
     const visual = directorOffset(ms, cue.peak, plan.fps);
-    const strike = plan.sounds.find((s) => s.cue === cue.id);
+    const [strike, ...others] = plan.sounds.filter((s) => s.cue === cue.id);
+    // The Director takes one sound per cue. Name the ones it will not check.
+    for (const { id, sample } of others)
+      limits.push({
+        cue: cue.id,
+        limit: "the Director takes one sound per cue",
+        sound: id,
+        sample,
+      });
     const wanted = strike?.sample ?? null;
     if ((note.sound === "none") !== (wanted === null))
       fail(
