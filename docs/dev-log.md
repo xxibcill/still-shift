@@ -45,8 +45,9 @@ still hold before relying on them.
 
 - **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
   speech, discovery, media, layout, Director and metering tools are built on
-  `codex/creative-authoring-p5-p11` in draft
-  [PR #107](https://github.com/xxibcill/still-shift/pull/107). The first real render, job
+  `codex/creative-authoring-p5-p11` in
+  [PR #107](https://github.com/xxibcill/still-shift/pull/107), which is ready for
+  review and not merged. The first real render, job
   344, failed on two defects that are now fixed. Its replacement, job 355,
   passed the pixel check. The owner passed speech
   examples 367 and 357 in playback. Jobs 341 and 342 are held mistakes.
@@ -335,6 +336,8 @@ still hold before relying on them.
   and job 367 shows them 6 pixels apart.
 - **Owner review:** both speech clips passed in playback. This does not cover the
   toolkit or production use.
+- **PR:** the owner moved PR #107 from draft to ready for review. This is not
+  approval to merge.
 - **Open / next:** the benchmark, unseen discovery briefs and a real scene.
 - **Records:** [handoff](creative-authoring-p5-p11-handoff.md)
 
