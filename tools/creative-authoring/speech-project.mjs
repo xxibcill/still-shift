@@ -17,6 +17,7 @@ import { digest, write } from "./runtime.mjs";
 import { assembleSpeech } from "./speech-audio.mjs";
 import { compileSpeech } from "./speech.mjs";
 
+const copy = (text) => text.normalize("NFC").replace(/\s+/gu, "");
 // The mix replaces the speech file in every job, so it must cover the project.
 function copyMix(from, to, speech) {
   const [stream, ...rest] = probe(from);
@@ -86,7 +87,15 @@ export function prepareSpeech({ folder, spec, files, draw, jobs, mix }) {
         first: plan.first,
         audio: { file: sound, firstSample: plan.firstSample },
         cues: plan.map.map((cue) => {
-          const text = doc.layers.find((l) => l.id === cue.layer).text;
+          const { text } = doc.layers.find((l) => l.id === cue.layer);
+          const spoken = spec.cues.find((c) => c.id === cue.id).text;
+          // Compare with the spec. Only line breaks and spacing may differ.
+          if (typeof text === "string" && copy(text) !== copy(spoken))
+            throw new CueError(
+              "changed-copy",
+              `${name}: layer ${cue.layer} shows "${text}", the cue says "${spoken}"`,
+              { cue: cue.id },
+            );
           return {
             id: cue.id,
             layers: [cue.layer],

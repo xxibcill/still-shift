@@ -185,3 +185,21 @@ test("declared sound needs a finished mix, never a silent omission", () => {
   // The joined speech stays beside it for checks against the mix.
   assert.ok(existsSync(join(root, "speech.wav")));
 });
+
+test("artwork must show the words of its cue", () => {
+  const shows = (text) => (plan) => {
+    const doc = draw(plan);
+    doc.layers[0].text = text;
+    return doc;
+  };
+  const prepare = (name, text) =>
+    prepareSpeech({ folder: join(dir, name), spec, files, draw: shows(text) });
+  assert.throws(() => prepare("wrong", "WRONG WORDS"), {
+    code: "changed-copy",
+    cue: "hi",
+  });
+  assert.ok(!existsSync(join(dir, "wrong")));
+  // A line break is layout. The runner still pins the exact drawn text.
+  const { root } = prepare("broken", "Hel\nlo");
+  assert.equal(read(join(root, "jobs.json"))[0].cues[0].text, "Hel\nlo");
+});
