@@ -11,8 +11,8 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .models import sha256_file
-from .preparation import DepthPreparationService, PreparationError
+from .preparation import DepthPreparationService
+from .support import PreparationError, sha256_file
 
 
 def _write_atomic(path: Path, payload: bytes) -> None:

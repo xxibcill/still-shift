@@ -58,7 +58,9 @@ still hold before relying on them.
 
 - **CGT T5 (2026-12-12):** entry done on `codex/cgt-t5-segmentation`:
   decisions 17–18, the alignment gate (pass, with deviation) and the
-  worker design. Implementation (W1–W5) has not started.
+  worker design. **W1 is built (2026-12-23)**: the matte worker's protocol,
+  command, cache and `fake` adapter. It cannot find skin yet. Next: W2, the
+  MediaPipe and SAM 2.1 adapters. The branch is local only, not pushed.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -320,6 +322,32 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-23 — CGT T5 W1: matte worker protocol, command, cache and fake adapter
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation`, with
+  `origin/main` `27023754` merged in.
+- **Done:** `services/matte-worker` (`still-shift-matte prepare`), the shared
+  schema `scene-contract/src/matte-worker.ts`, and `pnpm test:matte`, which
+  also runs in `check:runtime`. The depth worker's cache lock, hashing and
+  failure type moved to `still_shift_depth/support.py` for both workers; its
+  cache keys do not change.
+- **Results:**
+  - The engine's media path reads the worker's matte back exactly, frame for
+    frame, on a synthetic moving clip.
+  - One real Flow clip (LST121 S01, 72 frames, 1080×1920) takes 5.4 s with
+    the fake adapter. Two runs in separate caches give the same sequence hash.
+  - `pnpm build:package` ships both workers, and the packaged
+    `pyproject.toml` builds its wheel.
+  - Every `check:fast` step passes, run in parallel lanes (495 files, 5,205
+    unit tests), with 12 matte and 14 depth Python tests and both workers'
+    protocol integration suites (7 tests).
+- **Not run:** `release:check`, the full `pnpm check` and browser groups. No
+  rendering code changed.
+- **Open / next:** W2, the real adapters, model record and rejection
+  thresholds.
+- **Records:** [worker README](../services/matte-worker/README.md),
+  [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
 
 ### 2026-12-22 — Fixed the PR 107 review findings
 

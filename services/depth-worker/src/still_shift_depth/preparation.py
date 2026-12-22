@@ -2,19 +2,15 @@
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import importlib.metadata
 import json
 import math
 import os
 import platform
-import resource
 import tempfile
 import time
 import warnings
-from collections.abc import Iterator
-from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -30,9 +26,18 @@ from .models import (
     FakeDepthAdapter,
     ModelIdentity,
     choose_device,
-    sha256_file,
 )
 from .protocol import DEPTH_WORKER_PROTOCOL_VERSION
+from .support import (
+    PreparationError,
+    cache_lock,
+    canonical_json,
+    hardware_description,
+    peak_cpu_memory_bytes,
+    sha256_bytes,
+    sha256_file,
+    worker_cache_directory,
+)
 
 PIPELINE_VERSION = f"depth-prep-{__version__}"
 PREPROCESSING_VERSION = "image-normalize-0.2.0"
@@ -75,57 +80,6 @@ class DepthParameters:
 
 
 DEFAULT_DEPTH_PARAMETERS = DepthParameters()
-
-
-class PreparationError(Exception):
-    """Stable machine-readable failure from the preparation pipeline."""
-
-    def __init__(self, code: str, message: str, context: dict[str, Any] | None = None) -> None:
-        super().__init__(message)
-        self.code = code
-        self.message = message
-        self.context = context or {}
-
-    def as_dict(self) -> dict[str, Any]:
-        return {"code": self.code, "message": self.message, "context": self.context}
-
-
-def _canonical_json(value: Any) -> bytes:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-
-
-def _sha256_bytes(value: bytes) -> str:
-    return hashlib.sha256(value).hexdigest()
-
-
-def _default_cache_dir() -> Path:
-    configured = os.environ.get("STILL_SHIFT_CACHE_DIR")
-    if configured:
-        return Path(configured).expanduser() / "depth"
-    return Path.home() / ".cache" / "still-shift" / "depth"
-
-
-def _peak_cpu_memory_bytes() -> int | None:
-    try:
-        value = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
-    except (AttributeError, OSError, ValueError):
-        return None
-    return value if platform.system() == "Darwin" else value * 1024
-
-
-def _hardware_description(device: str) -> str:
-    description = platform.platform()
-    if device == "cuda":
-        try:
-            import torch
-
-            return f"{description}; {torch.cuda.get_device_name(0)}"
-        except (ImportError, RuntimeError):
-            pass
-    if device == "mps":
-        return f"{description}; Apple Metal Performance Shaders"
-    processor = platform.processor()
-    return f"{description}; {processor}" if processor else description
 
 
 def _normalize_image(source_path: Path) -> tuple[Image.Image, dict[str, Any], list[str]]:
@@ -244,7 +198,7 @@ def _cache_key(
         "device": device,
         "runtime": runtime,
     }
-    return _sha256_bytes(_canonical_json(identity_payload)), identity_payload
+    return sha256_bytes(canonical_json(identity_payload)), identity_payload
 
 
 def _validate_depth(depth: np.ndarray, width: int, height: int) -> np.ndarray:
@@ -377,18 +331,6 @@ def _read_valid_cache(
         return None
 
 
-@contextmanager
-def _cache_lock(lock_path: Path) -> Iterator[None]:
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
-    try:
-        fcntl.flock(descriptor, fcntl.LOCK_EX)
-        yield
-    finally:
-        fcntl.flock(descriptor, fcntl.LOCK_UN)
-        os.close(descriptor)
-
-
 def normalize_source_only(
     source_path: Path | str, cache_dir: Path | str | None = None
 ) -> dict[str, Any]:
@@ -402,10 +344,10 @@ def normalize_source_only(
         )
     image, dimensions, warnings_list = _normalize_image(source_path)
     source_hash = _normalized_source_hash(image)
-    root = Path(cache_dir).expanduser() if cache_dir else _default_cache_dir()
+    root = Path(cache_dir).expanduser() if cache_dir else default_cache_directory()
     directory = root / "normalized" / source_hash
     output = directory / "source.png"
-    with _cache_lock(directory / ".lock"):
+    with cache_lock(directory / ".lock"):
         cache_status = "miss"
         if output.is_file():
             try:
@@ -449,7 +391,7 @@ class DepthPreparationService:
         parameters: DepthParameters | None = None,
     ) -> None:
         self.adapter = adapter or DepthAnythingV2SmallAdapter()
-        self.cache_dir = Path(cache_dir).expanduser() if cache_dir else _default_cache_dir()
+        self.cache_dir = Path(cache_dir).expanduser() if cache_dir else default_cache_directory()
         self.requested_device = device
         self.parameters = parameters or DEFAULT_DEPTH_PARAMETERS
 
@@ -504,7 +446,7 @@ class DepthPreparationService:
             ) from cause
         entry_dir = self.cache_dir / cache_key
         lock_path = self.cache_dir / f".{cache_key}.lock"
-        with _cache_lock(lock_path):
+        with cache_lock(lock_path):
             cached_manifest = _read_valid_cache(
                 entry_dir,
                 cache_key,
@@ -557,7 +499,7 @@ class DepthPreparationService:
                     {"reason": str(cause)},
                 ) from cause
             postprocess_ms = (time.perf_counter() - postprocess_started) * 1000.0
-            cpu_memory_bytes = _peak_cpu_memory_bytes()
+            cpu_memory_bytes = peak_cpu_memory_bytes()
 
             temporary_dir: Path | None = None
             try:
@@ -621,12 +563,12 @@ class DepthPreparationService:
                         "peakCpuMemoryBytes": cpu_memory_bytes,
                         "peakGpuMemoryBytes": peak_gpu_memory_bytes,
                         "selectedDevice": selected_device,
-                        "hardwareDescription": _hardware_description(selected_device),
+                        "hardwareDescription": hardware_description(selected_device),
                     },
                 }
                 manifest_path = temporary_dir / "manifest.json"
                 with manifest_path.open("wb") as manifest_file:
-                    manifest_file.write(_canonical_json(manifest) + b"\n")
+                    manifest_file.write(canonical_json(manifest) + b"\n")
                     manifest_file.flush()
                     os.fsync(manifest_file.fileno())
                 os.replace(temporary_dir, entry_dir)
@@ -697,4 +639,4 @@ def create_adapter(name: str) -> DepthEstimator:
 
 
 def default_cache_directory() -> Path:
-    return _default_cache_dir()
+    return worker_cache_directory("depth")
