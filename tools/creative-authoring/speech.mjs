@@ -289,6 +289,27 @@ export function compileSpeech(spec, passage) {
     // Each cue must be valid in the project before any excerpt is considered.
     const full = cueWindow({ ...place, first: 0, last: total });
     const speech = sample(c.edit[0]);
+    // Words move with their cue. One that lands after the cue would never show.
+    const words = c.words?.map((x) => {
+      const at = visualFrame(x.edit[0], rate, fps, event) + (v.offset ?? 0);
+      if (at >= full.stop)
+        fail(
+          "word-outside-cue",
+          `cue ${c.id}: word ${x.id} lands on frame ${at}, after the cue ends at ${full.stop}`,
+          {
+            cue: c.id,
+            word: x.id,
+            actual: at,
+            allowed: [full.peak, full.stop],
+          },
+        );
+      return {
+        id: x.id,
+        text: x.text,
+        samples: x.edit.map(sample),
+        frame: at,
+      };
+    });
     for (const s of c.sfx ?? []) {
       const anchor = s.bind === "speech" ? speech : frameSample(full.peak, fps);
       const start = anchor + (s.offset ?? 0) - s.hit,
@@ -336,14 +357,7 @@ export function compileSpeech(spec, passage) {
       locale: c.locale ?? spec.locale,
       timing: c.words ? "word" : "phrase",
       wordIds: (c.words ?? []).map((x) => x.id),
-      ...(c.words && {
-        words: c.words.map((x) => ({
-          id: x.id,
-          text: x.text,
-          samples: x.edit.map(sample),
-          frame: visualFrame(x.edit[0], rate, fps, event),
-        })),
-      }),
+      ...(words && { words }),
       ...(c.parts && { parts: c.parts }),
       sourceSpans: speechSpans(spec.editMap, c.edit, c.track, c.id),
       speechSample: speech,

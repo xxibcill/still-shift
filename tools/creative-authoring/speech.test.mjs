@@ -315,6 +315,36 @@ test("words, repeats, parts and phrase timing stay distinct", () => {
   );
 });
 
+test("word frames move with their cue", () => {
+  const build = (offset) =>
+    compileSpeech(
+      spec({
+        cues: [
+          cue("a", 500, 1500, {
+            text: "one two",
+            visual: { offset },
+            words: [
+              { id: "one", text: "one", edit: [500, 900] },
+              { id: "two", text: "two", edit: [900, 1500] },
+            ],
+          }),
+        ],
+      }),
+    ).map[0];
+  for (const offset of [0, 6, -3]) {
+    const { start, words } = build(offset);
+    assert.deepEqual(
+      words.map((w) => w.frame),
+      [15 + offset, 27 + offset],
+    );
+    assert.equal(words[0].frame, start);
+    // The recording itself never moves.
+    assert.deepEqual(words[1].samples, [43200, 72000]);
+  }
+  // The cue ends on frame 45, so its second word would never be seen.
+  assert.throws(() => build(18), code("word-outside-cue"));
+});
+
 test("speakers may overlap on separate recordings", () => {
   const plan = compileSpeech(
     spec({
