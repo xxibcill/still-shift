@@ -47,7 +47,8 @@ still hold before relying on them.
   speech, discovery, media, layout, Director and metering tools are built on
   `codex/creative-authoring-p5-p11` in
   [PR #107](https://github.com/xxibcill/still-shift/pull/107), which is ready for
-  review and not merged. The first real render, job
+  review and not merged. Its 25 review findings are posted and 24 are fixed. The
+  PR's wide scope stays as it is. The first real render, job
   344, failed on two defects that are now fixed. Its replacement, job 355,
   passed the pixel check. The owner passed speech
   examples 367 and 357 in playback. Jobs 341 and 342 are held mistakes.
@@ -315,6 +316,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-22 — Fixed the PR 107 review findings
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `64cb49d2`
+- **Scope:** 25 review findings, one commit each (`4f6f772e` to `2e2e03e8`).
+  Finding 21, the PR's scope, has no code change.
+- **Done:** closed checks that let bad input through: the production gate, groups
+  in layout rules, short or translucent media, dropped sound and false savings.
+- **Results:** 154 toolkit tests and the recovery test pass. Schema, boundaries,
+  build, package types and lint pass. Unit tests: 5,184 of 5,185. The other timed
+  out under load in `composition-radial-bytes-metadata` and passed alone. Jobs
+  355, 367 and 357 still pass `audit`. Discovery scores did not change. No
+  render, browser group or full `pnpm check` ran.
+- **Changed contracts:** edit tracks must span the project, `purpose.json` always
+  selects version 2, a production project must cover its Director plan, and specs
+  with `sfx` or `music` need a finished `mix`.
+- **Open / next:** the benchmark, unseen discovery briefs and a real scene.
+- **Records:** [PR #107](https://github.com/xxibcill/still-shift/pull/107)
 
 ### 2026-12-22 — First media render failed and exposed two defects
 
