@@ -135,7 +135,7 @@ export function findOutliers(source, { width = 240, minArea = 0.002 } = {}) {
 // Drop findings that the author already declared, such as an impact flash.
 export function reviewFrames(
   found,
-  { layout = [], cues = [], intended = [], limit = 6 } = {},
+  { layout = [], cues = [], intended = [], limit = 6, most = Infinity } = {},
 ) {
   const expected = (f) =>
     intended.some(
@@ -150,9 +150,17 @@ export function reviewFrames(
     pick.set(frame, [...(pick.get(frame) ?? []), why]);
   };
   // Outliers arrive largest first. Small moving parts often match the local
-  // rule, so show the strongest and report how many were left out.
-  for (const f of open.slice(0, limit))
-    for (let i = f.frames[0] - 1; i <= f.frames[1]; i++) add(i, f.rule);
+  // rule, so show the strongest and report how many were left out. `most` caps
+  // the frames of a sheet, so the weakest outliers go first, not the latest.
+  let shown = 0;
+  for (const f of open.slice(0, limit)) {
+    const around = [];
+    for (let i = f.frames[0] - 1; i <= f.frames[1]; i++) around.push(i);
+    const fresh = around.filter((i) => i < found.frames && !pick.has(i));
+    if (pick.size + fresh.length > most) break;
+    for (const i of around) add(i, f.rule);
+    shown++;
+  }
   for (const r of layout)
     if (r.status === "fail" || r.status === "unsupported")
       for (const i of r.inspect ?? []) add(i, "layout " + r.subject);
@@ -162,7 +170,7 @@ export function reviewFrames(
   return {
     accepted: found.outliers.filter(expected).length,
     open: open.length,
-    notShown: Math.max(0, open.length - limit),
+    notShown: open.length - shown,
     frames: [...pick]
       .sort((a, b) => a[0] - b[0])
       .map(([frame, why]) => ({ frame, why: [...new Set(why)] })),
@@ -242,11 +250,11 @@ if (
 ) {
   const [source, sheet] = process.argv.slice(2);
   const found = findOutliers(resolve(source));
-  const review = reviewFrames(found);
+  const review = reviewFrames(found, { most: 12 });
   if (sheet && review.frames.length)
     contactSheet(
       resolve(source),
-      review.frames.slice(0, 12).map((x) => x.frame),
+      review.frames.map((x) => x.frame),
       sheet,
     );
   console.log(JSON.stringify({ ...found, review }));

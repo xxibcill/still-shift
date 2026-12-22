@@ -122,3 +122,24 @@ test("the recorded KT02 spacing defect fails and its repair passes", (t) => {
     "unsupported",
   );
 });
+test("a small sheet keeps the strongest outliers, not the earliest", () => {
+  const outlier = (at, area) => ({
+    rule: "bounce",
+    frames: [at, at + 1],
+    area,
+  });
+  const found = {
+    frames: 180,
+    outliers: [
+      outlier(150, 1),
+      ...[20, 40, 60, 80].map((at) => outlier(at, 0.1)),
+    ],
+  };
+  const review = reviewFrames(found, { most: 12 });
+  const frames = review.frames.map((f) => f.frame);
+  assert.deepEqual(frames, [19, 20, 21, 39, 40, 41, 59, 60, 61, 149, 150, 151]);
+  assert.deepEqual([review.open, review.notShown], [5, 1]);
+  // Without a cap every outlier within the limit is listed.
+  assert.equal(reviewFrames(found).notShown, 0);
+  assert.equal(reviewFrames(found, { limit: 2 }).notShown, 3);
+});
