@@ -1,4 +1,4 @@
-import { encodePreview, probe } from "./preview.mjs";
+import { encodePreview, jobSound, probe } from "./preview.mjs";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import {
@@ -313,11 +313,13 @@ export function deliver(root, id, map, fingerprint, checkOnly = false) {
     encodePreview(frames, file, {
       fps,
       frames: map.frames,
-      audio: audio && {
-        file: join(root, audio.file),
-        bitrate: "192k",
-        filter: `atrim=start_sample=${audio.firstSample}:end_sample=${audio.firstSample + frameSample(map.frames, fps)},asetpts=PTS-STARTPTS`,
-      },
+      audio:
+        audio &&
+        jobSound(
+          join(root, audio.file),
+          audio.firstSample,
+          frameSample(map.frames, fps),
+        ),
     });
   }
   write(join(stage, "verified.json"), { ...key, output: digest(file) });

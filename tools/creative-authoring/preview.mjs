@@ -27,6 +27,14 @@ export function checkStreams(streams, { frames, fps, audio }) {
   );
 }
 
+// How a job's window of its WAV is cut and encoded. It lives here because the
+// delivery key hashes this file, so a change also retires finished previews.
+export const jobSound = (file, first, count) => ({
+  file,
+  bitrate: "192k",
+  filter: `atrim=start_sample=${first}:end_sample=${first + count},asetpts=PTS-STARTPTS`,
+});
+
 export function encodePreview(dir, file, options) {
   const { fps, audio } = options;
   const audioArgs = audio
