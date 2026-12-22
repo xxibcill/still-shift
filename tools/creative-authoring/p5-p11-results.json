@@ -69,9 +69,8 @@
     },
     "P8": {
       "implemented": true,
-      "technicallyVerified": "binding, faults, mapping and reuse on real files with stand-in render stages. The first real render was refused",
-      "rendered": "attempted once, not accepted",
-      "queued": "355-Still-Shift-0ddd207c8bd202b1",
+      "technicallyVerified": "binding, faults, mapping and reuse on real files, and one real render checked by pixel and sample",
+      "rendered": "355-Still-Shift-0ddd207c8bd202b1",
       "pixelChecker": {
         "reference": "an independent FFmpeg composite of the same inputs passes, worst difference 0.41 of 255 in frames and 2.39 in the preview",
         "faultsCaught": [
@@ -100,7 +99,31 @@
             "expected": 9600
           }
         },
-        "note": "partial evidence from a refused run. It does not replace the check on job 355"
+        "note": "partial evidence from a refused run, replaced by job 355"
+      },
+      "visuallyInspected": "all 12 frames as stills, by an agent",
+      "secondRender": {
+        "job": "355-Still-Shift-0ddd207c8bd202b1",
+        "result": "passed",
+        "sampledPixels": {
+          "frames": {
+            "worst": 0.41,
+            "margin": 2
+          },
+          "preview": {
+            "worst": 2.39,
+            "margin": 6
+          }
+        },
+        "fullFramesAgainstReference": {
+          "frames": "identical, 2,073,600 of 2,073,600 values",
+          "previewWorst": 5
+        },
+        "clickSample": {
+          "found": 9600,
+          "expected": 9600
+        },
+        "scope": "320x180, 12 frames, straight-alpha image, PNG sequence, opaque video and one sound"
       }
     },
     "P9": {
@@ -137,7 +160,7 @@
     "when": "toolkit tests, recovery, format and lint on ed941da8. Director, repository unit, schema, boundaries, build and types on 8edd6824, with only toolkit files and documents changed after it"
   },
   "queue": {
-    "355-Still-Shift-0ddd207c8bd202b1": "pending. Corrected media example",
+    "355-Still-Shift-0ddd207c8bd202b1": "done. Corrected media example, pixel check passed",
     "344-Still-Shift-37e26bd6fa2d7589": "failed. Replaced by 355, do not run again",
     "341-Still-Shift-01f90674d9c62fb9": "held. Added by mistake while tools were changing, do not run",
     "342-Still-Shift-f6e2d79bda899f67": "held. Added by mistake while tools were changing, do not run"

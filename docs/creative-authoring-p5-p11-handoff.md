@@ -12,7 +12,7 @@ Numbers and hashes: [p5-p11-results.json](../tools/creative-authoring/p5-p11-res
 | P5 timing fixes                | Yes                  | Yes                               | Not needed                       | None                                       |
 | P6 speech compiler             | Yes                  | Yes, without a render             | No                               | Render and play both examples              |
 | P7 discovery                   | Yes                  | Yes, on sets the author could see | Not needed                       | An unseen set by someone else              |
-| P8 media                       | Yes                  | Partly. First render was refused  | One failed frame, by an agent    | Queue job 355 and its pixel check          |
+| P8 media                       | Yes                  | Yes, one real render              | 12 stills inspected by an agent  | Play it back and use it on a real scene    |
 | P9 layout, Director, diagnosis | Yes                  | Yes                               | Two stills inspected by an agent | Use on a real scene                        |
 | P10 metering                   | Yes                  | Yes, on real logs                 | Not applicable                   | **Benchmark not run. Result inconclusive** |
 | P11 recipes                    | Not started, by rule | Not applicable                    | Not applicable                   | Needs P10 evidence                         |
@@ -59,11 +59,11 @@ because no engine source changed.
 
 ## Render queue
 
-| Job                                | State   | Note                                                                                                   |
-| ---------------------------------- | ------- | ------------------------------------------------------------------------------------------------------ |
-| `355-Still-Shift-0ddd207c8bd202b1` | Pending | Corrected media example. Keep this worktree and its `.mjs` files unchanged until it finishes           |
-| `344-Still-Shift-37e26bd6fa2d7589` | Failed  | First media example. Replaced by 355. Do not run it again                                              |
-| `341-…`, `342-…`                   | Held    | Speech examples queued by mistake while the tools were still changing. Do not run. They can be deleted |
+| Job                                | State  | Note                                                                                                   |
+| ---------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ |
+| `355-Still-Shift-0ddd207c8bd202b1` | Done   | Corrected media example. Pixel check passed                                                            |
+| `344-Still-Shift-37e26bd6fa2d7589` | Failed | First media example. Replaced by 355. Do not run it again                                              |
+| `341-…`, `342-…`                   | Held   | Speech examples queued by mistake while the tools were still changing. Do not run. They can be deleted |
 
 Job 344 drew all 12 frames and was then refused. It exposed two defects, both
 fixed in `ed941da8`:
@@ -74,9 +74,10 @@ fixed in `ed941da8`:
 - **Example.** The white backdrop was added first, which puts it on top. It hid
   the right half of the picture. The pixel checker caught it.
 
-The left half of job 344 is identical to the independent FFmpeg reference in all
-12 frames, and the click is on sample 9,600. That is partial evidence from a
-refused run. The check still has to pass on job 355:
+Job 355 is the corrected run. All 12 frames are identical to the independent
+FFmpeg reference in every pixel. The MP4 differs by at most 5 of 255, and the
+click is on sample 9,600. This covers one small scene with a straight-alpha
+image, a PNG sequence, an opaque video and one sound. Repeat the check with:
 
 ```bash
 node tools/creative-authoring/media-example.mjs verify dist/creative/final-02/media
@@ -114,6 +115,6 @@ bash tools/creative-authoring/render.sh dist/creative/final-02/speech/english
 
 Do not move anything yet. The best first candidates are the timing and edit-map
 checks, because they are small and general. Before that, use them in two accepted
-scenes, complete the media pixel check and write a public contract with
+scenes and write a public contract with
 migration tests. Discovery, the Director adapter and the runner belong to this
 vault and should stay outside Core.

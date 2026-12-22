@@ -47,8 +47,8 @@ still hold before relying on them.
   speech, discovery, media, layout, Director and metering tools are built on
   `codex/creative-authoring-p5-p11` in draft
   [PR #107](https://github.com/xxibcill/still-shift/pull/107). The first real render, job
-  344, failed on two defects that are now fixed. Its replacement, job 355, is
-  pending, so keep that worktree and its `.mjs` files unchanged. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
+  344, failed on two defects that are now fixed. Its replacement, job 355,
+  passed the pixel check. The speech examples are not rendered. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
   P11 waits for it. The owner decides on metered sessions, independent
   reviewers and playback. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
@@ -323,10 +323,12 @@ still hold before relying on them.
   its completion record.
 - **Results:** job 344 drew 12 frames and was refused. No version 2 project could
   have completed. The left half matches the FFmpeg reference exactly and the
-  right half was covered. Toolkit tests 133 of 133.
+  right half was covered. Toolkit tests 133 of 133. The corrected job 355
+  completed. All 12 frames match the reference in every pixel, the MP4 is within
+  5 of 255, and the click is on its sample.
 - **Rejected / do not repeat:** stand-in stages alone do not prove the runner.
   The first layer added is on top.
-- **Open / next:** job 355, then `media-example.mjs verify`.
+- **Open / next:** render the speech examples, then playback review.
 - **Records:** [handoff](creative-authoring-p5-p11-handoff.md)
 
 ### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
