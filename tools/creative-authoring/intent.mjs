@@ -4,6 +4,9 @@ export const effects = {
   motion:
     /เคลื่อนไหว|แอนิเมชัน|อนิเมชัน|ขยับ|\b(motion|animat\w*|movement|moving)\b/i,
   text: /ตัวหนังสือ|ตัวอักษร|ข้อความ|ซับไตเติล|คำบรรยาย|\b(text|words? on screen|on-screen words|typography|captions?|lettering|titles?)\b/i,
+  image:
+    /ภาพถ่าย|รูปถ่าย|รูปภาพ|ภาพประกอบ|(ใช้|มี|ใส่|เอา)(ภาพ(?!รวม|กว้าง|นิ่ง|เคลื่อนไหว|ใหญ่)|รูป(?!แบบ|ทรง|ร่าง))|\b(photo\w*|images?|pictures?)\b/i,
+  video: /วิดีโอ|วีดีโอ|ฟุตเทจ|\b(videos?|footage)\b/i,
   label: /ป้าย|ลูกศร|เส้นโยง|\b(labels?|arrows?|callouts?|annotations?)\b/i,
   bounce: /เด้ง|กระดอน|\b(bounc\w*|elastic|springy)\b/i,
   shake: /สั่น|เขย่า|\b(shak\w*|jitter\w*|wobbl\w*|trembl\w*)\b/i,
@@ -22,6 +25,33 @@ export const effects = {
 };
 const negator =
   /ห้าม|อย่า(?!ง)|ไม่(?:ต้อง|ใช้|เอา|อยากได้|อยากให้|ควร|ให้|มี)|งด|เลี่ยง|ปราศจาก|\b(?:do not|don['’]?t|never|avoid\w*|without|no|not|skip)\b/i;
+// Some negations name their effect first ("scaling isn't allowed"), or belong to
+// the direction only next to an effect ("ไม่เด้ง"). A description such as "why
+// can't it pass" is not a prohibition, so the open forms stay out.
+const decorative = [
+  "bounce",
+  "shake",
+  "spin",
+  "flash",
+  "scale",
+  "shout",
+  "zoom",
+];
+const sources = decorative.map((name) => effects[name].source).join("|");
+const opened = new RegExp(
+  negator.source +
+    "|ต้องไม่|ไม่(?=" +
+    sources +
+    "|เน้น|ย้ำ)|\\b(?:nothing|none of \\w+(?: \\w+)?) (?:should|must|may|can|is to)\\b" +
+    "|\\b(?:shouldn|mustn|can)['’]?t\\b(?=\\s+(?:" +
+    sources +
+    "))|\\bcannot\\b(?=\\s+(?:" +
+    sources +
+    "))",
+  "i",
+);
+const closed =
+  /\b(?:is|are)(?:n['’]?t| not| never) (?:allowed|permitted|wanted|welcome|ok|okay|acceptable)\b|\b(?:is|are) (?:forbidden|banned|prohibited|off[ -]limits|out of the question)\b/i;
 const contrast =
   /แต่(?!ละ|ง)|\b(?:but|while|instead|except|rather|yet|just|only)\b/i;
 const joiner = /และ|หรือ|รวมถึง|การ|\b(?:or|and|nor|any|the|a)\b/giu;
@@ -61,8 +91,23 @@ export function readIntent(brief) {
   const forbid = new Set(),
     wanted = [];
   let inList = false;
-  for (const clause of clauses(direction)) {
-    const at = clause.search(negator);
+  for (const whole of clauses(direction)) {
+    let clause = whole;
+    const end = clause.match(closed);
+    if (end) {
+      // The ban reaches back to the last contrast, then direction resumes.
+      const before = clause.slice(0, end.index);
+      const turns = [...before.matchAll(new RegExp(contrast.source, "gi"))];
+      const from = turns.length ? turns.at(-1).index : 0;
+      found(before.slice(from)).forEach((x) => forbid.add(x));
+      if (from) wanted.push(before.slice(0, from));
+      clause = clause.slice(end.index + end[0].length);
+      if (!clause.trim()) {
+        inList = false;
+        continue;
+      }
+    }
+    const at = clause.search(opened);
     if (at < 0 && inList && found(clause).length && listItem(clause)) {
       found(clause).forEach((x) => forbid.add(x));
       continue;

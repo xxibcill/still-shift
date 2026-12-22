@@ -89,7 +89,19 @@ export function match(request) {
       stop("no " + blocked);
       continue;
     }
-    const api = noText ? route.api.filter((x) => x !== "text") : route.api;
+    // A picture ban removes the primitives that show one. What is left must
+    // still be able to draw the treatment.
+    const api = route.api.filter(
+      (x) => !(x === "text" && noText) && !banned.has(x),
+    );
+    const pictures = route.api.filter((x) => ["image", "video"].includes(x));
+    if (
+      pictures.some((x) => banned.has(x)) &&
+      !api.some((x) => x !== "camera")
+    ) {
+      stop("no " + pictures.filter((x) => banned.has(x)).join(" or "));
+      continue;
+    }
     options.push({
       route,
       order,

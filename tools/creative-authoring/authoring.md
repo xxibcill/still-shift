@@ -29,6 +29,8 @@ node tools/creative-authoring/discovery.mjs "$V" '{"brief":"Two voices disagree,
 - A miss returns the task list instead of a weak guess.
 - "No photographs" or "ห้ามใช้ตัวอักษร" limits the treatments that need that
   thing. It does not count as a request for it.
+- A ban is read from words, so check `constraints.forbid` in the answer. Pass
+  `forbid` yourself when a limit must hold.
 
 Run the frozen checks with `evaluate.mjs "$V"`. To test briefs from someone
 else, pass their file and `--sealed`. It reports the score without the misses,

@@ -232,3 +232,60 @@ test("every task question finds its own route, and a miss lists the tasks", () =
   );
   assert.ok(JSON.stringify(miss).length < 1500);
 });
+test("a picture ban removes treatments that need a picture", () => {
+  for (const [brief, id] of [
+    [
+      "Reveal what was hidden behind the wall. No photographs, no images, no video",
+      "MG-008",
+    ],
+    ["เผยสิ่งที่ซ่อนอยู่หลังกำแพง ห้ามใช้ภาพถ่าย และห้ามใช้วิดีโอ", "MG-008"],
+    ["Zoom from the map to one house, without photos", "MG-005"],
+  ]) {
+    const result = answer(brief);
+    assert.ok(result.constraints.forbid.includes("image"), brief);
+    assert.ok(
+      result.excluded.some((x) => x.id === id),
+      brief,
+    );
+    assert.ok(
+      result.options.every(
+        (o) => !o.apis.some((x) => result.constraints.forbid.includes(x)),
+      ),
+      brief,
+    );
+  }
+  // A route that can be drawn keeps its other primitives.
+  const [gear] = answer({ task: "MG-004", forbid: ["image", "video"] }).options;
+  assert.deepEqual(gear.apis, ["shape"]);
+  assert.deepEqual(
+    answer({ task: "MG-007", forbid: ["image"] }).options[0].apis,
+    ["video"],
+  );
+  assert.deepEqual(
+    answer({ task: "MG-007", forbid: ["image", "video"] }).ids,
+    [],
+  );
+});
+test("a ban counts whichever way it is phrased", () => {
+  const forbids = (brief, ...names) =>
+    assert.deepEqual(answer(brief).constraints.forbid, names, brief);
+  forbids("Emphasize the last word. Nothing should bounce", "bounce");
+  forbids("Accent the last word. It can't bounce or shake", "bounce", "shake");
+  forbids("The word shouldn't spin", "spin");
+  forbids("Emphasize the last word. Scaling isn't allowed", "scale");
+  forbids(
+    "Shaking and flashing are forbidden. Stress the name",
+    "flash",
+    "shake",
+  );
+  forbids("เน้นคำสุดท้าย ต้องไม่เด้ง ไม่ขยาย", "bounce", "scale");
+  const [word] = answer("เน้นคำสุดท้าย ต้องไม่เด้ง ไม่ขยาย").options;
+  assert.equal(word.id, "KT05");
+  assert.ok(!word.treatments.includes("scale"));
+  const mixed = answer("Colour the last word, but scaling is not allowed");
+  assert.deepEqual(mixed.constraints.forbid, ["scale"]);
+  assert.deepEqual(mixed.options[0].treatments, ["color"]);
+  // A description of what cannot happen in the story is not a prohibition.
+  forbids("Why can't the truck pass the gate? Show what stops it.");
+  forbids("เงินไหลไม่หยุดจากบริษัทไปถึงพนักงาน");
+});
