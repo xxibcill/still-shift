@@ -1,0 +1,35 @@
+{
+  "note": "Send one request at a time, only after the original is closed. Never include this file in an authoring package.",
+  "requests": [
+    {
+      "taskId": "th-ferry",
+      "revision": "color",
+      "request": "เปลี่ยนสีของคำว่า คลื่น เป็น #37C8C3 เท่านั้น อย่างอื่นต้องเหมือนเดิม"
+    },
+    {
+      "taskId": "th-ferry",
+      "revision": "timing",
+      "request": "ให้คำว่า หกโมงตรง ขึ้นเร็วขึ้น 3 เฟรม ห้ามเลื่อนเสียงพูด"
+    },
+    {
+      "taskId": "en-keys",
+      "revision": "color",
+      "request": "Change only 'keys' to #F2B134. Everything else stays identical."
+    },
+    {
+      "taskId": "en-keys",
+      "revision": "timing",
+      "request": "Make 'never' land 4 frames earlier. Do not move the voice."
+    },
+    {
+      "taskId": "data-water",
+      "revision": "color",
+      "request": "Change only the 2025 mark to #2F9E75. Everything else stays identical."
+    },
+    {
+      "taskId": "data-water",
+      "revision": "timing",
+      "request": "Start the fall 6 frames later and keep the final hold at least 30 frames."
+    }
+  ]
+}

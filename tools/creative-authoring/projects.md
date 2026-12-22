@@ -12,8 +12,10 @@ Start with an empty local folder. Place a compiled Still Shift
 `composition-1` document at `<id>/composition.json` for each job.
 Use lowercase letters, numbers, underscores and dashes in IDs. The first
 character must be alphanumeric. Use local absolute paths and SHA-256 for
-font assets. Other asset types are outside version 1. Put any external
-voice or mix WAVs at the folder root.
+font assets. Other asset types are outside version 1. A job with a `media`
+object, keyed by asset ID, becomes version 2, which adds images, PNG sequences, video, text and gap
+rules and per-stage reuse. See the [authoring guide](authoring.md). Put any
+external voice or mix WAVs at the folder root.
 
 A minimal `jobs.json` is a list of objects with an `id` each. This example
 also checks a spoken phrase and a moving graphic.

@@ -1,5 +1,7 @@
 # P4 pilot
 
+Metered follow-up: [benchmark v2](v2/README.md), not run yet.
+
 This directory evaluates the authoring methods. Keep the private briefs,
 session outputs, blind key, clips and responses under ignored
 `dist/creative/p4`. Do not feed them back into the discovery routes, recipes,

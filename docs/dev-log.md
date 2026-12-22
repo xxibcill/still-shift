@@ -51,12 +51,18 @@ still hold before relying on them.
   are stale and deferred. See
   [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
-- **Creative authoring after P4 (2026-12-22)** The shared runner now
-  accepts named composition jobs. Draft [PR #106](https://github.com/xxibcill/still-shift/pull/106)
-  has six review follow-ups ready for re-review. Preserve the approved P4 batch and key.
-  No pending renders. Use read-only audit for older completed proofs.
-  Independent discovery evaluation, per-item ratings and metered cost
-  comparisons remain open. No Core or production changes.
+- **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
+  speech, discovery, media, layout, Director and metering tools are built on
+  `codex/creative-authoring-p5-p11` in
+  [PR #107](https://github.com/xxibcill/still-shift/pull/107), which is ready for
+  review and not merged. Its 25 review findings are posted and 24 are fixed. The
+  PR's wide scope stays as it is. The first real render, job
+  344, failed on two defects that are now fixed. Its replacement, job 355,
+  passed the pixel check. The owner passed speech
+  examples 367 and 357 in playback. Jobs 341 and 342 are held mistakes.
+  Benchmark v2 has not run and P11 waits for it. The owner decides on metered
+  sessions and independent reviewers. No Core or production changes. See the
+  [handoff](creative-authoring-p5-p11-handoff.md).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -377,6 +383,58 @@ still hold before relying on them.
 - **Open / next:** G6 (timing, memory, owner review, and the `amount` strength
   decision). Linux baselines need Docker.
 - **Records:** [plan checkpoint](film-grain-upgrade-plan.md#checkpoints)
+
+### 2026-12-22 — Fixed the PR 107 review findings
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `64cb49d2`
+- **Scope:** 25 review findings, one commit each (`4f6f772e` to `2e2e03e8`).
+  Finding 21, the PR's scope, has no code change.
+- **Done:** closed checks that let bad input through: the production gate, groups
+  in layout rules, short or translucent media, dropped sound and false savings.
+- **Results:** 154 toolkit tests and the recovery test pass. Schema, boundaries,
+  build, package types and lint pass. Unit tests: 5,184 of 5,185. The other timed
+  out under load in `composition-radial-bytes-metadata` and passed alone. Jobs
+  355, 367 and 357 still pass `audit`. Discovery scores did not change. No
+  render, browser group or full `pnpm check` ran.
+- **Follow-up (2026-12-23):** the token meter now refuses a damaged log line. Only
+  an unfinished last line is skipped. 155 toolkit tests and the recovery test
+  pass. Repository unit tests were not run again.
+- **Changed contracts:** edit tracks must span the project, `purpose.json` always
+  selects version 2, a production project must cover its Director plan, and specs
+  with `sfx` or `music` need a finished `mix`.
+- **Open / next:** the benchmark, unseen discovery briefs and a real scene.
+- **Records:** [PR #107](https://github.com/xxibcill/still-shift/pull/107)
+
+### 2026-12-22 — First media render failed and exposed two defects
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11`
+- **Scope:** real renders of the P8 media and P6 speech examples
+- **Done:** `ed941da8` lets version 2 projects complete and puts the example's
+  backdrop at the back. `122bada1` spaces the Thai example.
+- **Results:** job 344 failed. Its replacement, 355, passed the pixel check. The
+  owner passed speech jobs 367 and 357 in playback, which covers those clips only.
+- **Rejected / do not repeat:** stand-in stages alone do not prove the runner.
+  The first layer added is on top.
+- **Open / next:** the benchmark, unseen discovery briefs and a real scene.
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md), PR #107 (ready
+  for review, not approved to merge)
+
+### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `0bbab153`
+- **Scope:** Creative Authoring Plan v2.3, P5–P11
+- **Done:** one timing check for compiles and patches, a general speech
+  compiler, task-based discovery, project version 2 with media, layout rules,
+  a Director adapter and gate, a frame diagnosis tool and usage receipts.
+- **Results:** 131 toolkit tests, 20 Director tests and 5,185 unit tests pass.
+  Pilot frames match except one carried-in cue. Browser groups and the full
+  check were not run. No render ran because the shared lease was busy.
+- **Rejected / do not repeat:** never call `render.sh` while the tools still
+  change. It queued two stale jobs. The first scores on the new discovery set are
+  not proof, because the same author wrote the set.
+- **Open / next:** job 344, playback, unseen discovery briefs and the benchmark.
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md),
+  [results](../tools/creative-authoring/p5-p11-results.json)
 
 ### 2026-12-22 — Addressed PR 106 review findings
 

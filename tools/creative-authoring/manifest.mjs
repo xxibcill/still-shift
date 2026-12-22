@@ -1,5 +1,5 @@
 import { layerRanges } from "./ranges.mjs";
-import { projectInputs } from "./project.mjs";
+import { projectInputs, supports } from "./project.mjs";
 import assert from "node:assert/strict";
 import { join, dirname } from "node:path";
 import process from "node:process";
@@ -22,6 +22,7 @@ export function sourceMap(doc, plan) {
           wordIds: c.wordIds,
           sourceSpans: c.sourceSpans,
           peak: c.peak,
+          ...(c.carryIn && { carryIn: true, sourcePeak: c.sourcePeak }),
           speaker: c.speaker,
         };
       })
@@ -146,7 +147,7 @@ export function deliveryPlan(spec) {
   };
 }
 
-export function toolchain(rt, kind) {
+export function toolchain(rt, kind, version) {
   const dir = dirname(rt.cli);
   const files = [
     "manifest.mjs",
@@ -158,7 +159,15 @@ export function toolchain(rt, kind) {
     "ranges.mjs",
   ];
   if (kind !== "passage") files.push("preview.mjs");
-  if (kind === "project") files.push("project.mjs", "timing.mjs");
+  if (kind === "project")
+    files.push(
+      "project.mjs",
+      "timing.mjs",
+      "media.mjs",
+      "bounds.mjs",
+      "director.mjs",
+      "cue-window.mjs",
+    );
   else {
     files.push("comparison/model.mjs", "comparison/checks.mjs");
     if (kind === "comparison") files.push("comparison/render.mjs");
@@ -168,6 +177,10 @@ export function toolchain(rt, kind) {
         "checks.mjs",
         "clearance.mjs",
         "compiler.mjs",
+        "cue-window.mjs",
+        "edit-map.mjs",
+        "passages.mjs",
+        "speech.mjs",
         "timing.mjs",
         "review.html",
       );
@@ -179,7 +192,7 @@ export function toolchain(rt, kind) {
       .sort()
       .map((f) => [folder + "/" + f, digest(join(pkg, folder, f))]),
   );
-  return {
+  const base = {
     pin: rt.pin,
     backend: "canvas2d",
     node: process.version,
@@ -194,5 +207,20 @@ export function toolchain(rt, kind) {
       digest(join(pkg, "package.json")),
       installed,
     ]),
+  };
+  if (!supports(version, "stages")) return base;
+  const { backend, node, ffmpeg, ffprobe, runtime } = base;
+  const local = (f) => digest(join(import.meta.dirname, f));
+  return {
+    ...base,
+    // FFmpeg also decodes source media for the renderer.
+    picture: revision([
+      backend,
+      node,
+      ffmpeg,
+      runtime,
+      local("native-frames.mjs"),
+    ]),
+    delivery: revision([node, ffmpeg, ffprobe, local("preview.mjs")]),
   };
 }
