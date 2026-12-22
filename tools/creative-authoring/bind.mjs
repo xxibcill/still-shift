@@ -4,7 +4,7 @@ import { existsSync, lstatSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { inspectMedia } from "./media.mjs";
-import { digest, load, read, run, write } from "./runtime.mjs";
+import { digest, hash, load, read, run, write } from "./runtime.mjs";
 
 const [vault, folder] = process.argv.slice(2);
 const root = resolve(folder);
@@ -28,6 +28,8 @@ const purpose = join(root, "purpose.json");
 const stated = existsSync(purpose);
 const version =
   stated || draft.some((job) => Object.hasOwn(job, "media")) ? 2 : 1;
+// Written only when every job holds, so a corrected draft can bind again.
+const measurements = [];
 const jobs = draft.map((job) => {
   const { id, audio = null } = job;
   assert.ok(
@@ -50,18 +52,14 @@ const jobs = draft.map((job) => {
     inspectMedia(doc, job.media ?? {}, dir, { deep: true });
     // Measure real ink once when a layout rule may need it.
     if (job.bounds?.length && doc.layers.some((l) => l.type === "text")) {
-      const file = join(dir, "measure.json");
-      writeFileSync(
-        file,
-        run(
-          process.execPath,
-          cli,
-          ..."comp measure --font-coverage strict --input".split(" "),
-          path,
-        ),
-        { flag: "wx" },
+      const text = run(
+        process.execPath,
+        cli,
+        ..."comp measure --font-coverage strict --input".split(" "),
+        path,
       );
-      measure = digest(file);
+      measurements.push([join(dir, "measure.json"), text]);
+      measure = hash(text);
     }
   }
   if (audio !== null) {
@@ -90,6 +88,8 @@ const jobs = draft.map((job) => {
     ...(measure && { measure }),
   };
 });
+for (const [file, text] of measurements)
+  writeFileSync(file, text, { flag: "wx" });
 write(join(root, "project.json"), {
   version,
   pin,

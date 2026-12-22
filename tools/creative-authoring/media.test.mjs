@@ -559,6 +559,55 @@ test("layout rules run inside version 2 projects", (t) => {
   const diagnostic = read(join(bad.root, "diagnostic.json"));
   assert.equal(diagnostic.report.worst.overflow, 4);
 });
+test("a draft that failed to bind can be corrected in place", async () => {
+  const { fontAsset } = await load(process.env.V);
+  const font = await fontAsset(
+    "display",
+    join(
+      process.env.V,
+      "tools/editorial-titles-runtime/fonts/ibm-plex-sans-thai-bold.ttf",
+    ),
+    { weight: "700" },
+  );
+  const root = mkdtempSync(join(base, "b-"));
+  for (const id of ["title", "other"]) {
+    mkdirSync(join(root, id));
+    write(
+      join(root, id, "composition.json"),
+      m.comp(
+        { id, width: 64, height: 36, fps: 30, frames: 2, assets: [font] },
+        (c) =>
+          c.add(
+            m
+              .text("Hi", { id: "word", fontAsset: font.id, fontSize: 12 })
+              .at(8, 20),
+          ),
+      ),
+    );
+  }
+  const bounds = [{ layer: "word", rect: [0, 0, 64, 36] }];
+  const draft = (media) =>
+    writeFileSync(
+      join(root, "jobs.json"),
+      JSON.stringify([
+        { id: "title", media: {}, bounds },
+        { id: "other", media },
+      ]),
+    );
+  const bind = () =>
+    execFileSync(
+      process.execPath,
+      [join(import.meta.dirname, "bind.mjs"), process.env.V, root],
+      { stdio: "pipe" },
+    );
+  draft({ typo: { alpha: "opaque" } });
+  assert.throws(bind, /unknown-asset|not in the composition/);
+  assert.ok(!existsSync(join(root, "title/measure.json")));
+  draft({});
+  bind();
+  const [title] = read(join(root, "project.json")).jobs;
+  assert.equal(title.measure, digest(join(root, "title/measure.json")));
+});
 test("version 1 projects keep refusing media", (t) => {
   const p = fixture(t);
   writeFileSync(join(p.root, "jobs.json"), JSON.stringify([{ id: "still" }]));
