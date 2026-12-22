@@ -147,7 +147,7 @@ export function deliveryPlan(spec) {
   };
 }
 
-export function toolchain(rt, kind) {
+export function toolchain(rt, kind, version) {
   const dir = dirname(rt.cli);
   const files = [
     "manifest.mjs",
@@ -159,7 +159,8 @@ export function toolchain(rt, kind) {
     "ranges.mjs",
   ];
   if (kind !== "passage") files.push("preview.mjs");
-  if (kind === "project") files.push("project.mjs", "timing.mjs");
+  if (kind === "project")
+    files.push("project.mjs", "timing.mjs", "media.mjs", "cue-window.mjs");
   else {
     files.push("comparison/model.mjs", "comparison/checks.mjs");
     if (kind === "comparison") files.push("comparison/render.mjs");
@@ -184,7 +185,7 @@ export function toolchain(rt, kind) {
       .sort()
       .map((f) => [folder + "/" + f, digest(join(pkg, folder, f))]),
   );
-  return {
+  const base = {
     pin: rt.pin,
     backend: "canvas2d",
     node: process.version,
@@ -199,5 +200,20 @@ export function toolchain(rt, kind) {
       digest(join(pkg, "package.json")),
       installed,
     ]),
+  };
+  if (version !== 2) return base;
+  const { backend, node, ffmpeg, ffprobe, runtime } = base;
+  const local = (f) => digest(join(import.meta.dirname, f));
+  return {
+    ...base,
+    // FFmpeg also decodes source media for the renderer.
+    picture: revision([
+      backend,
+      node,
+      ffmpeg,
+      runtime,
+      local("native-frames.mjs"),
+    ]),
+    delivery: revision([node, ffmpeg, ffprobe, local("preview.mjs")]),
   };
 }

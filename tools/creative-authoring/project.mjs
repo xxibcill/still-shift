@@ -10,7 +10,9 @@ import {
 } from "node:fs";
 import { digest, read, run, write } from "./runtime.mjs";
 import { frameSample } from "./timing.mjs";
+import { inspectMedia } from "./media.mjs";
 import { layerRanges } from "./ranges.mjs";
+import { revision } from "./patch.mjs";
 
 function fields(value, allowed) {
   assert.ok(
@@ -88,7 +90,8 @@ export function projectInputs(root, pin, renderer) {
     outputs = [];
   const project = read(join(root, "project.json"));
   fields(project, ["version", "pin", "jobs"]);
-  assert.equal(project.version, 1);
+  assert.ok([1, 2].includes(project.version), "unsupported project version");
+  const media = project.version === 2;
   assert.deepEqual(project.pin, pin, "stale pin");
   assert.ok(
     Array.isArray(project.jobs) && project.jobs.length,
@@ -113,6 +116,7 @@ export function projectInputs(root, pin, renderer) {
       "audio",
       "cues",
       "bounds",
+      ...(media ? ["media"] : []),
     ]);
     const {
       id,
@@ -163,14 +167,25 @@ export function projectInputs(root, pin, renderer) {
         ),
         "MP4 requires even dimensions",
       );
-    for (const asset of doc.assets ?? []) {
-      assert.equal(asset.type, "font", "only bound font assets supported");
-      assert.equal(
-        "sha256:" + digest(asset.path),
-        asset.sha256,
-        "stale font " + asset.id,
+    let assets;
+    if (media) {
+      assert.ok(
+        ![doc, ...(doc.precomps ?? [])].some((c) =>
+          c.layers.some((l) => l.type === "audio"),
+        ),
+        "the job WAV owns all sound. Remove native audio layers",
       );
-    }
+      assets = inspectMedia(doc, job.media ?? {}, join(root, id));
+      for (const a of assets) files[id + "/" + a.id] = a.sha256;
+    } else
+      for (const asset of doc.assets ?? []) {
+        assert.equal(asset.type, "font", "only bound font assets supported");
+        assert.equal(
+          "sha256:" + digest(asset.path),
+          asset.sha256,
+          "stale font " + asset.id,
+        );
+      }
     if (audio !== null) {
       fields(audio, ["file", "sha256", "firstSample"]);
       assert.ok(
@@ -215,10 +230,38 @@ export function projectInputs(root, pin, renderer) {
     }
     assert.ok(Array.isArray(bounds));
     for (const rule of bounds) checkBounds(doc, rule, renderer);
-    maps[id] = { first, frames, fps, cues, layers, format, audio };
+    maps[id] = {
+      first,
+      frames,
+      fps,
+      cues,
+      layers,
+      format,
+      audio,
+      ...(media && { composition, assets }),
+    };
     outputs.push(id + "/proof/preview." + format, id + "/proof/verified.json");
   }
-  return { kind: "project", jobs, files, maps, outputs };
+  return {
+    kind: "project",
+    jobs,
+    files,
+    maps,
+    outputs,
+    ...(media && { version: 2 }),
+  };
+}
+
+// Version 2 keys each stage by what it actually depends on. New sound leaves
+// picture valid. A changed plate invalidates its jobs and everything after.
+export function stageKeys(spec, tools, id, fingerprint) {
+  if (spec.version !== 2) return { frames: fingerprint, proof: fingerprint };
+  const { composition, assets, audio, format, frames, fps } = spec.maps[id];
+  const picture = revision([composition, assets, tools.pin, tools.picture]);
+  return {
+    frames: picture,
+    proof: revision([picture, audio, format, frames, fps, tools.delivery]),
+  };
 }
 
 export function deliver(root, id, map, fingerprint, checkOnly = false) {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
+import { inspectMedia } from "./media.mjs";
 import { digest, load, read, write } from "./runtime.mjs";
 
 const [vault, folder] = process.argv.slice(2);
@@ -21,6 +22,8 @@ assert.ok(
   "jobs.json must contain a nonempty array",
 );
 const { pin } = await load(vault);
+// Media needs version 2. Font-only drafts keep the version 1 contract.
+const version = draft.some((job) => Object.hasOwn(job, "media")) ? 2 : 1;
 const jobs = draft.map((job) => {
   const { id, audio = null } = job;
   assert.ok(
@@ -38,6 +41,7 @@ const jobs = draft.map((job) => {
     "remove precomputed hashes from jobs.json",
   );
   const doc = read(path);
+  if (version === 2) inspectMedia(doc, job.media ?? {}, dir, { deep: true });
   if (audio !== null) {
     assert.ok(
       typeof audio.file === "string" &&
@@ -63,4 +67,4 @@ const jobs = draft.map((job) => {
     composition: digest(path),
   };
 });
-write(join(root, "project.json"), { version: 1, pin, jobs });
+write(join(root, "project.json"), { version, pin, jobs });

@@ -1,5 +1,5 @@
 import { checkPassageProof } from "./checks.mjs";
-import { deliver } from "./project.mjs";
+import { deliver, stageKeys } from "./project.mjs";
 import process from "node:process";
 import console from "node:console";
 import assert from "node:assert/strict";
@@ -24,7 +24,10 @@ async function main() {
   const spec = inputs(root, rt.pin, rt.renderer);
   const { kind, jobs, maps } = spec;
   const current = () =>
-    revision([inputs(root, rt.pin, rt.renderer), toolchain(rt, kind)]);
+    revision([
+      inputs(root, rt.pin, rt.renderer),
+      toolchain(rt, kind, spec.version),
+    ]);
   const state = path("source-map.json"),
     done = path("complete.json");
   // Audit a completed historical proof against an externally supplied key.
@@ -39,10 +42,13 @@ async function main() {
       expected && existsSync(done) && existsSync(state),
       "audit requires a completed proof and its original fingerprint",
     );
-  const tools = audit ? read(state).tools : toolchain(rt, kind);
+  const tools = audit ? read(state).tools : toolchain(rt, kind, spec.version);
   const fingerprint = revision([spec, tools]);
   if (expected) assert.equal(fingerprint, expected, "stale queued input");
 
+  const keys = Object.fromEntries(
+    jobs.map((id) => [id, stageKeys(spec, tools, id, fingerprint)]),
+  );
   const { outputs, script } = deliveryPlan(spec);
   if (!existsSync(state)) {
     assert.equal(action, "check", "missing source map");
@@ -67,7 +73,7 @@ async function main() {
   for (const id of jobs) {
     stage = "check " + id;
     if (complete || existsSync(path(id + "/frames")))
-      checkFrames(path(id), fingerprint, maps[id].frames);
+      checkFrames(path(id), keys[id].frames, maps[id].frames);
     // Historical audits rely on the original complete.json output hashes.
     if (!audit && kind === "passage" && existsSync(path(id + "/proof")))
       checkPassageProof(path(id + "/proof"));
@@ -76,7 +82,7 @@ async function main() {
         existsSync(path(id + "/frames")),
         "missing source frames " + id,
       );
-      deliver(root, id, maps[id], fingerprint, true);
+      deliver(root, id, maps[id], keys[id].proof, true);
     }
   }
   if (complete)
@@ -97,11 +103,11 @@ async function main() {
   assert.equal(expected, fingerprint);
   for (const id of jobs) {
     stage = "render " + id;
-    renderFrames(rt, path(id), id, fingerprint);
-    checkFrames(path(id), fingerprint, maps[id].frames);
+    renderFrames(rt, path(id), id, keys[id].frames);
+    checkFrames(path(id), keys[id].frames, maps[id].frames);
     if (kind === "project") {
       stage = "delivery " + id;
-      deliver(root, id, maps[id], fingerprint);
+      deliver(root, id, maps[id], keys[id].proof);
     }
   }
   stage = "delivery";
@@ -118,11 +124,14 @@ try {
     save("diagnostic.json", {
       stage,
       message,
+      // Validators attach the cue, asset, frame and allowed range.
+      ...(error.name === "CueError" && { ...error }),
       detail: error.stack,
       sourceMap: "source-map.json",
     });
   console.error(
     stage,
+    ...(error.name === "CueError" ? [error.code] : []),
     message,
     action === "audit" ? "" : path("diagnostic.json"),
   );
