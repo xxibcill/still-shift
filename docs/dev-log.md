@@ -43,6 +43,19 @@ still hold before relying on them.
 
 ## Current state
 
+- **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
+  speech, discovery, media, layout, Director and metering tools are built on
+  `codex/creative-authoring-p5-p11` in
+  [PR #107](https://github.com/xxibcill/still-shift/pull/107), which is ready for
+  review and not merged. Its 25 review findings are posted and 24 are fixed. The
+  PR's wide scope stays as it is. The first real render, job
+  344, failed on two defects that are now fixed. Its replacement, job 355,
+  passed the pixel check. The owner passed speech
+  examples 367 and 357 in playback. Jobs 341 and 342 are held mistakes.
+  Benchmark v2 has not run and P11 waits for it. The owner decides on metered
+  sessions and independent reviewers. No Core or production changes. See the
+  [handoff](creative-authoring-p5-p11-handoff.md).
+
 - **CGT T5 (2026-12-12):** entry done on `codex/cgt-t5-segmentation`:
   decisions 17–18, the alignment gate (pass, with deviation) and the
   worker design. Implementation (W1–W5) has not started.
@@ -307,6 +320,187 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-22 — Fixed the PR 107 review findings
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `64cb49d2`
+- **Scope:** 25 review findings, one commit each (`4f6f772e` to `2e2e03e8`).
+  Finding 21, the PR's scope, has no code change.
+- **Done:** closed checks that let bad input through: the production gate, groups
+  in layout rules, short or translucent media, dropped sound and false savings.
+- **Results:** 154 toolkit tests and the recovery test pass. Schema, boundaries,
+  build, package types and lint pass. Unit tests: 5,184 of 5,185. The other timed
+  out under load in `composition-radial-bytes-metadata` and passed alone. Jobs
+  355, 367 and 357 still pass `audit`. Discovery scores did not change. No
+  render, browser group or full `pnpm check` ran.
+- **Follow-up (2026-12-23):** the token meter now refuses a damaged log line. Only
+  an unfinished last line is skipped. 155 toolkit tests and the recovery test
+  pass. Repository unit tests were not run again.
+- **Changed contracts:** edit tracks must span the project, `purpose.json` always
+  selects version 2, a production project must cover its Director plan, and specs
+  with `sfx` or `music` need a finished `mix`.
+- **Open / next:** the benchmark, unseen discovery briefs and a real scene.
+- **Records:** [PR #107](https://github.com/xxibcill/still-shift/pull/107)
+
+### 2026-12-22 — First media render failed and exposed two defects
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11`
+- **Scope:** real renders of the P8 media and P6 speech examples
+- **Done:** `ed941da8` lets version 2 projects complete and puts the example's
+  backdrop at the back. `122bada1` spaces the Thai example.
+- **Results:** job 344 failed. Its replacement, 355, passed the pixel check. The
+  owner passed speech jobs 367 and 357 in playback, which covers those clips only.
+- **Rejected / do not repeat:** stand-in stages alone do not prove the runner.
+  The first layer added is on top.
+- **Open / next:** the benchmark, unseen discovery briefs and a real scene.
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md), PR #107 (ready
+  for review, not approved to merge)
+
+### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `0bbab153`
+- **Scope:** Creative Authoring Plan v2.3, P5–P11
+- **Done:** one timing check for compiles and patches, a general speech
+  compiler, task-based discovery, project version 2 with media, layout rules,
+  a Director adapter and gate, a frame diagnosis tool and usage receipts.
+- **Results:** 131 toolkit tests, 20 Director tests and 5,185 unit tests pass.
+  Pilot frames match except one carried-in cue. Browser groups and the full
+  check were not run. No render ran because the shared lease was busy.
+- **Rejected / do not repeat:** never call `render.sh` while the tools still
+  change. It queued two stale jobs. The first scores on the new discovery set are
+  not proof, because the same author wrote the set.
+- **Open / next:** job 344, playback, unseen discovery briefs and the benchmark.
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md),
+  [results](../tools/creative-authoring/p5-p11-results.json)
+
+### 2026-12-22 — Addressed PR 106 review findings
+
+- Codex on `codex/creative-authoring-p0-p1` from `0aa57c95`. Fixed bounds,
+  comparison reuse, passage sheets and fresh benchmark imports. Shared
+  the preview encoder and verified the runtime tier in stages.
+- All 58 authoring tests passed. Seventeen regenerated files matched.
+  The integration run had 31 missing-environment failures and three
+  timeouts. Both files passed on rerun. See the
+  [verification record](../tools/creative-authoring/review-verification.md).
+
+### 2026-12-21 — Opened the creative authoring draft PR
+
+- Codex on `codex/creative-authoring-p0-p1` from `44d299b3`. Opened
+  [PR #106](https://github.com/xxibcill/still-shift/pull/106) against
+  `main` at `25166740`. The diff check passed. The PR includes the
+  [pilot evidence](../tools/creative-authoring/general-results.json)
+  and keeps private review materials local.
+
+### 2026-12-21 — Expanded discovery and generalized the authoring runner
+
+- Codex on `codex/creative-authoring-p0-p1` from `88eeed54`. The fixed
+  bilingual set improved from 0/10 to 10/10, with all four refusals
+  preserved. The author saw the targets. Keep P4 out of tuning.
+- New [project jobs](../tools/creative-authoring/projects.md) passed a
+  clean and staged recovery run. All 109 frames and three deliveries
+  matched. Opt-in bounds caught the P4 overrun at frame 47. See the
+  [results](../tools/creative-authoring/general-results.json).
+- All 52 authoring tests, the isolated queue test and 5,185 fast checks
+  passed. The earlier P3 proof passed the read-only audit.
+
+### 2026-12-21 — Recorded P4 approval and updated the authoring plan
+
+- Codex on `codex/creative-authoring-p0-p1` from `3e27c93b`. Updated the
+  vault's Creative Authoring Plan v2.2 with P0–P4 evidence and recommendations.
+  Verified the seven new file links. The [P4 record](../tools/creative-authoring/benchmark/record.json)
+  keeps milestone approval separate from individual ratings and token costs.
+- Recommended testing discovery on fresh prompts and supporting new
+  runner inputs before repeating the [benchmark](../tools/creative-authoring/benchmark/README.md).
+
+### 2026-12-21 — P4 delivery verification and blind idea review
+
+- Codex on `codex/creative-authoring-p0-p1` from `c47e56f6`. Job 243
+  exited zero. Verified 36 clips, 4,860 source frames and 24 edit ranges.
+  One conveyor mark overruns the rail. All 42 authoring tests passed.
+- Six sessions proposed 18 treatments. Both review flows passed simulated
+  export and import. The initial mock lacked an input default. Corrected
+  the mock and reran. No human results or token claims. See the
+  [review guide](../tools/creative-authoring/benchmark/README.md#job-243-verification-and-review)
+  and [record](../tools/creative-authoring/benchmark/record.json).
+
+### 2026-12-21 — P3 approval and P4 authoring trials
+
+- Codex on `codex/creative-authoring-p0-p1` from `ea91ad0b`. Twelve isolated
+  contexts authored 12 originals and 24 edits. All structural checks and
+  42 authoring tests passed, along with 5,185 repository tests.
+  Local speech and font measurement required
+  host access. The timing check now preserves a native frame-zero hold.
+- Discovery returned an option for one of three exact briefs. D used
+  patches and source maps with the common render driver. Keep these
+  limitations in the [protocol](../tools/creative-authoring/benchmark/README.md)
+  and [record](../tools/creative-authoring/benchmark/record.json). No
+  blind responses, token savings or Core promotion inferred.
+
+### 2026-12-21 — Verified job 223 and P3 cache recovery
+
+- Codex on `codex/creative-authoring-p0-p1` from `61af0acb`. The shared
+  queue finished job 223 with exit 0. Only builder source locations
+  changed in the composition documents. The decoded checks matched P2.
+- The [offline regression](../tools/creative-authoring/verify-resume.mjs)
+  rejected a truncated MP4, frame 56 and a changed composition in temporary
+  copies. Each restored copy passed. All 38 authoring tests and 5,185
+  repository tests in `pnpm check:fast` passed.
+  See the [P3 record](../tools/creative-authoring/p3-results.json).
+
+### 2026-12-21 — P2 approval and P3 shared runner
+
+- Codex on `codex/creative-authoring-p0-p1` from `e2bc7af0`. Added revision
+  patches, source maps, diagnostics, fingerprint checks and guarded dispatch.
+  All 38 authoring tests passed. The isolated queue recovered from a yield
+  and a forced stop. The live job remains pending. Never retry BUSY in a loop.
+- Initial sandbox limits blocked localhost and process inspection. Both
+  checks passed with access. See [P3 notes](../tools/creative-authoring/README.md#p3-shared-runner)
+  and [run record](../tools/creative-authoring/p3-results.json).
+
+### 2026-12-21 — Recorded P1 approval and rendered the P2 Thai comparison
+
+- Codex on `codex/creative-authoring-p0-p1` from `1104910a`. Shared the
+  timing and native frame helpers. P1 bindings reproduced unchanged.
+- All 60 final native frames match the independent still. Both review
+  orders passed a simulated page test. Viewer results remain open.
+  The 32 authoring tests and 5,185 tests in `pnpm check:fast` passed.
+- Keep bar scans clear of the moving indicator and axis labels. See the
+  [P2 notes](../tools/creative-authoring/comparison/README.md) and
+  [results](../tools/creative-authoring/comparison/results.json).
+
+### 2026-12-21 — Verified job 195 and the P1 punchline correction
+
+- Codex on `codex/creative-authoring-p0-p1` from `fe5b120a`. Job 195 exited
+  zero. The replacement preserves audio, leaves 48 clear rows at full size
+  and nine on mobile, and changes only local frames 1–39 of the turn.
+- Added the decoded clearance check and review page. The check rejects v5
+  and passes v6. All 24 pilot tests and 5,185 repository tests passed. See the
+  [review notes](../tools/creative-authoring/README.md#render-recovery-and-review)
+  and [P1 results](../tools/creative-authoring/pilot-results.json).
+- Creator review remains open. Inspected frames and heard stereo separately.
+
+### 2026-12-21 — Recovered hidden cue layers and reviewed P1
+
+- Codex on `codex/creative-authoring-p0-p1` from `d6ca0583`. Job 189 failed
+  because artwork covered every cue. Corrected stack order and added guards.
+- [Results](../tools/creative-authoring/pilot-results.json) cover 684 frames,
+  isolated edits and decoded audio. Reviewed samples and 1× audio separately.
+  All 23 pilot tests and 5,185 repository tests passed.
+- v5 bars touch the word before the cut. v6 preflight predicts 49 px space.
+  BUSY returned before render. Registered job 195 at position 8, no retry.
+  See [review notes](../tools/creative-authoring/README.md#render-recovery-and-review).
+
+### 2026-12-21 — Creative authoring pilot prepared
+
+- Codex on `codex/creative-authoring-p0-p1` from `25166740`. See
+  [pilot results](../tools/creative-authoring/pilot-results.json).
+- Passed 10 discovery and four refusal cases, five strict layouts, timing
+  evaluation and isolated PCM checks. All 20 pilot tests passed.
+- Offline install lacked ESLint. Locked install succeeded. Initial fast
+  check stopped on lint. Fixed imports, then 5,182 unit tests passed and
+  three sandbox failures passed separately with localhost and ps access.
+- BUSY exit 75. Registered job 189 at position 10 without retry. No encoded
+  proof, AV acceptance or token savings yet. See the pilot README for retries.
 
 ### 2026-12-12 — CGT T5 entry: decisions 17–18, alignment gate, worker design
 

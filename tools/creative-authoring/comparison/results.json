@@ -1,0 +1,84 @@
+{
+  "render": {
+    "outputs": {
+      "control.png": "5a45a7dcfbb6a002f573378cdfdfa4a647fd7ce437d9737b1cbce6c9c7df25bc",
+      "comparison.mp4": "c2da29652c05ad509bcb79bd105437d6c5a5a2d9cd89029a5796ae1d1b80d28d"
+    },
+    "frames": 165,
+    "settled": 105,
+    "identicalHold": 60
+  },
+  "composition": {
+    "control": "55bd2cd7bf8fbf1c37f238c73e8b0fb9968b3b686663828b2e6008f430ffa35d",
+    "comparison": "7395d703389688c8d962029c4957f86454f09b15a359ae80a46d7e16fe10143d"
+  },
+  "unit": "ชิ้นต่อวัน",
+  "lengths": [864, 1296],
+  "difference": 6,
+  "measuredBracket": [1224, 1656],
+  "timestamps": 165,
+  "seed": 195,
+  "orderChecks": 495,
+  "decodedSeeks": [0, 35, 36, 48, 71, 72, 89, 90, 105, 164],
+  "maxGrayMAE": 2.0086805555555554,
+  "flags": [],
+  "seeded": [
+    {
+      "frame": 56,
+      "tile": "whole"
+    }
+  ],
+  "spacing": [
+    {
+      "version": 1,
+      "sha256": "f5264dac3410f8f6a0b96f34c9ac34754feda0e829835bcacef8f71ab7936212",
+      "full": 17,
+      "mobile": 5
+    },
+    {
+      "version": 2,
+      "sha256": "e305799177a4798ff88b46ddc49f4b304a2edc7f282cb9b6c5485809b11bb360",
+      "full": 30,
+      "mobile": 8
+    }
+  ],
+  "marks": [
+    {
+      "w": 1920,
+      "clear": [9, 5],
+      "radius": 5,
+      "outlined": []
+    },
+    {
+      "w": 360,
+      "clear": [2, 1],
+      "radius": 1,
+      "outlined": []
+    }
+  ],
+  "clicks": [
+    {
+      "fps": 24,
+      "gridHash": "d03321d11e6c8c71490dec2fd505fbb632d81868c181e23cbdf1398ea1f8f897",
+      "matched": 16,
+      "offGrid": 11,
+      "worstSamples": 800
+    },
+    {
+      "fps": 30,
+      "gridHash": "88af24d86eedad0ea90d75c423d9cad0d183411c092e0a5ae85f8f0f74df8f70",
+      "matched": 16,
+      "offGrid": 13,
+      "worstSamples": 800
+    },
+    {
+      "fps": 60,
+      "gridHash": "29590a0b092e8348c6659096beeaff6505d36e3858918e7fd04e8fc6ac55fdf7",
+      "matched": 16,
+      "offGrid": 11,
+      "worstSamples": 400
+    }
+  ],
+  "comprehension": null,
+  "acceptance": null
+}

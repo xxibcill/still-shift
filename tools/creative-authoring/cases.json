@@ -1,0 +1,15 @@
+{
+  "queries": [
+    ["เน้นคำซ้ำครั้งที่สอง", "KT05"],
+    ["Stress a shouted word", "KT05"],
+    ["ให้เสียงตอบมาพร้อมกันทั้งวลี", "KT01"],
+    ["Keep the phrase together", "KT01"],
+    ["เปลี่ยนผู้พูดให้คนดูตามทัน", "KT02"],
+    ["Hand off attention between speakers", "KT02"],
+    ["หยุดภาพรับมุก", "hold"],
+    ["Hold through a pause", "hold"],
+    ["เปรียบเทียบจำนวนบนฐานเดียวกัน", "KT06"],
+    ["Compare rates with units", "KT06"]
+  ],
+  "refusals": ["text-free", "draft-only", "reference-only", "stale-pin"]
+}

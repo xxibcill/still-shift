@@ -1,0 +1,65 @@
+{
+  "id": "creative-authoring-bench-v2",
+  "origin": "Written by the toolkit's author on 2026-12-22. Not an independent holdout.",
+  "defaults": { "size": [1080, 1920], "fps": 30, "locale": null },
+  "tasks": [
+    {
+      "id": "th-ferry",
+      "kind": "Thai speech typography",
+      "locale": "th-TH",
+      "seconds": 6,
+      "voice": {
+        "engine": "macOS say",
+        "name": "Kanya",
+        "text": "เรือออกตอนหกโมงตรง แต่คลื่นไม่เคยดูนาฬิกา"
+      },
+      "brief": "ใช้ตัวอักษรตามเสียงพูดให้ครบทุกคำ ช่วงแรกต้องรู้สึกเป็นระเบียบตามเวลา ช่วงหลังต้องรู้สึกว่าคลื่นไม่สนใจเวลา คำว่า หกโมงตรง และ คลื่น ต้องอ่านออกชัดที่สุด ห้ามใช้ภาพถ่าย",
+      "facts": ["หกโมงตรง"],
+      "must": [
+        "every spoken word appears",
+        "text first readable no later than one frame after its word onset",
+        "safe margins 60 px"
+      ]
+    },
+    {
+      "id": "en-keys",
+      "kind": "English speech typography",
+      "locale": "en-US",
+      "seconds": 6,
+      "voice": {
+        "engine": "macOS say",
+        "name": "Samantha",
+        "text": "She left the keys on the table. She never said which door."
+      },
+      "brief": "Kinetic type that follows the voice word for word. The first sentence is ordinary. The second must feel like an open question, with a quiet hold after 'which door'. No photographs and no question mark.",
+      "facts": [],
+      "must": [
+        "every spoken word appears",
+        "no question mark",
+        "at least 15 unchanged frames after 'which door'",
+        "safe margins 60 px"
+      ]
+    },
+    {
+      "id": "data-water",
+      "kind": "Qualified quantity",
+      "locale": "en-US",
+      "seconds": 6,
+      "voice": null,
+      "brief": "Silent data graphic. In one town, average daily water use per person fell from 180 litres in 2015 to 135 litres in 2025. Show the fall honestly from a zero baseline, keep both values and the words 'one town' and 'average' readable, and finish on the 45-litre difference.",
+      "facts": [
+        "180 litres, 2015",
+        "135 litres, 2025",
+        "difference 45 litres",
+        "one town",
+        "average per person per day"
+      ],
+      "must": [
+        "bar or level heights proportional to 180 and 135 within 1 px",
+        "zero baseline",
+        "qualifiers readable for at least 45 frames",
+        "safe margins 60 px"
+      ]
+    }
+  ]
+}

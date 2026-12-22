@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="th">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Still Shift · เปรียบเทียบภาพ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #102737;
+      color: #faf6eb;
+      font:
+        17px/1.6 system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      width: min(1100px, 94vw);
+      margin: 2vh auto 4vh;
+    }
+    header,
+    nav,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #55707d;
+      padding: 12px 0;
+    }
+    small {
+      font:
+        600 14px ui-monospace,
+        monospace;
+      color: #8cddca;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: clamp(22px, 3vw, 34px);
+      line-height: 1.35;
+      margin: 18px 0;
+    }
+    button,
+    textarea,
+    select {
+      font: inherit;
+      border: 1px solid #74919c;
+      border-radius: 6px;
+      background: #112c40;
+      color: #faf6eb;
+      padding: 8px 14px;
+    }
+    button {
+      cursor: pointer;
+    }
+    button.primary,
+    button[aria-pressed="true"] {
+      color: #102737;
+      background: #9fe5d4;
+      font-weight: 650;
+    }
+    button:hover {
+      border-color: white;
+    }
+    button:focus-visible {
+      outline: 3px solid orange;
+    }
+    a {
+      color: #9fe5d4;
+    }
+    #stage {
+      background: #0b1b27;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 16/9;
+      max-width: min(100%, 105vh);
+      margin: auto;
+    }
+    #stage.narrow {
+      max-width: 360px;
+    }
+    video,
+    img {
+      display: block;
+      width: 100%;
+    }
+    #stage > * {
+      grid-area: 1/1;
+    }
+    nav {
+      margin: 12px 0;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      resize: vertical;
+    }
+    p {
+      max-width: 75ch;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    form {
+      max-width: 850px;
+      margin: 18px auto;
+    }
+    footer {
+      border-top: 1px solid #55707d;
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+    #error {
+      color: #ffc8ac;
+    }
+  </style>
+  <main>
+    <header>
+      <small>STILL SHIFT / P2</small>
+      <div id="progress"></div>
+    </header>
+    <h1 id="title">ดูครั้งเดียว แล้วเล่าว่าเห็นอะไร</h1>
+    <section id="stage">
+      <img hidden src="control.png" alt="ภาพเปรียบเทียบ" />
+      <video
+        hidden
+        playsinline
+        preload="auto"
+        src="comparison.mp4"
+        aria-label="ภาพเคลื่อนไหวเปรียบเทียบ"
+      ></video>
+      <button class="primary" id="start">เริ่มดู · 5.5 วินาที</button>
+    </section>
+    <p id="error" role="alert" hidden>
+      เปิดไฟล์ไม่ได้ โปรดตรวจว่าไฟล์ภาพและวิดีโออยู่ในโฟลเดอร์เดียวกัน
+    </p>
+    <nav>
+      <button id="size" aria-pressed="false">ขนาดมือถือ 360 px</button
+      ><button id="skip">ดูทั้งคู่โดยไม่ทำแบบทดสอบ</button>
+    </nav>
+    <form hidden>
+      <label for="answer">เกิดการเปลี่ยนแปลงอะไร เท่าไร และใช้หน่วยอะไร</label>
+      <textarea id="answer" rows="2" required></textarea>
+      <label for="missed">มีอะไรอ่านไม่ทันหรือเข้าใจผิดไหม</label>
+      <textarea id="missed" rows="2"></textarea>
+      <button class="primary">บันทึกคำตอบและไปต่อ</button>
+    </form>
+    <section id="compare" hidden>
+      <div class="line">
+        <div>
+          <button id="motion">ภาพเคลื่อนไหว</button>
+          <button id="still">ภาพนิ่ง</button>
+        </div>
+        <a id="file">เปิดไฟล์ต้นฉบับ</a>
+      </div>
+      <p>
+        คำตอบสำหรับตรวจหลังดูทั้งคู่คือ เพิ่มขึ้น 6 ชิ้นต่อวัน จาก 12 เป็น 18
+        ชิ้นต่อวัน
+      </p>
+      <label for="pick">แบบไหนช่วยให้คุณเข้าใจได้ดีกว่า</label>
+      <select id="pick">
+        <option value="">ยังไม่เลือก</option>
+        <option value="animated">ภาพเคลื่อนไหว</option>
+        <option value="static">ภาพนิ่ง</option>
+        <option value="equal">พอ ๆ กัน</option>
+      </select>
+      <footer class="line">
+        <button id="save">ดาวน์โหลดคำตอบ JSON</button
+        ><button id="reset">เริ่มใหม่</button>
+      </footer>
+    </section>
+    <p>
+      ลำดับภาพสุ่มเมื่อเปิดหน้า ใช้เวลาดูเท่ากันทั้งสองแบบ
+      คำตอบอยู่ในหน้านี้เท่านั้น รีโหลดแล้วข้อมูลจะหาย
+    </p>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      video = document.querySelector("video"),
+      still = document.querySelector("img");
+    const order =
+      Math.random() < 0.5 ? ["animated", "static"] : ["static", "animated"];
+    let index = 0,
+      timer,
+      showing = false,
+      review = false;
+    const answers = [];
+    function progress() {
+      el("progress").textContent = review
+        ? "ดูเทียบกัน"
+        : "รอบ " + (index + 1) + " / 2";
+    }
+    function clearMedia() {
+      clearTimeout(timer);
+      video.pause();
+      video.hidden = still.hidden = true;
+      showing = false;
+    }
+    function finish() {
+      if (review || !showing) return;
+      clearMedia();
+      el("stage").hidden = true;
+      document.querySelector("form").hidden = false;
+      el("title").textContent = "คุณจำอะไรได้บ้าง";
+      el("answer").focus();
+    }
+    function fail() {
+      clearMedia();
+      el("error").hidden = false;
+    }
+    video.onended = finish;
+    el("start").onclick = async () => {
+      el("start").hidden = true;
+      showing = true;
+      el("size").disabled = true;
+      const width = el("stage").clientWidth;
+      try {
+        if (order[index] === "static") {
+          await still.decode();
+          if (!showing || review) return;
+          still.hidden = false;
+          timer = setTimeout(finish, 5500);
+        } else {
+          video.hidden = false;
+          video.currentTime = 0;
+          await video.play();
+        }
+        if (!review) answers[index] = { variant: order[index], width };
+      } catch {
+        if (!review) fail();
+      }
+    };
+    document.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      Object.assign(answers[index], {
+        answer: el("answer").value,
+        missed: el("missed").value,
+      });
+      e.target.reset();
+      e.target.hidden = true;
+      el("stage").hidden = false;
+      if (++index === 2) {
+        compare();
+        return;
+      }
+      el("title").textContent = "ดูอีกแบบ แล้วตอบคำถามเดิม";
+      el("start").hidden = false;
+      progress();
+    };
+    function show(motion) {
+      clearMedia();
+      video.controls = true;
+      video.hidden = !motion;
+      still.hidden = motion;
+      if (motion) video.currentTime = 0;
+      el("file").href = motion ? "comparison.mp4" : "control.png";
+      el("motion").setAttribute("aria-pressed", String(motion));
+      el("still").setAttribute("aria-pressed", String(!motion));
+    }
+    function compare() {
+      review = true;
+      progress();
+      el("stage").hidden = false;
+      el("compare").hidden = false;
+      el("size").disabled = false;
+      document.querySelector("form").hidden = true;
+      el("start").hidden = el("skip").hidden = true;
+      el("title").textContent = "เปรียบเทียบทั้งสองแบบ";
+      show(false);
+    }
+    el("motion").onclick = () => show(true);
+    el("still").onclick = () => show(false);
+    el("skip").onclick = compare;
+    el("size").onclick = () =>
+      el("size").setAttribute(
+        "aria-pressed",
+        String(el("stage").classList.toggle("narrow")),
+      );
+    el("reset").onclick = () => location.reload();
+    el("save").onclick = () => {
+      const data = {
+        order,
+        answers,
+        completed: index === 2,
+        preference: el("pick").value || null,
+      };
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      link.download = "p2-review.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+    progress();
+  </script>
+</html>
