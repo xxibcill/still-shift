@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Still Shift · Story treatments</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #112335;
+      color: #fff4df;
+      font:
+        17px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 840px;
+      margin: auto;
+      padding: 4vw 22px;
+    }
+    h1 {
+      font-size: 32px;
+      margin: 0;
+    }
+    h2 {
+      color: #8ee7d2;
+      font-size: 21px;
+    }
+    p {
+      color: #c1d3dc;
+    }
+    section {
+      border-top: 1px solid #496077;
+      padding: 20px 0;
+    }
+    dt {
+      font-weight: 700;
+      color: #8ee7d2;
+    }
+    dd {
+      margin: 0 0 12px;
+    }
+    input,
+    select,
+    button {
+      font: inherit;
+      padding: 9px 12px;
+      border-radius: 6px;
+      color: #112335;
+      border: none;
+    }
+    select,
+    button {
+      background: #8ee7d2;
+      cursor: pointer;
+    }
+    input {
+      width: min(100%, 540px);
+      margin: 8px 0;
+    }
+    nav {
+      position: sticky;
+      bottom: 0;
+      background: #112335;
+      padding: 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+  <main>
+    <h1>Story treatments</h1>
+    <p>
+      Finish the video review first. Keep ideas that communicate the facts, fit
+      the time and can be built. Give each keeper a short story group name.
+      Reuse a name for the same storytelling, even with different styling. For a
+      rejection, explain why.
+    </p>
+    <form>
+      <div id="cards"></div>
+      <nav><span></span><button>Download decisions</button></nav>
+    </form>
+  </main>
+  <script>
+    const cards = /*CARDS*/ [];
+    const form = document.querySelector("form");
+    for (const { id, task, option } of cards) {
+      const section = document.createElement("section");
+      section.innerHTML =
+        '<h2></h2><dl></dl><select required aria-label="Decision"><option value="">Choose</option><option>Keep</option><option>Reject</option></select> <input required pattern=".*\\S.*" aria-label="Story group or rejection reason" placeholder="Story group or rejection reason">';
+      section.querySelector("h2").textContent = task + " · Idea " + id;
+      for (const name of [
+        "goal",
+        "before",
+        "during",
+        "after",
+        "sound",
+        "implementation",
+      ]) {
+        const dt = document.createElement("dt"),
+          dd = document.createElement("dd");
+        dt.textContent = name[0].toUpperCase() + name.slice(1);
+        dd.textContent = option[name];
+        section.querySelector("dl").append(dt, dd);
+      }
+      document.querySelector("#cards").append(section);
+    }
+    const collect = () =>
+      Array.from(document.querySelectorAll("section"), (s, i) => ({
+        id: cards[i].id,
+        decision: s.querySelector("select").value,
+        note: s.querySelector("input").value.trim(),
+      }));
+    form.oninput = () =>
+      (document.querySelector("span").textContent =
+        collect().filter((x) => x.decision && x.note).length +
+        " / " +
+        cards.length);
+    form.oninput();
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(collect(), null, 2)], {
+          type: "application/json",
+        }),
+      );
+      link.download = "p4-ideas.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    };
+  </script>
+</html>
