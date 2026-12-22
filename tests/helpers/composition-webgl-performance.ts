@@ -11,7 +11,6 @@ import {
   filmGrainPlan,
   type FilmGrainParams,
 } from "../../packages/renderer-core/src/composition/render/film-grain.ts";
-import { filmGrainFitsGpu } from "../../packages/renderer-core/src/composition/render/film-grain-effect.ts";
 
 const COPY = "void main() { pixel = texture(source, uv); }";
 
@@ -69,6 +68,8 @@ export function checkWebglFilmGrain() {
     [301, 257],
     [128, 128],
     [97, 31],
+    // Taller than a row texture allows, so wide kernels need two strips.
+    [40, 8192],
   ] as const) {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -117,10 +118,16 @@ export function checkWebglFilmGrain() {
           response: 1,
           bandpass: 0,
         },
+        {
+          amount: 0.7,
+          seed: 5,
+          evolution: 8.5,
+          size: 8,
+          chroma: 0.5,
+          response: 1,
+          bandpass: 1,
+        },
       ] satisfies FilmGrainParams[]) {
-        // These sizes must exercise the shader passes, not the readback fallback.
-        if (!filmGrainFitsGpu(filmGrainPlan(params), width, height))
-          throw new Error(`grain ${width}x${height} would use the readback`);
         const source = device.surface(width, height);
         device.upload(source, content(width, height, params.seed ^ width));
         for (const target of ["layer", "screen"] as const) {

@@ -1,8 +1,8 @@
 # Film grain 2.0.0 — implementation plan
 
 Drafted on 2026-12-08 from the [film grain research](./film-grain-research.md)
-and the owner's answers to its open questions. This is a plan only: no code has
-changed and no branch exists for it yet. Ordinary branch rules apply: start from
+and the owner's answers to its open questions. G1–G6 are built on
+`codex/film-grain-2`; see [Checkpoints](#checkpoints). Ordinary branch rules apply: start from
 `main` as `codex/film-grain-2`, target the PR at `main`, verify locally (GitHub
 Actions are prohibited).
 
@@ -151,7 +151,7 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 - Integer intermediates travel as offset 24-bit integers in RGBA8 textures
   (R32I targets are not available through the effect context).
 - Keep the readback only as a fallback for frames that exceed the effect's
-  scratch budget.
+  scratch budget. (G6 removed it: the passes now run in strips that always fit.)
 - The browser check `checkWebglFilmGrain` compares against the kernel byte for
   byte, and fails if a test size would use the fallback.
 
@@ -168,7 +168,7 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 - Update the story, commerce and cinematic adapter mapping in
   [adapters/effects.ts](../packages/renderer-core/src/composition/adapters/effects.ts).
   The legacy `grain` type has only `amount` and `seed`, so the new parameters use
-  their defaults.
+  their defaults. (G6 changed this: three times `amount`, at `size` 0.5.)
 - Switch the legacy grain path in
   [legacy-effects-oracle.ts](../tests/helpers/legacy-effects-oracle.ts) to the
   G1 reference kernel.
@@ -206,7 +206,6 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 
 ## Not decided yet
 
-- Exact preset curve points, `amount` scaling and the `size` maximum come from G6.
 - Whether to document `exposureHold` for plugin authors. G4 kept it internal to
   built-ins; revisit if a plugin needs it.
 
@@ -403,14 +402,82 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   - `composition-effects`: passes without a write flag against the new file.
   - `composition-baselines`: 176 items, 36,061 frames, all match.
   - `composition-story-adapter` passes.
-- **Still running when committed:** `composition-commerce-adapter`. Every case it
-  had finished was exact, including `commerce/atom-grain` over 240 frames.
-- **Not run when committed:** `composition-cinematic-adapter`,
-  `composition-family-timeline`, `composition-family-defaults`,
-  `composition-legacy-adapter`, `composition-story-fixtures`, `commerce`,
-  `commerce-components`, `commerce-effects`, `commerce-spatial`,
-  `composition-mesh`, and a rerun of `composition-webgl`.
+- **Finished after the commit:**
+  - `composition-commerce-adapter` passes: 127 cases, 28,200 frames, 50 minutes.
+    `commerce/atom-grain` is exact; four blur cases differ by at most 1.
+  - `composition-cinematic-adapter` was stopped partway at the owner's request, so
+    the group has no full pass. `threshold-push/effects-grain` had finished: exact
+    on both backends, exports included.
+  - A grain-only run of the remaining groups passes in about 5 minutes:
+    - `composition-family-defaults --only commerce/atom-grain`: 240 frames, exact.
+    - `composition-story-fixtures`, filtered to `component/story-state` and
+      `effects-group-grain`: 192 frames per backend, exact on Canvas, maxDelta 2 on
+      WebGL2 with `--webgl` (the scene also has focus blur; within the limits).
+    - `composition-family-timeline`, `commerce-effects` and `composition-mesh`:
+      complete groups.
+    - `commerce-spatial --pixels-only`, which includes the grain active-window check.
+- **Not run:** the non-grain cases of the filtered groups, the rest of the cinematic
+  group, `composition-legacy-adapter`, `commerce` and `commerce-components`.
+  `composition-webgl` last passed in G3; the grain kernel and shaders have not
+  changed since.
 - **Deferred:** the `linux-arm64` and `linux-x64` baselines. Docker was not running.
   They were already stale: they record the older `chromium-software-1` profile, so
   a partial write is refused and each needs a full regeneration.
-- **Next:** finish the groups above, then G6.
+- **Next:** G6.
+
+### 2026-12-22 — G6 performance and review page
+
+- **Problem found:** at 4K, `bandpass` or a heavy mix of settings exceeded the
+  scratch budget and fell back to the JavaScript kernel: 5–41 s per frame, even on
+  a GPU that runs the same shaders at 1080p in 11–87 ms.
+- **Done:**
+  - The shader passes run in horizontal strips that always fit the budget and the
+    8192-pixel texture side. The readback fallback is removed.
+  - The JavaScript kernel works row by row and keeps only the rows its blurs can
+    reach. Working memory no longer depends on frame height: under 40 MB for the
+    heaviest 4K settings, where whole fields needed over 1 GB, and under 200 KB at
+    the 1080p defaults. The Canvas path counts it in managed render memory.
+  - `scripts/composition/film-grain-benchmark.ts` times every case and hashes its
+    output. All 20 settings are byte-identical before and after, on Canvas, the
+    pinned WebGL renderer and the GPU.
+- **Timing**, milliseconds per frame after the change
+  ([all results](./film-grain-g6-timing-results.json)). Another program was using
+  the CPU, so the pinned columns are upper estimates:
+
+  | Settings                                         | 1080p Canvas | 1080p pinned | 1080p GPU | 4K Canvas | 4K pinned | 4K GPU |
+  | ------------------------------------------------ | ------------ | ------------ | --------- | --------- | --------- | ------ |
+  | `size` 1 (default)                               | 34           | 32           | 3         | 132       | 120       | 2      |
+  | `size` 4                                         | 64           | 71           | 3         | 249       | 278       | 8      |
+  | `size` 8                                         | 106          | 125          | 6         | 413       | 501       | 9      |
+  | `size` 8, `bandpass`                             | 501          | 598          | 11        | 1,908     | 2,628     | 45     |
+  | `size` 8, `bandpass`, `chroma`, half `evolution` | 4,007        | 5,446        | 84        | 15,135    | 21,783    | 363    |
+
+- **Size limit:** stays at 8. Size alone is affordable everywhere. The slow case
+  needs `bandpass`, `chroma` and a fractional `evolution` together, on a software
+  renderer; the reference documents that cost.
+- **Rejected:** hashing the noise once into a texture instead of at every blur tap.
+  It gives the same bytes but is 8–27% slower on the pinned renderer (two
+  alternating runs each) and no faster on the GPU.
+- **Results:**
+  - The `check:fast` steps all pass: 496 files, 5,207 tests.
+  - `composition-webgl` (40 byte-exact grain checks, including a two-strip frame),
+    `composition-exposure`, `composition-effects`, `composition-family-timeline`
+    and `composition-mesh` pass.
+  - Grain-only runs pass: `composition-family-defaults` (`commerce/atom-grain`),
+    `composition-cinematic-adapter --effects-only --smoke`, and the
+    `composition-story-fixtures` grain case.
+  - The Canvas speed checks caught a real cost. They divide by the legacy renderer,
+    which uses the same kernel and got about 28% faster, and at size 0.5 the story
+    case reached 1.27 and `commerce/atom-grain` 1.37 against the 1.25 limit. The
+    Canvas effect now skips its alpha conversion for opaque and clear pixels and
+    writes into its own input copy: 1.07 and 1.10. The WebGL story case is at 1.07;
+    its own time did not rise (13.5 s before G6, 11.9 s after).
+- **Review page:** `node --import tsx scripts/composition/film-grain-review.ts`
+  writes `benchmarks/results/film-grain-2-review/index.html` (not committed). It
+  compares any two looks on a gradient, a dark scene, a bright scene and a moving
+  shot with motion blur.
+- **Owner decision (2026-12-22):** existing family scenes use three times their
+  `amount` and `size` 0.5, chosen from the review page. `stylize.grain` itself is
+  unchanged, so native documents keep the 2.0.0 meaning of `amount`. The default
+  negative curve stays. At the same source `amount`, midtones are back to the 1.0.0
+  strength; shadows have about two thirds of it and near-white about one third.

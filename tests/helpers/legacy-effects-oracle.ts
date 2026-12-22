@@ -55,7 +55,7 @@ function clear({ canvas, ctx }: Surface) {
   ctx.filter = "none";
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
-/** `stylize.grain` 2.0.0 at its defaults, which is what the family adapters emit. */
+/** `stylize.grain` 2.0.0 as family scenes use it: three times `amount`, at size 0.5. */
 function paintGrain(
   ctx: CanvasRenderingContext2D,
   effect: EffectOf<"grain">,
@@ -66,10 +66,10 @@ function paintGrain(
   const image = ctx.getImageData(0, 0, width, height);
   applyFilmGrain(
     filmGrainPlan({
-      amount: effect.amount,
+      amount: effect.amount * 3,
       seed: effect.seed,
       evolution,
-      size: 1,
+      size: 0.5,
       chroma: 0,
       response: 1,
       bandpass: 0,

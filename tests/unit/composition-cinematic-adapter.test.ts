@@ -140,11 +140,12 @@ it("preserves fractional shutter clocks and supported shared effects", () => {
   const legacy = compileCinematicScene(input),
     composition = cinematicToComposition(input);
   expect(composition.motionBlur).toMatchObject({ enabled: true, samples: 4 });
-  expect(
-    composition.layers.some((layer) =>
-      layer.effects?.some((effect) => effect.effect === "stylize.grain"),
-    ),
-  ).toBe(true);
+  const grain = composition.layers
+    .flatMap((layer) => layer.effects ?? [])
+    .find((effect) => effect.effect === "stylize.grain")!;
+  // Family grain is finer and three times its own amount (film grain plan, G6).
+  expect(grain.params!.amount).toBeCloseTo(0.09, 12);
+  expect(grain.params).toMatchObject({ seed: 4, size: 0.5 });
   const camera = composition.layers.find((layer) => layer.type === "camera")!;
   expect(camera.sampleTimes!.some((time) => !Number.isInteger(time))).toBe(
     true,

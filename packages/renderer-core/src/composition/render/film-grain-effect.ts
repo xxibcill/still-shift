@@ -1,19 +1,17 @@
 import { compositionEffectDefinition } from "@still-shift/scene-contract";
 import {
+  allocateRenderPixels,
   readRenderImageData,
   releaseRenderPixels,
 } from "../../managed-memory-context.ts";
 import {
   applyFilmGrain,
   filmGrainPlan,
+  filmGrainWorkLength,
   type FilmGrainParams,
   type FilmGrainPlan,
 } from "./film-grain.ts";
-import {
-  EFFECT_SCRATCH_SIDE,
-  EFFECT_SCRATCH_SURFACES,
-  effectScratchPixels,
-} from "./effect-shared.ts";
+import { EFFECT_SCRATCH_SIDE, effectScratchPixels } from "./effect-shared.ts";
 import type {
   CompositionEffectPlugin,
   GpuEffectContext,
@@ -67,11 +65,12 @@ int weight(sampler2D table, int index) {
   return int(b.r | (b.g << 8));
 }`;
 
-/** Horizontal pass over rows [−radius, height + radius): hashed noise ⊗ kernel. */
+/** Horizontal pass: hashed noise ⊗ kernel, for rows from screen row `top`. */
 const HORIZONTAL_SHADER = `${INTEGER_TEXELS}
 uniform float keyLow;
 uniform float keyHigh;
 uniform float radius;
+uniform float top;
 uvec3 pcg3d(uvec3 v) {
   v = v * 1664525u + 1013904223u;
   v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
@@ -85,7 +84,7 @@ void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
   int r = int(radius);
   uint key = uint(keyLow) | (uint(keyHigh) << 16);
-  uint y = wrap(p.y - r);
+  uint y = wrap(p.y + int(top));
   int sum = 0;
   for (int i = 0; i <= 2 * r; i++) {
     uvec3 h = pcg3d(uvec3(wrap(p.x - r + i), y, key));
@@ -134,12 +133,14 @@ void main() {
 
 /**
  * Final pass. Inputs: source = premultiplied input, backdrop = response table,
- * coverage = shared field, input3–5 = R, G, B fields when CHROMA.
+ * coverage = shared field, input3–5 = R, G, B fields when CHROMA. The fields
+ * cover one strip of the frame; pixels outside it keep their earlier value.
  */
 const finalShader = (chroma: boolean) => `${INTEGER_TEXELS}
 uniform float sigma;
 uniform float mono;
 uniform float channel;
+uniform float stripTop;
 ${chroma ? "uniform sampler2D input3; uniform sampler2D input4; uniform sampler2D input5;" : ""}
 int grain(int shared, int own) {
   ${chroma ? "return (int(mono) * shared + int(channel) * own + 128) >> 8;" : "return shared;"}
@@ -150,17 +151,19 @@ int delta(int g, int strength) {
 }
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
+  ivec2 t = p - ivec2(0, int(stripTop));
+  if (t.y < 0 || t.y >= textureSize(coverage, 0).y) discard;
   ivec4 stored = ivec4(floor(texelFetch(source, p, 0) * 255.0 + 0.5));
   int a = stored.a;
   if (a == 0) { pixel = vec4(0.0); return; }
   ivec3 s = (stored.rgb * 510 + a) / (2 * a);
   int luma = (54 * s.r + 183 * s.g + 19 * s.b + 128) >> 8;
   int strength = weight(backdrop, luma);
-  int shared = decodeInt(coverage, p);
+  int shared = decodeInt(coverage, t);
   ivec3 g = ivec3(
-    grain(shared, ${chroma ? "decodeInt(input3, p)" : "0"}),
-    grain(shared, ${chroma ? "decodeInt(input4, p)" : "0"}),
-    grain(shared, ${chroma ? "decodeInt(input5, p)" : "0"}));
+    grain(shared, ${chroma ? "decodeInt(input3, t)" : "0"}),
+    grain(shared, ${chroma ? "decodeInt(input4, t)" : "0"}),
+    grain(shared, ${chroma ? "decodeInt(input5, t)" : "0"}));
   ivec3 o = clamp(s + ivec3(delta(g.r, strength), delta(g.g, strength), delta(g.b, strength)), 0, 255);
   pixel = vec4(vec3((o * 2 * a + 255) / 510), float(a)) / 255.0;
 }`;
@@ -187,36 +190,36 @@ function tableBytes(values: Int32Array) {
   return bytes;
 }
 
+const kernelRadius = (kernel: Int32Array | undefined) =>
+  kernel ? (kernel.length - 1) / 2 : 0;
+
 /**
- * Whether the shader passes fit the effect's scratch budget. Peak: the input,
- * previously finished planes, and the current plane's row textures, first
- * epoch and output field; or all planes plus the final output.
+ * Rows per strip for the shader passes. A strip owns row and field textures;
+ * the input, the output and the kernel tables cover the frame. Strips are as
+ * tall as the effect's scratch budget and texture side allow, so most frames
+ * need one, and every frame the budget admits can use the shaders.
  */
-export function filmGrainFitsGpu(
+export function filmGrainStripHeight(
   grain: FilmGrainPlan,
   width: number,
   height: number,
-): boolean {
-  const area = width * height,
-    planes = grain.keys[0]!.length,
-    fade = grain.fade1 > 0;
-  const rows = (k: Int32Array | undefined) =>
-    k ? width * (height + k.length - 1) : 0;
-  const taps = Math.max(grain.narrow.length, grain.wide?.length ?? 0);
-  if (height + taps - 1 > EFFECT_SCRATCH_SIDE || taps > EFFECT_SCRATCH_SIDE)
-    return false;
+): number {
+  const narrow = kernelRadius(grain.narrow),
+    wide = kernelRadius(grain.wide);
   const tables = grain.narrow.length + (grain.wide?.length ?? 0) + 256;
-  const transient =
-    rows(grain.narrow) + rows(grain.wide) + (fade ? 2 : 1) * area;
-  const peak =
-    area +
-    tables +
-    Math.max((planes - 1) * area + transient, (planes + 1) * area);
-  const surfaces = 1 + 3 + (planes - 1) + 4 + 1;
-  return (
-    peak <= effectScratchPixels({ width, height }) &&
-    surfaces <= EFFECT_SCRATCH_SURFACES
+  const budget =
+    effectScratchPixels({ width, height }) - 2 * width * height - tables;
+  // Finished planes, the current field and its first epoch, then row textures.
+  const layers =
+    grain.keys[0]!.length + (grain.fade1 ? 1 : 0) + (grain.wide ? 2 : 1);
+  const rows = Math.min(
+    height,
+    EFFECT_SCRATCH_SIDE - 2 * Math.max(narrow, wide),
+    Math.floor((budget / width - 2 * (narrow + wide)) / layers),
   );
+  if (rows < 1)
+    throw Error("comp-effect-surface: scratch surface budget exceeded");
+  return rows;
 }
 
 function renderGpuPasses(
@@ -241,25 +244,40 @@ function renderGpuPasses(
     context.uploadBytes(surface, tableBytes(values));
     return surface;
   };
-  let output: WebglSurface | undefined;
+  const narrowRadius = kernelRadius(grain.narrow),
+    wideRadius = kernelRadius(grain.wide);
   try {
     const narrow = table(grain.narrow),
       wide = grain.wide ? table(grain.wide) : undefined,
-      response = table(grain.response);
-    const radius = (k: Int32Array) => (k.length - 1) / 2;
-    const rows = (key: number, k: Int32Array, weights: WebglSurface) => {
-      const surface = create(width, height + k.length - 1);
+      response = table(grain.response),
+      output = create(width, height);
+    const rows = (
+      key: number,
+      weights: WebglSurface,
+      radius: number,
+      top: number,
+      count: number,
+    ) => {
+      const surface = create(width, count + 2 * radius);
       context.pass(SHADERS.horizontal, surface, [weights], {
         keyLow: key & 65535,
         keyHigh: key >>> 16,
-        radius: radius(k),
+        radius,
+        top: top - radius,
       });
       return surface;
     };
-    const field = (key: number, first: WebglSurface | undefined) => {
-      const narrowRows = rows(key, grain.narrow, narrow);
-      const wideRows = grain.wide ? rows(key, grain.wide, wide!) : undefined;
-      const result = create(width, height);
+    const field = (
+      key: number,
+      top: number,
+      count: number,
+      first: WebglSurface | undefined,
+    ) => {
+      const narrowRows = rows(key, narrow, narrowRadius, top, count);
+      const wideRows = wide
+        ? rows(key, wide, wideRadius, top, count)
+        : undefined;
+      const result = create(width, count);
       const inputs = [narrowRows, narrow];
       if (wideRows) inputs.push(wideRows, wide!);
       if (first) inputs.push(first);
@@ -268,8 +286,8 @@ function renderGpuPasses(
         result,
         inputs,
         {
-          narrowRadius: radius(grain.narrow),
-          wideRadius: grain.wide ? radius(grain.wide) : 0,
+          narrowRadius,
+          wideRadius,
           band: grain.band,
           scale: grain.scale,
           shift: grain.shift,
@@ -281,49 +299,34 @@ function renderGpuPasses(
       release(wideRows);
       return result;
     };
-    const planes = grain.keys[0]!.map((_, plane) => {
-      const first = field(grain.keys[0]![plane]!, undefined);
-      if (!grain.fade1) return first;
-      const faded = field(grain.keys[1]![plane]!, first);
-      release(first);
-      return faded;
-    });
-    release(narrow);
-    release(wide);
-    output = create(width, height);
-    context.pass(
-      SHADERS.final[planes.length > 1 ? 1 : 0]!,
-      output,
-      [input, response, ...planes],
-      { sigma: grain.sigma, mono: grain.mono, channel: grain.channel },
-    );
+    const strip = filmGrainStripHeight(grain, width, height);
+    for (let top = 0; top < height; top += strip) {
+      const count = Math.min(strip, height - top);
+      const planes = grain.keys[0]!.map((_, plane) => {
+        const first = field(grain.keys[0]![plane]!, top, count, undefined);
+        if (!grain.fade1) return first;
+        const faded = field(grain.keys[1]![plane]!, top, count, first);
+        release(first);
+        return faded;
+      });
+      context.pass(
+        SHADERS.final[planes.length > 1 ? 1 : 0]!,
+        output,
+        [input, response, ...planes],
+        {
+          sigma: grain.sigma,
+          mono: grain.mono,
+          channel: grain.channel,
+          stripTop: top,
+        },
+      );
+      for (const plane of planes) release(plane);
+    }
     owned.delete(output);
     return output;
   } finally {
     for (const surface of [...owned]) release(surface);
   }
-}
-
-/** The CPU kernel on read-back bytes: used when the passes exceed the budget. */
-function renderGpuReadback(
-  context: GpuEffectContext,
-  input: WebglSurface,
-  grain: FilmGrainPlan,
-): WebglSurface {
-  const bytes = context.readBytes(input);
-  for (let i = 0; i < bytes.length; i += 4) {
-    const alpha = bytes[i + 3]!;
-    for (let c = 0; c < 3; c++) bytes[i + c] = straight(bytes[i + c]!, alpha);
-  }
-  applyFilmGrain(grain, bytes, input.width, input.height);
-  for (let i = 0; i < bytes.length; i += 4) {
-    const alpha = bytes[i + 3]!;
-    for (let c = 0; c < 3; c++)
-      bytes[i + c] = Math.round((bytes[i + c]! * alpha) / 255);
-  }
-  const output = context.createSurface(input.width, input.height);
-  context.uploadBytes(output, bytes);
-  return output;
 }
 
 /**
@@ -344,11 +347,9 @@ export function filmGrainEffectKernel(
     renderGpu(context, input, params) {
       const grain = plan(params);
       if (!grain.sigma) return input;
-      return filmGrainFitsGpu(grain, input.width, input.height)
-        ? renderGpuPasses(context, input, grain)
-        : renderGpuReadback(context, input, grain);
+      return renderGpuPasses(context, input, grain);
     },
-    renderCanvas(context, input, params) {
+    renderCanvas(_context, input, params) {
       const grain = plan(params);
       if (!grain.sigma) return input;
       const image = readRenderImageData(
@@ -362,6 +363,8 @@ export function filmGrainEffectKernel(
         const data = image.data;
         for (let i = 0; i < data.length; i += 4) {
           const alpha = data[i + 3]!;
+          // Opaque bytes are already straight, and clear pixels get no grain.
+          if (alpha === 255 || alpha === 0) continue;
           // Recover the stored premultiplied byte, then round as the GPU does.
           for (let c = 0; c < 3; c++)
             data[i + c] = straight(
@@ -369,10 +372,19 @@ export function filmGrainEffectKernel(
               alpha,
             );
         }
-        applyFilmGrain(grain, data, input.width, input.height);
-        const output = context.createSurface(input.width, input.height);
-        output.ctx.putImageData(image, 0, 0);
-        return output;
+        const length = filmGrainWorkLength(grain, input.width);
+        const work = allocateRenderPixels(
+          length * Int32Array.BYTES_PER_ELEMENT,
+          () => new Int32Array(length),
+        );
+        try {
+          applyFilmGrain(grain, data, input.width, input.height, 0, 0, work);
+        } finally {
+          releaseRenderPixels(work);
+        }
+        // The input is this effect's own copy, so it can carry the result.
+        input.ctx.putImageData(image, 0, 0);
+        return input;
       } finally {
         releaseRenderPixels(image.data);
       }

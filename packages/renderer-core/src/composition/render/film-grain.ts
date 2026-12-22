@@ -265,70 +265,174 @@ export function filmGrainBounds(plan: FilmGrainPlan) {
   };
 }
 
-/** One blurred field over a rectangle, in raw units (64 × weighted mean noise). */
-function blurredField(
-  key: number,
-  kernel: Int32Array,
-  x0: number,
-  y0: number,
-  width: number,
-  height: number,
-): Int32Array {
-  const radius = (kernel.length - 1) / 2;
-  const rows = height + 2 * radius,
-    span = width + 2 * radius;
-  const words = new Uint32Array(3);
-  const noise = new Int32Array(span);
-  const horizontal = new Int32Array(rows * width);
-  for (let row = 0; row < rows; row++) {
-    const y = (y0 - radius + row) >>> 0;
-    for (let col = 0; col < span; col++) {
-      pcg3d((x0 - radius + col) >>> 0, y, key, words);
-      noise[col] = byteSum(words[0]!) + byteSum(words[1]!) - NOISE_LIMIT;
-    }
-    for (let x = 0; x < width; x++) {
-      let sum = 0;
-      for (let i = 0; i < kernel.length; i++) sum += kernel[i]! * noise[x + i]!;
-      horizontal[row * width + x] =
-        (sum + (1 << (HORIZONTAL_SHIFT - 1))) >> HORIZONTAL_SHIFT;
-    }
-  }
-  const field = new Int32Array(width * height);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
-      let sum = 0;
-      for (let i = 0; i < kernel.length; i++)
-        sum += kernel[i]! * horizontal[(y + i) * width + x]!;
-      field[y * width + x] =
-        (sum + (1 << (VERTICAL_SHIFT - 1))) >> VERTICAL_SHIFT;
-    }
-  return field;
-}
-
 const clampField = (value: number) =>
   Math.max(-FILM_GRAIN_FIELD_LIMIT, Math.min(FILM_GRAIN_FIELD_LIMIT, value));
 
-/** One plane, normalised to σ ≈ 256 and clamped to ±8σ. */
-function normalisedField(
+/** One row of `filmGrainNoise`, starting at screen column `x0`. */
+function noiseRow(out: Int32Array, x0: number, y: number, key: number) {
+  const row = (Math.imul(y, 1664525) + 1013904223) | 0;
+  const depth = (Math.imul(key, 1664525) + 1013904223) | 0;
+  for (let i = 0; i < out.length; i++) {
+    // pcg3d with its first two result words, on signed 32-bit integers.
+    let x = (Math.imul(x0 + i, 1664525) + 1013904223) | 0;
+    x = (x + Math.imul(row, depth)) | 0;
+    let y1 = (row + Math.imul(depth, x)) | 0;
+    let z = (depth + Math.imul(x, y1)) | 0;
+    x ^= x >>> 16;
+    y1 ^= y1 >>> 16;
+    z ^= z >>> 16;
+    x = (x + Math.imul(y1, z)) | 0;
+    y1 = (y1 + Math.imul(z, x)) | 0;
+    out[i] = byteSum(x) + byteSum(y1) - NOISE_LIMIT;
+  }
+}
+
+/** Horizontal pass of one row. Kernels are symmetric, so mirrored taps pair up. */
+function blurRow(
+  noise: Int32Array,
+  kernel: Int32Array,
+  out: Int32Array,
+  offset: number,
+) {
+  const radius = (kernel.length - 1) / 2,
+    centre = kernel[radius]!;
+  for (let x = 0; x < out.length; x++) {
+    const at = x + offset;
+    let sum = centre * noise[at]!;
+    for (let i = 1; i <= radius; i++)
+      sum += kernel[radius + i]! * (noise[at - i]! + noise[at + i]!);
+    out[x] = (sum + (1 << (HORIZONTAL_SHIFT - 1))) >> HORIZONTAL_SHIFT;
+  }
+}
+
+/** Vertical pass over blurred rows; `rowAt(d)` is the row `d` below the output. */
+function blurColumns(
+  rowAt: (distance: number) => Int32Array,
+  kernel: Int32Array,
+  out: Int32Array,
+) {
+  const radius = (kernel.length - 1) / 2,
+    centre = kernel[radius]!,
+    middle = rowAt(0);
+  for (let x = 0; x < out.length; x++) out[x] = centre * middle[x]!;
+  for (let i = 1; i <= radius; i++) {
+    const weight = kernel[radius + i]!,
+      above = rowAt(-i),
+      below = rowAt(i);
+    for (let x = 0; x < out.length; x++)
+      out[x]! += weight * (above[x]! + below[x]!);
+  }
+  for (let x = 0; x < out.length; x++)
+    out[x] = (out[x]! + (1 << (VERTICAL_SHIFT - 1))) >> VERTICAL_SHIFT;
+}
+
+const kernelRadius = (kernel: Int32Array | undefined) =>
+  kernel ? (kernel.length - 1) / 2 : 0;
+
+/** Rows of history one field keeps for each kernel, and its other row buffers. */
+function fieldRows(plan: FilmGrainPlan) {
+  const narrow = kernelRadius(plan.narrow),
+    wide = kernelRadius(plan.wide),
+    reach = Math.max(narrow, wide);
+  return {
+    reach,
+    // Both blurs share one noise row, so the narrow rows wait for the wide ones.
+    narrow: reach + narrow + 1,
+    wide: plan.wide ? reach + wide + 1 : 0,
+  };
+}
+
+/** Length of the `Int32Array` working buffer for rows of this width. */
+export function filmGrainWorkLength(plan: FilmGrainPlan, width: number) {
+  const rows = fieldRows(plan),
+    planes = plan.keys[0]!.length,
+    fields = planes * plan.keys.length;
+  return (
+    // Noise and history per field, plus its output row.
+    fields * (width + 2 * rows.reach + (rows.narrow + rows.wide + 1) * width) +
+    // One wide row shared by every field, and the mixed channels.
+    width +
+    (planes > 1 ? 3 * width : 0)
+  );
+}
+
+/**
+ * Grain rows from screen row `y0` downwards. Each call returns the next row for
+ * each channel: one shared array when chroma is 0, else R, G and B. The arrays
+ * are views of `work` that the next call overwrites. Only the rows the blur can
+ * still reach are kept, so memory does not grow with the frame height.
+ */
+function grainRows(
   plan: FilmGrainPlan,
-  key: number,
   x0: number,
   y0: number,
   width: number,
-  height: number,
-): Int32Array {
-  const field = blurredField(key, plan.narrow, x0, y0, width, height);
-  const wide = plan.wide
-    ? blurredField(key, plan.wide, x0, y0, width, height)
-    : undefined;
+  work: Int32Array,
+): () => Int32Array[] {
+  const rows = fieldRows(plan);
+  let used = 0;
+  const take = (length: number) => work.subarray(used, (used += length));
+  const wideRow = take(width);
   const round = 2 ** (plan.shift - 1);
-  for (let i = 0; i < field.length; i++) {
-    const difference = wide
-      ? field[i]! - ((plan.band * wide[i]! + 128) >> 8)
-      : field[i]!;
-    field[i] = clampField((difference * plan.scale + round) >> plan.shift);
-  }
-  return field;
+
+  /** One plane of one epoch, normalised to σ ≈ 256 and clamped to ±8σ. */
+  const field = (key: number) => {
+    const noise = take(width + 2 * rows.reach);
+    const ring = (count: number) =>
+      Array.from({ length: count }, () => take(width));
+    const narrow = ring(rows.narrow),
+      wide = ring(rows.wide),
+      out = take(width);
+    let filled = 0;
+    const fill = () => {
+      noiseRow(noise, x0 - rows.reach, y0 - rows.reach + filled, key);
+      blurRow(noise, plan.narrow, narrow[filled % rows.narrow]!, rows.reach);
+      if (plan.wide)
+        blurRow(noise, plan.wide, wide[filled % rows.wide]!, rows.reach);
+      filled++;
+    };
+    for (let i = 0; i < 2 * rows.reach; i++) fill();
+    return () => {
+      fill();
+      const centre = filled - 1 - rows.reach;
+      blurColumns((d) => narrow[(centre + d) % rows.narrow]!, plan.narrow, out);
+      if (plan.wide) {
+        blurColumns((d) => wide[(centre + d) % rows.wide]!, plan.wide, wideRow);
+        for (let x = 0; x < width; x++)
+          out[x]! -= (plan.band * wideRow[x]! + 128) >> 8;
+      }
+      for (let x = 0; x < width; x++)
+        out[x] = clampField((out[x]! * plan.scale + round) >> plan.shift);
+      return out;
+    };
+  };
+
+  const planes = plan.keys[0]!.map((key, plane) => {
+    const first = field(key);
+    if (!plan.fade1) return first;
+    const second = field(plan.keys[1]![plane]!);
+    return () => {
+      const a = first(),
+        b = second();
+      for (let x = 0; x < width; x++)
+        a[x] = clampField((plan.fade0 * a[x]! + plan.fade1 * b[x]! + 128) >> 8);
+      return a;
+    };
+  });
+  if (planes.length === 1) return () => [planes[0]!()];
+  const mixed = [take(width), take(width), take(width)];
+  return () => {
+    const [shared, ...channels] = planes.map((next) => next()) as [
+      Int32Array,
+      ...Int32Array[],
+    ];
+    channels.forEach((own, c) => {
+      const out = mixed[c]!;
+      for (let x = 0; x < width; x++)
+        out[x] = (plan.mono * shared[x]! + plan.channel * own[x]! + 128) >> 8;
+    });
+    return mixed;
+  };
 }
 
 /**
@@ -343,44 +447,38 @@ export function filmGrainChannels(
   width: number,
   height: number,
 ): Int32Array[] {
-  const planes = plan.keys[0]!.map((_, plane) => {
-    const first = normalisedField(
-      plan,
-      plan.keys[0]![plane]!,
-      x0,
-      y0,
-      width,
-      height,
-    );
-    if (!plan.fade1) return first;
-    const second = normalisedField(
-      plan,
-      plan.keys[1]![plane]!,
-      x0,
-      y0,
-      width,
-      height,
-    );
-    for (let i = 0; i < first.length; i++)
-      first[i] = clampField(
-        (plan.fade0 * first[i]! + plan.fade1 * second[i]! + 128) >> 8,
-      );
-    return first;
-  });
-  if (planes.length === 1) return planes;
-  const [shared, ...channels] = planes as [Int32Array, ...Int32Array[]];
-  return channels.map((own) => {
-    const mixed = new Int32Array(own.length);
-    for (let i = 0; i < own.length; i++)
-      mixed[i] = (plan.mono * shared[i]! + plan.channel * own[i]! + 128) >> 8;
-    return mixed;
-  });
+  const next = grainRows(
+    plan,
+    x0,
+    y0,
+    width,
+    new Int32Array(filmGrainWorkLength(plan, width)),
+  );
+  const channels = Array.from(
+    { length: plan.keys[0]!.length > 1 ? 3 : 1 },
+    () => new Int32Array(width * height),
+  );
+  for (let y = 0; y < height; y++)
+    next().forEach((row, c) => channels[c]!.set(row, y * width));
+  return channels;
+}
+
+/** One straight color byte with grain added at this strength. */
+function grained(
+  value: number,
+  grain: number,
+  sigma: number,
+  strength: number,
+) {
+  const scaled = (grain * sigma + 128) >> 8;
+  const delta = (((scaled * strength + 128) >> 8) + 128) >> 8;
+  return Math.max(0, Math.min(255, value + delta));
 }
 
 /**
  * Add grain in place to straight (unpremultiplied) RGBA bytes whose top-left
  * pixel sits at screen coordinates (originX, originY). Alpha is unchanged;
- * pixels with alpha 0 are skipped.
+ * pixels with alpha 0 are skipped. `work` lets a caller own the working buffer.
  */
 export function applyFilmGrain(
   plan: FilmGrainPlan,
@@ -389,21 +487,35 @@ export function applyFilmGrain(
   height: number,
   originX = 0,
   originY = 0,
+  work?: Int32Array,
 ): void {
   if (pixels.length !== width * height * 4)
     throw Error("comp-film-grain: pixel buffer does not match its size");
   if (!plan.sigma) return;
-  const channels = filmGrainChannels(plan, originX, originY, width, height);
-  for (let i = 0, p = 0; i < width * height; i++, p += 4) {
-    if (!pixels[p + 3]) continue;
-    const luma =
-      (54 * pixels[p]! + 183 * pixels[p + 1]! + 19 * pixels[p + 2]! + 128) >> 8;
-    const strength = plan.response[luma]!;
-    for (let c = 0; c < 3; c++) {
-      const grain = channels[channels.length === 1 ? 0 : c]![i]!;
-      const scaled = (grain * plan.sigma + 128) >> 8;
-      const delta = (((scaled * strength + 128) >> 8) + 128) >> 8;
-      pixels[p + c] = Math.max(0, Math.min(255, pixels[p + c]! + delta));
+  const length = filmGrainWorkLength(plan, width);
+  if (work && work.length < length)
+    throw Error("comp-film-grain: working buffer is too small");
+  const next = grainRows(
+    plan,
+    originX,
+    originY,
+    width,
+    work ?? new Int32Array(length),
+  );
+  for (let y = 0, p = 0; y < height; y++) {
+    const rows = next();
+    const red = rows[0]!,
+      green = rows[1] ?? red,
+      blue = rows[2] ?? red;
+    for (let x = 0; x < width; x++, p += 4) {
+      if (!pixels[p + 3]) continue;
+      const r = pixels[p]!,
+        g = pixels[p + 1]!,
+        b = pixels[p + 2]!;
+      const strength = plan.response[(54 * r + 183 * g + 19 * b + 128) >> 8]!;
+      pixels[p] = grained(r, red[x]!, plan.sigma, strength);
+      pixels[p + 1] = grained(g, green[x]!, plan.sigma, strength);
+      pixels[p + 2] = grained(b, blue[x]!, plan.sigma, strength);
     }
   }
 }

@@ -3342,8 +3342,15 @@ multiply it by about 3 for a similar midtone strength. Version 1.0.0 also pulled
 shadows and highlights toward gray; 2.0.0 keeps the average color. Exports captured
 with 1.0.0 are rejected with `comp-effect-version`; render them again.
 
-The commerce, story and cinematic adapters pass their `grain` effect's `amount` and
-`seed` through and leave the other parameters at their defaults.
+Cost grows with `size`, and `bandpass`, `chroma` and a fractional `evolution`
+multiply it. On the pinned software renderer a 1080p frame takes about 0.03 s at the
+defaults, 0.6 s at size 8 with `bandpass`, and 5 s with all of them at size 8; 4K
+takes about four times longer. Use whole `evolution` values unless you want the
+patterns to crossfade.
+
+The commerce, story and cinematic adapters multiply their `grain` effect's `amount`
+by 3 and use `size` 0.5, so existing scenes keep a strength and texture close to
+1.0.0. They pass `seed` through and leave the other parameters at their defaults.
 
 ### Light sweep and effect coordinates (CE6 dependency slice)
 

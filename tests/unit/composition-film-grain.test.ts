@@ -7,6 +7,7 @@ import {
   filmGrainKey,
   filmGrainNoise,
   filmGrainPlan,
+  filmGrainWorkLength,
   FILM_GRAIN_AMOUNT_SIGMA,
   FILM_GRAIN_RESPONSE,
   FILM_GRAIN_UNIT,
@@ -339,19 +340,66 @@ describe("film grain 2.0.0 reference kernel", () => {
   });
 });
 
-describe("film grain WebGL budget", () => {
-  it("uses shader passes within the scratch budget and falls back beyond it", async () => {
-    const { filmGrainFitsGpu } = await import(
+describe("film grain working memory", () => {
+  it("depends on the frame width but not on its height", () => {
+    const heavy = filmGrainPlan(
+      params({ size: 8, chroma: 1, bandpass: 1, evolution: 0.5 }),
+    );
+    // Heaviest 4K settings: under 40 MB, where whole fields took over 1 GB.
+    expect(filmGrainWorkLength(heavy, 3840) * 4).toBeLessThan(40e6);
+    expect(filmGrainWorkLength(filmGrainPlan(params()), 1920) * 4).toBeLessThan(
+      200e3,
+    );
+  });
+
+  it("accepts a caller's buffer and rejects a short one", () => {
+    const plan = filmGrainPlan(params({ chroma: 0.5, bandpass: 0.5 }));
+    const own = new Uint8Array(24 * 16 * 4).fill(128),
+      lent = own.slice();
+    const work = new Int32Array(filmGrainWorkLength(plan, 24)).fill(-7);
+    applyFilmGrain(plan, own, 24, 16);
+    applyFilmGrain(plan, lent, 24, 16, 0, 0, work);
+    expect(lent).toEqual(own);
+    expect(() =>
+      applyFilmGrain(plan, lent, 24, 16, 0, 0, work.subarray(1)),
+    ).toThrow(/working buffer/);
+  });
+});
+
+describe("film grain WebGL strips", () => {
+  it("fits every frame into the scratch budget", async () => {
+    const { filmGrainStripHeight } = await import(
       "../../packages/renderer-core/src/composition/render/film-grain-effect.ts"
     );
     const heavy = filmGrainPlan(
       params({ size: 8, chroma: 1, bandpass: 1, evolution: 0.5 }),
     );
     const light = filmGrainPlan(params());
-    expect(filmGrainFitsGpu(light, 3840, 2160)).toBe(true);
-    expect(filmGrainFitsGpu(heavy, 1920, 1080)).toBe(true);
-    expect(filmGrainFitsGpu(heavy, 3840, 2160)).toBe(false);
-    // Row textures need height + 2·radius ≤ 8192.
-    expect(filmGrainFitsGpu(heavy, 16, 8100)).toBe(false);
+    expect(filmGrainStripHeight(light, 3840, 2160)).toBe(2160);
+    expect(filmGrainStripHeight(heavy, 1920, 1080)).toBe(1080);
+    const radii = [24, 96];
+    for (const [width, height] of [
+      [3840, 2160],
+      [2160, 3840],
+      [8192, 8192],
+      [8192, 1],
+      [1, 8192],
+    ] as const) {
+      const rows = filmGrainStripHeight(heavy, width, height);
+      expect(rows).toBeGreaterThan(0);
+      expect(rows + 2 * radii[1]!).toBeLessThanOrEqual(8192);
+      // Input, output, tables, four planes, first epoch and both row textures.
+      const peak =
+        2 * width * height +
+        49 +
+        193 +
+        256 +
+        5 * width * rows +
+        radii.reduce((sum, r) => sum + width * (rows + 2 * r), 0);
+      expect(peak).toBeLessThanOrEqual(
+        Math.max(32 * 1024 * 1024, 4 * width * height),
+      );
+    }
+    expect(filmGrainStripHeight(heavy, 3840, 2160)).toBeLessThan(2160);
   });
 });

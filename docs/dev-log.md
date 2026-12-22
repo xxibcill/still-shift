@@ -43,13 +43,11 @@ still hold before relying on them.
 
 ## Current state
 
-- **Film grain 2.0.0, G1–G5 built (2026-12-22):** on `codex/film-grain-2`
-  (local, unpushed). `stylize.grain` 2.0.0 runs on both backends with byte-exact
-  output and holds one pattern per motion-blur exposure. The oracle, darwin
-  baselines, docs and skills now follow it. Some affected browser groups were
-  still to finish at the G5 commit; the plan lists them. Linux baselines are
-  stale and deferred. Owner decision for G6: the same `amount` is about 3× weaker
-  than 1.0.0, so family scenes have much fainter grain. See
+- **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
+  (local, unpushed; G6 uncommitted). 4K no longer falls back to a multi-second
+  JavaScript path. By owner decision, family scenes use three times their grain
+  `amount` at `size` 0.5; native `stylize.grain` is unchanged. Linux baselines are
+  stale and deferred. Next is the PR. See
   [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
@@ -313,6 +311,26 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-22 — Film grain G6: performance and family look
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `344894d3`)
+- **Scope:** slice G6 of the film grain plan.
+- **Done:** WebGL grain runs in strips that always fit the scratch budget, so the
+  readback fallback is gone; the JavaScript kernel keeps only the rows it needs;
+  added a benchmark and an owner review page generator. The owner chose ×3 strength
+  and size 0.5 for family scenes; the oracle and `commerce/atom-grain` follow.
+- **Results:** heaviest 4K frame on the GPU 41 s → 0.36 s; 1080p defaults 34 ms
+  Canvas, 32 ms pinned WebGL. Output is byte-identical in all 20 cases. The
+  `check:fast` steps (5,207 tests) and the grain browser checks pass. Two Canvas
+  speed ratios failed first (1.27, 1.37) and pass after removing wasted alpha work
+  (1.07, 1.10).
+- **Rejected / do not repeat:** a shared noise texture for the shaders (8–27%
+  slower on the pinned renderer). Do not judge timings while other work is using
+  the CPU; the benchmark refuses to start on a busy machine.
+- **Open / next:** the PR; Linux baselines (need Docker).
+- **Records:** [plan checkpoint](film-grain-upgrade-plan.md#checkpoints),
+  [timing](film-grain-g6-timing-results.json)
+
 ### 2026-12-22 — Film grain G5: oracle, baselines and docs
 
 - **Agent / branch:** Claude Code on `codex/film-grain-2` (from `b1f6b5a2`)
@@ -322,13 +340,16 @@ still hold before relying on them.
   one grain composition baseline; added a versioned CE6 grain hash file; updated
   the guides and skills.
 - **Results:** `check:fast` (5,205 tests), exposure, effects, full composition
-  baselines (176 items) and the story adapter pass. The commerce adapter group was
-  still running at commit, exact so far; the plan lists the groups not yet run.
+  baselines (176 items) and the story adapter pass. The commerce adapter group passed
+  after the commit (50 min). The owner stopped the long queue, so the remaining
+  groups ran only their grain cases where a filter exists: all pass, in about
+  5 min. The cinematic group is partial, with its grain case exact.
 - **Rejected / do not repeat:** rewriting the frozen CE6 catalogue with
   `--write-ce6-baseline`. It also overwrites the transition hashes; use
-  `--write-grain-baseline`.
-- **Open / next:** finish the remaining groups, then G6 (timing, memory, owner
-  review, and the `amount` strength decision). Linux baselines need Docker.
+  `--write-grain-baseline`. Also do not queue full adapter groups for an effect
+  change; use `--only` and `--variant`.
+- **Open / next:** G6 (timing, memory, owner review, and the `amount` strength
+  decision). Linux baselines need Docker.
 - **Records:** [plan checkpoint](film-grain-upgrade-plan.md#checkpoints)
 
 ### 2026-12-21 — Film grain 2.0.0 G4: exposure hold
