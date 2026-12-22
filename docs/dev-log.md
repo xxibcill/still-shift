@@ -43,15 +43,13 @@ still hold before relying on them.
 
 ## Current state
 
-- **Film grain 2.0.0, G1–G4 done (2026-12-21):** on `codex/film-grain-2`
-  (local, unpushed). `stylize.grain` is now the 2.0.0 plugin on both backends,
-  so grain renders change. WebGL uses byte-exact integer shader passes, and
-  falls back to a readback of the same kernel when a frame exceeds the effect
-  scratch budget. Grain now holds one pattern for the whole motion-blur exposure
-  (`exposureHold`). Until G5, the frozen CE6 catalogue hashes for
-  `catalogue-stylize-light` fail as expected, as do the grain scenes in the
-  adapter, legacy-oracle and baseline groups. Open the PR only after G5. The
-  owner's decisions and the slices are in
+- **Film grain 2.0.0, G1–G5 built (2026-12-22):** on `codex/film-grain-2`
+  (local, unpushed). `stylize.grain` 2.0.0 runs on both backends with byte-exact
+  output and holds one pattern per motion-blur exposure. The oracle, darwin
+  baselines, docs and skills now follow it. Some affected browser groups were
+  still to finish at the G5 commit; the plan lists them. Linux baselines are
+  stale and deferred. Owner decision for G6: the same `amount` is about 3× weaker
+  than 1.0.0, so family scenes have much fainter grain. See
   [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
@@ -314,6 +312,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-22 — Film grain G5: oracle, baselines and docs
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `b1f6b5a2`)
+- **Scope:** slice G5 of the film grain plan.
+- **Done:** switched the legacy oracle to the 2.0.0 kernel and removed
+  `paintFilmGrain`; added a browser check for grain with motion blur; rewrote the
+  one grain composition baseline; added a versioned CE6 grain hash file; updated
+  the guides and skills.
+- **Results:** `check:fast` (5,205 tests), exposure, effects, full composition
+  baselines (176 items) and the story adapter pass. The commerce adapter group was
+  still running at commit, exact so far; the plan lists the groups not yet run.
+- **Rejected / do not repeat:** rewriting the frozen CE6 catalogue with
+  `--write-ce6-baseline`. It also overwrites the transition hashes; use
+  `--write-grain-baseline`.
+- **Open / next:** finish the remaining groups, then G6 (timing, memory, owner
+  review, and the `amount` strength decision). Linux baselines need Docker.
+- **Records:** [plan checkpoint](film-grain-upgrade-plan.md#checkpoints)
 
 ### 2026-12-21 — Film grain 2.0.0 G4: exposure hold
 

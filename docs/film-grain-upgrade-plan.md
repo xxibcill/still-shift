@@ -298,8 +298,9 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   are expected to differ until G5.
 - **Observed, unrelated to grain:** in the write-mode rerun, the Canvas hashes of
   `catalogue-transition` (a fixture with no grain) differed from the frozen
-  baseline. The first, normal run matched them. This looks like run-to-run
-  variation; check it when the baselines are regenerated in G5.
+  baseline. The first, normal run matched them. _Corrected in G5: this is not
+  variation. The original catalogue file is frozen, and the transition fix has
+  its own versioned hash file that the normal run applies on top._
 - **Risk carried to G6:** the kernel's typed arrays are not counted by managed
   render memory, and a full-HD frame with chroma, band-pass and a fractional
   evolution allocates on the order of 100 MB of transient fields.
@@ -363,3 +364,53 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   deferred to G5, where held grain should show up as part of the expected
   baseline changes.
 - **Next:** G5, which covers adapters, the legacy oracle, docs and baselines.
+
+### 2026-12-22 — G5 adapters, oracle, docs and baselines
+
+- **Done:**
+  - The adapters needed no code change: they already pass `amount` and `seed` and
+    leave the new parameters at their defaults.
+  - The legacy oracle applies the reference kernel at those defaults and holds the
+    output frame's pattern for a whole exposure. `paintFilmGrain` had no users
+    left and is removed.
+  - `checkGrainExposureFrames` in the exposure group closes the G4 gap. It compares
+    grain with motion blur, on an adjustment and on a moving layer, with an
+    independent average, and fails if the check could not tell held from moving
+    grain.
+  - `commerce/atom-grain` is the only composition baseline item that uses grain.
+    It was rewritten with `--write --only`; the other 175 items are unchanged.
+  - The CE6 catalogue follows the transition precedent: the original file and PNGs
+    stay frozen, and `darwin-arm64-grain-2.0.0.json` holds the new hashes for
+    `catalogue-stylize-light` (all 32 frames change on both backends).
+  - Grain is documented in the reference notes, user guide, plugin guide, commerce
+    effects guide and the compose and ask skills.
+- **Strength (for G6):** measured on flat gray at the same `amount`, default
+  parameters. Grain standard deviation in code values, 1.0.0 → 2.0.0:
+
+  | `amount` | luma 40      | luma 128     | luma 235     |
+  | -------- | ------------ | ------------ | ------------ |
+  | 0.045    | 3.49 → 0.82  | 3.32 → 1.09  | 3.52 → 0.42  |
+  | 0.15     | 11.74 → 2.57 | 11.06 → 3.51 | 11.92 → 1.26 |
+
+  Family scenes cap `amount` at 0.15 and the commerce demo uses 0.045, so their
+  grain is now much fainter. Whether to rescale `amount`, or only the adapter
+  value, is an owner decision for G6. Version 1.0.0 also pulled the average
+  toward gray (40 → 46.7 at 0.15); 2.0.0 does not.
+
+- **Results:**
+  - `pnpm check:fast`: 496 files, 5,205 tests.
+  - `composition-exposure`: all four grain cases at maxDelta 0.
+  - `composition-effects`: passes without a write flag against the new file.
+  - `composition-baselines`: 176 items, 36,061 frames, all match.
+  - `composition-story-adapter` passes.
+- **Still running when committed:** `composition-commerce-adapter`. Every case it
+  had finished was exact, including `commerce/atom-grain` over 240 frames.
+- **Not run when committed:** `composition-cinematic-adapter`,
+  `composition-family-timeline`, `composition-family-defaults`,
+  `composition-legacy-adapter`, `composition-story-fixtures`, `commerce`,
+  `commerce-components`, `commerce-effects`, `commerce-spatial`,
+  `composition-mesh`, and a rerun of `composition-webgl`.
+- **Deferred:** the `linux-arm64` and `linux-x64` baselines. Docker was not running.
+  They were already stale: they record the older `chromium-software-1` profile, so
+  a partial write is refused and each needs a full regeneration.
+- **Next:** finish the groups above, then G6.

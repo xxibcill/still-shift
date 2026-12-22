@@ -3289,23 +3289,22 @@ general displacement maps remain part of the broader CE6 work.
 
 ### Light, particles and grain (CE6 dependency slice)
 
-`light.radial`, `particles.rise` and `stylize.grain`, version `1.0.0`, generate
-pixels over their input on the Canvas reference backend. They share source pixel
-primitives with the family renderer. Their parameters use the same layer clocks,
-activation, property paths and bounds rules; generating effects disable input-bounds
-culling because their output may extend beyond the original artwork.
+`light.radial` and `particles.rise`, version `1.0.0`, generate pixels over their
+input; `stylize.grain`, version `2.0.0`, adds noise to the colors already there.
+Their parameters use the same layer clocks, activation, property paths and bounds
+rules. Generating effects disable input-bounds culling because their output may
+extend beyond the original artwork.
 
 | Effect           | Parameters (default; accepted range)                                                                                                                                   |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `light.radial`   | `x`, `y` (0; ±1,000,000 pixels), `radius` (100; 0.01–10,000), `strength` (1; 0–1), `color` (white)                                                                     |
 | `particles.rise` | `count` (20; 1–100 integer), `radius` (2; 0.01–100 pixels), `opacity` (0.5; 0–1), `seed` (1; 0–2,147,483,647 integer), `progress` (0; 0–1,000 cycles), `color` (white) |
-| `stylize.grain`  | `amount` (0; 0–1), `seed` (1; 0–2,147,483,647 integer), `evolution` (0; ±216,000 frames)                                                                               |
+| `stylize.grain`  | See [film grain](#film-grain-stylizegrain-200)                                                                                                                         |
 
 Colors accept ordinary composition color keys; components such as
 `layer.effects[lamp].color.r` accept scalar drivers. Their evaluated channels clamp
-to 0–1. Particle positions use a seeded integer generator; grain regenerates a
-128×128 repeating tile using `seed + floor(evolution) × 7919`. Random access and
-backward seeks produce the same pixels.
+to 0–1. Particle positions use a seeded integer generator, and grain hashes
+pixel coordinates, so random access and backward seeks produce the same pixels.
 
 The commerce adapter places background light and particles in an adjustment stack
 behind the artwork, retaining their relative authored order. Grain runs after the
@@ -3313,6 +3312,38 @@ artwork and uses time relative to its active interval. Full-coverage normal
 adjustments containing only effects that preserve opaque input can paint the
 backdrop directly. Alpha-changing stacks retain an RGBA intermediate, including
 when the final output canvas is opaque.
+
+### Film grain (`stylize.grain` 2.0.0)
+
+Grain is Gaussian noise shaped by a small blur, added to the color already on the
+layer. Alpha never changes and transparent pixels stay transparent, so grain on a
+cut-out follows its silhouette. To grain the whole picture, put the effect on a
+full-frame adjustment layer. The pattern is fixed to the screen, not to the layer.
+Canvas and WebGL2 run the same integer arithmetic.
+
+| Parameter   | Default | Range / meaning                                                                                                              |
+| ----------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `amount`    | 0       | 0–1; strength. The standard deviation at the peak of the response curve is `amount × 25.5` code values. 0 changes nothing    |
+| `seed`      | 1       | 0–2,147,483,647 integer; selects the pattern                                                                                 |
+| `evolution` | 0       | ±216,000; each whole number is a new pattern, and fractions crossfade between two. Key it to the frame number for live grain |
+| `size`      | 1       | 0.5–8 composition pixels; the grain blur radius (sigma). Larger is coarser                                                   |
+| `chroma`    | 0       | 0–1; 0 is monochrome, 1 gives red, green and blue independent grain                                                          |
+| `response`  | 1       | 0 flat; 1 negative film (shadows and midtones, weak near white); 2 print film (midtones, weak at both ends)                  |
+| `bandpass`  | 0       | 0–1; removes slow blotches so the grain looks crisper                                                                        |
+
+`seed` and `evolution` are held for a motion-blur exposure: every shutter sample
+of a frame uses that frame's pattern, so motion blur does not average the grain
+away. `amount` and the other parameters still follow each sample.
+
+Version 2.0.0 replaces 1.0.0, and existing `amount`, `seed` and `evolution` values
+still validate, but the picture changes. The same `amount` is about three times
+weaker than 1.0.0 in the midtones and weaker still in shadows and highlights:
+multiply it by about 3 for a similar midtone strength. Version 1.0.0 also pulled
+shadows and highlights toward gray; 2.0.0 keeps the average color. Exports captured
+with 1.0.0 are rejected with `comp-effect-version`; render them again.
+
+The commerce, story and cinematic adapters pass their `grain` effect's `amount` and
+`seed` through and leave the other parameters at their defaults.
 
 ### Light sweep and effect coordinates (CE6 dependency slice)
 

@@ -30,12 +30,14 @@ try {
     const url = "/tests/helpers/composition-exposure-reference.ts";
     const {
       checkExposureFrames,
+      checkGrainExposureFrames,
       checkSampleClockFrames,
       checkReversedContentCutFrames,
       checkPosterizedStateCutFrames,
     } = (await import(url)) as typeof ExposureTests;
     return [
       ...checkExposureFrames(),
+      ...checkGrainExposureFrames(),
       ...checkSampleClockFrames(),
       ...checkReversedContentCutFrames(),
       ...checkPosterizedStateCutFrames(),

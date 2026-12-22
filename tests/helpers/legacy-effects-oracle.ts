@@ -1,10 +1,15 @@
 /** CE4d test-only independent old Canvas oracle, preserved from 0d23767.
- * Frozen CE0 hashes verify this path; production must never import it. */
+ * Frozen CE0 hashes verify this path; production must never import it.
+ * Grain is the exception: stylize.grain 2.0.0 replaced the old tile, so this
+ * path applies the 2.0.0 reference kernel (docs/film-grain-upgrade-plan.md). */
 import {
   paintRadialLight,
   paintRisingParticles,
-  paintFilmGrain,
 } from "../../packages/renderer-core/src/pixel-generators.ts";
+import {
+  applyFilmGrain,
+  filmGrainPlan,
+} from "../../packages/renderer-core/src/composition/render/film-grain.ts";
 import {
   glow,
   directionalBlur,
@@ -50,6 +55,31 @@ function clear({ canvas, ctx }: Surface) {
   ctx.filter = "none";
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
+/** `stylize.grain` 2.0.0 at its defaults, which is what the family adapters emit. */
+function paintGrain(
+  ctx: CanvasRenderingContext2D,
+  effect: EffectOf<"grain">,
+  evolution: number,
+  width: number,
+  height: number,
+) {
+  const image = ctx.getImageData(0, 0, width, height);
+  applyFilmGrain(
+    filmGrainPlan({
+      amount: effect.amount,
+      seed: effect.seed,
+      evolution,
+      size: 1,
+      chroma: 0,
+      response: 1,
+      bandpass: 0,
+    }),
+    image.data,
+    width,
+    height,
+  );
+  ctx.putImageData(image, 0, 0);
+}
 function smooth(progress: number) {
   return progress * progress * (3 - 2 * progress);
 }
@@ -84,7 +114,6 @@ export function createCommerceEffectsRenderer(
     scratch = surface(scene.width, scene.height);
   const sample = surface(scene.width, scene.height),
     accumulation = surface(scene.width, scene.height);
-  const grain = surface(128, 128);
   const pixelContext = {
     createSurface: () => scratch,
     releaseSurface: () => {},
@@ -229,7 +258,12 @@ export function createCommerceEffectsRenderer(
     }
     ctx.drawImage(layer.canvas, 0, 0);
   }
-  function renderSample(ctx: CanvasRenderingContext2D, frame: number) {
+  /** Grain keeps the pattern of `grainFrame`, the output frame, for a whole exposure. */
+  function renderSample(
+    ctx: CanvasRenderingContext2D,
+    frame: number,
+    grainFrame: number,
+  ) {
     ctx.save();
     ctx.resetTransform();
     ctx.globalAlpha = 1;
@@ -263,10 +297,10 @@ export function createCommerceEffectsRenderer(
     for (const node of roots) drawRoot(ctx, node, frame);
     for (const effect of effects)
       if (effect.type === "grain" && isEffectActive(effect, frame))
-        paintFilmGrain(
+        paintGrain(
           ctx,
-          { ...effect, evolution: frame - (effect.active?.start ?? 0) },
-          grain,
+          effect,
+          grainFrame - (effect.active?.start ?? 0),
           scene.width,
           scene.height,
         );
@@ -275,7 +309,7 @@ export function createCommerceEffectsRenderer(
   return {
     render(ctx: CanvasRenderingContext2D, frame: number) {
       if (!blur || !isEffectActive(blur, frame) || blur.shutterAngle === 0) {
-        renderSample(ctx, frame);
+        renderSample(ctx, frame, frame);
         return;
       }
       let samples = exposureFrames(
@@ -332,7 +366,7 @@ export function createCommerceEffectsRenderer(
           return samples.every((time) => pose(node, time) === current);
         })
       ) {
-        renderSample(ctx, frame);
+        renderSample(ctx, frame, frame);
         return;
       }
       // Average complete opaque sample frames in display sRGB. This preserves transparent-layer occlusion.
@@ -343,7 +377,7 @@ export function createCommerceEffectsRenderer(
       );
       const sum = new Float32Array(output.data.length);
       for (const time of samples) {
-        renderSample(sample.ctx, time);
+        renderSample(sample.ctx, time, frame);
         const pixels = sample.ctx.getImageData(
           0,
           0,
@@ -358,7 +392,7 @@ export function createCommerceEffectsRenderer(
       ctx.drawImage(accumulation.canvas, 0, 0);
     },
     dispose() {
-      for (const buffer of [layer, scratch, sample, accumulation, grain]) {
+      for (const buffer of [layer, scratch, sample, accumulation]) {
         buffer.canvas.width = 0;
         buffer.canvas.height = 0;
       }

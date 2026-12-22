@@ -64,6 +64,8 @@ export async function runEffectCatalogueAcceptance(
     writingManagedGrade = process.argv.includes(
       "--write-managed-grade-baseline",
     ),
+    /** stylize.grain 2.0.0 replaced the CE6 grain: its own file for that fixture. */
+    writingGrain = process.argv.includes("--write-grain-baseline"),
     directory = await mkdtemp(join(tmpdir(), "ce6-native-export-"));
   const fixtures: [string, Composition][] = [];
   const fixtureLuts = new Map<
@@ -372,6 +374,41 @@ export async function runEffectCatalogueAcceptance(
       );
       const expected = structuredClone(stored.items);
       expected[corrected.fixture].canvas2d = corrected.canvas2d;
+      const grainId = "stylize.grain",
+        grainFixture = "catalogue-stylize-light",
+        grainVersion = compositionEffectDefinition(grainId)!.version,
+        grainPath = join(
+          baselineDirectory,
+          `${environment.platform}-${environment.arch}-grain-${grainVersion}.json`,
+        );
+      if (writingGrain)
+        await writeFile(
+          grainPath,
+          await format(
+            JSON.stringify({
+              version: "composition-grain-catalogue-baseline-1",
+              environment,
+              effectVersions: { [grainId]: grainVersion },
+              items: { [grainFixture]: items[grainFixture] },
+            }),
+            { parser: "json" },
+          ),
+        );
+      const grain = JSON.parse(await readFile(grainPath, "utf8"));
+      assert.equal(grain.version, "composition-grain-catalogue-baseline-1");
+      assert.equal(
+        grain.environment.rasterFingerprint,
+        environment.rasterFingerprint,
+        "Grain raster fingerprint",
+      );
+      assert.deepEqual(grain.effectVersions, { [grainId]: grainVersion });
+      assert.deepEqual(Object.keys(grain.items), [grainFixture]);
+      assert.equal(
+        grain.items[grainFixture].source,
+        stored.items[grainFixture].source,
+        "Grain source fingerprint",
+      );
+      expected[grainFixture] = grain.items[grainFixture];
       const mesh = JSON.parse(
         await readFile(
           join(

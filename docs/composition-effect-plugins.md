@@ -627,7 +627,9 @@ Cold time includes first-frame shader and preparation work. Warm entries are
 medians; cached staged map inputs are permitted. These are measured costs for the
 [representative controls](../benchmarks/fixtures/composition/ce6/catalogue.ts),
 not maximum-cost limits or CE6-P speed acceptance. The raw samples and environment
-are in `benchmarks/results/composition-ce6-completion/effect-cost.json`.
+are in `benchmarks/results/composition-ce6-completion/effect-cost.json`. The
+`stylize.grain` row was measured on version 1.0.0; 2.0.0 is slower and is not
+measured yet.
 
 | Effect                         | Canvas warm ms | SwiftShader cold ms | SwiftShader warm ms |
 | ------------------------------ | -------------: | ------------------: | ------------------: |
