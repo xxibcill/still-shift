@@ -22,6 +22,7 @@ export function sourceMap(doc, plan) {
           wordIds: c.wordIds,
           sourceSpans: c.sourceSpans,
           peak: c.peak,
+          ...(c.carryIn && { carryIn: true, sourcePeak: c.sourcePeak }),
           speaker: c.speaker,
         };
       })
@@ -168,6 +169,7 @@ export function toolchain(rt, kind) {
         "checks.mjs",
         "clearance.mjs",
         "compiler.mjs",
+        "cue-window.mjs",
         "timing.mjs",
         "review.html",
       );

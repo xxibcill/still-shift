@@ -1,5 +1,6 @@
 import { tickFrame, frameSample } from "./timing.mjs";
 import assert from "node:assert/strict";
+import { CueError, checkIds, clock, cueWindow } from "./cue-window.mjs";
 import { applyPatch, color, revision } from "./patch.mjs";
 export { revision };
 export const frame = (ms) => tickFrame(ms, 1000, 30);
@@ -34,33 +35,32 @@ function sourceSpans(a, b, locale) {
     });
 }
 export function compile(spec) {
-  const { from, to, cues, locale } = spec,
-    first = frame(from),
-    frames = frame(to) - first;
+  const { from, to, cues, locale } = spec;
+  clock(from, "from");
+  clock(to, "to");
+  const first = frame(from),
+    last = frame(to),
+    frames = last - first;
   assert.ok(frames > 0 && ["en", "th"].includes(locale));
-  assert.equal(
-    new Set(cues.map((c) => c.id)).size,
-    cues.length,
-    "duplicate cue",
-  );
+  checkIds(cues);
   const map = cues.map((c) => {
-    const { id, ms, end, role, pre = 0, offset = 0 } = c;
-    assert.ok(
-      Number.isInteger(ms) &&
-        ms >= 0 &&
-        ms < end &&
-        ms < to &&
-        end > from &&
-        Number.isInteger(pre) &&
-        pre >= 0,
-    );
+    const { id, ms, end, role, pre, offset = 0 } = c;
+    const at = (value, field) => {
+      clock(value, field, { cue: id });
+      clock(value * 60 + 1000, field + " in frames", { cue: id });
+      return frame(value);
+    };
+    const onset = at(ms, "ms"),
+      out = at(end, "end");
+    if (ms >= end)
+      throw new CueError("empty-cue", `cue ${id}: end must follow ms`, {
+        cue: id,
+        actual: [ms, end],
+      });
     if (c.words)
       assert.ok(c.together && c.words.join("") === c.text, "broken group");
-    const peak = frame(ms) + offset,
-      start = Math.max(first, peak - pre),
-      stop = Math.min(frame(to), frame(end));
-    assert.ok(start < stop && peak < stop && peak >= 0, "outside cue");
-    const settle = Math.min(stop - 1, Math.max(start, peak + 6));
+    assert.ok(c.color === undefined || color(c.color), "invalid color: " + id);
+    const w = cueWindow({ cue: id, onset, end: out, first, last, offset, pre });
     return {
       id,
       layer: id,
@@ -69,12 +69,14 @@ export function compile(spec) {
       sourceSpans: sourceSpans(ms, end, locale),
       speechSample: ms * 48,
       offset,
-      peak,
-      start,
-      settle,
-      holdUntil: stop,
-      local: [start - first, stop - first],
-      sfxEndSample: c.sweep ? frameSample(peak, 30) : null,
+      peak: w.peak,
+      start: w.start,
+      settle: w.settle,
+      holdUntil: w.stop,
+      local: [w.start - first, w.stop - first],
+      // A sweep ends on the beat. A carried-in beat already sounded.
+      sfxEndSample: c.sweep && !w.carryIn ? frameSample(w.peak, 30) : null,
+      ...(w.carryIn && { carryIn: true, sourcePeak: w.sourcePeak }),
     };
   });
   return {

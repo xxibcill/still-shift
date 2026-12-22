@@ -118,6 +118,7 @@ for (const id of read(join(root, "ready.json")).jobs) {
     ...new Set(
       plan.map
         .flatMap((c) => [c.start, c.peak, c.settle])
+        .filter((f) => f !== null)
         .map((f) => f - plan.first)
         .filter((f) => f >= 0),
     ),

@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { load, write } from "./runtime.mjs";
 import { picture } from "./picture.mjs";
 import { passages, blue } from "./passages.mjs";
-import { patch, revision } from "./compiler.mjs";
+import { compile, patch, revision } from "./compiler.mjs";
 import assert from "node:assert/strict";
 const [vault, root] = process.argv.slice(2);
 const rt = await load(vault),
@@ -18,6 +18,8 @@ const jobs = {
   color: edit({ color: blue }),
   timing: edit({ offset: 3 }),
 };
+// Reject every invalid passage before the first durable write.
+Object.values(jobs).forEach(compile);
 let base;
 for (const [id, spec] of Object.entries(jobs)) {
   const dir = resolve(root, id);
