@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-22",
+  "branch": "codex/creative-authoring-p5-p11",
+  "base": "0bbab153",
+  "runtimePin": "258c64aebc80a21547f5cdd566a8f233a9a39efd",
+  "commits": [
+    "cd4fb229 fix(creative-authoring): validate cue windows once for direct and patched edits",
+    "13d6b09c feat(creative-authoring): compile speech from declared clocks, sources and edit maps",
+    "f42d3071 test(creative-authoring): freeze a second bilingual discovery evaluation before changing the matcher",
+    "4950a3fe feat(creative-authoring): match briefs by viewer task with scoped prohibitions",
+    "4173855a fix(creative-authoring): compare only amounts that share a unit",
+    "764e8fc7 feat(creative-authoring): bind images, PNG sequences and video in project version 2",
+    "c90cec70 feat(creative-authoring): check layer extents, groups and gaps on every frame",
+    "ad6ee3ee feat(creative-authoring): hand one clock to the Director and gate production runs",
+    "5705924d feat(creative-authoring): pick suspicious frames and uneven word gaps for review",
+    "3a93e3e8 feat(creative-authoring): meter authoring usage and freeze a second benchmark",
+    "8edd6824 feat(creative-authoring): add a mixed-media example with known pixels"
+  ],
+  "statusMeaning": {
+    "implemented": "code and tests exist",
+    "technicallyVerified": "automated checks passed on real tools or files",
+    "visuallyInspected": "an agent looked at still pictures",
+    "playbackReviewed": "someone watched and listened at normal speed",
+    "creatorAccepted": "the Creator said yes",
+    "productionReady": "allowed for release work"
+  },
+  "phases": {
+    "P5": {
+      "implemented": true,
+      "technicallyVerified": true,
+      "defectsReproduced": [
+        "offset -30 and -22 put the peak outside its shot",
+        "fractional offset 0.5 gave frame 6.5",
+        "a cue past the source gave empty sourceSpans"
+      ],
+      "frozenMaps": "identical except reply-1, a cue carried in from the previous shot"
+    },
+    "P6": {
+      "implemented": true,
+      "technicallyVerified": "pilot frames and samples match through version 2, both examples bind with strict fonts, voice audio assembled and probed",
+      "rendered": false,
+      "openGap": "no picture of the new Thai or English example exists yet"
+    },
+    "P7": {
+      "implemented": true,
+      "technicallyVerified": true,
+      "scores": {
+        "oldMatcherOnSetV2": {
+          "th": "0/12",
+          "en": "1/12"
+        },
+        "newMatcherOnSetV2": {
+          "th": "12/12",
+          "en": "12/12",
+          "constraints": "10/10"
+        },
+        "textByOthersFirstSealed": {
+          "th": "7/9",
+          "en": "4/16"
+        },
+        "textByOthersAfterChanges": {
+          "th": "9/9",
+          "en": "15/16"
+        },
+        "unrelatedProseFalseMatches": "65/209 English passages"
+      },
+      "caution": "The toolkit author wrote set v2. The other text became a development set after the first score. An unseen independent set is still needed."
+    },
+    "P8": {
+      "implemented": true,
+      "technicallyVerified": "binding, faults, mapping and reuse on real files with stand-in render stages",
+      "rendered": false,
+      "queued": "344-Still-Shift-37e26bd6fa2d7589"
+    },
+    "P9": {
+      "implemented": true,
+      "technicallyVerified": true,
+      "visuallyInspected": "KT02 v001 and v002 stills for word spacing",
+      "layout": "the P4 defect (60 px at frame 134) is caught, wrapped travel passes, masks return unsupported",
+      "director": "before the adapter 11 of 18 cues agreed. With the adapter every difference has an authored reason",
+      "diagnose": "three seeded defects rank first at frame 71. The clean control also lists small local movements"
+    },
+    "P10": {
+      "implemented": true,
+      "technicallyVerified": "receipt reader matches an independent count of one Claude Code session and the final total of one Codex session",
+      "benchmark": "not run",
+      "decision": "inconclusive"
+    },
+    "P11": {
+      "decision": "no recipes added",
+      "reason": "no P10 evidence",
+      "backlog": "tools/creative-authoring/benchmark/v2/recipe-backlog.md"
+    }
+  },
+  "checks": {
+    "toolkitNode": "131/131",
+    "recovery": "1/1",
+    "director": "20/20",
+    "repositoryUnit": "5185/5185 in 494 files",
+    "schemaBoundariesFormatLintBuildTypes": "pass",
+    "notRun": [
+      "full pnpm check",
+      "browser test groups, no engine source changed",
+      "clean and resumed render comparison"
+    ],
+    "when": "on commit 8edd6824, documentation only after it"
+  },
+  "queue": {
+    "344-Still-Shift-37e26bd6fa2d7589": "pending. Media example, final tools",
+    "341-Still-Shift-01f90674d9c62fb9": "held. Added by mistake while tools were changing, do not run",
+    "342-Still-Shift-f6e2d79bda899f67": "held. Added by mistake while tools were changing, do not run"
+  },
+  "acceptance": {
+    "playbackReviewed": false,
+    "creatorAccepted": false,
+    "productionReady": false
+  },
+  "unchanged": [
+    "P4 record, holdout and review key",
+    "production runtime and Director files",
+    "pilot worktree and frozen renders"
+  ]
+}

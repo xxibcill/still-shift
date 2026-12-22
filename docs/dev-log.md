@@ -43,12 +43,14 @@ still hold before relying on them.
 
 ## Current state
 
-- **Creative authoring after P4 (2026-12-22)** The shared runner now
-  accepts named composition jobs. Draft [PR #106](https://github.com/xxibcill/still-shift/pull/106)
-  has six review follow-ups ready for re-review. Preserve the approved P4 batch and key.
-  No pending renders. Use read-only audit for older completed proofs.
-  Independent discovery evaluation, per-item ratings and metered cost
-  comparisons remain open. No Core or production changes.
+- **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
+  speech, discovery, media, layout, Director and metering tools are built on
+  `codex/creative-authoring-p5-p11`, not pushed. No new picture is rendered.
+  Queue job 344 is pending, so keep that worktree and its `.mjs` files
+  unchanged. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
+  P11 waits for it. The owner decides on metered sessions, independent
+  reviewers and playback. No Core or production changes. See the
+  [handoff](creative-authoring-p5-p11-handoff.md).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -310,6 +312,23 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
+
+- **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `0bbab153`
+- **Scope:** Creative Authoring Plan v2.3, P5–P11
+- **Done:** one timing check for compiles and patches, a general speech
+  compiler, task-based discovery, project version 2 with media, layout rules,
+  a Director adapter and gate, a frame diagnosis tool and usage receipts.
+- **Results:** 131 toolkit tests, 20 Director tests and 5,185 unit tests pass.
+  Pilot frames match except one carried-in cue. Browser groups and the full
+  check were not run. No render ran because the shared lease was busy.
+- **Rejected / do not repeat:** never call `render.sh` while the tools still
+  change. It queued two stale jobs. The first scores on the new discovery set are
+  not proof, because the same author wrote the set.
+- **Open / next:** job 344, playback, unseen discovery briefs and the benchmark.
+- **Records:** [handoff](creative-authoring-p5-p11-handoff.md),
+  [results](../tools/creative-authoring/p5-p11-results.json)
 
 ### 2026-12-22 — Addressed PR 106 review findings
 
