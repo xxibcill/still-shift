@@ -199,7 +199,8 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   platform sets.
 - **Users of the published 0.1.0.** The grain look and the meaning of `amount`
   change. The changelog and release notes must say so, and old captured exports
-  are rejected by `comp-effect-version`.
+  are rejected by `comp-effect-version`. The note is in
+  [the next release's notes](./npm-release-next.md).
 - **Patent.** Do not fit the blur to analytic Boolean-model statistics
   (US 2024/0312091 A1). Plain hash-plus-blur grain stays clear of that
   specific claim, but no clearance has been done.
