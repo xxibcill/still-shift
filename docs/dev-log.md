@@ -327,7 +327,8 @@ still hold before relying on them.
   added a benchmark and an owner review page generator. The owner chose ×3 strength
   and size 0.5 for family scenes; the oracle and `commerce/atom-grain` follow.
 - **Results:** heaviest 4K frame on the GPU 41 s → 0.36 s; 1080p defaults 34 ms
-  Canvas, 32 ms pinned WebGL. Output is byte-identical in all 20 cases. The
+  Canvas, 32 ms pinned WebGL. Output is byte-identical in every case timed
+  before and after (all 20 at 1080p, part of the 4K set). The
   `check:fast` steps (5,207 tests) and the grain browser checks pass. Two Canvas
   speed ratios failed first (1.27, 1.37) and pass after removing wasted alpha work
   (1.07, 1.10).

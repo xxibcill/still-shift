@@ -441,8 +441,9 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
     heaviest 4K settings, where whole fields needed over 1 GB, and under 200 KB at
     the 1080p defaults. The Canvas path counts it in managed render memory.
   - `scripts/composition/film-grain-benchmark.ts` times every case and hashes its
-    output. All 20 settings are byte-identical before and after, on Canvas, the
-    pinned WebGL renderer and the GPU.
+    output. Every case timed before and after is byte-identical: all 20 at 1080p
+    (Canvas and pinned WebGL), 6 of 10 at 4K on pinned WebGL, and 13 of 20 on the
+    GPU. 4K Canvas, and 4K WebGL at `size` 2, have no "before" run.
 - **Timing**, milliseconds per frame after the change
   ([all results](./film-grain-g6-timing-results.json)). Another program was using
   the CPU, so the pinned columns are upper estimates:
