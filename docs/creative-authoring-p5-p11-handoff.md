@@ -63,6 +63,10 @@ schema, boundaries, build, package types and lint. Repository unit tests 5,184 o
 5,185. One engine test timed out under load and passed alone. The finished jobs
 355, 367 and 357 still pass `audit`. No new render ran.
 
+The token meter then learned to refuse damaged log lines (2026-12-23). Toolkit
+tests 155 of 155, recovery test and lint. Repository unit tests were not run
+again.
+
 ## Render queue
 
 | Job                                | State  | Note                                                                                                   |

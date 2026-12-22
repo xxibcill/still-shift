@@ -114,6 +114,27 @@ test("cumulative Codex totals become steps", () => {
   const r = receipt([file], meta());
   assert.equal(r.inputTokens + r.outputTokens, 1760);
 });
+test("a damaged line is refused unless it is still being written", () => {
+  const row = (id, second) =>
+    JSON.stringify(said(id, second, spend(10, 0, 0, 5)));
+  const file = join(root, "damaged.jsonl");
+  const cut = '{"message":"private';
+  const read = (text) => {
+    writeFileSync(file, text);
+    return receipt([file], meta()).inputTokens;
+  };
+  // The last line of a running session has no line break yet.
+  assert.equal(read([row("m1", 1), "", row("m2", 2), cut].join("\n")), 20);
+  for (const text of [
+    [row("m1", 1), cut, row("m2", 2)].join("\n"),
+    [row("m1", 1), cut, ""].join("\n"),
+  ])
+    assert.throws(
+      () => read(text),
+      (e) =>
+        /line 2 is damaged/.test(e.message) && !e.message.includes("private"),
+    );
+});
 test("an empty window stays unknown", () => {
   const file = log("empty.jsonl", [said("m1", 1, spend(1, 0, 0, 1))]);
   const r = receipt([file], meta(), { from: Date.parse(at(50)) });

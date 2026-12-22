@@ -329,6 +329,9 @@ still hold before relying on them.
   out under load in `composition-radial-bytes-metadata` and passed alone. Jobs
   355, 367 and 357 still pass `audit`. Discovery scores did not change. No
   render, browser group or full `pnpm check` ran.
+- **Follow-up (2026-12-23):** the token meter now refuses a damaged log line. Only
+  an unfinished last line is skipped. 155 toolkit tests and the recovery test
+  pass. Repository unit tests were not run again.
 - **Changed contracts:** edit tracks must span the project, `purpose.json` always
   selects version 2, a production project must cover its Director plan, and specs
   with `sfx` or `music` need a finished `mix`.

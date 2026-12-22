@@ -68,6 +68,8 @@ one 12-character run in two briefs.
   message still counts once.
 - Two receipts may not share usage. Overlapping time windows are refused.
 - A subagent writes its own log. Supply every log of the attempt.
+- A damaged line is refused, because it could hide tokens. Only an unfinished
+  last line is skipped, since a running session may still be writing it.
 - A failed attempt is charged to its scene. Unknown stays `null`, and a scene
   with unknown usage has no cost per accepted output.
 - Receipts hold numbers, model, effort and hashes. They hold no prompt, reply,

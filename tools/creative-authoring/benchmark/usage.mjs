@@ -4,14 +4,18 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { hash } from "../runtime.mjs";
 
+// A running session may end in a partial line, which has no line break yet. Any
+// other unreadable line would hide tokens. The parser's own message quotes the
+// log, so the error gives only the line number.
 const lines = (file) =>
   readFileSync(file, "utf8")
     .split("\n")
-    .flatMap((line) => {
+    .flatMap((line, i, all) => {
+      if (!line.trim()) return [];
       try {
-        return line ? [JSON.parse(line)] : [];
+        return [JSON.parse(line)];
       } catch {
-        // A running session may end in a partial line.
+        assert.ok(i === all.length - 1, `${file}: line ${i + 1} is damaged`);
         return [];
       }
     });
