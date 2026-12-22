@@ -1,0 +1,12 @@
+[
+  ["th", "เสียงบรรยายพูดคำเดิมสองรอบ รอบหลังฟังดูจริงจังขึ้น", "KT05"],
+  ["th", "ปล่อยจังหวะเงียบสั้น ๆ ก่อนขึ้นเฉลย", "hold"],
+  ["th", "ให้เสียงของลูกค้าสลับกับพนักงานโดยไม่สับสน", "KT02"],
+  ["th", "ขอให้ชื่อสถานีขึ้นครบในจังหวะเดียว", "KT01"],
+  ["th", "กราฟแสดงยอดขายสองสาขาในเดือนเดียวกัน", "KT06"],
+  ["en", "A softer delivery becomes urgent on the second repetition.", "KT05"],
+  ["en", "Leave a beat of breathing room before the punchline.", "hold"],
+  ["en", "Switch from the interviewer to the guest halfway through.", "KT02"],
+  ["en", "Keep this full name in one piece on screen.", "KT01"],
+  ["en", "Show how far apart the two totals are.", "KT06"]
+]

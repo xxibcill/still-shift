@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-21",
+  "base": "88eeed54",
+  "pin": "258c64aebc80a21547f5cdd566a8f233a9a39efd",
+  "ledger": "d83716dc2d06baac049763c429a5e40055c3c5ec7a2d025537e0a937f50b5e09",
+  "discovery": {
+    "frozenBeforeFormatting": "dc05fb2997161f6f8e1270b451479923e893af93fdd1f3f73cf80b7dec89c345",
+    "fixture": "af280eabefc2d54fe836797fa3d96df6c29763e8827a6010be1be65ce22d9825",
+    "before": {
+      "th": {
+        "total": 5,
+        "top3": 0,
+        "first": 0
+      },
+      "en": {
+        "total": 5,
+        "top3": 0,
+        "first": 0
+      }
+    },
+    "after": {
+      "th": {
+        "total": 5,
+        "top3": 5,
+        "first": 5
+      },
+      "en": {
+        "total": 5,
+        "top3": 5,
+        "first": 5
+      }
+    },
+    "refusals": 4,
+    "scope": "Author-visible bilingual regression, no P4 prompts"
+  },
+  "runner": {
+    "fingerprint": "2ccb63a536fe7d16fc591025f9f35acb9e22b51cb09dd4ca5d76da460f821f13",
+    "clean": "general-01",
+    "resumed": "general-resume-01",
+    "matchingNativeFrames": 109,
+    "matchingOutputs": {
+      "radio/proof/preview.mp4": "586765c689ae47688302821725c8ae67b96c424dcef443f21b4d4391f790f42c",
+      "solar/proof/preview.mp4": "c12282cb6715fd1a92fa2b4de9ad46b4b92b90f493617357bebb88eff2135370",
+      "poster/proof/preview.png": "58e2674c93809334b99a5ff4d3434649c9be5ffeccd705fb45eb1a0bca5b3527"
+    },
+    "reusedProof": "radio",
+    "reusedFrames": ["radio", "solar"],
+    "renderedOnResume": ["poster"],
+    "historicalBoundsCheck": {
+      "firstFlag": 47,
+      "lastFrame": 134,
+      "overrunPx": 60
+    }
+  }
+}

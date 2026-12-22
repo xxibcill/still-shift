@@ -1,0 +1,66 @@
+// Bind once, before dispatch. Never refresh a stale project in place.
+import assert from "node:assert/strict";
+import { existsSync, lstatSync } from "node:fs";
+import { join, resolve } from "node:path";
+import process from "node:process";
+import { digest, load, read, write } from "./runtime.mjs";
+
+const [vault, folder] = process.argv.slice(2);
+const root = resolve(folder);
+for (const name of [
+  "project.json",
+  "source-map.json",
+  "complete.json",
+  "ready.json",
+  "plan.json",
+])
+  assert.ok(!existsSync(join(root, name)), "use a fresh project folder");
+const draft = read(join(root, "jobs.json"));
+assert.ok(
+  Array.isArray(draft) && draft.length,
+  "jobs.json must contain a nonempty array",
+);
+const { pin } = await load(vault);
+const jobs = draft.map((job) => {
+  const { id, audio = null } = job;
+  assert.ok(
+    typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id),
+    "invalid job ID",
+  );
+  const dir = join(root, id),
+    path = join(dir, "composition.json");
+  assert.ok(
+    lstatSync(dir).isDirectory() && lstatSync(path).isFile(),
+    "expected local composition",
+  );
+  assert.ok(
+    !Object.hasOwn(job, "composition"),
+    "remove precomputed hashes from jobs.json",
+  );
+  const doc = read(path);
+  if (audio !== null) {
+    assert.ok(
+      typeof audio.file === "string" &&
+        /^[a-zA-Z0-9_-]+\.wav$/.test(audio.file),
+      "expected root WAV",
+    );
+    assert.ok(
+      !Object.hasOwn(audio, "sha256"),
+      "remove precomputed hashes from jobs.json",
+    );
+    const file = join(root, audio.file);
+    assert.ok(lstatSync(file).isFile(), "expected local audio");
+    audio.sha256 = digest(file);
+  }
+  return {
+    first: 0,
+    frames: doc.frameCount,
+    fps: doc.fps,
+    format: doc.frameCount === 1 ? "png" : "mp4",
+    cues: [],
+    ...job,
+    audio,
+    composition: digest(path),
+  };
+});
+write(join(root, "project.json"), { version: 1, pin, jobs });
