@@ -221,6 +221,7 @@ export const routes = [
     text: "optional",
     uses: ["motion"],
     signals: [
+      has(2, /\b(hidden|inner|internal) (part|surface|mechanism)s?\b/i),
       has(
         2,
         /กลไก|เฟือง|ลูกสูบ|คันโยก|สปริง|เพลา|ผ่า(?!น)|ตัดขวาง|ชิ้นส่วน|ทำงาน(อย่างไร|ยังไง)|\b(gears?|levers?|pistons?|springs?|cutaway|cross[ -]section|mechanism|working parts?|interlock\w*|latch(es)?|valves?|crank\w*|camshaft|axles?|pulleys?|(slice|cut|crack|split) (it |the |this |a )?.{0,20}open|how .{1,40} works?)\b/i,
@@ -336,6 +337,10 @@ export const routes = [
     text: "optional",
     uses: ["motion"],
     signals: [
+      has(
+        2,
+        /\b(connect|join|bridge)\w* (the )?(two|both) (views?|cases?|scenes?|shots?)\b|\btwo (views|cases|scenes|shots)\b.{0,20}\bconnect/i,
+      ),
       has(2, /\b(into|to) the next .{0,12}(view|shot|scene|case)\b/i),
       has(
         2,

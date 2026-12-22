@@ -207,6 +207,13 @@ test("the compact answer stays small", () => {
   assert.ok(!small.includes(process.env.V));
 });
 
+test("only amounts with a shared unit suggest a comparison", () => {
+  assert.ok(answer("Show 8 kWh beside 12 kWh").ids.includes("MG-003"));
+  assert.deepEqual(
+    answer("In 2026 the team made 3 films and 12 posters").ids,
+    [],
+  );
+});
 test("every task question finds its own route, and a miss lists the tasks", () => {
   for (const { id, task } of catalog()) {
     assert.equal(answer({ task: id }).options[0].id, id);

@@ -125,6 +125,17 @@ export function repetition(text) {
     }
   return false;
 }
-// Values with a unit or currency next to them. Two make a comparison possible.
-export const quantities = (text) =>
-  text.match(/[$€£¥฿]\s?\d[\d,.]*|\d[\d,.]*\s?(?:%|[\p{L}\p{M}]+)/gu) ?? [];
+// Amounts sharing one unit or currency. Two make a comparison possible. Counts
+// of different things, dates and bare numbers do not.
+export function sharedAmounts(text) {
+  const units = new Map();
+  for (const [, sign, unit] of text.matchAll(
+    /([$€£¥฿])\s?\d[\d,.]*|\d[\d,.]*\s?(%|[\p{L}\p{M}]+)/gu,
+  )) {
+    const key = (sign ?? unit).toLowerCase();
+    if (/^(and|or|to|in|of|the|with|for|at|x|และ|หรือ|ถึง)$/.test(key))
+      continue;
+    units.set(key, (units.get(key) ?? 0) + 1);
+  }
+  return Math.max(0, ...units.values());
+}

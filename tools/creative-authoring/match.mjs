@@ -1,6 +1,6 @@
 // Rank routes for one request. No filesystem and no library access here.
 import assert from "node:assert/strict";
-import { effects, quantities, readIntent, repetition } from "./intent.mjs";
+import { effects, readIntent, repetition, sharedAmounts } from "./intent.mjs";
 import { evidence, routes } from "./routes.mjs";
 
 const known = ["text-motion", ...Object.keys(effects)];
@@ -29,7 +29,7 @@ export function match(request) {
     options = [];
   // Speech repeated in the script is evidence for emphasis, not an order.
   const repeated = !brief ? false : repetition(intent.positive);
-  const amounts = quantities(intent.direction).length;
+  const amounts = sharedAmounts(intent.direction);
   for (const [order, route] of routes.entries()) {
     const total = (list = [], text) =>
       list.reduce((n, [w, re]) => n + (re.test(text) ? w : 0), 0);
