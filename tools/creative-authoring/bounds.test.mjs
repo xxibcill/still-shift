@@ -240,3 +240,62 @@ test("full bleed needs a reason and unknown rules fail", () => {
     code: "unknown-field",
   });
 });
+test("an undecided member never hides a proven violation in its group", () => {
+  const doc = (inside, outside = 940) => {
+    const made = comp((c) => {
+      c.add(box("near", [40, 40], [0, [100, 100]], [3, [100, 100]]));
+      c.add(box("far", [40, 40], [0, [outside, 100]], [3, [outside, 100]]));
+    }, 4);
+    const parts = made.layers.map((l) => ({
+      ...l,
+      parent: "group",
+      ...(l.id === "near" && inside),
+    }));
+    return {
+      ...made,
+      layers: [
+        { id: "group", type: "null", transform: { position: [0, 0] } },
+        ...parts,
+        ...parts.map((l) => ({ ...l, id: "alone-" + l.id, parent: undefined })),
+      ],
+    };
+  };
+  const rule = { layer: "group", rect: [0, 0, 960, 540] };
+  const corner = {
+    masks: [
+      {
+        id: "corner",
+        mode: "add",
+        path: {
+          closed: true,
+          vertices: [
+            [0, 0],
+            [9, 0],
+            [9, 9],
+          ],
+          inTangents: [
+            [0, 0],
+            [0, 0],
+            [0, 0],
+          ],
+          outTangents: [
+            [0, 0],
+            [0, 0],
+            [0, 0],
+          ],
+        },
+      },
+    ],
+  };
+  for (const inside of [{}, { threeD: true }, corner]) {
+    const report = only(doc(inside), rule);
+    assert.equal(report.status, "fail");
+    assert.deepEqual([report.worst.side, report.worst.overflow], ["right", 20]);
+  }
+  // Nothing proven leaves the member that needs a picture undecided.
+  assert.equal(only(doc({ threeD: true }, 600), rule).status, "unsupported");
+  assert.equal(only(doc(corner, 600), rule).status, "pass");
+  // The same holds for the gap between a group and another layer.
+  const gap = { layers: ["group", "alone-far"], gap: 10 };
+  assert.equal(only(doc({ threeD: true }), gap).status, "fail");
+});

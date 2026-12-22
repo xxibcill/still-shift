@@ -139,19 +139,20 @@ function extent(states, id) {
     ...(layer.motionBlur && { smear: true }),
   };
 }
+// `firm` holds only what surely shows. More members can only grow an extent or
+// close a gap, so a rule broken by the firm part is broken whatever the rest is.
 function combined(states, ids) {
-  let box = null,
-    cropped = false,
-    smear = false;
-  for (const id of ids) {
-    const e = extent(states, id);
-    if (!e) continue;
-    if (e.limit) return e;
-    box = box ? union(box, e.box) : e.box;
-    cropped ||= e.cropped;
-    smear ||= Boolean(e.smear);
-  }
-  return box && { box, cropped, smear };
+  const parts = ids.map((id) => extent(states, id)).filter(Boolean);
+  if (!parts.length) return null;
+  const join = (list) =>
+    list.reduce((box, e) => (box ? union(box, e.box) : e.box), null);
+  const known = parts.filter((e) => !e.limit);
+  return {
+    firm: join(known.filter((e) => !e.cropped)),
+    box: join(known),
+    limit: parts.find((e) => e.limit)?.limit,
+    smear: known.some((e) => e.smear),
+  };
 }
 function window(doc, ids, local) {
   const own = ids.map((id) => {
@@ -235,40 +236,47 @@ export function checkLayout(doc, rules, renderer, options = {}) {
       cropped = [],
       limits = new Map();
     let worst = null,
+      hidden = null,
       active = 0;
+    const deeper = (old, hit, frame) =>
+      !old || hit.overflow > old.overflow ? { frame, ...hit } : old;
     for (let f = first; f < last; f++) {
       const found = groups.map((ids) => combined(at(f), ids));
       if (found.some((e) => !e)) continue;
       active++;
+      const proven =
+        found.every((e) => e.firm) && test(found.map((e) => e.firm));
+      if (proven) {
+        bad.push(f);
+        worst = deeper(worst, proven, f);
+        continue;
+      }
       const limit = found.find((e) => e.limit)?.limit;
       if (limit) {
         limits.set(limit, [...(limits.get(limit) ?? []), f]);
         continue;
       }
       const hit = test(found.map((e) => e.box));
-      if (!hit) {
-        if (found.some((e) => e.smear))
-          limits.set("motion blur", [...(limits.get("motion blur") ?? []), f]);
-        continue;
-      }
-      if (found.some((e) => e.cropped)) cropped.push(f);
-      else bad.push(f);
-      if (!worst || hit.overflow > worst.overflow) worst = { frame: f, ...hit };
+      if (hit) {
+        cropped.push(f);
+        hidden = deeper(hidden, hit, f);
+      } else if (found.some((e) => e.smear))
+        limits.set("motion blur", [...(limits.get("motion blur") ?? []), f]);
     }
     const detail = {
       ...base,
       frames: [first, last],
       ...(rule.rect && { expected: rule.rect }),
     };
-    const report = worst && {
+    const report = (hit) => ({
       worst: {
-        ...worst,
-        overflow: px(worst.overflow),
-        actual: [worst.actual]
+        ...hit,
+        overflow: px(hit.overflow),
+        actual: [hit.actual]
           .flat()
           .map((b) => [b.left, b.top, b.right, b.bottom].map(px)),
       },
-    };
+    });
     const around = (list) =>
       [...new Set(runs(list).flatMap(([a, b]) => [a - 1, a, b - 1, b]))].filter(
         (f) => f >= 0 && f < doc.frameCount,
@@ -278,7 +286,7 @@ export function checkLayout(doc, rules, renderer, options = {}) {
         ...detail,
         status: "fail",
         violations: runs(bad),
-        ...report,
+        ...report(worst),
         inspect: around([worst.frame]),
       };
     // Geometry leaves the rectangle but a mask may hide it, or no geometry
@@ -295,7 +303,7 @@ export function checkLayout(doc, rules, renderer, options = {}) {
           ...limits.keys(),
         ],
         review: runs(review),
-        ...(cropped.length && report),
+        ...(cropped.length && report(hidden)),
         inspect: around(review),
       };
     }
