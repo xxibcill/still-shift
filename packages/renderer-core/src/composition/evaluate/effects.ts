@@ -4,7 +4,12 @@ import {
   type CompositionLayer,
 } from "@still-shift/scene-contract";
 import { scalar, vector, color, unit, effectCurve } from "./sample.ts";
-import type { Bounds, EvaluatedLayer, Rgba } from "./types.ts";
+import type {
+  Bounds,
+  EvaluatedLayer,
+  EvaluatedLayerTree,
+  Rgba,
+} from "./types.ts";
 import type { Point } from "../../node-transform.ts";
 import {
   passageError,
@@ -49,7 +54,7 @@ export function primitiveBlurEffect(
  * (`atFrame`). Grain therefore shows one pattern for the whole exposure.
  * Returns `atSample` unchanged when nothing is held.
  */
-export function holdExposureEffects(
+function holdExposureEffects(
   atSample: EvaluatedEffect[],
   atFrame: readonly EvaluatedEffect[],
 ): EvaluatedEffect[] {
@@ -72,6 +77,33 @@ export function holdExposureEffects(
     (held ??= [...atSample])[i] = { ...effect, params };
   }
   return held ?? atSample;
+}
+
+/**
+ * A sub-sample tree whose held values, at every depth, are those of `frame`, the
+ * same composition evaluated at the frame itself. Everything that reads this
+ * tree (layers, effect inputs) sees them, and `held` lets echo history hold too.
+ */
+export function holdExposureTree(
+  sample: EvaluatedLayerTree,
+  frame: EvaluatedLayerTree,
+  rootTime = frame.time,
+): EvaluatedLayerTree {
+  return {
+    ...sample,
+    held: { tree: frame, rootTime },
+    layers: sample.layers.map((state, index) => {
+      const atFrame = frame.layers[index]!,
+        effects = holdExposureEffects(state.effects, atFrame.effects);
+      if (!state.precomp || !atFrame.precomp)
+        return effects === state.effects ? state : { ...state, effects };
+      return {
+        ...state,
+        effects,
+        precomp: holdExposureTree(state.precomp, atFrame.precomp, rootTime),
+      };
+    }),
+  };
 }
 
 export function sampleEffects(

@@ -115,6 +115,11 @@ export type EvaluatedLayerTree = {
   diagnostics: PassageDiagnostic[];
   /** Actual contributing root shutter sample, distinct from a nested owning clock. */
   sampleFrame?: number;
+  /**
+   * Set on a shutter sub-sample when the composition has `exposureHold` values:
+   * the frame's own evaluation of this scope, which those values come from.
+   */
+  held?: { tree: EvaluatedLayerTree; rootTime: number };
   /** Active lights in authored order; scoped independently of drawable solo. */
   lights?: WorldLight[];
   camera?: CameraGeometry & {

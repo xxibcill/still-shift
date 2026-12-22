@@ -10,6 +10,7 @@ import {
   evaluateCompositionExposure,
 } from "../../packages/renderer-core/src/composition/evaluate/exposure.ts";
 import { evaluateComp } from "../../packages/renderer-core/src/composition/evaluate/index.ts";
+import { buildRenderGraph } from "../../packages/renderer-core/src/composition/render/graph.ts";
 import type { EvaluatedLayer } from "../../packages/renderer-core/src/composition/evaluate/types.ts";
 
 const linear = (from: number, to: number) => ({
@@ -56,6 +57,54 @@ const fixture = (): Composition => ({
 });
 const params = (state: EvaluatedLayer, id: string) =>
   state.effects.find((effect) => effect.id === id)!.params;
+
+/** Every grain `evolution` the renderer would draw for this frame, by sample. */
+const drawnEvolutions = (comp: Composition, frame: number) => {
+  const found = (value: unknown, out: number[], seen: Set<unknown>) => {
+    if (!value || typeof value !== "object" || seen.has(value)) return out;
+    seen.add(value);
+    const effect = value as { effect?: string; params?: { evolution: number } };
+    if (effect.effect === "stylize.grain" && effect.params)
+      out.push(effect.params.evolution);
+    for (const child of Object.values(value)) found(child, out, seen);
+    return out;
+  };
+  const drawn = (tree: ReturnType<typeof evaluateComp>) =>
+    found(buildRenderGraph(comp, tree).root, [], new Set());
+  return {
+    still: drawn(evaluateComp(comp, frame)),
+    samples: [...evaluateCompositionExposure(comp, frame)].map(drawn),
+  };
+};
+const echo = (spacing: number) => ({
+  id: "echo",
+  effect: "time.echo",
+  params: { spacing, count: 2, decay: 0.5 },
+});
+const nested = (id: string, layers: CompositionLayer[]) => ({
+  id,
+  width: 160,
+  height: 100,
+  frameCount: 30,
+  layers,
+});
+const host = (
+  id: string,
+  comp: string,
+  extra: Partial<CompositionLayer> = {},
+) =>
+  ({
+    id,
+    type: "precomp",
+    comp,
+    transform: { anchor: [0, 0] },
+    ...extra,
+  }) as CompositionLayer;
+const still = (id: string) => {
+  const value = { ...layer(), id };
+  delete value.motionBlur;
+  return value;
+};
 
 describe("exposure hold", () => {
   it("marks only the grain pattern parameters as held", () => {
@@ -143,5 +192,77 @@ describe("exposure hold", () => {
     expect(trees.map((t) => params(t.layers[0]!, "soft").radius)).toEqual([
       9.625, 9.875, 10.125, 10.375,
     ]);
+  });
+
+  it.each<[string, () => Partial<Composition>, number[]]>([
+    [
+      "an effect's input layer",
+      () => ({
+        layers: [
+          {
+            ...layer(),
+            id: "warped",
+            effects: [
+              {
+                id: "map",
+                effect: "distort.displacement-map",
+                inputs: { map: "source" },
+                params: { amount: [10, 10] },
+              },
+            ],
+          },
+          { ...layer(), id: "source" },
+        ],
+      }),
+      [10],
+    ],
+    [
+      "a layer's echoes",
+      () => ({
+        layers: [
+          host("host", "inner", { motionBlur: true, effects: [echo(2)] }),
+        ],
+        precomps: [nested("inner", [still("child")])],
+      }),
+      [6, 8, 10],
+    ],
+    [
+      "echoes inside a precomp",
+      () => ({
+        layers: [host("outer", "middle", { motionBlur: true })],
+        precomps: [
+          nested("middle", [host("host", "inner", { effects: [echo(3)] })]),
+          nested("inner", [still("child")]),
+        ],
+      }),
+      [4, 7, 10],
+    ],
+    [
+      "an adjustment's echoes",
+      () => ({
+        layers: [
+          {
+            id: "finish",
+            type: "adjustment",
+            size: [160, 100],
+            motionBlur: true,
+            transform: { anchor: [0, 0] },
+            effects: [echo(2)],
+          },
+          layer(),
+        ],
+      }),
+      [6, 8, 10],
+    ],
+  ])("holds grain in %s", (_, scene, expected) => {
+    const comp = { ...fixture(), ...scene() };
+    const valid = validateComposition(comp);
+    expect(valid.ok, JSON.stringify(valid)).toBe(true);
+    const { still, samples } = drawnEvolutions(comp, 10);
+    const patterns = (values: number[]) =>
+      [...new Set(values)].sort((a, b) => a - b);
+    expect(patterns(still)).toEqual(expected);
+    expect(samples).toHaveLength(4);
+    for (const sample of samples) expect(patterns(sample)).toEqual(expected);
   });
 });

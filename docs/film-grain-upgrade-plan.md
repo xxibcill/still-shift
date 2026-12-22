@@ -99,13 +99,16 @@ in its contract definition. `stylize.grain` sets it on `seed` and `evolution`,
 the two values that choose the pattern. Every exposure path (fixed, adaptive
 and scope cuts) goes through `mixExposure`
 ([exposure.ts](../packages/renderer-core/src/composition/evaluate/exposure.ts)).
-For each motion-blurred layer, `holdExposureEffects`
+`holdExposureTree`
 ([effects.ts](../packages/renderer-core/src/composition/evaluate/effects.ts))
-replaces held values with the frame's own evaluation. This is the same tree a
-render without motion blur uses, so enabling motion blur never changes the
-grain. It recurses into precomps, and returns the sub-sample's effects
-unchanged when nothing is held. It stays internal to built-ins for now; it is
-documented for plugin authors only if a plugin needs it.
+replaces held values in each sub-sample's tree, precomps included, with the
+frame's own evaluation. This is the same tree a render without motion blur uses,
+so enabling motion blur never changes the grain. Effect inputs read the same
+tree. `time.echo` history evaluates earlier times, so the graph builder holds
+each echo to the same echo of the frame itself (added in the PR #108 review;
+G4 held only each layer's own effects). Compositions without held values are
+evaluated as before. It stays internal to built-ins for now; it is documented for
+plugin authors only if a plugin needs it.
 
 ## Slices
 

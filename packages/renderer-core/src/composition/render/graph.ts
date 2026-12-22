@@ -35,6 +35,7 @@ import {
   primitiveBlurEffect,
   effectBounds,
   type EvaluatedEffect,
+  holdExposureTree,
 } from "../evaluate/effects.ts";
 import { evaluateComp } from "../evaluate/evaluate.ts";
 import type {
@@ -1491,6 +1492,49 @@ class GraphBuilder {
     return blur ? (blur.params.radius as number) : (frame.paintBlur ?? 0);
   }
 
+  /**
+   * The composition with this scope moved back by `index` echoes. In a shutter
+   * sub-sample, held values come from the same echo of the frame itself.
+   */
+  private historyTree(
+    scope: Scope,
+    state: EvaluatedLayer,
+    echo: EvaluatedEffect,
+    index: number,
+    route: readonly string[],
+  ): EvaluatedLayerTree {
+    const at = (rootTime: number, scopeTime: number, spacing: number) => {
+      const time = Math.max(0, scopeTime - index * spacing);
+      return evaluateComp(this.comp, route.length ? rootTime : time, {
+        ...this.options,
+        ...(route.length
+          ? {
+              scopeTimes: {
+                ...this.options.scopeTimes,
+                [route.join("/")]: time,
+              },
+            }
+          : {}),
+      });
+    };
+    const own = state.exposure?.tree ?? scope.tree,
+      spacing = echo.params.spacing as number,
+      sample = at(state.exposure?.rootTime ?? this.time, own.time, spacing);
+    if (!own.held) return sample;
+    const { tree, rootTime } = own.held,
+      frameEcho = tree.layers
+        .find((layer) => layer.id === state.id)
+        ?.effects.find((effect) => effect.id === echo.id);
+    return holdExposureTree(
+      sample,
+      at(
+        rootTime,
+        tree.time,
+        (frameEcho?.params.spacing as number | undefined) ?? spacing,
+      ),
+    );
+  }
+
   /** Historical input is painted before current input and this frame's pixel stack/matte. */
   private echoOps(
     scope: Scope,
@@ -1511,17 +1555,7 @@ class GraphBuilder {
       const key = `${frame.prefix}:${rootTime}:${time}`;
       let sample = this.history.get(key);
       if (!sample) {
-        let tree = evaluateComp(this.comp, route.length ? rootTime : time, {
-          ...this.options,
-          ...(route.length
-            ? {
-                scopeTimes: {
-                  ...this.options.scopeTimes,
-                  [route.join("/")]: time,
-                },
-              }
-            : {}),
-        });
+        let tree = this.historyTree(scope, state, echo, i, route);
         for (const id of route) {
           const nested = tree.layers.find((layer) => layer.id === id)?.precomp;
           if (!nested) return ops;
@@ -1566,11 +1600,9 @@ class GraphBuilder {
     frame: Frame,
     echo: EvaluatedEffect,
   ): BackdropSample[] {
-    const { count, spacing, decay, skipUnchanged, sourceRevision } =
+    const { count, decay, skipUnchanged, sourceRevision } =
       echo.params as Record<string, number>;
     if (!decay) return [];
-    const rootTime = state.exposure?.rootTime ?? this.time;
-    const scopeTime = state.exposure?.tree.time ?? scope.tree.time;
     const route = frame.prefix.split("/").filter(Boolean);
     const key = frame.prefix + state.id;
     const samples: BackdropSample[] = [];
@@ -1579,18 +1611,7 @@ class GraphBuilder {
         throw Error(
           "comp-effect-budget: adjustment history exceeds 256 captures or 16 replay levels",
         );
-      const time = Math.max(0, scopeTime - i * spacing!);
-      const root = evaluateComp(this.comp, route.length ? rootTime : time, {
-        ...this.options,
-        ...(route.length
-          ? {
-              scopeTimes: {
-                ...this.options.scopeTimes,
-                [route.join("/")]: time,
-              },
-            }
-          : {}),
-      });
+      const root = this.historyTree(scope, state, echo, i, route);
       let local = root;
       for (const id of route) {
         const next = local.layers.find((layer) => layer.id === id)?.precomp;

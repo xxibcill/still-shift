@@ -1,5 +1,6 @@
 import {
   COMPOSITION_LIMITS,
+  compositionEffectDefinition,
   isResolvedProperty,
   resolvePropertyPath,
   type Composition,
@@ -7,7 +8,7 @@ import {
   type CompositionScope,
 } from "@still-shift/scene-contract";
 import { evaluateComp } from "./evaluate.ts";
-import { holdExposureEffects } from "./effects.ts";
+import { holdExposureTree } from "./effects.ts";
 import {
   layerContentCut,
   layerContentTime,
@@ -196,7 +197,7 @@ export function compositionExposureFrames(
         ? base
         : mixExposure(
             base,
-            sampleWithScopeCuts(comp, base, time, options),
+            exposureSample(comp, base, time, options),
             frame,
             time,
             false,
@@ -211,6 +212,39 @@ export function compositionExposureFrames(
         blur.shutterPhase / 360,
     ),
   );
+}
+
+const holdsValues = new WeakMap<Composition, boolean>();
+
+/** Whether any effect has a value that stays fixed for a whole exposure. */
+function hasHeldValues(comp: Composition): boolean {
+  let holds = holdsValues.get(comp);
+  if (holds === undefined) {
+    holds = [comp, ...(comp.precomps ?? [])].some((scope) =>
+      scope.layers.some((layer) =>
+        layer.effects?.some((effect) =>
+          Object.values(
+            compositionEffectDefinition(effect.effect)?.properties ?? {},
+          ).some(
+            (property) => property.type === "scalar" && property.exposureHold,
+          ),
+        ),
+      ),
+    );
+    holdsValues.set(comp, holds);
+  }
+  return holds;
+}
+
+/** One shutter sub-sample, with every held value taken from the frame itself. */
+function exposureSample(
+  comp: Composition,
+  base: EvaluatedLayerTree,
+  time: number,
+  options: EvaluationOptions,
+): EvaluatedLayerTree {
+  const sample = sampleWithScopeCuts(comp, base, time, options);
+  return hasHeldValues(comp) ? holdExposureTree(sample, base) : sample;
 }
 
 function sampleWithScopeCuts(
@@ -329,14 +363,7 @@ function mixExposure(
       );
     const moving = enabled(state.layer),
       other = sample.layers[index]!;
-    const held = moving
-      ? holdExposureEffects(other.effects, state.effects)
-      : other.effects;
-    const source = !moving
-      ? state
-      : held === other.effects
-        ? other
-        : { ...other, effects: held };
+    const source = moving ? other : state;
     return {
       ...source,
       exposure: {
@@ -387,7 +414,7 @@ export function* evaluateCompositionExposure(
     else
       yield mixExposure(
         base,
-        sampleWithScopeCuts(comp, base, time, options),
+        exposureSample(comp, base, time, options),
         frame,
         time,
         false,
