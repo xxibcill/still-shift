@@ -16,6 +16,19 @@ import { inspectMedia } from "./media.mjs";
 import { layerRanges } from "./ranges.mjs";
 import { revision } from "./patch.mjs";
 
+// What each project version can do. Every other file asks here.
+const versions = {
+  1: { media: false, purpose: false, stages: false },
+  2: { media: true, purpose: true, stages: true },
+};
+export const supports = (version, feature) =>
+  Boolean(versions[version]?.[feature]);
+// The oldest version that covers a draft keeps older contracts in use.
+export const versionFor = (needed) =>
+  Number(
+    Object.keys(versions).find((v) => needed.every((f) => versions[v][f])),
+  );
+
 function fields(value, allowed) {
   assert.ok(
     value && typeof value === "object" && !Array.isArray(value),
@@ -87,9 +100,15 @@ export function projectInputs(root, pin, renderer) {
     outputs = [];
   const project = read(join(root, "project.json"));
   fields(project, ["version", "pin", "jobs", "purpose"]);
-  assert.ok([1, 2].includes(project.version), "unsupported project version");
-  const media = project.version === 2;
-  assert.ok(media || project.purpose === undefined, "purpose needs version 2");
+  assert.ok(
+    Object.hasOwn(versions, project.version),
+    "unsupported project version",
+  );
+  const media = supports(project.version, "media");
+  assert.ok(
+    supports(project.version, "purpose") || project.purpose === undefined,
+    "purpose needs version 2",
+  );
   // A purpose written or edited after binding must not be ignored.
   if (existsSync(join(root, "purpose.json")))
     assert.deepEqual(
@@ -264,7 +283,7 @@ export function projectInputs(root, pin, renderer) {
     maps,
     outputs,
     ...(media && {
-      version: 2,
+      version: project.version,
       purpose: project.purpose ?? { kind: "experiment" },
     }),
   };
@@ -273,7 +292,8 @@ export function projectInputs(root, pin, renderer) {
 // Version 2 keys each stage by what it actually depends on. New sound leaves
 // picture valid. A changed plate invalidates its jobs and everything after.
 export function stageKeys(spec, tools, id, fingerprint) {
-  if (spec.version !== 2) return { frames: fingerprint, proof: fingerprint };
+  if (!supports(spec.version, "stages"))
+    return { frames: fingerprint, proof: fingerprint };
   const { composition, assets, audio, format, frames, fps } = spec.maps[id];
   const picture = revision([composition, assets, tools.pin, tools.picture]);
   return {

@@ -36,7 +36,7 @@ export function match(request) {
     let score =
       total(route.signals, intent.positive) +
       total(route.literal, intent.direction);
-    if (route.id === "KT05" && repeated) score += 2;
+    if (route.repetition && repeated) score += 2;
     if (route.quantity && amounts >= 2) score += 2;
     if (route.quantity === 1 && amounts === 1) score += 1;
     if (task === route.id) score += 10;
@@ -55,14 +55,11 @@ export function match(request) {
       stop("no on-screen text");
       continue;
     }
-    if (banned.has("motion") && route.id !== "hold") {
+    if (banned.has("motion") && !route.still) {
       stop("no motion");
       continue;
     }
-    if (
-      banned.has("text-motion") &&
-      (route.text === true || route.id === "hold")
-    ) {
+    if (banned.has("text-motion") && (route.text === true || route.still)) {
       stop("text stays still");
       continue;
     }

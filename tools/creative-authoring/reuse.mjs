@@ -15,7 +15,7 @@ import { join, resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import { checkFrames } from "./native-frames.mjs";
-import { deliver, stageKeys } from "./project.mjs";
+import { deliver, stageKeys, supports } from "./project.mjs";
 import { read } from "./runtime.mjs";
 
 function copy(from, to) {
@@ -32,7 +32,10 @@ function copy(from, to) {
 export function reuse(earlier, target) {
   const load = (root) => {
     const map = read(join(root, "source-map.json"));
-    assert.equal(map.version, 2, "reuse needs version 2 projects");
+    assert.ok(
+      supports(map.version, "stages"),
+      "reuse needs version 2 projects",
+    );
     return map;
   };
   const old = load(earlier),

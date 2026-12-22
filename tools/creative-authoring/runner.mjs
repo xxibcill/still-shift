@@ -1,5 +1,5 @@
 import { checkPassageProof } from "./checks.mjs";
-import { deliver, stageKeys } from "./project.mjs";
+import { deliver, stageKeys, supports } from "./project.mjs";
 import process from "node:process";
 import console from "node:console";
 import assert from "node:assert/strict";
@@ -26,7 +26,7 @@ async function main() {
   // the worker, and once more before completion.
   const load = () => {
     const found = inputs(root, rt.pin, rt.renderer);
-    if (found.version === 2)
+    if (supports(found.version, "purpose"))
       found.purpose = purposeGate(
         vault,
         root,

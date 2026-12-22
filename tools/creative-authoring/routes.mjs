@@ -11,6 +11,8 @@ export const evidence = {
 export const routes = [
   {
     id: "KT05",
+    // Repeated speech in the brief is evidence for this route.
+    repetition: true,
     task: "Which word changes meaning or feeling?",
     text: true,
     uses: ["emphasis"],
@@ -96,6 +98,9 @@ export const routes = [
   },
   {
     id: "hold",
+    // Moves nothing, so it survives a motion ban but not a request for text
+    // that stays still from the first frame.
+    still: true,
     task: "Where should the viewer wait?",
     text: "optional",
     uses: ["pause"],

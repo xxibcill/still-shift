@@ -1,5 +1,5 @@
 import { layerRanges } from "./ranges.mjs";
-import { projectInputs } from "./project.mjs";
+import { projectInputs, supports } from "./project.mjs";
 import assert from "node:assert/strict";
 import { join, dirname } from "node:path";
 import process from "node:process";
@@ -208,7 +208,7 @@ export function toolchain(rt, kind, version) {
       installed,
     ]),
   };
-  if (version !== 2) return base;
+  if (!supports(version, "stages")) return base;
   const { backend, node, ffmpeg, ffprobe, runtime } = base;
   const local = (f) => digest(join(import.meta.dirname, f));
   return {

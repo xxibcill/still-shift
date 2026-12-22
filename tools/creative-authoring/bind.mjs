@@ -4,6 +4,7 @@ import { existsSync, lstatSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { inspectMedia } from "./media.mjs";
+import { supports, versionFor } from "./project.mjs";
 import { digest, hash, load, read, run, write } from "./runtime.mjs";
 
 const [vault, folder] = process.argv.slice(2);
@@ -26,8 +27,10 @@ const { pin, cli } = await load(vault);
 // or a stated purpose needs version 2, or a gate would be skipped in silence.
 const purpose = join(root, "purpose.json");
 const stated = existsSync(purpose);
-const version =
-  stated || draft.some((job) => Object.hasOwn(job, "media")) ? 2 : 1;
+const version = versionFor([
+  ...(stated ? ["purpose"] : []),
+  ...(draft.some((job) => Object.hasOwn(job, "media")) ? ["media"] : []),
+]);
 // Written only when every job holds, so a corrected draft can bind again.
 const measurements = [];
 const jobs = draft.map((job) => {
@@ -48,7 +51,7 @@ const jobs = draft.map((job) => {
   );
   const doc = read(path);
   let measure;
-  if (version === 2) {
+  if (supports(version, "media")) {
     inspectMedia(doc, job.media ?? {}, dir, { deep: true });
     // Measure real ink once when a layout rule may need it.
     if (job.bounds?.length && doc.layers.some((l) => l.type === "text")) {
