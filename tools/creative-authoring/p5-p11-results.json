@@ -38,9 +38,32 @@
     },
     "P6": {
       "implemented": true,
-      "technicallyVerified": "pilot frames and samples match through version 2, both examples bind with strict fonts, voice audio assembled and probed",
-      "rendered": false,
-      "openGap": "no picture of the new Thai or English example exists yet"
+      "technicallyVerified": "pilot frames and samples match through version 2, and both new examples render with words on their mapped frames and speech on its mapped samples",
+      "rendered": {
+        "thai": "356-Still-Shift-e13266e93aa0def6",
+        "english": "357-Still-Shift-b1ee98c1d1a64953"
+      },
+      "openGap": "No playback review. In the Thai example the tone mark of one word touches the vowel of the next at bold weight. HarfBuzz draws the same shape, so it comes from the font metrics, not the renderer",
+      "renderChecks": {
+        "thai": {
+          "frames": 98,
+          "fps": 30,
+          "words": {
+            "rise": [9, 35],
+            "scoop": [46, 71]
+          }
+        },
+        "english": {
+          "frames": 76,
+          "fps": 24,
+          "words": {
+            "notice": [6, 25],
+            "doubt": [45, 64]
+          }
+        },
+        "both": "each word is absent one frame before its range, complete on its first and last frame, and gone on the next. Speech in the mix equals its source sample for sample, authored silence is zero, and the MP4 sound has no shift",
+        "visuallyInspected": "12 Thai and 10 English stills, by an agent"
+      }
     },
     "P7": {
       "implemented": true,
@@ -160,6 +183,8 @@
     "when": "toolkit tests, recovery, format and lint on ed941da8. Director, repository unit, schema, boundaries, build and types on 8edd6824, with only toolkit files and documents changed after it"
   },
   "queue": {
+    "356-Still-Shift-e13266e93aa0def6": "done. Thai speech example",
+    "357-Still-Shift-b1ee98c1d1a64953": "done. English speech example",
     "355-Still-Shift-0ddd207c8bd202b1": "done. Corrected media example, pixel check passed",
     "344-Still-Shift-37e26bd6fa2d7589": "failed. Replaced by 355, do not run again",
     "341-Still-Shift-01f90674d9c62fb9": "held. Added by mistake while tools were changing, do not run",

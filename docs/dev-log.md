@@ -48,7 +48,8 @@ still hold before relying on them.
   `codex/creative-authoring-p5-p11` in draft
   [PR #107](https://github.com/xxibcill/still-shift/pull/107). The first real render, job
   344, failed on two defects that are now fixed. Its replacement, job 355,
-  passed the pixel check. The speech examples are not rendered. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
+  passed the pixel check. Speech examples 356 and 357 also rendered. Two
+  Thai marks touch in 356. Jobs 341 and 342 are held mistakes. Benchmark v2 has not run and
   P11 waits for it. The owner decides on metered sessions, independent
   reviewers and playback. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
@@ -328,7 +329,10 @@ still hold before relying on them.
   5 of 255, and the click is on its sample.
 - **Rejected / do not repeat:** stand-in stages alone do not prove the runner.
   The first layer added is on top.
-- **Open / next:** render the speech examples, then playback review.
+- **Speech examples:** jobs 356 and 357 put words and speech on their mapped
+  frames and samples. In the Thai line the marks of ให้ and รีบ touch. HarfBuzz
+  draws the same, so the bold font causes it.
+- **Open / next:** space those Thai words, then playback review.
 - **Records:** [handoff](creative-authoring-p5-p11-handoff.md)
 
 ### 2026-12-22 — Built creative authoring P5 to P10 and deferred P11
