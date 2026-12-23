@@ -43,8 +43,9 @@ still hold before relying on them.
 
 ## Current state
 
-- **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is built on
-  `codex/cgt-t3` and not merged. It changes OKLCh chroma at constant lightness
+- **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is built, in
+  [PR #110](https://github.com/xxibcill/still-shift/pull/110), and not merged; its
+  11 review findings are fixed. It changes OKLCh chroma at constant lightness
   and hue and stops at the gamut; `comp probe` counts held-back pixels. No
   look or solver uses it: that is a separate owner decision. Against
   `grade.primary` it halves CIELAB hue drift on skin, where the drift was
@@ -337,6 +338,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CGT T3: PR #110 review, 11 findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cgt-t3` (from `cb7cf1e5`)
+- **Done:** each finding posted on the PR and fixed in its own commit, the last
+  one by merging `main` (`70e0c034`). Three were bugs:
+  - The gamut limit jumped for input already outside the gamut: one code of green
+    moved the output by up to 67. The margin is now measured from the input there.
+  - `comp probe` counted held-back pixels after the display clip and missed most
+    of them in ACEScg. The renderer now marks them (`gamutView`, preview only).
+  - It also counted effects outside their in and out points.
+- **Verification:** the `check:fast` steps, nine browser groups and two
+  integration files pass. Six tests timed out under load and pass alone
+  ([results](./color-grading-cgt-t3-results.json)). Not run: `check:runtime`,
+  `pnpm check`, any footage.
+- **Known limit:** the jump is gone, but blues stay steep at the gamut edge (up to
+  0.05 OKLab per code at gain 1.4).
+- **Open / next:** the owner's merge decision.
 
 ### 2026-12-24 — CGT T3: perceptual chroma operator
 

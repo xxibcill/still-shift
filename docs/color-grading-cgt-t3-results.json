@@ -3,7 +3,7 @@
   "milestone": "CGT T3",
   "title": "Perceptual chroma operator: grade.chroma 1.0.0",
   "date": "2026-12-24",
-  "status": "Built on codex/cgt-t3. Not merged. No look, solver or existing effect uses it.",
+  "status": "Built on codex/cgt-t3, in review as PR #110. Not merged. No look, solver or existing effect uses it.",
   "branch": "codex/cgt-t3",
   "base": "main 44826d69",
   "plan": "docs/color-grading-engine-plan.md#t3--perceptual-chroma-operator",
@@ -11,7 +11,7 @@
   "delivered": [
     "packages/color-science/src/perceptual-chroma.ts: the float64 reference (evaluateGradeChroma, gradeChromaControls).",
     "grade.chroma 1.0.0 (gain 0-4, boost -1 to 1): contract, Canvas path and fused WebGL2 kernel, in all four working spaces.",
-    "comp probe: gamutReduced { pixels, fraction } on each enabled grade.chroma stage. Reports without one are unchanged, so the schema stays still-shift-color-probe-2.",
+    "comp probe: gamutReduced { pixels, fraction } on each grade.chroma stage that runs on the frame, counted by the renderer (preview-only gamutView option). Reports without one are unchanged, so the schema stays still-shift-color-probe-2.",
     "Reference vectors from an independent NumPy implementation: benchmarks/fixtures/color/cgt/vectors/grade-chroma.json (pnpm color:cgt-t3-vectors [--check]).",
     "CE6 cell catalogue-chroma-grade with its own baseline file (darwin-arm64).",
     "pnpm color:cgt-t3-report: every number under measurements."
@@ -647,17 +647,11 @@
     ]
   },
   "verification": {
-    "afterFinalCode": [
-      "507 color unit tests, 12 composition-scopes integration tests",
-      "browser: color-grading-cgt-t3, composition-effects (clean compare against the new baseline)",
-      "build, schema:check, check:boundaries, lint:ts, cgt-t3-vectors --check"
-    ],
-    "beforeTheLastFix": [
-      "Unit suite, 498 files and 5,284 tests in two shards: 2 timeouts under load (mechanism-slotted-retention, mechanism-cue-plate-overlays), both files passed when rerun alone.",
-      "Integration: composition-grade-interchange passed; composition-scopes had 4 timeouts under load and passed alone.",
-      "Browser: CG2, CG4, CG5, CG6, CG7, CG8, CGA2 passed."
-    ],
-    "lastFix": "Canvas clamped an ACEScct value above 2 that the operator leaves alone; the kernel kept it. Only grade.chroma's Canvas path changed. A unit test covers it and fails without the fix."
+    "scope": "PR #110 review fixes with main 70e0c034 merged in.",
+    "static": "schema:check, check:boundaries, format:check:ts, lint:ts, build, check:package-types and cgt-t3-vectors --check pass.",
+    "unit": "499 files, 5,313 tests in two shards: 3 timeouts under load (mechanism-slotted-retention, mechanism-cue-plate-overlays); both files pass when rerun alone.",
+    "integration": "composition-grade-interchange and composition-scopes: 3 timeouts under load in composition-scopes, which passes (14 tests) when rerun alone.",
+    "browser": "color-grading-cgt-t3, CG2, CG4, CG5, CG6, CG7, CG8, CGA2 and composition-effects pass; no baseline changed."
   },
   "notRun": [
     "pnpm check, check:runtime and release:check",
