@@ -18,7 +18,7 @@
   ],
   "checks": {
     "referenceVectors": "pass: 28 cases x 23 inputs (4 working spaces x 7 settings) within 1e-9.",
-    "parity": "pass: 288 rows (4 working spaces x 9 cases x 8 stills, 65,536 seeded colors among them). Canvas 0 codes from the reference; WebGL2 at most 1 (673 channels at 1); keyed case at most 1 between backends; repeats byte-identical; neutral is an exact identity.",
+    "parity": "pass: 288 rows (4 working spaces x 9 cases x 8 stills, 65,536 seeded colors among them). Against the float64 reference, 224 rows: Canvas 0 codes, WebGL2 at most 1 (733 channels at 1). The 32 keyed rows compare the backends with each other: at most 1. The 32 neutral rows compare with an ungraded render: identical. All 288 repeat byte-identically on WebGL2.",
     "sweeps": "pass: float64 lightness and hue drift at most 1.2e-15 (bound 1e-6); rendered at most 0.0018 and 0.0019 (bounds 0.004 and 0.006).",
     "layerKindsAndSeeks": "pass: 27 cases, 324 frames, 0 codes between backends.",
     "highBit": "pass: a video graded by grade.chroma alone stays eligible for the direct path, and 16-bit samples equal the reference with more than 256 levels (unit test; no file was exported).",
