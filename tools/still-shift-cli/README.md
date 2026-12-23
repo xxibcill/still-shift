@@ -548,7 +548,8 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
       `auto`.
     - The still's pixels are read as sRGB. A still with an embedded ICC
       profile that is not sRGB (Display P3 or Adobe RGB, for example) is
-      refused; convert it to sRGB first.
+      refused; convert it to sRGB first. So is a JPEG stored rotated or
+      mirrored (many phone photos are); save an upright copy first.
   - **`auto`:** the [matte worker](../../services/matte-worker/README.md)
     finds skin with MediaPipe and follows it through each detected shot with
     SAM 2.1, on this computer.

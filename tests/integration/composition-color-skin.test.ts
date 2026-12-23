@@ -12,11 +12,13 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CompositionSchema } from "@still-shift/scene-contract";
 import { AutoColorReportSchema } from "@still-shift/animation-engine";
 import { runCli } from "../../tools/still-shift-cli/src/cli.ts";
+import { loadSkinReference } from "../../packages/animation-engine/src/composition-color-skin.ts";
 import { encodeColorPng } from "../../packages/animation-engine/src/composition-color-png.ts";
 import {
   CGA_SYNTHETIC,
@@ -339,6 +341,40 @@ describe("CGT T4 skin matching", () => {
       delete process.env.STILL_SHIFT_MATTE_ADAPTER;
     }
   }, 180_000);
+
+  it("refuses a reference still or mask stored rotated or mirrored", async () => {
+    const f = await fixture("rotated", [212, 160, 150]);
+    /** The picture as a JPEG with this EXIF orientation. */
+    const oriented = async (png: string, orientation: number) => {
+      const jpeg = execFileSync("ffmpeg", [
+        ...["-v", "error", "-i", png, "-f", "mjpeg", "-q:v", "2", "-"],
+      ]);
+      const exif = Buffer.from(
+        "457869660000" + // "Exif", 0, 0
+          "4d4d002a00000008" + // big-endian TIFF, first directory at 8
+          `0001011200030000000100${orientation.toString().padStart(2, "0")}0000` +
+          "00000000",
+        "hex",
+      );
+      const head = Buffer.from([0xff, 0xe1, 0, exif.length + 2]);
+      const path = `${png}.${orientation}.jpg`;
+      await writeFile(
+        path,
+        Buffer.concat([jpeg.subarray(0, 2), head, exif, jpeg.subarray(2)]),
+      );
+      return path;
+    };
+    const upright = await loadSkinReference(await oriented(f.still, 1), f.mask);
+    expect(upright.corePixels).toBe(2400);
+    // 6 turns a phone photo upright; 2 mirrors it and keeps its size.
+    for (const orientation of [2, 6])
+      await expect(
+        loadSkinReference(await oriented(f.still, orientation), f.mask),
+      ).rejects.toThrow(/reference.*stored rotated or mirrored/);
+    await expect(
+      loadSkinReference(f.still, await oriented(f.mask, 6)),
+    ).rejects.toThrow(/mask.*stored rotated or mirrored/);
+  }, 60_000);
 
   it("refuses incomplete skin options, no per-shot, and existing matte files", async () => {
     const f = await fixture("options", [208, 162, 146]);

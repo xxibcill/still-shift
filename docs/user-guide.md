@@ -484,7 +484,7 @@ room shots, keeps that one at source, and the report lists it. See the
 [CLI reference](../tools/still-shift-cli/README.md#automatic-color-for-flat-clips).
 
 To give a presenter the same skin colour in every shot, add a reference photo
-of them. Run `npx still-shift setup matte` once, then:
+of them: an sRGB PNG or JPEG, saved upright. Run `npx still-shift setup matte` once, then:
 
 ```sh
 npx still-shift comp auto-color --input clip.mp4 --output fixed.mp4 --per-shot true \
