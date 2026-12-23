@@ -54,8 +54,9 @@ This measures how much flicker a matted correction adds along the matte's edge
 `--before` and `--after` are renders without and with the correction. A shot
 above 0.5 Δab is flagged, and a before | after close-up of its worst area is
 written to `--output`. A flag asks for a person's eye; it is not a failure.
-RAFT optical flow (20 MB) removes the picture's own movement. `--device auto`
-uses an Apple GPU when there is one. `--flow still` assumes no movement and is
+RAFT optical flow removes the picture's own movement. Its 20 MB of weights download
+on first use, beside MediaPipe's model. `--device auto` uses an Apple GPU when there
+is one. `--flow still` assumes no movement and is
 for tests.
 
 ## Response contract

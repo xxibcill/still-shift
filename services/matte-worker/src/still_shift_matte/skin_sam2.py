@@ -2,18 +2,15 @@
 
 from __future__ import annotations
 
-import os
-import tempfile
-import urllib.request
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 from PIL import Image
-from still_shift_depth.support import PreparationError, sha256_file, worker_cache_directory
+from still_shift_depth.support import PreparationError, sha256_file
 
-from .models import ModelIdentity, ShotVerdict
+from .models import ModelIdentity, ShotVerdict, fetch_weights
 
 SAM_ID = "facebook/sam2.1-hiera-base-plus"
 SAM_REVISION = "b7320756a13354e7530a63935656d35b2f91a290"
@@ -53,28 +50,6 @@ CHECK_EVERY = 4
 """Frames between two checks. MediaPipe costs about a tenth of a SAM frame."""
 
 
-def fetch_seed_model() -> Path:
-    """The pinned MediaPipe model, downloaded once and checked on every use."""
-    path = worker_cache_directory("models") / "matte" / SEED_FILE
-    if path.is_file() and sha256_file(path) == SEED_SHA256:
-        return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, name = tempfile.mkstemp(dir=path.parent, prefix=f".{SEED_FILE}.")
-    try:
-        with (
-            os.fdopen(descriptor, "wb") as file,
-            urllib.request.urlopen(SEED_URL, timeout=60) as response,
-        ):
-            while chunk := response.read(1 << 20):
-                file.write(chunk)
-        if sha256_file(Path(name)) != SEED_SHA256:
-            raise RuntimeError(f"{SEED_FILE} failed its SHA-256 check")
-        os.replace(name, path)
-    finally:
-        Path(name).unlink(missing_ok=True)
-    return path
-
-
 def fetch_sam_model() -> Path:
     from huggingface_hub import snapshot_download
 
@@ -106,8 +81,9 @@ class SkinFinder:
     def __init__(self) -> None:
         from ai_edge_litert.interpreter import Interpreter
 
+        model = fetch_weights(SEED_URL, SEED_SHA256)
         # One thread: the same bytes on every run.
-        self._interpreter = Interpreter(model_path=str(fetch_seed_model()), num_threads=1)
+        self._interpreter = Interpreter(model_path=str(model), num_threads=1)
         self._interpreter.allocate_tensors()
         self._input = self._interpreter.get_input_details()[0]["index"]
         self._output = self._interpreter.get_output_details()[0]["index"]

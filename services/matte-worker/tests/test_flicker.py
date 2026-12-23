@@ -2,15 +2,25 @@
 
 from __future__ import annotations
 
+import contextlib
+import dataclasses
+import io
+import json
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
+import torch
 from PIL import Image
-from still_shift_depth.support import PreparationError
+from still_shift_depth.support import PreparationError, sha256_file
+from still_shift_matte import cli, flicker
 from still_shift_matte.flicker import FLAG_ABOVE, chroma, review
+from torchvision.models.optical_flow import raft_large
 
 SIZE = 96
 SKIN = np.array([200, 150, 130], np.uint8)
@@ -88,6 +98,51 @@ class FlickerReviewTests(unittest.TestCase):
         with self.assertRaises(PreparationError) as caught:
             self.review([48] * 4, [(0, 5)])
         self.assertEqual(caught.exception.code, "INPUT_MISMATCH")
+
+
+class FlowWeightsTests(unittest.TestCase):
+    """RAFT's download, with untrained weights served from a local file."""
+
+    def setUp(self) -> None:
+        temporary_directory = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary_directory.cleanup)
+        self.root = Path(temporary_directory.name).resolve()
+        self.served = self.root / "raft.pth"
+        torch.manual_seed(1)
+        torch.save(raft_large().state_dict(), self.served)
+        self.cached = self.root / "cache" / "models" / "matte" / "raft.pth"
+        identity = dataclasses.replace(flicker.FLOW_MODEL, weights_sha256=sha256_file(self.served))
+        for patch in (
+            mock.patch.dict(
+                os.environ,
+                STILL_SHIFT_CACHE_DIR=str(self.root / "cache"),
+                TORCH_HOME=str(self.root / "torch"),
+            ),
+            mock.patch.object(flicker, "FLOW_URL", self.served.as_uri()),
+            mock.patch.object(flicker, "FLOW_MODEL", identity),
+            mock.patch.object(flicker, "FLOW_SHORT_SIDE", 128),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def test_the_run_that_downloads_the_weights_still_prints_only_json(self) -> None:
+        matte = np.zeros((SIZE, SIZE), np.uint8)
+        matte[:, :48] = 255
+        for name, picture in (("frame", np.full((SIZE, SIZE, 3), SKIN)), ("matte", matte)):
+            for index in range(3):
+                Image.fromarray(picture).save(self.root / f"{name}.{index}.png")
+        frames = str(self.root / "frame.%01d.png")
+        command = ["still-shift-matte", "flicker", "--before", frames, "--after", frames]
+        command += ["--matte", str(self.root / "matte.%01d.png"), "--shots", "0:3"]
+        command += ["--output", str(self.root), "--device", "cpu"]
+        self.assertFalse(self.cached.exists())
+        for _ in ("downloads", "reads the cache"):
+            output = io.StringIO()
+            with mock.patch.object(sys, "argv", command), contextlib.redirect_stdout(output):
+                self.assertEqual(cli.main(), 0, output.getvalue())
+            self.assertEqual(json.loads(output.getvalue())["shots"][0]["frames"], 1)
+            self.assertTrue(self.cached.is_file())
+            self.served.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

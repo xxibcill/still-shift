@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import tempfile
+import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal, Protocol
 
 import numpy as np
+from still_shift_depth.support import sha256_file, worker_cache_directory
 
 Rejection = Literal["seed-too-small", "low-confidence", "disagreement"]
 
@@ -41,6 +46,31 @@ class ShotVerdict:
     """…and on the worst checked frame."""
     rejection: Rejection | None = None
     """Set when the matte must not be used; the worker then writes black frames."""
+
+
+def fetch_weights(url: str, sha256: str) -> Path:
+    """A pinned weight file, downloaded once and checked on every use.
+
+    It prints nothing: stdout carries the worker's JSON response.
+    """
+    path = worker_cache_directory("models") / "matte" / url.rsplit("/", 1)[-1]
+    if path.is_file() and sha256_file(path) == sha256:
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with (
+            os.fdopen(descriptor, "wb") as file,
+            urllib.request.urlopen(url, timeout=60) as response,
+        ):
+            while chunk := response.read(1 << 20):
+                file.write(chunk)
+        if sha256_file(Path(name)) != sha256:
+            raise RuntimeError(f"{path.name} failed its SHA-256 check")
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+    return path
 
 
 class MatteAdapter(Protocol):

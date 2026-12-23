@@ -19,10 +19,10 @@ from typing import Any
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from still_shift_depth.support import PreparationError, sha256_file
+from still_shift_depth.support import PreparationError
 
 from .frames import ClipInfo, FrameReader, open_frames, probe_clip
-from .models import ModelIdentity
+from .models import ModelIdentity, fetch_weights
 from .protocol import MATTE_WORKER_PROTOCOL_VERSION
 
 FLAG_ABOVE = 0.5
@@ -95,12 +95,9 @@ def raft_flow(device: str) -> tuple[FlowPair, ModelIdentity, str]:
 
     if device == "auto":
         device = "mps" if torch.backends.mps.is_available() else "cpu"
-    state = torch.hub.load_state_dict_from_url(FLOW_URL, map_location="cpu", check_hash=True)
-    weights = Path(torch.hub.get_dir()) / "checkpoints" / FLOW_URL.rsplit("/", 1)[-1]
-    if sha256_file(weights) != FLOW_MODEL.weights_sha256:
-        raise RuntimeError("RAFT weights failed their SHA-256 check")
+    weights = fetch_weights(FLOW_URL, FLOW_MODEL.weights_sha256)
     model = raft_large()
-    model.load_state_dict(state)
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=False))
     model.eval().to(device)
 
     def tensor(frame: np.ndarray) -> Any:
