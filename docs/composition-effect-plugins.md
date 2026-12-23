@@ -422,6 +422,66 @@ masks on the CG0 sweeps, the key taken from the input, window edges against
 the mask rasterizer, byte-identical pixels outside keys, float64 parity on
 both backends and the matte-stability metric on the moving CG0 clip.
 
+### Perceptual chroma (CGT T3)
+
+`grade.chroma` changes how colorful a pixel is and keeps its lightness and hue
+([plan, T3](./color-grading-engine-plan.md#t3--perceptual-chroma-operator)).
+It multiplies OKLCh chroma C by
+`gain · (1 + boost · (1 − smoothstep(0, 0.32, C)))` at constant OKLab L and h.
+
+```json
+{
+  "id": "rich",
+  "effect": "grade.chroma",
+  "params": { "gain": 1.15, "boost": 0.2 }
+}
+```
+
+- `gain` (0–4, neutral 1) scales every color; 0 gives grey at the same OKLab
+  lightness. `boost` (−1 to 1, neutral 0) adds most to pale colors and nothing
+  from C = 0.32, about the most colorful BT.709 value. It is the counterpart
+  of `grade.primary`'s `saturation` and `colorBoost`, which mix encoded values
+  around luma and so also move hue and lightness.
+- It decodes the composition's working space (encoded sRGB, ACEScct, ACEScg or
+  linear BT.709), so the same light gives the same result in each.
+- **Gamut:** a pixel never gets more chroma than the working gamut holds:
+  linear 0–1 on a display, no negative channel in a scene-referred space. A
+  color held back this way keeps its lightness and hue and never ends below
+  its own chroma. A value that an earlier operator pushed outside stays as it
+  is, for a later one to recover. `comp probe` counts held-back pixels per
+  `grade.chroma` stage (`gamutReduced`).
+- The limit has a small margin so that neighbouring colors stay close: a
+  near-black channel may pass zero by 0.002 of the brightest one (6.6 codes on
+  a display) and a bright one may pass 1 by 0.01 (1.1 codes) before chroma is
+  held. Strong boosts pass it by more (17 codes at `gain` 1.6, `boost` 0.5).
+  The quantizer clips the excess.
+- At the gamut edge one code of input can still matter: in saturated blues and
+  bright yellows, neighbours may end about 0.02–0.04 apart in OKLab at gains
+  of 1.2–1.6. Raising `gain` past what fits can lower a held-back color's
+  chroma again (by up to 0.12 of its input chroma over 20,000 sampled colors,
+  between gains 1 and 3).
+- **Creases on saturated gradients:** where a smooth gradient meets the gamut
+  edge, a visible line can appear in deep blue and in yellow, from a `gain` of
+  about 1.2 (`grade.primary` stays smooth there). On a yellow gradient the
+  blue channel moved 20.6 codes in one pixel at `gain` 1.2 and 7.1 at 1.1,
+  against 1.4 and 1.3 with `grade.primary`. Skin gradients stayed smooth at
+  1.2. Look at skies, neon and yellow products before using more than a small
+  boost.
+- It does not hold a product's color. A pale product still gains chroma; use a
+  matte for that.
+- It is pointwise: it stays in the source stage, keeps the direct high-bit
+  path and bakes. A baked `.cube` is within 1 code when chroma falls. When it
+  rises, a 33³ bake was within 3 codes and a 65³ bake within 1 on the chart
+  and skin patches, but up to 14 (33³) and 9 (65³) on the saturated sweeps,
+  where grid cells straddle the gamut edge.
+
+`pnpm test:browser:color-grading-cgt-t3` checks parity on the CG0 stills and
+65,536 seeded colors in all four working spaces, alone, in a run and keyed, and
+the lightness and hue of the rendered sweeps. The CE6 cell
+`catalogue-chroma-grade` has its own baseline file
+(`darwin-arm64-chroma-grade-1.json`). Measurements:
+[CGT T3 results](./color-grading-cgt-t3-results.json).
+
 ## Native transitions
 
 `transition.linear-wipe`, `transition.radial-wipe`,

@@ -43,6 +43,16 @@ still hold before relying on them.
 
 ## Current state
 
+- **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is built on
+  `codex/cgt-t3` and not merged. It changes OKLCh chroma at constant lightness
+  and hue and stops at the gamut; `comp probe` counts held-back pixels. No
+  look or solver uses it: that is a separate owner decision. Against
+  `grade.primary` it halves CIELAB hue drift on skin, where the drift was
+  already under 1.5°; on the chart the gain is mostly in lightness. Saturated
+  blue and yellow gradients can crease from about gain 1.2. See the
+  [plan](./color-grading-engine-plan.md#t3--perceptual-chroma-operator) and
+  [results](./color-grading-cgt-t3-results.json).
+
 - **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
   with a PR open against `main`. 4K no longer falls back to a multi-second
   JavaScript path. By owner decision, family scenes use three times their grain
@@ -326,6 +336,36 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CGT T3: perceptual chroma operator
+
+- **Agent / branch:** Claude Code on `codex/cgt-t3` (from `44826d69`)
+- **Scope:** CGT T3, all three checks.
+- **Done:** `grade.chroma` (`gain`, `boost`) with a float64 reference, WebGL2
+  kernel, NumPy vectors, `comp probe` count, CE6 cell and docs.
+- **Results:** vectors within 1e-9; Canvas 0 and WebGL2 at most 1 code from the
+  reference over 288 rows; rendered sweeps drift at most 0.0018 in lightness
+  and 0.0019 in hue. Full unit suite (498 files): all
+  passed except two timeouts under load, which passed when rerun alone; so did
+  four timeouts in `composition-scopes`. Browser groups CG2, CG4–CG8, CGA2,
+  CGT T3 and the effect catalogue pass, as do the static checks. A late fix
+  (Canvas clamped an ACEScct value above 2 that the kernel left alone) came
+  after the unit suite and the CG groups; the color unit tests (507), scopes,
+  CGT T3 browser, catalogue and static checks were rerun after it.
+- **Rejected / do not repeat:** finding the gamut edge along constant lightness
+  and hue, with or without a tolerance. Near blue that line re-enters the
+  gamut, so neighbouring colors jump. The straight line in linear light does
+  not.
+- **Known limits:** one code of input can still end 0.02–0.04 apart in OKLab at
+  the gamut edge; baked LUTs are off by up to 14 codes there. Smooth blue and
+  yellow gradients show a visible crease from about gain 1.2, where
+  `grade.primary` stays smooth; most of it is there without the gamut limit
+  too. Skin gradients stayed smooth at 1.2.
+- **Not run:** `pnpm check`, `check:runtime`, Linux baselines, any footage.
+- **Open / next:** the owner decides whether the house look should use it, after
+  seeing it on footage. The open T5 PR also edits the plan and this log.
+- **Records:** [results](./color-grading-cgt-t3-results.json),
+  [plan](./color-grading-engine-plan.md#t3--perceptual-chroma-operator)
 
 ### 2026-12-23 — Film grain: second PR #108 review and fixes
 

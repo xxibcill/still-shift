@@ -253,6 +253,88 @@ describe("comp probe", () => {
     expect(forKey.gradeKey).not.toBeNull();
   });
 
+  it("counts the pixels grade.chroma's gamut held back, per stage (CGT T3)", async () => {
+    // Left half: a pure red no gain can add chroma to. Right half: a grey-
+    // brown with room. The layer covers the top 40 of 80 rows.
+    const composition = {
+      schemaVersion: "composition-1",
+      id: "cgt-t3-probe",
+      width: 80,
+      height: 80,
+      fps: 24,
+      frameCount: 2,
+      background: "#000000",
+      assets: [],
+      layers: [
+        {
+          id: "pair",
+          type: "group",
+          size: [80, 40],
+          transform: { anchor: [0, 0] },
+          effects: [
+            { id: "neutral", effect: "grade.chroma", params: {} },
+            {
+              id: "rich",
+              effect: "grade.chroma",
+              params: {
+                gain: {
+                  keys: [
+                    { frame: 0, value: 0.8 },
+                    { frame: 1, value: 1.3 },
+                  ],
+                },
+              },
+            },
+            {
+              id: "off",
+              effect: "grade.chroma",
+              enabled: false,
+              params: { gain: 4 },
+            },
+          ],
+        },
+        ...["#ff0000", "#8a7f74"].map((color, i) => ({
+          id: `half-${i}`,
+          type: "solid",
+          parent: "pair",
+          size: [40, 40],
+          color,
+          transform: { anchor: [0, 0], position: [i * 40, 0] },
+        })),
+      ],
+    };
+    const input = join(root, "probe-chroma.json");
+    await writeFile(input, JSON.stringify(composition));
+    const probe = async (frame: number) => {
+      const result = await run([
+        "probe",
+        "--input",
+        input,
+        "--layer",
+        "pair",
+        "--region",
+        "0,0,80,80",
+        "--frame",
+        String(frame),
+      ]);
+      expect(result.code, result.stderr).toBe(0);
+      return (
+        JSON.parse(result.stdout) as {
+          stages: { gamutReduced?: { pixels: number; fraction: number } }[];
+        }
+      ).stages.map((stage) => stage.gamutReduced);
+    };
+    const none = { pixels: 0, fraction: 0 };
+    // The input stage and a disabled effect report no count.
+    expect(await probe(0)).toEqual([undefined, none, none, undefined]);
+    expect(await probe(1)).toEqual([
+      undefined,
+      none,
+      { pixels: 1600, fraction: 0.5 },
+      undefined,
+    ]);
+  });
+
   it("reports a graded pixel before and after each stage, matching the float64 reference", async () => {
     const chart = join(root, "chart-24.png");
     await copyFile(join(fixtures, "stills/chart-24.png"), chart);

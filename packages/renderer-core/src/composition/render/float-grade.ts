@@ -18,6 +18,11 @@ import {
   applyGradePrimary,
   applyLinearMatrixEncoded,
   applyRgbMixer,
+  CHROMA_BOOST_RANGE,
+  CHROMA_GAMUT_MARGIN,
+  CHROMA_LIMIT_STEPS,
+  evaluateGradeChroma,
+  gradeChromaControls,
   gradePrimaryControls,
   GRADE_LIMIT,
   HIGHLIGHT_RANGE,
@@ -26,7 +31,10 @@ import {
   limitGrade,
   lumaCoefficients,
   NEUTRAL_CDL,
+  NEUTRAL_GRADE_CHROMA,
   NEUTRAL_GRADE_PRIMARY,
+  OKLAB_LAB_TO_LMS,
+  OKLAB_LMS_TO_LAB,
   perChannel,
   rgbMixer,
   sampleLut,
@@ -121,6 +129,8 @@ export type FloatGradeOp = {
   readonly id: OperatorId;
   /** The float64 reference (the Canvas path and tests). */
   apply(v: Rgb): Rgb;
+  /** CGT T3: whether the gamut limited what the operator asked of `v`. */
+  gamutReduced?(v: Rgb): boolean;
   /**
    * CG4: baked curve tables (CURVE_TABLE_SIZE float32 entries each) the
    * kernel samples; the run uploads them as rows of one texture.
@@ -158,6 +168,12 @@ const conversionSpace = (space: string) =>
  * The CPU op and `gCctDec` share it, so both backends agree.
  */
 export const ACESCCT_DECODE_CEILING = 2;
+/** The largest value a curve decodes (see `ACESCCT_DECODE_CEILING`). */
+const decodeCeiling = (curve: string | null) =>
+  curve === "acescct" ? ACESCCT_DECODE_CEILING : Infinity;
+/** The GLSL function of a conversion curve ("" when linear). */
+const curveGlsl = (curve: string | null, end: "Dec" | "Enc") =>
+  curve === null ? "" : curve === "srgb" ? `gSrgb${end}` : `gCct${end}`;
 
 /**
  * CG7: one conversion between spaces as an op (decode `from`'s curve, one
@@ -168,9 +184,7 @@ export const ACESCCT_DECODE_CEILING = 2;
 export function conversionOp(from: string, to: string): FloatGradeOp | null {
   const c = spaceConversion(conversionSpace(from), conversionSpace(to));
   if (c.identity) return null;
-  const curve = (id: string | null, end: "Dec" | "Enc") =>
-    id === null ? "" : id === "srgb" ? `gSrgb${end}` : `gCct${end}`;
-  const ceiling = c.decode === "acescct" ? ACESCCT_DECODE_CEILING : Infinity;
+  const ceiling = decodeCeiling(c.decode);
   return {
     id: "grade.color-space-transform",
     apply(v) {
@@ -179,7 +193,7 @@ export function conversionOp(from: string, to: string): FloatGradeOp | null {
     },
     glsl: (u) => ({
       declare: `uniform mat3 ${u("Space")};`,
-      call: `v=gLimit3(${curve(c.encode, "Enc")}(${u("Space")}*${curve(c.decode, "Dec")}(v)));`,
+      call: `v=gLimit3(${curveGlsl(c.encode, "Enc")}(${u("Space")}*${curveGlsl(c.decode, "Dec")}(v)));`,
       uniforms: { [u("Space")]: columns(c.matrix) },
     }),
   };
@@ -226,6 +240,8 @@ export const lutTexel = (offset: number): [number, number] => [
   offset % LUT_TEXTURE_WIDTH,
 ];
 
+/** A GLSL `mat3` constant from a row-major matrix. */
+const mat3Glsl = (m: Mat3) => `mat3(${columns(m).join(",")})`;
 const isIdentity = (m: Mat3) => m.every((v, i) => v === (i % 4 === 0 ? 1 : 0));
 
 /** Column-major (GLSL) from row-major. */
@@ -459,6 +475,34 @@ const OPERATORS: Readonly<
       COLOR_SPACE_TRANSFORM_SPACES[n(p, "from")]!,
       COLOR_SPACE_TRANSFORM_SPACES[n(p, "to")]!,
     ),
+  "grade.chroma": (p, source) => {
+    const settings = { gain: n(p, "gain"), boost: n(p, "boost") };
+    if (isNeutral(settings, NEUTRAL_GRADE_CHROMA)) return null;
+    const controls = gradeChromaControls(settings, source?.workingSpace);
+    const curve = controls.transfer?.id ?? null;
+    const ceiling = decodeCeiling(curve);
+    const evaluate = (v: Rgb) => {
+      const decodable = perChannel((c) => Math.min(v[c], ceiling));
+      const { value, reduced } = evaluateGradeChroma(decodable, controls);
+      // A value left alone stays as it came, as in the kernel.
+      return { value: value === decodable ? v : value, reduced };
+    };
+    return {
+      id: "grade.chroma",
+      apply: (v) => evaluate(v).value,
+      gamutReduced: (v) => evaluate(v).reduced,
+      glsl: (u) => ({
+        declare: `uniform mat3 ${u("ToLms")};uniform mat3 ${u("FromLms")};uniform vec3 ${u("Chroma")};`,
+        // A scale of exactly 1 keeps the value, without a round trip.
+        call: `{vec3 gc=v;if(gChroma(gc,${curveGlsl(curve, "Dec")}(v),${u("ToLms")},${u("FromLms")},${u("Chroma")}))v=gLimit3(${curveGlsl(curve, "Enc")}(gc));}`,
+        uniforms: {
+          [u("ToLms")]: columns(controls.toLms),
+          [u("FromLms")]: columns(controls.fromLms),
+          [u("Chroma")]: [settings.gain, settings.boost, controls.ceiling],
+        },
+      }),
+    };
+  },
   "grade.lut": (p, source) => {
     const intensity = n(p, "intensity");
     if (intensity === 0) return null;
@@ -645,6 +689,36 @@ vec3 gHueCurves(vec3 v,vec3 hueRows,vec3 satRows){
   float y2=y+offs;
   float r=y2+${BT709_CR_SCALE}*cr2,b=y2+${BT709_CB_SCALE}*cb2;
   return gLimit3(vec3(r,(y2-LUMA.r*r-LUMA.b*b)/LUMA.g,b));
+}
+// CGT T3: mirrors evaluateGradeChroma. o becomes the linear result; false when
+// the value is to be kept as it is.
+const mat3 LMS_TO_LAB=${mat3Glsl(OKLAB_LMS_TO_LAB)};
+const mat3 LAB_TO_LMS=${mat3Glsl(OKLAB_LAB_TO_LMS)};
+vec3 gChromaAt(vec3 lab,float scale,mat3 fromLms){vec3 r=LAB_TO_LMS*vec3(lab.x,lab.yz*scale);return fromLms*(r*r*r);}
+float gChordShare(vec3 from,vec3 to,float ceiling){
+  float low=-${CHROMA_GAMUT_MARGIN.below}*max(0.0,max(max(from.r,from.g),from.b)),high=ceiling+${CHROMA_GAMUT_MARGIN.above};
+  float share=1.0;
+  for(int c=0;c<3;c++){
+    if(to[c]<low)share=min(share,from[c]<=low?0.0:(from[c]-low)/(from[c]-to[c]));
+    else if(to[c]>high)share=min(share,from[c]>=high?0.0:(from[c]-high)/(from[c]-to[c]));
+  }
+  return share;
+}
+// chroma: gain, boost, the gamut's ceiling.
+bool gChroma(inout vec3 o,vec3 linear,mat3 toLms,mat3 fromLms,vec3 chroma){
+  vec3 cone=toLms*linear;
+  vec3 lab=LMS_TO_LAB*(sign(cone)*pow(abs(cone),vec3(1.0/3.0)));
+  float scale=chroma.x*(1.0+chroma.y*(1.0-gSmooth(0.0,${CHROMA_BOOST_RANGE},length(lab.yz))));
+  vec3 to=gChromaAt(lab,scale,fromLms);
+  if(scale>1.0)for(int i=0;i<${CHROMA_LIMIT_STEPS};i++){
+    float share=gChordShare(linear,to,chroma.z);
+    if(share==1.0)break;
+    scale=1.0+share*(scale-1.0);
+    to=gChromaAt(lab,scale,fromLms);
+  }
+  if(scale==1.0)return false;
+  o=to;
+  return true;
 }
 float gSoftClip(float x,vec2 clip){
   float hk=clip.x,lk=clip.y;

@@ -9,7 +9,7 @@
  */
 import { ColorScienceError } from "./errors.ts";
 import { BT709_LUMA, smoothstep } from "./grade.ts";
-import type { Rgb } from "./matrix.ts";
+import { apply, perChannel, type Mat3, type Rgb } from "./matrix.ts";
 import { transferFunction } from "./transfer.ts";
 
 // --- Qualifiers ----------------------------------------------------------------
@@ -182,17 +182,23 @@ export const rgbQualifier = (v: Rgb, q: RgbRanges) =>
   linearRange(v[2], q.blueMin, q.blueMax, q.rgbSoftness);
 
 const srgb = transferFunction("srgb");
+/** Linear BT.709 → OKLab's cone response (Ottosson 2020, M1). */
+export const LINEAR_TO_OKLAB_LMS: Mat3 = [
+  0.4122214708, 0.5363325363, 0.0514459929, 0.2119034982, 0.6806995451,
+  0.1073969566, 0.0883024619, 0.2817188376, 0.6299787005,
+];
+/** Cube-rooted cone response → OKLab (Ottosson 2020, M2). */
+export const OKLAB_LMS_TO_LAB: Mat3 = [
+  0.2104542553, 0.793617785, -0.0040720468, 1.9779984951, -2.428592205,
+  0.4505937099, 0.0259040371, 0.7827717662, -0.808675766,
+];
 /** OKLab (Ottosson 2020) of linear BT.709. */
 export function linearToOklab(linear: Rgb): Rgb {
-  const [r, g, b] = linear;
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b),
-    m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
-    s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
+  const cone = apply(LINEAR_TO_OKLAB_LMS, linear);
+  return apply(
+    OKLAB_LMS_TO_LAB,
+    perChannel((c) => Math.cbrt(cone[c])),
+  );
 }
 /** OKLab of an encoded sRGB value (the sRGB transfer, BT.709 primaries). */
 export const encodedToOklab = (v: Rgb): Rgb =>
