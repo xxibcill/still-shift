@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   COMPOSITION_EFFECTS,
+  defineCompositionEffect,
+  registerCompositionEffectDefinition,
   validateComposition,
   type Composition,
   type CompositionLayer,
@@ -305,5 +307,40 @@ describe("exposure hold", () => {
       expect(still).toEqual([]);
       expect(samples).toEqual([[8], [8], [], []]);
     }
+  });
+
+  it("follows a re-registered effect definition", () => {
+    const comp = fixture();
+    comp.layers[0]!.effects = [
+      { id: "probe", effect: "test.held", params: { phase: linear(0, 29) } },
+    ];
+    const phases = (exposureHold: boolean) => {
+      const unregister = registerCompositionEffectDefinition(
+        "test.held",
+        defineCompositionEffect({
+          version: "1.0.0",
+          properties: {
+            phase: {
+              type: "scalar",
+              default: 0,
+              min: 0,
+              max: 100,
+              exposureHold,
+            },
+          },
+        }),
+      );
+      try {
+        return [...evaluateCompositionExposure(comp, 10)].map(
+          (tree) => params(tree.layers[0]!, "probe").phase,
+        );
+      } finally {
+        unregister();
+      }
+    };
+    const moving = [9.625, 9.875, 10.125, 10.375];
+    expect(phases(false)).toEqual(moving);
+    expect(phases(true)).toEqual([10, 10, 10, 10]);
+    expect(phases(false)).toEqual(moving);
   });
 });

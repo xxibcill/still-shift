@@ -1,6 +1,7 @@
 import {
   COMPOSITION_LIMITS,
   compositionEffectDefinition,
+  compositionEffectRegistryRevision,
   isResolvedProperty,
   resolvePropertyPath,
   type Composition,
@@ -214,25 +215,28 @@ export function compositionExposureFrames(
   );
 }
 
-const holdsValues = new WeakMap<Composition, boolean>();
+const holdsValues = new WeakMap<
+  Composition,
+  { effectRevision: number; holds: boolean }
+>();
 
 /** Whether any effect has a value that stays fixed for a whole exposure. */
 function hasHeldValues(comp: Composition): boolean {
-  let holds = holdsValues.get(comp);
-  if (holds === undefined) {
-    holds = [comp, ...(comp.precomps ?? [])].some((scope) =>
-      scope.layers.some((layer) =>
-        layer.effects?.some((effect) =>
-          Object.values(
-            compositionEffectDefinition(effect.effect)?.properties ?? {},
-          ).some(
-            (property) => property.type === "scalar" && property.exposureHold,
-          ),
+  const effectRevision = compositionEffectRegistryRevision(),
+    cached = holdsValues.get(comp);
+  if (cached?.effectRevision === effectRevision) return cached.holds;
+  const holds = [comp, ...(comp.precomps ?? [])].some((scope) =>
+    scope.layers.some((layer) =>
+      layer.effects?.some((effect) =>
+        Object.values(
+          compositionEffectDefinition(effect.effect)?.properties ?? {},
+        ).some(
+          (property) => property.type === "scalar" && property.exposureHold,
         ),
       ),
-    );
-    holdsValues.set(comp, holds);
-  }
+    ),
+  );
+  holdsValues.set(comp, { effectRevision, holds });
   return holds;
 }
 
