@@ -1,7 +1,9 @@
 # CGT T5 matte models
 
-The models behind the [matte worker](../services/matte-worker/README.md), approved by
-the owner on 2026-12-12 ([decision 17](./color-grading-engine-plan.md#owner-decisions)).
+The models behind the [matte worker](../services/matte-worker/README.md). The owner
+approved the skin finder and the tracker on 2026-12-12
+([decision 17](./color-grading-engine-plan.md#owner-decisions)). That decision does not
+name the flicker measurement's RAFT; its approval is still the owner's to give.
 None is in the npm package. Each downloads on first use, and the worker refuses a file
 whose SHA-256 differs.
 

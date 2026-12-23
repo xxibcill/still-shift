@@ -38,7 +38,7 @@ FLOW_URL = "https://download.pytorch.org/models/raft_large_C_T_SKHT_V2-ff5fadd5.
 FLOW_MODEL = ModelIdentity(
     id="torchvision/raft_large",
     revision="C_T_SKHT_V2",
-    license="BSD-3-Clause",
+    license="BSD-3-Clause (code)",
     weights_sha256="ff5fadd56d26b40647388883af1547351ea17868b765c05b27231e72dd16a322",
 )
 
