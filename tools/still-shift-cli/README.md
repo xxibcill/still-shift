@@ -659,8 +659,8 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   the pixels the layer covers (null when it covers none of the region).
   A `grade.chroma` stage also reports `gamutReduced`: the `pixels` (and their
   `fraction` of the covered ones) that asked for more chroma than the working
-  gamut holds, from the 8-bit value entering that stage and before any
-  `grade.key` mixes the result.
+  gamut holds. The renderer counts them from the unclamped value that stage
+  reads, before any `grade.key` mixes the result.
 - **`grade diff`** compares two clips of one size: both statistics and their
   changes (luma percentiles, saturation, neutral cast), a split still of the
   middle sampled frame (before left, after right) and a contact sheet (one row

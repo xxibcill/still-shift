@@ -131,6 +131,8 @@ export type FloatGradeOp = {
   apply(v: Rgb): Rgb;
   /** CGT T3: whether the gamut limited what the operator asked of `v`. */
   gamutReduced?(v: Rgb): boolean;
+  /** CGT T3: `gamutReduced` as an op: white where it is true, else black. */
+  readonly gamutView?: FloatGradeOp;
   /**
    * CG4: baked curve tables (CURVE_TABLE_SIZE float32 entries each) the
    * kernel samples; the run uploads them as rows of one texture.
@@ -171,6 +173,12 @@ export const ACESCCT_DECODE_CEILING = 2;
 /** The largest value a curve decodes (see `ACESCCT_DECODE_CEILING`). */
 const decodeCeiling = (curve: string | null) =>
   curve === "acescct" ? ACESCCT_DECODE_CEILING : Infinity;
+/** The gamut view of a `grade.chroma` that does not run: nothing held back. */
+const NOTHING_REDUCED: FloatGradeOp = {
+  id: "grade.chroma",
+  apply: () => [0, 0, 0],
+  glsl: () => ({ declare: "", call: "v=vec3(0.0);", uniforms: {} }),
+};
 /** The GLSL function of a conversion curve ("" when linear). */
 const curveGlsl = (curve: string | null, end: "Dec" | "Enc") =>
   curve === null ? "" : curve === "srgb" ? `gSrgb${end}` : `gCct${end}`;
@@ -487,20 +495,29 @@ const OPERATORS: Readonly<
       // A value left alone stays as it came, as in the kernel.
       return { value: value === decodable ? v : value, reduced };
     };
-    return {
-      id: "grade.chroma",
-      apply: (v) => evaluate(v).value,
-      gamutReduced: (v) => evaluate(v).reduced,
-      glsl: (u) => ({
+    /** The kernel, then `use` with its result `gc`, `changed` and `reduced`. */
+    const glsl =
+      (use: string): FloatGradeOp["glsl"] =>
+      (u) => ({
         declare: `uniform mat3 ${u("ToLms")};uniform mat3 ${u("FromLms")};uniform vec3 ${u("Chroma")};`,
-        // A scale of exactly 1 keeps the value, without a round trip.
-        call: `{vec3 gc=v;if(gChroma(gc,${curveGlsl(curve, "Dec")}(v),${u("ToLms")},${u("FromLms")},${u("Chroma")}))v=gLimit3(${curveGlsl(curve, "Enc")}(gc));}`,
+        call: `{vec3 gc=v;bool reduced=false;bool changed=gChroma(gc,reduced,${curveGlsl(curve, "Dec")}(v),${u("ToLms")},${u("FromLms")},${u("Chroma")});${use}}`,
         uniforms: {
           [u("ToLms")]: columns(controls.toLms),
           [u("FromLms")]: columns(controls.fromLms),
           [u("Chroma")]: [settings.gain, settings.boost, controls.ceiling],
         },
-      }),
+      });
+    return {
+      id: "grade.chroma",
+      apply: (v) => evaluate(v).value,
+      // A scale of exactly 1 keeps the value, without a round trip.
+      glsl: glsl(`if(changed)v=gLimit3(${curveGlsl(curve, "Enc")}(gc));`),
+      gamutReduced: (v) => evaluate(v).reduced,
+      gamutView: {
+        id: "grade.chroma",
+        apply: (v) => (evaluate(v).reduced ? [1, 1, 1] : [0, 0, 0]),
+        glsl: glsl("v=vec3(reduced?1.0:0.0);"),
+      },
     };
   },
   "grade.lut": (p, source) => {
@@ -690,8 +707,8 @@ vec3 gHueCurves(vec3 v,vec3 hueRows,vec3 satRows){
   float r=y2+${BT709_CR_SCALE}*cr2,b=y2+${BT709_CB_SCALE}*cb2;
   return gLimit3(vec3(r,(y2-LUMA.r*r-LUMA.b*b)/LUMA.g,b));
 }
-// CGT T3: mirrors evaluateGradeChroma. o becomes the linear result; false when
-// the value is to be kept as it is.
+// CGT T3: mirrors evaluateGradeChroma. o becomes the linear result and reduced
+// tells whether the gamut limited it; false when the value is to be kept as it is.
 const mat3 LMS_TO_LAB=${mat3Glsl(OKLAB_LMS_TO_LAB)};
 const mat3 LAB_TO_LMS=${mat3Glsl(OKLAB_LAB_TO_LMS)};
 vec3 gChromaAt(vec3 lab,float scale,mat3 fromLms){vec3 r=LAB_TO_LMS*vec3(lab.x,lab.yz*scale);return fromLms*(r*r*r);}
@@ -705,7 +722,7 @@ float gChordShare(vec3 from,vec3 to,float ceiling){
   return share;
 }
 // chroma: gain, boost, the gamut's ceiling.
-bool gChroma(inout vec3 o,vec3 linear,mat3 toLms,mat3 fromLms,vec3 chroma){
+bool gChroma(inout vec3 o,inout bool reduced,vec3 linear,mat3 toLms,mat3 fromLms,vec3 chroma){
   vec3 cone=toLms*linear;
   vec3 lab=LMS_TO_LAB*(sign(cone)*pow(abs(cone),vec3(1.0/3.0)));
   float scale=chroma.x*(1.0+chroma.y*(1.0-gSmooth(0.0,${CHROMA_BOOST_RANGE},length(lab.yz))));
@@ -713,6 +730,7 @@ bool gChroma(inout vec3 o,vec3 linear,mat3 toLms,mat3 fromLms,vec3 chroma){
   if(scale>1.0)for(int i=0;i<${CHROMA_LIMIT_STEPS};i++){
     float share=gChordShare(linear,to,chroma.z);
     if(share==1.0)break;
+    reduced=true;
     scale=1.0+share*(scale-1.0);
     to=gChromaAt(lab,scale,fromLms);
   }
@@ -833,10 +851,18 @@ const stored = (value: number, alpha: number) =>
 /**
  * CG6: a run split at its keys. The first segment is unkeyed; each later one
  * is a `grade.key` and the operations it scopes (a neutral key's segment is
- * unkeyed). Segments that change nothing are dropped and a key's view ends
- * the run.
+ * unkeyed). Segments that change nothing are dropped and a view (a key's, or
+ * a `grade.chroma`'s gamut view) ends the run.
  */
-type Segment = { key: KeySpec | null; ops: FloatGradeOp[] };
+type Segment = {
+  key: KeySpec | null;
+  ops: FloatGradeOp[];
+  /** CGT T3: `ops` end in a gamut view, which is shown as it is. */
+  gamutView?: true;
+};
+/** Whether a run ends in a view, which is not a color to convert. */
+const endsInView = (segments: readonly Segment[]) =>
+  segments.some((segment) => segment.key?.view || segment.gamutView);
 export type FloatGradeSegment = Segment;
 type RunMember = {
   effect: string;
@@ -845,6 +871,13 @@ type RunMember = {
   placement?: { matrix: Matrix } | undefined;
   inputs?: Readonly<Record<string, string>> | undefined;
 } & OpSource;
+
+/**
+ * CGT T3: a render-only parameter of one `grade.chroma`, set by the preview's
+ * `gamutView` option and never authored: the run stops there and shows which
+ * pixels the gamut held back.
+ */
+export const GAMUT_VIEW = "gamutView";
 
 export function floatGradeSegments(
   members: readonly RunMember[],
@@ -862,6 +895,16 @@ export function floatGradeSegments(
       member.params,
       member,
     );
+    if (member.params[GAMUT_VIEW]) {
+      // The value the operator reads, before its key mixes the result. A key's
+      // view before it ends the run, so then the operator does not run.
+      const { ops } = all.at(-1)!;
+      const last = op?.gamutView ?? NOTHING_REDUCED;
+      if (endsInView(all))
+        return [{ key: null, ops: [NOTHING_REDUCED], gamutView: true }];
+      all[all.length - 1] = { key: null, ops: [...ops, last], gamutView: true };
+      break;
+    }
     if (op) all.at(-1)!.ops.push(op);
   }
   const kept: Segment[] = [];
@@ -992,7 +1035,7 @@ export function sourceStagePixels(
     stage.effects as unknown as RunMember[],
     false,
   );
-  const view = segments.find((segment) => segment.key?.view)?.key?.view;
+  const view = endsInView(segments);
   const stripRows = Math.max(
     1,
     Math.min(height, Math.floor(stripPixels / width)),
@@ -1066,7 +1109,7 @@ export function sourceStagePixels(
  * CG7: a run that changes something, in a color-managed composition, enters
  * its working space from display (encoded sRGB) and leaves it again before
  * the one quantization, so its keys and operators see working values. A
- * key view ends the run with the key itself, which needs no conversion.
+ * view ends the run with the key or mask itself, which needs no conversion.
  */
 function inWorkingSpace(
   segments: Segment[],
@@ -1079,7 +1122,7 @@ function inWorkingSpace(
   const result = first.key
     ? [{ key: null, ops: [into] }, ...segments]
     : [{ key: null, ops: [into, ...first.ops] }, ...segments.slice(1)];
-  if (!result.at(-1)!.key?.view) result.push({ key: null, ops: [out] });
+  if (!endsInView(result)) result.push({ key: null, ops: [out] });
   return result;
 }
 

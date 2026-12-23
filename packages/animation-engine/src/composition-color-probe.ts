@@ -18,23 +18,18 @@
  * background, counting only pixels the layer covers.
  *
  * CGT T3: a `grade.chroma` stage also reports how many of those pixels its
- * working gamut held back, from the same straight value entering that stage.
+ * working gamut held back. The renderer marks them itself (`gamutView`), from
+ * the unclamped float value the operator reads.
  */
 import { CompositionNodeMemory } from "@still-shift/execution-runtime/export";
+import type { Composition } from "@still-shift/scene-contract";
 import {
-  compositionWorkingSpace,
-  type Composition,
-} from "@still-shift/scene-contract";
-import {
-  displayToWorking,
   KEY_QUALIFIERS,
   pixelCoordinates,
   suggestQualifier,
   suggestSampledKey,
   type Region,
 } from "@still-shift/color-science";
-import { evaluateComp } from "../../renderer-core/src/composition/evaluate/evaluate.ts";
-import { floatGradeOp } from "../../renderer-core/src/composition/render/float-grade.ts";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import {
   isolateLayer,
@@ -122,17 +117,18 @@ export async function probeCompositionFile(
           : l,
       ),
     );
-    // The layer's straight value entering a stage, as a key reads it (no
-    // opacity, blend or background): each grade.chroma's, then the
-    // suggestion's.
-    const straightVariants = [...chromaStages, sampled].map((stage) =>
-      keyInputComposition(
+    // The layer's straight value after its first `length` effects, as a key
+    // reads it (no opacity, blend or background).
+    const straight = (length: number) => ({
+      composition: keyInputComposition(
         comp,
         layer!.id,
         request.isolate,
-        effects.slice(0, stage),
+        effects.slice(0, length),
       ),
-    );
+      preserveAlpha: true,
+      read: "bytes" as const,
+    });
     // Stage variants are read as channel sums; the straight ones keep their
     // transparent root and are read whole.
     const readings = await renderLayerRegions(
@@ -143,11 +139,12 @@ export async function probeCompositionFile(
           preserveAlpha: false,
           read: "sums" as const,
         })),
-        ...straightVariants.map((composition) => ({
-          composition,
-          preserveAlpha: true,
-          read: "bytes" as const,
+        // Each grade.chroma's held-back pixels, then the suggestion's input.
+        ...chromaStages.map((stage) => ({
+          ...straight(stage + 1),
+          gamutView: { layer: layer!.id, effect: effects[stage]!.id },
         })),
+        straight(sampled),
       ],
       [{ frame, region }],
       backend,
@@ -159,13 +156,7 @@ export async function probeCompositionFile(
     const reductions = new Map(
       chromaStages.map((stage, i) => [
         stage,
-        gamutReduction(
-          comp,
-          layer!.id,
-          frame,
-          stage,
-          readings[stageVariants.length + i]![0] as Buffer,
-        ),
+        gamutReduction(readings[stageVariants.length + i]![0] as Buffer),
       ]),
     );
     const last = readings.at(-1)![0] as Buffer;
@@ -254,45 +245,17 @@ export async function probeCompositionFile(
 }
 
 /**
- * CGT T3: how many of a stage's input pixels (straight RGBA8) ask
- * `grade.chroma` for more chroma than the working gamut holds, of those the
- * layer covers. The stage's value is read at 8 bits, and before any
- * `grade.key` mixes the result.
+ * CGT T3: the white pixels of a gamut view (straight RGBA8), of those the
+ * layer covers. A video drawn at another size blends the mask's edges, which
+ * count from half.
  */
-function gamutReduction(
-  comp: Composition,
-  layerId: string,
-  frame: number,
-  stage: number,
-  rgba: Buffer,
-) {
-  const workingSpace = compositionWorkingSpace(comp);
-  const effect = evaluateComp(comp, frame).layers.find((l) => l.id === layerId)!
-    .effects[stage]!;
-  const op = floatGradeOp("grade.chroma", effect.params as never, {
-    workingSpace,
-  });
-  const toWorking = displayToWorking(workingSpace);
-  const reducedColors = new Map<number, boolean>();
+function gamutReduction(mask: Buffer) {
   let covered = 0,
     pixels = 0;
-  for (let i = 0; i < rgba.length; i += 4) {
-    if (!rgba[i + 3]) continue;
+  for (let i = 0; i < mask.length; i += 4) {
+    if (!mask[i + 3]) continue;
     covered++;
-    const color = rgba.readUIntBE(i, 3);
-    let reduced = reducedColors.get(color);
-    if (reduced === undefined) {
-      reduced =
-        op?.gamutReduced?.(
-          toWorking.apply([
-            rgba[i]! / 255,
-            rgba[i + 1]! / 255,
-            rgba[i + 2]! / 255,
-          ]),
-        ) ?? false;
-      reducedColors.set(color, reduced);
-    }
-    if (reduced) pixels++;
+    if (mask[i]! >= 128) pixels++;
   }
   return { pixels, fraction: covered ? round(pixels / covered) : 0 };
 }

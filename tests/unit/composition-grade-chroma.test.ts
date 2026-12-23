@@ -25,6 +25,7 @@ import { directOutputEligibility } from "../../packages/renderer-core/src/compos
 import {
   floatGradeOp,
   floatGradeSegments,
+  GAMUT_VIEW,
   sourceStagePixels,
 } from "../../packages/renderer-core/src/composition/render/float-grade.ts";
 
@@ -99,6 +100,76 @@ describe("grade.chroma in the float grade stage", () => {
     )!;
     expect(op.gamutReduced!(v)).toBe(false);
     expect(op.apply(v)).toEqual(v);
+  });
+
+  describe("gamut view (comp probe)", () => {
+    const member = (
+      effect: string,
+      params: Record<string, number>,
+      workingSpace?: "acescg",
+    ) => ({
+      id: effect,
+      effect,
+      params: {
+        ...Object.fromEntries(
+          Object.entries(compositionEffectDefinition(effect)!.properties).map(
+            ([name, property]) => [name, property.default as number],
+          ),
+        ),
+        ...params,
+      },
+      ...(workingSpace ? { workingSpace } : {}),
+    });
+    const shown = (members: ReturnType<typeof member>[], v: Rgb) =>
+      floatGradeSegments(members)
+        .flatMap((segment) => segment.ops)
+        .reduce((value, op) => op.apply(value), v);
+    const view = { gain: 1.2, [GAMUT_VIEW]: 1 };
+    const push = { saturation: 1.3 };
+
+    it("ends the run in the mask, unconverted and unkeyed", () => {
+      const members = [
+        member("grade.primary", push, "acescg"),
+        member("grade.key", { qualifier: 1, hueWidth: 1 }, "acescg"),
+        member("grade.chroma", view, "acescg"),
+        member("grade.primary", { gainMaster: 0.5 }, "acescg"),
+      ];
+      expect(floatGradeSegments(members).at(-1)!.key).toBeNull();
+      expect(shown(members, [0.878, 0.627, 0.125])).toEqual([1, 1, 1]);
+      expect(shown(members, [0.118, 0.353, 0.824])).toEqual([0, 0, 0]);
+    });
+    it("is black where the operator does not run", () => {
+      expect(
+        shown([member("grade.chroma", { [GAMUT_VIEW]: 1 })], [1, 0, 0]),
+      ).toEqual([0, 0, 0]);
+      expect(
+        shown(
+          [
+            member("grade.key", { qualifier: 1, view: 1 }),
+            member("grade.chroma", view),
+          ],
+          [1, 0, 0],
+        ),
+      ).toEqual([0, 0, 0]);
+    });
+    it("reads a video's source values in the source stage", () => {
+      // Two 16-bit samples of linear light brighter than a display shows.
+      const samples = new Uint16Array(8).fill(40000);
+      samples.set([40000, 20000, 9000]);
+      const out = new Uint8ClampedArray(8);
+      sourceStagePixels(
+        samples,
+        2,
+        1,
+        {
+          working: "linear-bt709",
+          encoding: { kind: "display", primaries: "bt2020", transfer: "pq" },
+          effects: [member("grade.chroma", view)] as never,
+        },
+        out,
+      );
+      expect([...out]).toEqual([255, 255, 255, 255, 0, 0, 0, 255]);
+    });
   });
 
   it("keeps the direct high-bit path and writes more than 256 levels", () => {

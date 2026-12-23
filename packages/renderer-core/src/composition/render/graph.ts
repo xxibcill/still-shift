@@ -27,6 +27,7 @@ import {
 import type { SampledCompositionMedia } from "../evaluate/media.ts";
 import type { SourceEncoding } from "@still-shift/color-science";
 import {
+  GAMUT_VIEW,
   isSceneReferred,
   sourceEncodingOf,
   takeSourceStage,
@@ -457,9 +458,18 @@ export type ViewTransform = (typeof VIEW_TRANSFORMS)[number];
 export const isViewTransform = (value: unknown): value is ViewTransform =>
   VIEW_TRANSFORMS.includes(value as ViewTransform);
 
+/**
+ * CGT T3: a preview-only view for `comp probe`: the root layer's
+ * `grade.chroma` effect shows the pixels its gamut held back (white) instead
+ * of its result. Export never passes it.
+ */
+export type GamutView = { readonly layer: string; readonly effect: string };
+
 export type RenderGraphOptions = EvaluationOptions & {
   /** CG8: preview-only output override (see `ViewTransform`). */
   viewTransform?: ViewTransform;
+  /** CGT T3: preview-only (see `GamutView`). */
+  gamutView?: GamutView;
   /** Preparation must discover offscreen glyph samples before final bounds exist. */
   cull?: boolean;
   /** Actual prepared glyph bounds, including every positively drawn copy/correction. */
@@ -843,6 +853,14 @@ class GraphBuilder {
     const space = compositionWorkingSpace(this.comp);
     if (space !== "legacy-srgb" && isFloatGradeEffect(effect.effect))
       effect = { ...effect, workingSpace: space };
+    const view = this.options.gamutView;
+    if (
+      view?.effect === effect.id &&
+      view.layer === state.id &&
+      !frame.prefix &&
+      effect.effect === "grade.chroma"
+    )
+      effect = { ...effect, params: { ...effect.params, [GAMUT_VIEW]: 1 } };
     if (!effect.inputs || !Object.keys(effect.inputs).length) return effect;
     const layerInputs: Record<string, RenderOp[]> = {};
     for (const [slot, id] of Object.entries(effect.inputs)) {
