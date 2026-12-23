@@ -21,6 +21,8 @@ and `bandpass` controls. It replaces 1.0.0; the old look is not available.
   the old strength, shadows get about two thirds of it and near-white about a third.
 - **Old captured exports are rejected** with `comp-effect-version`. Render them again.
 - **Motion blur** no longer averages grain away: one pattern is held for the exposure.
+  Grain on a 3D layer or inside a moving precomp still moves and blurs with it, so put
+  grain on a full-frame adjustment layer.
 - **Grain takes longer to render,** most of all on Canvas, with motion blur, or with a
   large `size` together with `bandpass`, `chroma` and a fractional `evolution`.
 

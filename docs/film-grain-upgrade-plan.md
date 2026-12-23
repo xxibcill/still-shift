@@ -83,6 +83,14 @@ origin was wrong; G2 found the crop.) Because the noise is a hash of
 coordinates, the blur reads past a surface's edges, so grain at a screen pixel
 never depends on the surface's size or bounds.
 
+**Limit (found in the PR #108 review):** a 3D layer's effects run on its local
+raster, and a precomp's layers are drawn on the precomp's surface. Their grain is
+fixed to that surface and moves with it, as in 1.0.0. The exposure hold keeps one
+pattern, but motion blur still averages it over the movement: at 16 pixels per frame
+and `size` 1, the standard deviation fell from 15.6 to 7.2 code values on both
+backends. Grain on 2D layers and adjustments in the main composition kept 15.1. The
+reference recommends a full-frame adjustment layer, which family scenes use.
+
 ## Exposure hold
 
 Today the adapters bake `evolution = frame − active.start` as keys. Shutter

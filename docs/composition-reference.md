@@ -3318,8 +3318,19 @@ when the final output canvas is opaque.
 Grain is Gaussian noise shaped by a small blur, added to the color already on the
 layer. Alpha never changes and transparent pixels stay transparent, so grain on a
 cut-out follows its silhouette. To grain the whole picture, put the effect on a
-full-frame adjustment layer. The pattern is fixed to the screen, not to the layer.
-Canvas and WebGL2 run the same integer arithmetic.
+full-frame adjustment layer. Canvas and WebGL2 run the same integer arithmetic.
+
+The pattern is fixed to the frame the layer is drawn in. For a 2D layer or an
+adjustment in the main composition that is the screen, so the layer moves and the
+grain does not. Two cases differ, because their pixels are drawn first and placed
+afterwards:
+
+- **A 3D layer** carries its grain with it, and perspective scales the grain.
+- **A layer inside a precomp** has grain fixed to the precomp, so the grain moves,
+  scales and turns with the precomp layer.
+
+For grain that stays on the screen, put it on a full-frame adjustment layer in the
+main composition.
 
 | Parameter   | Default | Range / meaning                                                                                                              |
 | ----------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -3333,7 +3344,9 @@ Canvas and WebGL2 run the same integer arithmetic.
 
 `seed` and `evolution` are held for a motion-blur exposure: every shutter sample
 of a frame uses that frame's pattern, so motion blur does not average the grain
-away. `amount` and the other parameters still follow each sample.
+away. `amount` and the other parameters still follow each sample. Grain that moves
+with a 3D layer or a precomp does blur with it: at 16 pixels per frame and `size` 1
+it lost about half its strength.
 
 Version 2.0.0 replaces 1.0.0, and existing `amount`, `seed` and `evolution` values
 still validate, but the picture changes. The same `amount` is about three times
