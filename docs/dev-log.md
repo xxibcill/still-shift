@@ -361,8 +361,10 @@ still hold before relying on them.
   integration suites, `test:browser:color-grading-cga2` and the package build
   with its wheel. Three integration tests first hit their time limits while
   full renders or other groups ran beside them; each passes on its own. Not
-  run: the full `pnpm check`, `release:check` and `setup matte` from an
-  installed package.
+  run: `check:runtime`, which CONTRIBUTING.md asks for on worker changes (its
+  `test:runtime`, full `test:integration` and `test:browser:smoke` were
+  skipped; its matte and depth tests ran), the full `pnpm check`,
+  `release:check` and `setup matte` from an installed package.
 - **Owner's view (2026-12-23):** "Looks steady", on the before-and-after
   close-ups of the three flagged shots. T5's last check is ticked.
 - **After merging `main` (`44826d69`):** every `check:fast` step (497 files,
