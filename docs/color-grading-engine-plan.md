@@ -317,7 +317,7 @@ T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). The skin-edge flicker
 evidence of [decision 15(b)](#owner-decisions) is recorded and passes by its written rule
 ([T4](#t4--match-shots-to-a-hero-shot)); T4, with skin matching, is merged (PR #105), and [T5](#t5--segmentation-worker-conditional)
-is built and passed (2026-12-23) but not merged. T3 is not started.
+is built and passed (2026-12-23), in review as PR #109. T3 is not started.
 
 **Priority 1: matters a lot**
 

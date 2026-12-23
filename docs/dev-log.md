@@ -66,13 +66,13 @@ still hold before relying on them.
   sessions and independent reviewers. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
 
-- **CGT T5 (2026-12-23):** W1–W5 are built on `codex/cgt-t5-segmentation`
-  (local only, not pushed). `comp auto-color --skin-matte auto` finds and
+- **CGT T5 (2026-12-23):** W1–W5 are built and open for review in
+  [PR #109](https://github.com/xxibcill/still-shift/pull/109), not merged. `comp auto-color --skin-matte auto` finds and
   follows skin with MediaPipe and SAM 2.1, and `comp matte-flicker` flags
   shots for a visual check. The LST121 run passes T2's bounds that decision 18
   keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
-  steady" ([results](color-grading-cgt-t5-results.json)). Next: a PR to
-  `main`.
+  steady" ([results](color-grading-cgt-t5-results.json)). Next: the
+  owner's merge decision.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -370,7 +370,11 @@ still hold before relying on them.
   installed package.
 - **Owner's view (2026-12-23):** "Looks steady", on the before-and-after
   close-ups of the three flagged shots. T5's last check is ticked.
-- **Open / next:** a PR to `main`.
+- **After merging `main` (`44826d69`):** every `check:fast` step (497 files,
+  5,242 unit tests), the matte, depth, protocol and colour suites and the CGA2
+  browser group pass. The package build was not rerun.
+- **Open / next:** the owner's review and merge decision on
+  [PR #109](https://github.com/xxibcill/still-shift/pull/109).
 - **Records:** [results](color-grading-cgt-t5-results.json),
   [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
 
