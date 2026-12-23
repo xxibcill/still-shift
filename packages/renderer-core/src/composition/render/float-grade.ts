@@ -29,6 +29,7 @@ import {
   LOG2_GRADE_LIMIT,
   IDENTITY,
   limitGrade,
+  LINEAR_TO_OKLAB_LMS,
   lumaCoefficients,
   NEUTRAL_CDL,
   NEUTRAL_GRADE_CHROMA,
@@ -624,6 +625,9 @@ export function floatGradeBytes(ops: readonly FloatGradeOp[], v: Rgb): Rgb {
 
 const GLSL_COMMON = `
 const vec3 LUMA=vec3(${lumaCoefficients("bt709").join(",")});
+// OKLab of linear BT.709 (Ottosson 2020), as @still-shift/color-science.
+const mat3 LINEAR_TO_LMS=${mat3Glsl(LINEAR_TO_OKLAB_LMS)};
+const mat3 LMS_TO_LAB=${mat3Glsl(OKLAB_LMS_TO_LAB)};
 float gSmooth(float e0,float e1,float x){float t=clamp((x-e0)/(e1-e0),0.0,1.0);return t*t*(3.0-2.0*t);}
 const float LIMIT=${GRADE_LIMIT.toFixed(1)};
 vec3 gLimit3(vec3 v){return clamp(v,-LIMIT,LIMIT);}
@@ -712,7 +716,6 @@ vec3 gHueCurves(vec3 v,vec3 hueRows,vec3 satRows){
 }
 // CGT T3: mirrors evaluateGradeChroma. o becomes the linear result and reduced
 // tells whether the gamut limited it; false when the value is to be kept as it is.
-const mat3 LMS_TO_LAB=${mat3Glsl(OKLAB_LMS_TO_LAB)};
 const mat3 LAB_TO_LMS=${mat3Glsl(OKLAB_LAB_TO_LMS)};
 vec3 gChromaAt(vec3 lab,float scale,mat3 fromLms){vec3 r=LAB_TO_LMS*vec3(lab.x,lab.yz*scale);return fromLms*(r*r*r);}
 float gChordShare(vec3 from,vec3 to,float ceiling){
