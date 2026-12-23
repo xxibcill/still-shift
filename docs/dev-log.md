@@ -72,8 +72,8 @@ still hold before relying on them.
   shots for a visual check. The LST121 run passes T2's bounds that decision 18
   keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
   steady" ([results](color-grading-cgt-t5-results.json)). The PR's
-  12 review findings are fixed. Next: the owner's approval of RAFT and the
-  merge decision.
+  12 review findings are fixed. The owner approved RAFT for the
+  flicker review (2026-12-24, decision 17). Next: the merge decision.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -346,8 +346,9 @@ still hold before relying on them.
   `test:browser:color-grading-cga2` pass. One colour CLI test hit its 5 s limit
   beside ten other lanes; its file passes on its own. Not run: `check:runtime`,
   `pnpm check`, `release:check`, the package build, and a new real-model run on LST121.
-- **Open / next:** the owner's approval of RAFT, which decision 17 does not name, and
-  the merge of [PR #109](https://github.com/xxibcill/still-shift/pull/109).
+- **Owner's decision (2026-12-24):** RAFT is approved for `comp matte-flicker`;
+  added to decision 17, which did not name it.
+- **Open / next:** the merge of [PR #109](https://github.com/xxibcill/still-shift/pull/109).
 
 ### 2026-12-23 — CGT T5 W2–W5: automatic skin mattes and the flicker review
 

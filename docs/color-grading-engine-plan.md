@@ -2168,6 +2168,10 @@ grade by a person and one by an AI, reviewed by the owner.
       shot. The rejected options were MediaPipe alone (coarser, and weaker
       on Monk tones 9–10 by its own model card) and owner clicks per shot.
     - **Scope:** skin mattes only. Product and garment mattes come later.
+    - **Flicker measurement (added 2026-12-24):** torchvision's RAFT
+      (`raft_large`) is approved for `comp matte-flicker`. Its code is
+      BSD-3-Clause and its weights were trained partly on research datasets.
+      It only measures; it never touches a rendered picture.
 
 18. How a matte's edge flicker is judged (2026-12-12; this replaces 15(a)'s
     pass bound). The 15(a) number cannot be a verdict on its own. The

@@ -2,8 +2,8 @@
 
 The models behind the [matte worker](../services/matte-worker/README.md). The owner
 approved the skin finder and the tracker on 2026-12-12
-([decision 17](./color-grading-engine-plan.md#owner-decisions)). That decision does not
-name the flicker measurement's RAFT; its approval is still the owner's to give.
+and the flicker measurement's RAFT on 2026-12-24
+([decision 17](./color-grading-engine-plan.md#owner-decisions)).
 None is in the npm package. Each downloads on first use, and the worker refuses a file
 whose SHA-256 differs.
 
