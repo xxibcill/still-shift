@@ -131,6 +131,11 @@ export type EvaluatedLayerTree = {
 export type EvaluationOptions = {
   /** Internal scope-clock overrides for temporal content sampling, keyed by instance route. */
   scopeTimes?: Readonly<Record<string, number>>;
+  /**
+   * Internal: instance routes whose precomp content is evaluated even while the
+   * precomp is invisible, so another time can read its values.
+   */
+  precompContent?: ReadonlySet<string>;
   /** Include guide layers for inspection; the default matches export. */
   includeGuides?: boolean;
   /** Measured local text bounds, keyed by root layer id or precomp-id/layer-id.

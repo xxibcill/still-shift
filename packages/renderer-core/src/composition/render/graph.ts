@@ -36,6 +36,7 @@ import {
   effectBounds,
   type EvaluatedEffect,
   holdExposureTree,
+  precompRoutes,
 } from "../evaluate/effects.ts";
 import { evaluateComp } from "../evaluate/evaluate.ts";
 import type {
@@ -1503,10 +1504,16 @@ class GraphBuilder {
     index: number,
     route: readonly string[],
   ): EvaluatedLayerTree {
-    const at = (rootTime: number, scopeTime: number, spacing: number) => {
+    const at = (
+      rootTime: number,
+      scopeTime: number,
+      spacing: number,
+      precompContent?: ReadonlySet<string>,
+    ) => {
       const time = Math.max(0, scopeTime - index * spacing);
       return evaluateComp(this.comp, route.length ? rootTime : time, {
         ...this.options,
+        ...(precompContent ? { precompContent } : {}),
         ...(route.length
           ? {
               scopeTimes: {
@@ -1531,6 +1538,8 @@ class GraphBuilder {
         rootTime,
         tree.time,
         (frameEcho?.params.spacing as number | undefined) ?? spacing,
+        // A precomp can end between the sample's echo and the frame's.
+        precompRoutes(sample),
       ),
     );
   }

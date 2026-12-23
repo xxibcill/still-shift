@@ -106,6 +106,20 @@ export function holdExposureTree(
   };
 }
 
+/** Instance routes of every precomp whose content this tree has. */
+export function precompRoutes(
+  tree: EvaluatedLayerTree,
+  prefix = "",
+  routes = new Set<string>(),
+): Set<string> {
+  for (const { id, precomp } of tree.layers)
+    if (precomp) {
+      routes.add(prefix + id);
+      precompRoutes(precomp, `${prefix}${id}/`, routes);
+    }
+  return routes;
+}
+
 export function sampleEffects(
   layer: CompositionLayer,
   time: number,

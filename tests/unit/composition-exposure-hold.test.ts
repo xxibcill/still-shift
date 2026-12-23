@@ -265,4 +265,45 @@ describe("exposure hold", () => {
     expect(samples).toHaveLength(4);
     for (const sample of samples) expect(patterns(sample)).toEqual(expected);
   });
+
+  it("holds grain in an echo of a precomp that ends inside the exposure", () => {
+    const echoed = (ended: CompositionLayer): Composition => ({
+      ...fixture(),
+      precomps: [
+        nested("inner", [still("child")]),
+        nested("outer", [host("middle", "inner")]),
+      ],
+      layers: [
+        {
+          id: "finish",
+          type: "adjustment",
+          size: [160, 100],
+          motionBlur: true,
+          transform: { anchor: [0, 0] },
+          effects: [
+            {
+              id: "echo",
+              effect: "time.echo",
+              params: { spacing: 2, count: 1, decay: 0.5 },
+            },
+          ],
+        },
+        ended,
+      ],
+    });
+    // The frame's echo is frame 8, where the layer has just ended. Two of the four
+    // samples echo a time before that and still see it.
+    const end = { motionBlur: true, outPoint: 8 };
+    for (const ended of [
+      { ...layer(), ...end },
+      host("ended", "inner", end),
+      host("ended", "outer", end),
+    ]) {
+      const comp = echoed(ended);
+      expect(validateComposition(comp).ok).toBe(true);
+      const { still, samples } = drawnEvolutions(comp, 10);
+      expect(still).toEqual([]);
+      expect(samples).toEqual([[8], [8], [], []]);
+    }
+  });
 });
