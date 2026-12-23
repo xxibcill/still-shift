@@ -298,7 +298,8 @@ describe("CGT T4 skin matching", () => {
       const composition = join(f.dir, "out.composition.json");
       const made = await run(f.args(["--write-composition", composition]));
       expect(made.code, made.stderr).toBe(0);
-      const review = join(f.dir, "review");
+      // The folder above it is new too.
+      const review = join(f.dir, "new", "review");
       const args = [
         ...["matte-flicker", "--input", composition],
         ...["--output", review],
@@ -328,6 +329,7 @@ describe("CGT T4 skin matching", () => {
       expect(failure(again.stderr).diagnostics[0]).toMatchObject({
         code: "comp-matte-flicker",
         path: "output",
+        message: expect.stringContaining("must be a new folder"),
       });
       const other = join(f.dir, "other-review");
       const unknown = await run([

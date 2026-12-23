@@ -145,9 +145,18 @@ export async function reviewMatteFlicker(
   const matte = matteSequence(after, request.matte ?? SKIN_MATTE_ID);
   if (!request.shots) progress("detecting shots");
   const shots = request.shots ?? (await detectShots(after, signal));
-  await mkdir(output, { recursive: false }).catch(() =>
-    fail(`${output} must be a new folder`, "output"),
-  );
+  try {
+    await mkdir(dirname(output), { recursive: true });
+    await mkdir(output, { recursive: false });
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException;
+    fail(
+      code === "EEXIST"
+        ? `${output} must be a new folder`
+        : `${output} cannot be made (${code})`,
+      "output",
+    );
+  }
   const work = join(output, ".frames");
   try {
     const render = async (name: string, composition: Composition) => {
