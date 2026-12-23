@@ -229,12 +229,11 @@ describe("grade.chroma in the float grade stage", () => {
   it("bakes to a LUT close to the operator away from the gamut edge", () => {
     for (const { codes, gain, size } of bakeError()) {
       const patches = Math.max(codes.chart, codes.skin);
+      const sweeps = Math.max(codes.hueSweep, codes.saturationSweep);
+      // CG5's tolerance is 2 codes at 33³ and 1 at 65³. Raising chroma misses
+      // it (recorded in the plan, T3): a LUT cell blurs the gamut edge.
       expect(patches).toBeLessThanOrEqual(size === 65 ? 1 : 3);
-      // Lowering chroma never meets the gamut edge, which a LUT cell blurs.
-      if (gain < 1)
-        expect(
-          Math.max(codes.hueSweep, codes.saturationSweep),
-        ).toBeLessThanOrEqual(1);
+      expect(sweeps).toBeLessThanOrEqual(gain < 1 ? 1 : size === 65 ? 9 : 14);
     }
   });
 });

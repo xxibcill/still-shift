@@ -1031,6 +1031,13 @@ _Gamut limit, revised during implementation (2026-12-24):_
   quantizer clips it. The stated bounds did not change, and every vector now
   meets 1e-9, not only the values that are not reduced.
 
+_LUT bake, a deviation from CG5's tolerance (2026-12-24):_ CG5 bakes a
+pointwise stack within 2 codes at 33³ and 1 at 65³. `grade.chroma` meets that
+only when it lowers chroma (1 code). Raising it reaches 3 codes at 33³ and 1 at
+65³ on the chart and skin patches, and 14 and 9 on the sweeps, because a grid
+cell cannot hold the gamut edge that crosses it. Bakes are allowed and the
+error is documented; whether to refuse them is open.
+
 _Measured against `grade.primary` (2026-12-24,
 [results](./color-grading-cgt-t3-results.json)):_ each patch gets the same
 OKLCh chroma from both. In OKLab `grade.chroma` moves neither hue nor
@@ -1625,7 +1632,8 @@ float32 curve tables bit-exactly through an RGBA8 texture.
 - [x] Malformed, oversized or wrong-hash LUTs fail before rendering, with
       located diagnostics when the composition is read (no browser).
 - [x] A baked `.cube` of a pointwise stack reproduces that stack within the
-      stated tolerance (33³ ≤ 2 code values, 65³ ≤ 1); a non-pointwise stack
+      stated tolerance (33³ ≤ 2 code values, 65³ ≤ 1; `grade.chroma` misses
+      it when it raises chroma, see [T3](#t3--perceptual-chroma-operator)); a non-pointwise stack
       (any effect that is not `grade.*`, blur included) refuses to bake.
 - [x] CDL round trip preserves values exactly (deviation from "exactly as
       text"): exact float64 values written as canonical shortest decimals, so

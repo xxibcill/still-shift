@@ -474,7 +474,9 @@ It multiplies OKLCh chroma C by
   path and bakes. A baked `.cube` is within 1 code when chroma falls. When it
   rises, a 33³ bake was within 3 codes and a 65³ bake within 1 on the chart
   and skin patches, but up to 14 (33³) and 9 (65³) on the saturated sweeps,
-  where grid cells straddle the gamut edge.
+  where grid cells straddle the gamut edge. Raised chroma therefore misses
+  CG5's bake tolerance (2 codes at 33³, 1 at 65³): bake at 65³, and keep the
+  effect itself where saturated colors matter.
 
 `pnpm test:browser:color-grading-cgt-t3` checks parity on the CG0 stills and
 65,536 seeded colors in all four working spaces, alone, in a run and keyed, and

@@ -22,6 +22,7 @@
     "sweeps": "pass: float64 lightness and hue drift at most 1.2e-15 (bound 1e-6); rendered at most 0.0018 and 0.0019 (bounds 0.004 and 0.006).",
     "layerKindsAndSeeks": "pass: 27 cases, 324 frames, 0 codes between backends.",
     "highBit": "pass: a video graded by grade.chroma alone stays eligible for the direct path, and 16-bit samples equal the reference with more than 256 levels (unit test; no file was exported).",
+    "lutBake": "deviation from CG5's tolerance (2 codes at 33³, 1 at 65³): met when chroma is lowered (1 code). When it is raised, 3 and 1 on the chart and skin patches, 14 and 9 on the sweeps (measurements.bakeError).",
     "recovery": "pass: gain 2, grade.chroma 1.5, gain 0.5 returns the input within half an 8-bit code (past the gamut only the margin is added)."
   },
   "gamutLimit": {
