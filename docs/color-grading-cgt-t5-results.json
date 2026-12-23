@@ -236,11 +236,12 @@
       }
     },
     "renderSpill": {
-      "what": "skin-matched render against the same render without it, photo reference, every 6th frame",
+      "what": "skin-matched render against the same render without it, every 6th frame; the photo reference with both mattes auto (autoBothPhoto), except S02",
+      "S02": "autoBothPhoto leaves S02 uncorrected, so its halo was measured on autoMatteT4Mask, which corrects it (rendered and measured in the PR #109 review, 2026-12-23)",
       "shots": {
         "S02": {
           "outerHaloMedianAB": 0.0,
-          "appliedCoreAB": 0.0,
+          "appliedCoreAB": 1.694,
           "roomMaxCode": 0,
           "roomMeanCode": 0.0
         },

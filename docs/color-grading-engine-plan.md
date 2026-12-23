@@ -1391,7 +1391,9 @@ is built, from decision 15(a):
 
       - **Bounds:** area flicker (worst 95th percentile 1.2 %, worst frame
         4.1 %), skin selection (0 % on the trousers, at most 0.3 % on the
-        room), alignment and halo pass on all six shots.
+        room), alignment and halo pass on all six shots. S02 gets no
+        correction from the photo run, so its halo was measured on the run
+        with T4's reference mask.
       - **Against T2's mattes:** IoU 0.93–0.99 on four shots. S01 (0.70) and
         S05 (0.89) differ because T2 left out the face beside the phone and
         the worker includes it.
