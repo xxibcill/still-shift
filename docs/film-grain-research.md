@@ -80,8 +80,9 @@ frames.
    target's origin. This is regular and easy to see on flat areas or under
    slow camera moves.
 6. **Stepped evolution.** `floor(evolution)` gives no in-between states.
-   Subframe (shutter) samples within one frame share the same grain. That was
-   relied on by the CE4c shutter work ([dev-log 2026-10-06](/Users/jjae/Documents/playground/still-shift/docs/dev-log.md)
+   Shutter samples before a frame's centre use the previous frame's grain and the
+   rest use the frame's own, so an exposure averages two patterns. The CE4c
+   shutter work kept that behavior ([dev-log 2026-10-06](/Users/jjae/Documents/playground/still-shift/docs/dev-log.md)
    rejected "central-frame-only grain during exposure").
 7. **Seed collisions (new).** `seed + floor(evolution)·7919` is linear, so
    seed `s` at frame `e` is identical to seed `s + 7919` at frame `e − 1`. Two

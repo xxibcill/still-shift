@@ -440,7 +440,7 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
 ### 2026-12-22 — G6 performance and review page
 
 - **Problem found:** at 4K, `bandpass` or a heavy mix of settings exceeded the
-  scratch budget and fell back to the JavaScript kernel: 5–41 s per frame, even on
+  scratch budget and fell back to the JavaScript kernel: 2–41 s per frame, even on
   a GPU that runs the same shaders at 1080p in 11–87 ms.
 - **Done:**
   - The shader passes run in horizontal strips that always fit the budget and the
@@ -506,7 +506,9 @@ grain (find them by grepping `tests/browser` for `grain`). Run the full
   and `checkWebglFilmGrain` now also compares a filled and a reused store with the
   kernel, including the two-strip frame.
 - **Timing**, median ms per 1080p frame at `size` 0.5 with an adjustment layer over
-  one moving solid. The machine was busy, more so for the "before" runs:
+  one moving solid. The machine was busy, more so for the "before" runs. These came
+  from a one-off script: the raw samples were not kept, and
+  `film-grain-benchmark.ts` has no motion-blur case, so treat them as indicative:
 
   | Case                                   | Canvas | Pinned WebGL |
   | -------------------------------------- | ------ | ------------ |
