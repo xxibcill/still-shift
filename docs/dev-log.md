@@ -71,8 +71,9 @@ still hold before relying on them.
   follows skin with MediaPipe and SAM 2.1, and `comp matte-flicker` flags
   shots for a visual check. The LST121 run passes T2's bounds that decision 18
   keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
-  steady" ([results](color-grading-cgt-t5-results.json)). Next: the
-  owner's merge decision.
+  steady" ([results](color-grading-cgt-t5-results.json)). The PR's
+  12 review findings are fixed. Next: the owner's approval of RAFT and the
+  merge decision.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -329,6 +330,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-23 — CGT T5: PR #109 review findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation` (from `7b4d8f41`).
+- **Done:** 12 findings posted on the PR and fixed, one commit each. Three were bugs:
+  - A matte lost for almost half a shot was accepted. Every fourth frame must now
+    overlap MediaPipe's mask by at least 0.5. LST121's worst frame has 0.728.
+  - A JPEG reference with an EXIF rotation gave a wrong target. It is refused.
+  - `--skin-matte auto` failed on a new report folder, after the slow step.
+- **Results:** S02's halo is measured with a correction applied (1.694 Δab): 0.0.
+  The pipeline version is now `matte-prep-2`, so cached mattes are made again.
+- **Verification:** every `check:fast` step (497 files, 5,242 unit tests), the matte,
+  depth, protocol and colour suites, both real-model determinism tests and
+  `test:browser:color-grading-cga2` pass. One colour CLI test hit its 5 s limit
+  beside ten other lanes; its file passes on its own. Not run: `check:runtime`,
+  `pnpm check`, `release:check`, the package build, and a new real-model run on LST121.
+- **Open / next:** the owner's approval of RAFT, which decision 17 does not name, and
+  the merge of [PR #109](https://github.com/xxibcill/still-shift/pull/109).
 
 ### 2026-12-23 — CGT T5 W2–W5: automatic skin mattes and the flicker review
 
