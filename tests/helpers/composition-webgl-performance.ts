@@ -5,31 +5,17 @@ import {
   type WebglSurface,
 } from "../../packages/renderer-core/src/composition/render/webgl-device.ts";
 import { WebglEffects } from "../../packages/renderer-core/src/composition/render/webgl-effects.ts";
+import {
+  closeExposureShare,
+  openExposureShare,
+} from "../../packages/renderer-core/src/composition/render/exposure-share.ts";
 import type { Rgba } from "../../packages/renderer-core/src/composition/evaluate/types.ts";
+import {
+  applyFilmGrain,
+  filmGrainPlan,
+  type FilmGrainParams,
+} from "../../packages/renderer-core/src/composition/render/film-grain.ts";
 
-/**
- * The original per-pixel generator with an exact backdrop fetch. Linear
- * sampling at texel centers can be marginally inexact on SwiftShader, which
- * changes results lying within ~0.002 bytes of a rounding boundary.
- */
-const PER_PIXEL_GRAIN = `uniform vec2 seedParts; uniform float amount;
-uint advance(uint state,uint count) {
-  uint a=1664525u,c=1013904223u,m=1u,b=0u;
-  for(int i=0;i<16;i++) {
-    if((count&1u)!=0u) {m*=a;b=b*a+c;}
-    c*=a+1u; a*=a; count>>=1;
-  }
-  return state*m+b;
-}
-void main() {
-  uvec2 p=uvec2(gl_FragCoord.xy)%128u;
-  uint seed=uint(seedParts.x)+(uint(seedParts.y)<<16);
-  uint value=advance(seed,(p.y*128u+p.x)*2u+1u);
-  float color=value<2147483648u?0.0:1.0;
-  uint next=value*1664525u+1013904223u;
-  float a=floor(float(next)*(1.0/4294967296.0)*amount*255.0+0.5)/255.0;
-  pixel=bytes(vec4(vec3(color*a),a)+texelFetch(source,ivec2(gl_FragCoord.xy),0)*(1.0-a));
-}`;
 const COPY = "void main() { pixel = texture(source, uv); }";
 
 function content(width: number, height: number, seed: number) {
@@ -51,17 +37,43 @@ function content(width: number, height: number, seed: number) {
   return canvas;
 }
 
-/** Tiled, blended grain must reproduce the exact per-pixel generator byte for byte. */
-export function checkWebglGrainTile() {
+/**
+ * WebGL `stylize.grain` 2.0.0 must equal the integer reference kernel byte for
+ * byte, on layer textures and the canvas, including transparent and edge
+ * alpha. Grain coordinates are top-down surface pixels.
+ */
+export function checkWebglFilmGrain() {
   const results: { id: string; pixels: number }[] = [];
   const raster = createCanvas2dBackend({
     images: { images: new Map(), sizes: new Map() },
     drawText: () => {},
   });
+  const reference = (
+    stored: Uint8Array,
+    width: number,
+    height: number,
+    params: FilmGrainParams,
+  ) => {
+    const bytes = stored.slice();
+    for (let i = 0; i < bytes.length; i += 4) {
+      const alpha = bytes[i + 3]!;
+      for (let c = 0; c < 3; c++)
+        bytes[i + c] = alpha
+          ? Math.floor((bytes[i + c]! * 255) / alpha + 0.5)
+          : 0;
+    }
+    applyFilmGrain(filmGrainPlan(params), bytes, width, height);
+    for (let i = 0; i < bytes.length; i += 4)
+      for (let c = 0; c < 3; c++)
+        bytes[i + c] = Math.round((bytes[i + c]! * bytes[i + 3]!) / 255);
+    return bytes;
+  };
   for (const [width, height] of [
     [301, 257],
     [128, 128],
-    [1080, 131],
+    [97, 31],
+    // Taller than a row texture allows, so wide kernels need two strips.
+    [40, 8192],
   ] as const) {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -73,52 +85,94 @@ export function checkWebglGrainTile() {
     const read = (surface: WebglSurface) =>
       device.readRegion(surface, 0, 0, width, height);
     try {
-      for (const [seed, amount, evolution] of [
-        [37, 0.045, 0],
-        [37, 0.045, 17.9],
-        [4294967295, 1, 3],
-        [0, 0.5, 0],
-        [123456789, 0.2, 65535],
-      ] as const) {
-        const params = { seed, amount, evolution };
-        const combined = (seed + Math.floor(evolution) * 7919) >>> 0;
-        const uniforms = {
-          seedParts: [combined & 65535, combined >>> 16],
-          amount,
-        };
+      for (const params of [
+        {
+          amount: 0.045,
+          seed: 37,
+          evolution: 0,
+          size: 1,
+          chroma: 0,
+          response: 1,
+          bandpass: 0,
+        },
+        {
+          amount: 0.5,
+          seed: 37,
+          evolution: 17.9,
+          size: 2.5,
+          chroma: 0.6,
+          response: 2,
+          bandpass: 0.4,
+        },
+        {
+          amount: 1,
+          seed: 2147483647,
+          evolution: 3,
+          size: 0.5,
+          chroma: 1,
+          response: 0,
+          bandpass: 1,
+        },
+        {
+          amount: 0.2,
+          seed: 123456789,
+          evolution: -65535.25,
+          size: 8,
+          chroma: 0,
+          response: 1,
+          bandpass: 0,
+        },
+        {
+          amount: 0.7,
+          seed: 5,
+          evolution: 8.5,
+          size: 8,
+          chroma: 0.5,
+          response: 1,
+          bandpass: 1,
+        },
+      ] satisfies FilmGrainParams[]) {
         const source = device.surface(width, height);
-        device.upload(source, content(width, height, seed ^ width));
+        device.upload(source, content(width, height, params.seed ^ width));
         for (const target of ["layer", "screen"] as const) {
-          const reference =
+          const surface =
             target === "screen" ? screen : device.surface(width, height);
-          let expected: Uint8Array;
-          if (target === "screen") {
-            device.pass(COPY, screen, [source]);
-            device.pass(PER_PIXEL_GRAIN, screen, [screen], uniforms);
-            expected = read(screen);
-            device.pass(COPY, screen, [source]);
-            effects.apply(screen, [
-              { id: "grain", effect: "stylize.grain", enabled: true, params },
-            ]);
-          } else {
-            device.pass(PER_PIXEL_GRAIN, reference, [source], uniforms);
-            expected = read(reference);
-            device.pass(COPY, reference, [source]);
-            effects.apply(reference, [
-              { id: "grain", effect: "stylize.grain", enabled: true, params },
-            ]);
-          }
-          const actual = read(reference);
-          const differing = expected.findIndex((v, i) => v !== actual[i]);
-          if (differing >= 0)
-            throw new Error(
-              `grain ${target} ${width}x${height} ${JSON.stringify(params)} differs at byte ${differing}: ${expected[differing]} != ${actual[differing]}`,
+          device.pass(COPY, surface, [source]);
+          const expected = reference(read(surface), width, height, params);
+          effects.apply(surface, [
+            { id: "grain", effect: "stylize.grain", enabled: true, params },
+          ]);
+          const compare = (pass: string) => {
+            const actual = read(surface);
+            // The opaque canvas keeps alpha at one; compare color there.
+            const differing = expected.findIndex(
+              (v, i) =>
+                v !== actual[i] && !(target === "screen" && i % 4 === 3),
             );
+            if (differing >= 0)
+              throw new Error(
+                `grain ${pass} ${target} ${width}x${height} ${JSON.stringify(params)} differs at byte ${differing}: ${expected[differing]} != ${actual[differing]}`,
+              );
+          };
+          compare("alone");
+          // Shutter samples: the first fills the shared fields, the next reuses them.
+          openExposureShare(effects, surface, (kept) => device.release(kept));
+          try {
+            for (const pass of ["first sample", "next sample"]) {
+              device.pass(COPY, surface, [source]);
+              effects.apply(surface, [
+                { id: "grain", effect: "stylize.grain", enabled: true, params },
+              ]);
+              compare(pass);
+            }
+          } finally {
+            closeExposureShare(effects);
+          }
           results.push({
-            id: `${target}/${width}x${height}/${seed}/${amount}/${evolution}`,
+            id: `${target}/${width}x${height}/${JSON.stringify(params)}`,
             pixels: width * height,
           });
-          if (reference !== screen) device.release(reference);
+          if (surface !== screen) device.release(surface);
         }
         device.release(source);
       }
@@ -128,79 +182,6 @@ export function checkWebglGrainTile() {
   }
   raster.dispose();
   return results.length;
-}
-
-/**
- * Grain composites `g + d·(1−a)` with `g ∈ {0, a}`. Check fixed-function
- * source-over against the shader formula for every backdrop byte, alpha byte
- * and grain color on the active renderer, into a texture and the canvas.
- */
-export function checkWebglGrainBlending() {
-  let checked = 0;
-  for (const screen of [false, true]) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    const device = new WebglDevice(canvas);
-    const gl = device.gl;
-    // The opaque canvas keeps alpha at one; textures cover every alpha byte.
-    const backdrop = device.surface(256, 256);
-    const shaded = device.surface(256, 256, false, screen);
-    const blended = screen
-      ? device.surface(256, 256, false, true, true)
-      : device.surface(256, 256);
-    device.pass(
-      `void main() { float d=floor(gl_FragCoord.x)/255.0; pixel=vec4(d,d,d,${screen ? "1.0" : "d"}); }`,
-      backdrop,
-      [],
-    );
-    try {
-      for (const color of [0, 1]) {
-        const source = `uniform float color; vec4 grain() { float a=floor(gl_FragCoord.y)/255.0; return vec4(vec3(color*a),a); }`;
-        device.pass(
-          `${source} void main() { vec4 g=grain(); pixel=bytes(g+texture(source,uv)*(1.0-g.a)); }`,
-          shaded,
-          [backdrop],
-          { color },
-        );
-        device.pass(
-          screen
-            ? "void main() { pixel = texelFetch(source, ivec2(gl_FragCoord.xy), 0); }"
-            : COPY,
-          blended,
-          [backdrop],
-        );
-        gl.enable(gl.BLEND);
-        gl.blendEquation(gl.FUNC_ADD);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        try {
-          device.pass(
-            `${source} void main() { pixel=grain(); }`,
-            blended,
-            [],
-            { color },
-            true,
-          );
-        } finally {
-          gl.disable(gl.BLEND);
-        }
-        const expected = device.read(shaded),
-          actual = device.read(blended);
-        const differing = expected.findIndex(
-          (v, i) => v !== actual[i] && !(screen && i % 4 === 3),
-        );
-        if (differing >= 0) {
-          const pixel = differing >> 2;
-          throw new Error(
-            `grain blending differs (${screen ? "canvas" : "texture"}): color ${color} backdrop ${pixel % 256} alpha ${pixel >> 8} channel ${differing % 4}: ${expected[differing]} != ${actual[differing]}`,
-          );
-        }
-        checked += 256 * 256;
-      }
-    } finally {
-      device.dispose();
-    }
-  }
-  return checked;
 }
 
 /** Independent separable integer convolution with the raster reciprocal division. */

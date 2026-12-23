@@ -7,6 +7,7 @@ import {
   type GradeEffectId,
 } from "@still-shift/scene-contract";
 import type { CompositionEffectPlugin } from "./effect-plugins.ts";
+import { straightByte } from "./effect-shared.ts";
 import { linearToSrgb, srgbToLinear } from "./linear-color.ts";
 
 /**
@@ -123,10 +124,6 @@ export function vibranceFactors(p: Params): Uint16Array {
 
 const clampByte = (value: number) =>
   value < 0 ? 0 : value > 255 ? 255 : value;
-
-/** Stored premultiplied byte to straight byte, half-up (as color effects). */
-const straight = (premultiplied: number, alpha: number) =>
-  Math.floor((2 * premultiplied * 255 + alpha) / (2 * alpha));
 
 const PRELUDE = `
     vec4 sourcePixel=texelFetch(source,ivec2(gl_FragCoord.xy),0);
@@ -340,9 +337,9 @@ export function gradeEffectKernel(
         if (!alpha) continue;
         // Recover the stored premultiplied bytes (platform readback rounding),
         // then the straight bytes with the GPU's half-up rule.
-        const r = straight(Math.round((data[i]! * alpha) / 255), alpha),
-          g = straight(Math.round((data[i + 1]! * alpha) / 255), alpha),
-          b = straight(Math.round((data[i + 2]! * alpha) / 255), alpha);
+        const r = straightByte(Math.round((data[i]! * alpha) / 255), alpha),
+          g = straightByte(Math.round((data[i + 1]! * alpha) / 255), alpha),
+          b = straightByte(Math.round((data[i + 2]! * alpha) / 255), alpha);
         grade.bytes(controls, r, g, b, data, i);
       }
       output.ctx.putImageData(image, 0, 0);

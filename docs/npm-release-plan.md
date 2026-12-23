@@ -1,5 +1,8 @@
 # npm releases
 
+Changes waiting for the release after `0.2.0` are in
+[npm-release-next.md](./npm-release-next.md). Read it when preparing a candidate.
+
 ## Release 0.2.0 — 2026-10-16
 
 **State:** `still-shift@0.2.0` is published and verified as `latest`. The owner approved source `ba13d26a14f77baefcdf76090a751bec8efe93a3` and the documented experimental MS3 scope. Remote `production` and the fixed annotated `v0.2.0` tag point to that exact tested commit. The downloaded public tarball is byte-for-byte identical to the 5,484,582-byte verified archive, SHA-256 `232e17f91c565b3d1d886a03399c0597dbaaaa29f4227e45276029d755c7e85f`. All 28 standard installed checks, both focused mechanism groups and the browser-entry bundle pass; the complete software/benchmark gate completed in recorded stages with failures and 19 timing deferrals retained. Completion records identify the tested source separately; see [release results](./npm-release-results.json) and [PR #59](https://github.com/xxibcill/still-shift/pull/59).

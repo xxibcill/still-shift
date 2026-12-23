@@ -1,0 +1,665 @@
+{
+  "schemaVersion": "film-grain-g6-timing-1",
+  "date": "2026-12-22",
+  "method": "scripts/composition/film-grain-benchmark.ts; median per frame of one stylize.grain effect on an opaque frame. 'before' is commit 344894d3 with one sample per case; 'after' has three (one when a run exceeds 1.5 s). The after runs started at a 1-minute load of 11 to 15 on 15 threads because a Blender render that was not part of this work was active, so treat pinned values as upper estimates. Matching hashes mean identical output bytes. Canvas 'after' rows were measured again after the effect stopped converting opaque pixels and writing to a second surface.",
+  "environment": {
+    "beforePinned1080p": {
+      "profile": "chromium-software-2",
+      "browserVersion": "151.0.7922.34",
+      "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "rasterFingerprint": "sha256:cf238cf2dddb639b7503248b282588056b2a0e559116a0f906acb1cfc1b166ba",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "beforePinned4k": {
+      "profile": "chromium-software-2",
+      "browserVersion": "151.0.7922.34",
+      "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "rasterFingerprint": "sha256:cf238cf2dddb639b7503248b282588056b2a0e559116a0f906acb1cfc1b166ba",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "beforeHardware": {
+      "profile": "chromium-software-2",
+      "browserVersion": "151.0.7922.34",
+      "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+      "rasterFingerprint": "sha256:1635aedc2b987dcd5c74dce4b4098aff37754174c33461d6f626c9dcad69e4a9",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "afterPinned1080p": {
+      "profile": "chromium-software-2",
+      "browserVersion": "151.0.7922.34",
+      "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "rasterFingerprint": "sha256:cf238cf2dddb639b7503248b282588056b2a0e559116a0f906acb1cfc1b166ba",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "afterPinned4k": {
+      "profile": "chromium-software-2",
+      "browserVersion": "151.0.7922.34",
+      "webglRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "rasterFingerprint": "sha256:cf238cf2dddb639b7503248b282588056b2a0e559116a0f906acb1cfc1b166ba",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "afterHardware": {
+      "profile": "chromium-software-2",
+      "browserVersion": "151.0.7922.34",
+      "webglRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Pro, Unspecified Version)",
+      "rasterFingerprint": "sha256:1635aedc2b987dcd5c74dce4b4098aff37754174c33461d6f626c9dcad69e4a9",
+      "platform": "darwin",
+      "arch": "arm64"
+    }
+  },
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "threads": 15
+  },
+  "beforePinned1080p": [
+    {
+      "id": "1080p/canvas2d/size-1",
+      "medianMs": 61.3,
+      "path": "kernel",
+      "hash": "698b8351"
+    },
+    {
+      "id": "1080p/canvas2d/size-1-band",
+      "medianMs": 166.5,
+      "path": "kernel",
+      "hash": "23616808"
+    },
+    {
+      "id": "1080p/canvas2d/size-2",
+      "medianMs": 83,
+      "path": "kernel",
+      "hash": "598e3597"
+    },
+    {
+      "id": "1080p/canvas2d/size-2-band",
+      "medianMs": 271.1,
+      "path": "kernel",
+      "hash": "c940b280"
+    },
+    {
+      "id": "1080p/canvas2d/size-4",
+      "medianMs": 131.7,
+      "path": "kernel",
+      "hash": "7bbe0cc4"
+    },
+    {
+      "id": "1080p/canvas2d/size-4-band",
+      "medianMs": 504,
+      "path": "kernel",
+      "hash": "50fb0880"
+    },
+    {
+      "id": "1080p/canvas2d/size-8",
+      "medianMs": 210.7,
+      "path": "kernel",
+      "hash": "fcac0e99"
+    },
+    {
+      "id": "1080p/canvas2d/size-8-band",
+      "medianMs": 973.5,
+      "path": "kernel",
+      "hash": "6db1bdef"
+    },
+    {
+      "id": "1080p/canvas2d/size-1-heaviest",
+      "medianMs": 1062.2,
+      "path": "kernel",
+      "hash": "f81a7168"
+    },
+    {
+      "id": "1080p/canvas2d/size-8-heaviest",
+      "medianMs": 7569.3,
+      "path": "kernel",
+      "hash": "57ca7492"
+    },
+    {
+      "id": "1080p/webgl2/size-1",
+      "medianMs": 35.7,
+      "path": "shader",
+      "hash": "698b8351"
+    },
+    {
+      "id": "1080p/webgl2/size-1-band",
+      "medianMs": 103.6,
+      "path": "shader",
+      "hash": "23616808"
+    },
+    {
+      "id": "1080p/webgl2/size-2",
+      "medianMs": 53.9,
+      "path": "shader",
+      "hash": "598e3597"
+    },
+    {
+      "id": "1080p/webgl2/size-2-band",
+      "medianMs": 193.2,
+      "path": "shader",
+      "hash": "c940b280"
+    },
+    {
+      "id": "1080p/webgl2/size-4",
+      "medianMs": 81.7,
+      "path": "shader",
+      "hash": "7bbe0cc4"
+    },
+    {
+      "id": "1080p/webgl2/size-4-band",
+      "medianMs": 362.8,
+      "path": "shader",
+      "hash": "50fb0880"
+    },
+    {
+      "id": "1080p/webgl2/size-8",
+      "medianMs": 133.5,
+      "path": "shader",
+      "hash": "fcac0e99"
+    },
+    {
+      "id": "1080p/webgl2/size-8-band",
+      "medianMs": 716.8,
+      "path": "shader",
+      "hash": "6db1bdef"
+    },
+    {
+      "id": "1080p/webgl2/size-1-heaviest",
+      "medianMs": 741,
+      "path": "shader",
+      "hash": "f81a7168"
+    },
+    {
+      "id": "1080p/webgl2/size-8-heaviest",
+      "medianMs": 4388.3,
+      "path": "shader",
+      "hash": "57ca7492"
+    }
+  ],
+  "beforePinned4k": [
+    {
+      "id": "4k/webgl2/size-1",
+      "medianMs": 184.9,
+      "path": "shader",
+      "hash": "74500cbf"
+    },
+    {
+      "id": "4k/webgl2/size-1-band",
+      "medianMs": 558,
+      "path": "shader",
+      "hash": "d787ff21"
+    },
+    {
+      "id": "4k/webgl2/size-4",
+      "medianMs": 265.2,
+      "path": "shader",
+      "hash": "4b48d836"
+    },
+    {
+      "id": "4k/webgl2/size-4-band",
+      "medianMs": 2190.4,
+      "path": "readback",
+      "hash": "8533dc17"
+    },
+    {
+      "id": "4k/webgl2/size-8-band",
+      "medianMs": 4644,
+      "path": "readback",
+      "hash": "dc7723ad"
+    },
+    {
+      "id": "4k/webgl2/size-1-heaviest",
+      "medianMs": 4988.6,
+      "path": "readback",
+      "hash": "f1266f84"
+    }
+  ],
+  "beforeHardware": [
+    {
+      "id": "1080p/webgl2/size-1",
+      "medianMs": 3.1,
+      "path": "shader",
+      "hash": "698b8351"
+    },
+    {
+      "id": "1080p/webgl2/size-1-band",
+      "medianMs": 4,
+      "path": "shader",
+      "hash": "23616808"
+    },
+    {
+      "id": "1080p/webgl2/size-2",
+      "medianMs": 2.8,
+      "path": "shader",
+      "hash": "598e3597"
+    },
+    {
+      "id": "1080p/webgl2/size-2-band",
+      "medianMs": 11.9,
+      "path": "shader",
+      "hash": "c940b280"
+    },
+    {
+      "id": "1080p/webgl2/size-4",
+      "medianMs": 7.1,
+      "path": "shader",
+      "hash": "7bbe0cc4"
+    },
+    {
+      "id": "1080p/webgl2/size-4-band",
+      "medianMs": 12.4,
+      "path": "shader",
+      "hash": "50fb0880"
+    },
+    {
+      "id": "1080p/webgl2/size-8",
+      "medianMs": 6.7,
+      "path": "shader",
+      "hash": "fcac0e99"
+    },
+    {
+      "id": "1080p/webgl2/size-8-band",
+      "medianMs": 11.3,
+      "path": "shader",
+      "hash": "6db1bdef"
+    },
+    {
+      "id": "1080p/webgl2/size-1-heaviest",
+      "medianMs": 12.1,
+      "path": "shader",
+      "hash": "f81a7168"
+    },
+    {
+      "id": "1080p/webgl2/size-8-heaviest",
+      "medianMs": 86.6,
+      "path": "shader",
+      "hash": "57ca7492"
+    },
+    {
+      "id": "4k/webgl2/size-8",
+      "medianMs": 9.2,
+      "path": "shader",
+      "hash": "27bd68a6"
+    },
+    {
+      "id": "4k/webgl2/size-8-band",
+      "medianMs": 5263.8,
+      "path": "readback",
+      "hash": "dc7723ad"
+    },
+    {
+      "id": "4k/webgl2/size-8-heaviest",
+      "medianMs": 41046.9,
+      "path": "readback",
+      "hash": "285639bc"
+    }
+  ],
+  "afterPinned1080p": [
+    {
+      "id": "1080p/canvas2d/size-1",
+      "medianMs": 34,
+      "path": "kernel",
+      "hash": "698b8351"
+    },
+    {
+      "id": "1080p/canvas2d/size-1-band",
+      "medianMs": 80.6,
+      "path": "kernel",
+      "hash": "23616808"
+    },
+    {
+      "id": "1080p/canvas2d/size-2",
+      "medianMs": 41.6,
+      "path": "kernel",
+      "hash": "598e3597"
+    },
+    {
+      "id": "1080p/canvas2d/size-2-band",
+      "medianMs": 135,
+      "path": "kernel",
+      "hash": "c940b280"
+    },
+    {
+      "id": "1080p/canvas2d/size-4",
+      "medianMs": 64,
+      "path": "kernel",
+      "hash": "7bbe0cc4"
+    },
+    {
+      "id": "1080p/canvas2d/size-4-band",
+      "medianMs": 264,
+      "path": "kernel",
+      "hash": "50fb0880"
+    },
+    {
+      "id": "1080p/canvas2d/size-8",
+      "medianMs": 105.7,
+      "path": "kernel",
+      "hash": "fcac0e99"
+    },
+    {
+      "id": "1080p/canvas2d/size-8-band",
+      "medianMs": 501,
+      "path": "kernel",
+      "hash": "6db1bdef"
+    },
+    {
+      "id": "1080p/canvas2d/size-1-heaviest",
+      "medianMs": 577.1,
+      "path": "kernel",
+      "hash": "f81a7168"
+    },
+    {
+      "id": "1080p/canvas2d/size-8-heaviest",
+      "medianMs": 4007.1,
+      "path": "kernel",
+      "hash": "57ca7492"
+    },
+    {
+      "id": "1080p/webgl2/size-1",
+      "medianMs": 31.8,
+      "path": "strips-1",
+      "hash": "698b8351"
+    },
+    {
+      "id": "1080p/webgl2/size-1-band",
+      "medianMs": 263,
+      "path": "strips-1",
+      "hash": "23616808"
+    },
+    {
+      "id": "1080p/webgl2/size-2",
+      "medianMs": 93.4,
+      "path": "strips-1",
+      "hash": "598e3597"
+    },
+    {
+      "id": "1080p/webgl2/size-2-band",
+      "medianMs": 166.2,
+      "path": "strips-1",
+      "hash": "c940b280"
+    },
+    {
+      "id": "1080p/webgl2/size-4",
+      "medianMs": 71,
+      "path": "strips-1",
+      "hash": "7bbe0cc4"
+    },
+    {
+      "id": "1080p/webgl2/size-4-band",
+      "medianMs": 295.1,
+      "path": "strips-1",
+      "hash": "50fb0880"
+    },
+    {
+      "id": "1080p/webgl2/size-8",
+      "medianMs": 124.9,
+      "path": "strips-1",
+      "hash": "fcac0e99"
+    },
+    {
+      "id": "1080p/webgl2/size-8-band",
+      "medianMs": 597.8,
+      "path": "strips-1",
+      "hash": "6db1bdef"
+    },
+    {
+      "id": "1080p/webgl2/size-1-heaviest",
+      "medianMs": 648.3,
+      "path": "strips-1",
+      "hash": "f81a7168"
+    },
+    {
+      "id": "1080p/webgl2/size-8-heaviest",
+      "medianMs": 5446,
+      "path": "strips-1",
+      "hash": "57ca7492"
+    }
+  ],
+  "afterPinned4k": [
+    {
+      "id": "4k/canvas2d/size-1",
+      "medianMs": 131.9,
+      "path": "kernel",
+      "hash": "74500cbf"
+    },
+    {
+      "id": "4k/canvas2d/size-1-band",
+      "medianMs": 315.6,
+      "path": "kernel",
+      "hash": "d787ff21"
+    },
+    {
+      "id": "4k/canvas2d/size-2",
+      "medianMs": 166.8,
+      "path": "kernel",
+      "hash": "c66335ef"
+    },
+    {
+      "id": "4k/canvas2d/size-2-band",
+      "medianMs": 526.4,
+      "path": "kernel",
+      "hash": "7f080fa7"
+    },
+    {
+      "id": "4k/canvas2d/size-4",
+      "medianMs": 248.8,
+      "path": "kernel",
+      "hash": "4b48d836"
+    },
+    {
+      "id": "4k/canvas2d/size-4-band",
+      "medianMs": 954.4,
+      "path": "kernel",
+      "hash": "8533dc17"
+    },
+    {
+      "id": "4k/canvas2d/size-8",
+      "medianMs": 412.8,
+      "path": "kernel",
+      "hash": "27bd68a6"
+    },
+    {
+      "id": "4k/canvas2d/size-8-band",
+      "medianMs": 1907.5,
+      "path": "kernel",
+      "hash": "dc7723ad"
+    },
+    {
+      "id": "4k/canvas2d/size-1-heaviest",
+      "medianMs": 2280.3,
+      "path": "kernel",
+      "hash": "f1266f84"
+    },
+    {
+      "id": "4k/canvas2d/size-8-heaviest",
+      "medianMs": 15135.4,
+      "path": "kernel",
+      "hash": "285639bc"
+    },
+    {
+      "id": "4k/webgl2/size-1",
+      "medianMs": 120.1,
+      "path": "strips-1",
+      "hash": "74500cbf"
+    },
+    {
+      "id": "4k/webgl2/size-1-band",
+      "medianMs": 368.9,
+      "path": "strips-2",
+      "hash": "d787ff21"
+    },
+    {
+      "id": "4k/webgl2/size-2",
+      "medianMs": 168.7,
+      "path": "strips-1",
+      "hash": "c66335ef"
+    },
+    {
+      "id": "4k/webgl2/size-2-band",
+      "medianMs": 641.5,
+      "path": "strips-2",
+      "hash": "7f080fa7"
+    },
+    {
+      "id": "4k/webgl2/size-4",
+      "medianMs": 278.2,
+      "path": "strips-1",
+      "hash": "4b48d836"
+    },
+    {
+      "id": "4k/webgl2/size-4-band",
+      "medianMs": 1230.2,
+      "path": "strips-2",
+      "hash": "8533dc17"
+    },
+    {
+      "id": "4k/webgl2/size-8",
+      "medianMs": 500.8,
+      "path": "strips-1",
+      "hash": "27bd68a6"
+    },
+    {
+      "id": "4k/webgl2/size-8-band",
+      "medianMs": 2628.3,
+      "path": "strips-2",
+      "hash": "dc7723ad"
+    },
+    {
+      "id": "4k/webgl2/size-1-heaviest",
+      "medianMs": 2803.1,
+      "path": "strips-4",
+      "hash": "f1266f84"
+    },
+    {
+      "id": "4k/webgl2/size-8-heaviest",
+      "medianMs": 21783.3,
+      "path": "strips-4",
+      "hash": "285639bc"
+    }
+  ],
+  "afterHardware": [
+    {
+      "id": "1080p/webgl2/size-1",
+      "medianMs": 3.2,
+      "path": "strips-1",
+      "hash": "698b8351"
+    },
+    {
+      "id": "1080p/webgl2/size-1-band",
+      "medianMs": 8.2,
+      "path": "strips-1",
+      "hash": "23616808"
+    },
+    {
+      "id": "1080p/webgl2/size-2",
+      "medianMs": 4.2,
+      "path": "strips-1",
+      "hash": "598e3597"
+    },
+    {
+      "id": "1080p/webgl2/size-2-band",
+      "medianMs": 4.1,
+      "path": "strips-1",
+      "hash": "c940b280"
+    },
+    {
+      "id": "1080p/webgl2/size-4",
+      "medianMs": 3.3,
+      "path": "strips-1",
+      "hash": "7bbe0cc4"
+    },
+    {
+      "id": "1080p/webgl2/size-4-band",
+      "medianMs": 6,
+      "path": "strips-1",
+      "hash": "50fb0880"
+    },
+    {
+      "id": "1080p/webgl2/size-8",
+      "medianMs": 5.7,
+      "path": "strips-1",
+      "hash": "fcac0e99"
+    },
+    {
+      "id": "1080p/webgl2/size-8-band",
+      "medianMs": 11.1,
+      "path": "strips-1",
+      "hash": "6db1bdef"
+    },
+    {
+      "id": "1080p/webgl2/size-1-heaviest",
+      "medianMs": 12.9,
+      "path": "strips-1",
+      "hash": "f81a7168"
+    },
+    {
+      "id": "1080p/webgl2/size-8-heaviest",
+      "medianMs": 84.3,
+      "path": "strips-1",
+      "hash": "57ca7492"
+    },
+    {
+      "id": "4k/webgl2/size-1",
+      "medianMs": 2.3,
+      "path": "strips-1",
+      "hash": "74500cbf"
+    },
+    {
+      "id": "4k/webgl2/size-1-band",
+      "medianMs": 8.5,
+      "path": "strips-2",
+      "hash": "d787ff21"
+    },
+    {
+      "id": "4k/webgl2/size-2",
+      "medianMs": 6.2,
+      "path": "strips-1",
+      "hash": "c66335ef"
+    },
+    {
+      "id": "4k/webgl2/size-2-band",
+      "medianMs": 15.3,
+      "path": "strips-2",
+      "hash": "7f080fa7"
+    },
+    {
+      "id": "4k/webgl2/size-4",
+      "medianMs": 7.5,
+      "path": "strips-1",
+      "hash": "4b48d836"
+    },
+    {
+      "id": "4k/webgl2/size-4-band",
+      "medianMs": 31.6,
+      "path": "strips-2",
+      "hash": "8533dc17"
+    },
+    {
+      "id": "4k/webgl2/size-8",
+      "medianMs": 9.4,
+      "path": "strips-1",
+      "hash": "27bd68a6"
+    },
+    {
+      "id": "4k/webgl2/size-8-band",
+      "medianMs": 45.1,
+      "path": "strips-2",
+      "hash": "dc7723ad"
+    },
+    {
+      "id": "4k/webgl2/size-1-heaviest",
+      "medianMs": 47,
+      "path": "strips-4",
+      "hash": "f1266f84"
+    },
+    {
+      "id": "4k/webgl2/size-8-heaviest",
+      "medianMs": 363,
+      "path": "strips-4",
+      "hash": "285639bc"
+    }
+  ]
+}

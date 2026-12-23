@@ -14,6 +14,13 @@ type EffectScene =
   | StoryRenderScene
   | CinematicRenderScene;
 
+/**
+ * How family scenes' `grain` maps to `stylize.grain` 2.0.0. The same `amount` is
+ * about three times weaker there than in 1.0.0, and its default size is softer.
+ * The owner chose these values on the review page (film grain plan, G6).
+ */
+const FAMILY_GRAIN = { strength: 3, size: 0.5 } as const;
+
 /** Equal source poses share an identity even when an animation returns to a prior pose. */
 function echoRevisions(
   scene: EffectScene,
@@ -110,7 +117,8 @@ function effectParameters(
       return {
         effect: "stylize.grain",
         params: {
-          amount: effect.amount,
+          amount: effect.amount * FAMILY_GRAIN.strength,
+          size: FAMILY_GRAIN.size,
           seed: effect.seed,
           evolution: baked(
             times.map((frame) => frame - (effect.active?.start ?? 0)),

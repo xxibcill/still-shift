@@ -2,6 +2,10 @@ import type {
   Composition,
   CompositionLayer,
 } from "@still-shift/scene-contract";
+import {
+  applyFilmGrain,
+  filmGrainPlan,
+} from "../../packages/renderer-core/src/composition/render/film-grain.ts";
 import { createCompositionPreview } from "../../packages/renderer-core/src/composition/render/renderer.ts";
 
 /** Independent opaque sample painting and averaging, including moving occlusion. */
@@ -209,6 +213,163 @@ export function checkExposureFrames() {
     preview.dispose();
     results.push({ id: `exposure/${kind}`, frames: frames.length, maxDelta });
   }
+  return results;
+}
+
+/**
+ * Motion-blurred grain keeps the output frame's pattern for every sub-sample.
+ * The solid moves whole pixels between samples, so both backends draw it exactly.
+ */
+export function checkGrainExposureFrames() {
+  const width = 128,
+    height = 96,
+    samples = 8,
+    last = 5;
+  const look = {
+    amount: 0.6,
+    seed: 11,
+    size: 1.5,
+    chroma: 0.5,
+    response: 1,
+    bandpass: 0,
+  };
+  const position = (time: number) => 8 + 16 * time;
+  const surface = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas.getContext("2d", { willReadFrequently: true })!;
+  };
+  /** Averages sub-samples whose grain pattern comes from `evolution(time)`. */
+  const reference = (
+    kind: "adjustment" | "layer",
+    frame: number,
+    evolution: (time: number) => number,
+  ) => {
+    const total = new Float32Array(width * height * 4);
+    for (let index = 0; index < samples; index++) {
+      const time = Math.max(
+        0,
+        Math.min(last, frame + (index + 0.5) / samples - 0.5),
+      );
+      const plan = filmGrainPlan({ ...look, evolution: evolution(time) });
+      const grain = (ctx: CanvasRenderingContext2D) => {
+        const image = ctx.getImageData(0, 0, width, height);
+        applyFilmGrain(plan, image.data, width, height);
+        ctx.putImageData(image, 0, 0);
+      };
+      const output = surface(),
+        layer = surface();
+      output.fillStyle = "#26313b";
+      output.fillRect(0, 0, width, height);
+      layer.fillStyle = "#b08060";
+      layer.fillRect(position(time), 30, 25, 28);
+      if (kind === "layer") grain(layer);
+      output.drawImage(layer.canvas, 0, 0);
+      if (kind === "adjustment") grain(output);
+      const bytes = output.getImageData(0, 0, width, height).data;
+      for (let i = 0; i < bytes.length; i++) total[i] = total[i]! + bytes[i]!;
+    }
+    return total.map((value) => Math.round(value / samples));
+  };
+  const difference = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+    let delta = 0;
+    for (let i = 0; i < a.length; i++)
+      delta = Math.max(delta, Math.abs(a[i]! - b[i]!));
+    return delta;
+  };
+  const results = [];
+  for (const backend of ["canvas2d", "webgl2"] as const)
+    for (const kind of ["adjustment", "layer"] as const) {
+      const linear = (from: number, to: number) => ({
+        keys: [
+          { frame: 0, value: from },
+          { frame: last, value: to, interpolation: "linear" as const },
+        ],
+      });
+      const effects = [
+        {
+          id: "grain",
+          effect: "stylize.grain",
+          params: { ...look, evolution: linear(0, last) },
+        },
+      ];
+      const comp: Composition = {
+        schemaVersion: "composition-1",
+        id: "grain-shutter",
+        width,
+        height,
+        fps: 30,
+        frameCount: last + 1,
+        background: "#26313b",
+        assets: [],
+        motionBlur: {
+          enabled: true,
+          shutterAngle: 360,
+          shutterPhase: 0,
+          samples,
+        },
+        // The first layer is on top.
+        layers: [
+          ...(kind === "adjustment"
+            ? [
+                {
+                  id: "finish",
+                  type: "adjustment" as const,
+                  size: [width, height] as [number, number],
+                  motionBlur: true,
+                  transform: { anchor: [0, 0] as [number, number] },
+                  effects,
+                },
+              ]
+            : []),
+          {
+            id: "moving",
+            type: "solid",
+            size: [25, 28],
+            color: "#b08060",
+            motionBlur: true,
+            transform: {
+              anchor: [0, 0],
+              position: { x: linear(position(0), position(last)), y: 30 },
+            },
+            ...(kind === "layer" ? { effects } : {}),
+          },
+        ],
+      };
+      const preview = createCompositionPreview(
+        document.createElement("canvas"),
+        comp,
+        { images: new Map(), fonts: new Map() },
+        { backend },
+      );
+      const frames = [0, 2, 3, last, 2];
+      let maxDelta = 0;
+      try {
+        for (const frame of frames) {
+          preview.renderFrame(frame);
+          const held = reference(kind, frame, () => frame);
+          maxDelta = Math.max(maxDelta, difference(preview.readPixels(), held));
+          // Guard: a pattern that changed inside the exposure must be visible here.
+          if (
+            difference(
+              held,
+              reference(kind, frame, (time) => time),
+            ) < 4
+          )
+            throw new Error(
+              "Grain exposure check cannot tell held from moving",
+            );
+        }
+      } finally {
+        preview.dispose();
+      }
+      results.push({
+        id: `exposure/grain/${backend}/${kind}`,
+        frames: frames.length,
+        maxDelta,
+      });
+    }
   return results;
 }
 

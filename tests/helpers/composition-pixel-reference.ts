@@ -1,4 +1,8 @@
 import type { CompositionLayer } from "@still-shift/scene-contract";
+import {
+  referenceFilmGrain,
+  type GrainReferenceParams,
+} from "./film-grain-reference.ts";
 
 export const pixelStacks: Record<
   string,
@@ -46,7 +50,15 @@ export const pixelStacks: Record<
     {
       id: "grain",
       effect: "stylize.grain",
-      params: { amount: 0.15, seed: 3, evolution: 11 },
+      params: {
+        amount: 0.15,
+        seed: 3,
+        evolution: 11.4,
+        size: 1.5,
+        chroma: 0.4,
+        response: 1,
+        bandpass: 0.3,
+      },
     },
   ],
   directional: [
@@ -175,20 +187,26 @@ export function pixelReference(
       ctx.fill();
     }
   } else if (effect.effect === "stylize.grain") {
-    state = (p.seed! + Math.floor(p.evolution!) * 7919) >>> 0;
+    // 2.0.0: the independent reference on straight bytes recovered with the
+    // backends' half-up premultiplied rounding.
     ctx.drawImage(source, 0, 0);
-    const tile = document.createElement("canvas");
-    tile.width = tile.height = 128;
-    const tc = tile.getContext("2d")!,
-      pixels = tc.createImageData(128, 128);
-    for (let i = 0; i < pixels.data.length; i += 4) {
-      const value = random() < 0.5 ? 0 : 255;
-      pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
-      pixels.data[i + 3] = Math.round(random() * p.amount! * 255);
+    const image = ctx.getImageData(0, 0, width, height);
+    for (let i = 0; i < image.data.length; i += 4) {
+      const alpha = image.data[i + 3]!;
+      for (let c = 0; c < 3; c++) {
+        const stored = Math.round((image.data[i + c]! * alpha) / 255);
+        image.data[i + c] = alpha
+          ? Math.floor((stored * 255) / alpha + 0.5)
+          : 0;
+      }
     }
-    tc.putImageData(pixels, 0, 0);
-    ctx.fillStyle = ctx.createPattern(tile, "repeat")!;
-    ctx.fillRect(0, 0, width, height);
+    referenceFilmGrain(
+      p as unknown as GrainReferenceParams,
+      image.data,
+      width,
+      height,
+    );
+    ctx.putImageData(image, 0, 0);
   } else if (effect.effect === "distort.sine") {
     for (let y = 0; y < height; y++)
       ctx.drawImage(

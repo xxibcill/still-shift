@@ -4,7 +4,6 @@ import type { RenderEffect } from "./graph.ts";
 import {
   paintRadialLight,
   paintRisingParticles,
-  paintFilmGrain,
 } from "../../pixel-generators.ts";
 import { cssColor } from "./canvas2d.ts";
 import type { Rgba } from "../evaluate/types.ts";
@@ -16,12 +15,15 @@ import {
   lightSweep,
   type LightSweepParams,
 } from "../../pixel-effects.ts";
+import type { EffectShare } from "./exposure-share.ts";
 import type { EvaluatedEffect } from "../evaluate/effects.ts";
 import type { CanvasSurface } from "./canvas2d.ts";
 
 export type CanvasEffectContext = {
   readonly placement?: RenderEffect["placement"];
   readonly layers?: ReadonlyMap<string, CanvasSurface>;
+  /** Set while shutter samples are averaged. Internal to built-in effects. */
+  readonly share?: EffectShare<Int16Array> | undefined;
   createSurface(width: number, height: number): CanvasSurface;
   releaseSurface(surface: CanvasSurface): void;
   clear(surface: CanvasSurface, background: null): void;
@@ -68,25 +70,6 @@ const effects: Readonly<Record<string, CanvasEffect>> = {
       target.width,
       target.height,
     ),
-  "stylize.grain": (context, target, params) => {
-    const grain = context.createSurface(128, 128);
-    try {
-      paintFilmGrain(
-        target.ctx,
-        {
-          amount: params.amount as number,
-          seed: params.seed as number,
-          evolution: params.evolution as number,
-        },
-        grain,
-        target.width,
-        target.height,
-      );
-    } finally {
-      context.releaseSurface(grain);
-    }
-  },
-
   "blur.directional": (context, target, params) =>
     directionalBlur(context, target, {
       length: params.length as number,

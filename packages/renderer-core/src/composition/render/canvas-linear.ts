@@ -5,6 +5,7 @@ import {
 } from "../../managed-memory-context.ts";
 import type { CompositionBlendMode } from "@still-shift/scene-contract";
 import type { Canvas2dBackend, CanvasSurface } from "./canvas2d.ts";
+import { closeExposureShare, openExposureShare } from "./exposure-share.ts";
 import {
   decodeLinearPixel,
   encodeLinearPixel,
@@ -315,25 +316,30 @@ export function installCanvasLinear(
     } else accumulation.fill(0);
     const words = allocateRenderPixels(16, () => new Uint32Array(4));
     let output: ImageData | undefined;
-    for (let sample = 0; sample < count; sample++) {
-      draw(sample);
-      output = readRenderImageData(
-        target.ctx,
-        0,
-        0,
-        target.width,
-        target.height,
-      );
-      premul(output.data);
-      for (let i = 0; i < length; i += 4) {
-        decodeLinearPixel(output.data, i, words);
-        for (let c = 0; c < 4; c++)
-          accumulation[i + c] = accumulation[i + c]! + words[c]!;
+    openExposureShare(backend, target, releaseRenderPixels);
+    try {
+      for (let sample = 0; sample < count; sample++) {
+        draw(sample);
+        output = readRenderImageData(
+          target.ctx,
+          0,
+          0,
+          target.width,
+          target.height,
+        );
+        premul(output.data);
+        for (let i = 0; i < length; i += 4) {
+          decodeLinearPixel(output.data, i, words);
+          for (let c = 0; c < 4; c++)
+            accumulation[i + c] = accumulation[i + c]! + words[c]!;
+        }
+        if (sample < count - 1) {
+          releaseRenderPixels(output.data);
+          output = undefined;
+        }
       }
-      if (sample < count - 1) {
-        releaseRenderPixels(output.data);
-        output = undefined;
-      }
+    } finally {
+      closeExposureShare(backend);
     }
     for (let i = 0; i < length; i += 4) {
       for (let c = 0; c < 4; c++)

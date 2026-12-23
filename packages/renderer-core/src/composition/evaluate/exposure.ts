@@ -1,5 +1,7 @@
 import {
   COMPOSITION_LIMITS,
+  compositionEffectDefinition,
+  compositionEffectRegistryRevision,
   isResolvedProperty,
   resolvePropertyPath,
   type Composition,
@@ -7,6 +9,7 @@ import {
   type CompositionScope,
 } from "@still-shift/scene-contract";
 import { evaluateComp } from "./evaluate.ts";
+import { holdExposureTree } from "./effects.ts";
 import {
   layerContentCut,
   layerContentTime,
@@ -195,7 +198,7 @@ export function compositionExposureFrames(
         ? base
         : mixExposure(
             base,
-            sampleWithScopeCuts(comp, base, time, options),
+            exposureSample(comp, base, time, options),
             frame,
             time,
             false,
@@ -210,6 +213,42 @@ export function compositionExposureFrames(
         blur.shutterPhase / 360,
     ),
   );
+}
+
+const holdsValues = new WeakMap<
+  Composition,
+  { effectRevision: number; holds: boolean }
+>();
+
+/** Whether any effect has a value that stays fixed for a whole exposure. */
+function hasHeldValues(comp: Composition): boolean {
+  const effectRevision = compositionEffectRegistryRevision(),
+    cached = holdsValues.get(comp);
+  if (cached?.effectRevision === effectRevision) return cached.holds;
+  const holds = [comp, ...(comp.precomps ?? [])].some((scope) =>
+    scope.layers.some((layer) =>
+      layer.effects?.some((effect) =>
+        Object.values(
+          compositionEffectDefinition(effect.effect)?.properties ?? {},
+        ).some(
+          (property) => property.type === "scalar" && property.exposureHold,
+        ),
+      ),
+    ),
+  );
+  holdsValues.set(comp, { effectRevision, holds });
+  return holds;
+}
+
+/** One shutter sub-sample, with every held value taken from the frame itself. */
+function exposureSample(
+  comp: Composition,
+  base: EvaluatedLayerTree,
+  time: number,
+  options: EvaluationOptions,
+): EvaluatedLayerTree {
+  const sample = sampleWithScopeCuts(comp, base, time, options);
+  return hasHeldValues(comp) ? holdExposureTree(sample, base) : sample;
 }
 
 function sampleWithScopeCuts(
@@ -379,7 +418,7 @@ export function* evaluateCompositionExposure(
     else
       yield mixExposure(
         base,
-        sampleWithScopeCuts(comp, base, time, options),
+        exposureSample(comp, base, time, options),
         frame,
         time,
         false,

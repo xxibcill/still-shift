@@ -20,7 +20,7 @@ The component gallery now contains **27 examples: 12 existing components/composi
 | Material Highlight    | Soft white sweep restricted to an authored normalized cap region and product alpha; source-atop preserves cutout transparency                         |
 | Highlight Bloom       | Luminance threshold isolates bright source pixels; a blurred screen composite spreads those highlights                                                |
 | Echo Trail            | Fading historical poses behind the current product; redundant stationary copies are omitted                                                           |
-| Film Grain            | Seeded monochrome grain evaluated directly from frame index                                                                                           |
+| Film Grain            | Seeded monochrome film grain (`stylize.grain` 2.0.0) at three times `amount` and size 0.5, with a new pattern each frame, held during motion blur     |
 | Atmosphere            | Seeded particles with periodic paths and smooth opacity at wrap boundaries, behind the product                                                        |
 | Moving Studio Light   | Broad animated radial light field behind scene objects                                                                                                |
 | Background Distortion | Sinusoidal scanline displacement of background graphics; image and text descendants are rejected                                                      |

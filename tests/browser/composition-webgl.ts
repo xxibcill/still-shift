@@ -312,8 +312,7 @@ try {
     const url = "/tests/helpers/composition-webgl-performance.ts";
     const checks = (await import(url)) as typeof Performance;
     return {
-      grainTile: checks.checkWebglGrainTile(),
-      grainBlending: checks.checkWebglGrainBlending(),
+      filmGrain: checks.checkWebglFilmGrain(),
       boxBlurSteps: (await checks.checkWebglBoxBlurSteps()).length,
       boundedParticles: await checks.checkWebglBoundedParticles(),
       boundedLightSweep: checks.checkWebglBoundedLightSweep(),
