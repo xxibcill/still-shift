@@ -994,7 +994,7 @@ _Bounds, stated before measuring:_
   code value (decision 3); repeats are byte-identical.
 - **Reference vectors:** an independent NumPy implementation that finds the
   gamut boundary from polynomial roots, not bisection. Within 1e-9, or 1e-6
-  for gamut-reduced values.
+  for gamut-reduced values. (_Not as built, see below._)
 - **Sweeps, float64:** in-gamut pixels keep OKLab L within 1e-6 and hue
   within 1e-6, the latter as ΔH = 2·√(C₁C₂)·sin(Δh/2), so near-neutral
   pixels do not swing the angle.
@@ -1027,6 +1027,10 @@ _Gamut limit, revised during implementation (2026-12-24):_
   saturation 1.2, one code of green moved the output's green by 62 codes in
   `linear-bt709`. The margin is now measured from the input where the input is
   outside, which removes the jump. Input inside the gamut is unchanged.
+- **What the vectors check:** the NumPy script now follows the same straight
+  line, with the same two steps and margins, and finds its exit by bisection
+  instead of in closed form. Its 1e-9 match checks the port and the color
+  math, not the choice of limit.
 - **Consequence:** a held-back color may sit a few codes outside before the
   quantizer clips it. The stated bounds did not change, and every vector now
   meets 1e-9, not only the values that are not reduced.
