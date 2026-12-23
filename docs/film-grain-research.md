@@ -44,14 +44,14 @@ marked **not verified** could not be checked against a primary source.
 ## 2. Current still-shift implementation and its gaps
 
 Files read:
-[`pixel-generators.ts`](/Users/jjae/Documents/playground/still-shift/packages/renderer-core/src/pixel-generators.ts)
+[`pixel-generators.ts`](../packages/renderer-core/src/pixel-generators.ts)
 (`paintFilmGrain`),
-[`webgl-effects.ts`](/Users/jjae/Documents/playground/still-shift/packages/renderer-core/src/composition/render/webgl-effects.ts)
+[`webgl-effects.ts`](../packages/renderer-core/src/composition/render/webgl-effects.ts)
 (`case "stylize.grain"`),
-[`render/effects.ts`](/Users/jjae/Documents/playground/still-shift/packages/renderer-core/src/composition/render/effects.ts),
-[`adapters/effects.ts`](/Users/jjae/Documents/playground/still-shift/packages/renderer-core/src/composition/adapters/effects.ts),
-[`scene-contract effects.ts`](/Users/jjae/Documents/playground/still-shift/packages/scene-contract/src/composition/effects.ts)
-and [`composition-reference.md`](/Users/jjae/Documents/playground/still-shift/docs/composition-reference.md) ("Light, particles and grain").
+[`render/effects.ts`](../packages/renderer-core/src/composition/render/effects.ts),
+[`adapters/effects.ts`](../packages/renderer-core/src/composition/adapters/effects.ts),
+[`scene-contract effects.ts`](../packages/scene-contract/src/composition/effects.ts)
+and [`composition-reference.md`](./composition-reference.md) ("Light, particles and grain").
 
 **How it works:** the seed is `seed + floor(evolution) × 7919`, made unsigned
 32-bit. An LCG (`state·1664525 + 1013904223`) fills a 128×128 tile. For each
@@ -82,7 +82,7 @@ frames.
 6. **Stepped evolution.** `floor(evolution)` gives no in-between states.
    Shutter samples before a frame's centre use the previous frame's grain and the
    rest use the frame's own, so an exposure averages two patterns. The CE4c
-   shutter work kept that behavior ([dev-log 2026-10-06](/Users/jjae/Documents/playground/still-shift/docs/dev-log.md)
+   shutter work kept that behavior ([dev-log 2026-10-06](./dev-log.md)
    rejected "central-frame-only grain during exposure").
 7. **Seed collisions (new).** `seed + floor(evolution)·7919` is linear, so
    seed `s` at frame `e` is identical to seed `s + 7919` at frame `e − 1`. Two
@@ -477,7 +477,7 @@ Do not port codec code or adopt the Boolean model as the runtime.
 4. **Integer response LUT and crossfade table**, shared byte for byte.
 5. **Apply to unpremultiplied bytes.** Round half up, then premultiply again,
    following the conventions already used in
-   [`color-effects.ts`](/Users/jjae/Documents/playground/still-shift/packages/renderer-core/src/composition/render/color-effects.ts)
+   [`color-effects.ts`](../packages/renderer-core/src/composition/render/color-effects.ts)
    (`colorEffectChannel`). On Canvas, use `getImageData`/`putImageData`, as the
    color effects do, instead of a pattern with source-over.
 6. **Test parity with exact byte equality** on seeded fixtures across seeds,
