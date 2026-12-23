@@ -27,12 +27,21 @@ def square_of(frame: np.ndarray, confidence: float = 0.9) -> np.ndarray:
 
 
 class StubbedAdapter(SkinSam2Adapter):
-    """Tracks by looking at each frame, or repeats the seed when `frozen`."""
+    """Tracks by looking at each frame, or repeats the seed when `frozen`.
 
-    def __init__(self, finder: Callable[[np.ndarray], np.ndarray], frozen: bool = False) -> None:
+    Frames in `lost` get an empty matte.
+    """
+
+    def __init__(
+        self,
+        finder: Callable[[np.ndarray], np.ndarray],
+        frozen: bool = False,
+        lost: range = range(0),
+    ) -> None:
         super().__init__()
         self._finder = finder  # type: ignore[assignment]
         self.frozen = frozen
+        self.lost = lost
         self.paths: list[list[int]] = []
 
     def _load(self, device: str) -> None:
@@ -44,7 +53,7 @@ class StubbedAdapter(SkinSam2Adapter):
         self.paths.append(path)
         for index in path:
             inside = seed if self.frozen else square_of(frames[index]) > 0
-            yield index, np.where(inside, 255, 0).astype(np.uint8)
+            yield index, np.where(inside & (index not in self.lost), 255, 0).astype(np.uint8)
 
 
 class SkinSam2AdapterTests(unittest.TestCase):
@@ -90,6 +99,23 @@ class SkinSam2AdapterTests(unittest.TestCase):
         verdict, _ = self.segment(StubbedAdapter(square_of, frozen=True), moving_square(12))
         self.assertEqual(verdict.rejection, "disagreement")
         self.assertLess(verdict.agreement or 1, 0.8)
+
+    def test_rejects_a_matte_lost_for_part_of_the_shot(self) -> None:
+        frames = np.repeat(moving_square(12), 3, axis=0)
+        for lost in (range(20, 36), range(0, 8), range(25, 29)):
+            with self.subTest(lost=lost):
+                verdict, _ = self.segment(StubbedAdapter(square_of, lost=lost), frames)
+                self.assertEqual(verdict.agreement, 1)
+                self.assertEqual(verdict.lowest_agreement, 0)
+                self.assertEqual(verdict.rejection, "disagreement")
+
+    def test_skin_that_leaves_the_picture_is_not_a_lost_matte(self) -> None:
+        frames = moving_square(12)
+        frames[9:] = 40
+        frames[9:, 0, 0] = SKIN
+        verdict, _ = self.segment(StubbedAdapter(square_of, lost=range(9, 12)), frames)
+        self.assertIsNone(verdict.rejection)
+        self.assertEqual(verdict.lowest_agreement, 1)
 
 
 class CloserLookTests(unittest.TestCase):

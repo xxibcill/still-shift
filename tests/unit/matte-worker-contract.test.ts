@@ -5,7 +5,7 @@ import {
 } from "../../packages/scene-contract/src/matte-worker.ts";
 
 const hash = "a".repeat(64);
-const values = { seedConfidence: 0.9, agreement: null };
+const values = { seedConfidence: 0.9, agreement: null, lowestAgreement: null };
 const written = {
   ...values,
   start: 0,
@@ -28,7 +28,7 @@ const prepared = {
   status: "prepared",
   kind: "skin",
   sourceHash: `sha256:${hash}`,
-  pipelineVersion: "matte-prep-1",
+  pipelineVersion: "matte-prep-2",
   cacheKey: hash,
   cacheStatus: "miss",
   cacheInvalidated: false,

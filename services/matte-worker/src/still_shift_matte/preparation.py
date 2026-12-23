@@ -29,7 +29,7 @@ from .frames import ClipInfo, ffmpeg_version, open_frames, probe_clip
 from .models import MatteAdapter, ShotVerdict
 from .protocol import MATTE_WORKER_PROTOCOL_VERSION
 
-PIPELINE_VERSION = "matte-prep-1"
+PIPELINE_VERSION = "matte-prep-2"
 """Raise this when the same input and models would give other matte bytes."""
 
 RUNTIME_PACKAGES = ("ai-edge-litert", "numpy", "pillow", "torch", "transformers")
@@ -271,6 +271,7 @@ def _shot_report(start: int, end: int, verdict: ShotVerdict) -> dict[str, Any]:
         "seedPixels": verdict.seed_pixels,
         "seedConfidence": verdict.seed_confidence,
         "agreement": verdict.agreement,
+        "lowestAgreement": verdict.lowest_agreement,
     }
 
 

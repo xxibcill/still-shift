@@ -36,6 +36,9 @@ class ShotVerdict:
     seed_pixels: int
     seed_confidence: float | None = None
     agreement: float | None = None
+    """How well the matte follows the seeding model on a typical frame…"""
+    lowest_agreement: float | None = None
+    """…and on the worst checked frame."""
     rejection: Rejection | None = None
     """Set when the matte must not be used; the worker then writes black frames."""
 

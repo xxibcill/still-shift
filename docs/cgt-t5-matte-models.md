@@ -51,9 +51,11 @@ Set on LST121's six shots on 2026-12-23, before use on other footage.
 | Seed's share of the frame, at least | 0.002 | 0.020–0.122    | 0 on walls, floors, trousers, noise and a flat skin colour   |
 | Seed's mean probability, at least   | 0.7   | 0.838–0.894    | 0.51–0.68 on most weak finds in illustrations                |
 | Agreement (median IoU, five frames) | 0.8   | 0.852–0.958    | at most 0.79 for a matte frozen in place, 0.73 for half lost |
+| Lowest agreement (worst frame)      | 0.5   | 0.728–0.940    | 0 where the matte is lost for part of a shot                 |
 
 The failed cases for agreement are simulations made from the finished mattes, not real
-failures of SAM.
+failures of SAM. LST121's lowest values are over all 422 frames; the worker checks every
+fourth one, so a matte lost for three frames or fewer can pass.
 
 **What the limits do not catch:**
 

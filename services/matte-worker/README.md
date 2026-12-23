@@ -68,11 +68,11 @@ option prints usage text instead, as the depth worker does.
 Each shot is `written` or `rejected`. A rejected shot has a `reason` and its
 frames are black, so a reader treats it as a shot without skin:
 
-| Reason           | Limit                                                                           |
-| ---------------- | ------------------------------------------------------------------------------- |
-| `seed-too-small` | MediaPipe finds skin on less than 0.2 % of the frame                            |
-| `low-confidence` | The found pixels' mean probability is below 0.7                                 |
-| `disagreement`   | On five frames, SAM's and MediaPipe's areas overlap (IoU) less than 0.8, median |
+| Reason           | Limit                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `seed-too-small` | MediaPipe finds skin on less than 0.2 % of the frame                                                                                       |
+| `low-confidence` | The found pixels' mean probability is below 0.7                                                                                            |
+| `disagreement`   | SAM's and MediaPipe's areas overlap (IoU) less than 0.8 at the median of five frames, or less than 0.5 on any checked frame (every fourth) |
 
 The command still succeeds.
 

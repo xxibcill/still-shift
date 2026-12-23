@@ -45,6 +45,12 @@ MIN_SEED_CONFIDENCE = 0.7
 MIN_AGREEMENT = 0.8
 """LST121's shots have 0.88-0.95; a matte that stops following has at most 0.79."""
 
+MIN_LOWEST_AGREEMENT = 0.5
+"""On the worst checked frame, so a matte lost for part of a shot is not hidden by
+the median. LST121's 422 frames have at least 0.728; a lost matte has about 0."""
+CHECK_EVERY = 4
+"""Frames between two checks. MediaPipe costs about a tenth of a SAM frame."""
+
 
 def fetch_seed_model() -> Path:
     """The pinned MediaPipe model, downloaded once and checked on every use."""
@@ -242,20 +248,32 @@ class SkinSam2Adapter:
 
         self._follow(frames, matte, middle, seed, device)
 
-        agreements = []
-        for index in sorted({round(i * (len(frames) - 1) / 4) for i in range(5)}):
-            found = self._finder(frames[index]) >= 0.5
-            followed = matte[index] >= 128
-            union = int((found | followed).sum())
-            agreements.append(int((found & followed).sum()) / union if union else 1.0)
-        agreement = float(np.median(agreements))
+        last = len(frames) - 1
+        typical = {round(i * last / 4) for i in range(5)}
+        agreements = {
+            index: self._agreement(frames[index], matte[index])
+            for index in sorted(typical | {*range(0, last, CHECK_EVERY)})
+        }
+        agreement = float(np.median([agreements[index] for index in typical]))
+        lowest = min(agreements.values())
+        unstable = agreement < MIN_AGREEMENT or lowest < MIN_LOWEST_AGREEMENT
         return ShotVerdict(
             middle,
             seed_pixels,
             confidence,
             agreement,
-            rejection="disagreement" if agreement < MIN_AGREEMENT else None,
+            lowest,
+            rejection="disagreement" if unstable else None,
         )
+
+    def _agreement(self, frame: np.ndarray, matte: np.ndarray) -> float:
+        """IoU of SAM's and MediaPipe's areas; 1 when neither has enough skin to compare."""
+        assert self._finder is not None
+        found = self._finder(frame) >= 0.5
+        followed = matte >= 128
+        if max(found.sum(), followed.sum()) < MIN_SEED_SHARE * found.size:
+            return 1.0
+        return int((found & followed).sum()) / int((found | followed).sum())
 
     def _follow(
         self, frames: np.ndarray, matte: np.ndarray, middle: int, seed: np.ndarray, device: str

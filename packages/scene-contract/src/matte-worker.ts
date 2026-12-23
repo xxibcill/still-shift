@@ -40,7 +40,10 @@ const shot = {
   seedFrame: CountSchema,
   seedPixels: CountSchema,
   seedConfidence: ShareSchema.nullable(),
+  /** Overlap with the seeding model's masks: the median of five frames… */
   agreement: ShareSchema.nullable(),
+  /** …and the worst of every fourth frame. */
+  lowestAgreement: ShareSchema.nullable(),
 };
 
 export const MatteShotSchema = z.discriminatedUnion("status", [
