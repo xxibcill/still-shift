@@ -1,6 +1,6 @@
 /**
  * The matte worker's wire protocol (engine plan, CGT T5): what
- * `still-shift-matte prepare` prints, on success and on failure.
+ * `still-shift-matte prepare` and `flicker` print, on success and on failure.
  *
  * Import this module by path. It is left out of the package index because the
  * index is part of the native 3D appearance identity, which a worker protocol
@@ -123,6 +123,42 @@ export const MattePreparedResponseSchema = z
       });
   });
 
+/** `still-shift-matte flicker`: one shot's added edge flicker (decision 18). */
+export const MatteFlickerShotSchema = z.object({
+  start: CountSchema,
+  endExclusive: PositiveSchema,
+  /** Frames measured: those with both neighbours in the shot and an edge. */
+  frames: CountSchema,
+  /** The correction applied inside the matte, in Δab; null without a core. */
+  appliedCorrection: DurationSchema.nullable(),
+  /** 95th percentile over edge pixels, in Δab: the worst frame's… */
+  addedFlicker: z.number().finite().nullable(),
+  /** …and the median frame's. */
+  typicalAddedFlicker: z.number().finite().nullable(),
+  worstFrame: CountSchema.nullable(),
+  /** The part of the worst frame with the most added flicker. */
+  region: z
+    .object({
+      x: CountSchema,
+      y: CountSchema,
+      width: PositiveSchema,
+      height: PositiveSchema,
+    })
+    .nullable(),
+  /** Above `flagAbove`: a person should look at the close-up. */
+  flagged: z.boolean(),
+  closeUp: NonEmptyStringSchema.nullable(),
+});
+
+export const MatteFlickerResponseSchema = z.object({
+  protocolVersion: z.literal(MATTE_WORKER_PROTOCOL_VERSION),
+  status: z.literal("measured"),
+  flagAbove: z.number().positive(),
+  flowModel: MatteModelSchema,
+  device: NonEmptyStringSchema,
+  shots: z.array(MatteFlickerShotSchema).min(1),
+});
+
 export const MatteWorkerFailureSchema = z.object({
   protocolVersion: z.literal(MATTE_WORKER_PROTOCOL_VERSION),
   status: z.literal("failed"),
@@ -135,6 +171,7 @@ export const MatteWorkerFailureSchema = z.object({
 
 export const MatteWorkerResponseSchema = z.discriminatedUnion("status", [
   MattePreparedResponseSchema,
+  MatteFlickerResponseSchema,
   MatteWorkerFailureSchema,
 ]);
 
@@ -142,6 +179,7 @@ export type MatteKind = z.infer<typeof MatteKindSchema>;
 export type MatteRejection = z.infer<typeof MatteRejectionSchema>;
 export type MatteShot = z.infer<typeof MatteShotSchema>;
 export type PreparedMatteResult = z.infer<typeof MattePreparedResponseSchema>;
+export type MatteFlickerResult = z.infer<typeof MatteFlickerResponseSchema>;
 export type MatteWorkerFailure = z.infer<typeof MatteWorkerFailureSchema>;
 export type MatteWorkerResponse = z.infer<typeof MatteWorkerResponseSchema>;
 

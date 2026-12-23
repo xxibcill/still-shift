@@ -32,6 +32,9 @@ from .protocol import MATTE_WORKER_PROTOCOL_VERSION
 PIPELINE_VERSION = "matte-prep-1"
 """Raise this when the same input and models would give other matte bytes."""
 
+RUNTIME_PACKAGES = ("ai-edge-litert", "numpy", "pillow", "torch", "transformers")
+"""Packages whose version can change the matte's bytes."""
+
 FRAME_PATTERN = "frames/m.%06d.png"
 SEQUENCE_MANIFEST = "sequence.json"
 ENTRY_MANIFEST = "manifest.json"
@@ -95,8 +98,7 @@ class MattePreparationService:
             "pipelineVersion": PIPELINE_VERSION,
             "runtime": {
                 "ffmpeg": ffmpeg_version(),
-                "numpy": importlib.metadata.version("numpy"),
-                "pillow": importlib.metadata.version("pillow"),
+                **{name: importlib.metadata.version(name) for name in RUNTIME_PACKAGES},
                 "platform": platform.platform(),
             },
         }
@@ -171,6 +173,10 @@ class MattePreparationService:
                 f"The shots cover {shots[-1][1]} frames; the clip has {info.frame_count}.",
                 {"frameCount": info.frame_count},
             )
+        # The caller holds this entry's lock, so an older stage is from a run
+        # that was killed.
+        for stale in self.cache_dir.glob(f".{entry.name}.*/"):
+            shutil.rmtree(stale, ignore_errors=True)
         stage = Path(tempfile.mkdtemp(prefix=f".{entry.name}.", dir=self.cache_dir))
         try:
             (stage / "frames").mkdir()

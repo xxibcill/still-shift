@@ -4,6 +4,7 @@ version = "0.2.0"
 description = "Reusable Still Shift depth and matte preparation workers"
 requires-python = "==3.12.11"
 dependencies = [
+  "ai-edge-litert==2.5.0",
   "numpy==2.5.3",
   "opencv-python-headless==5.0.0.93",
   "pillow==12.3.0",

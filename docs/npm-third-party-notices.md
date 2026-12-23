@@ -36,4 +36,6 @@ redistributing that runtime. The existing dependency audit is recorded in the
 repository's `docs/composition-ce16-backend-proof.md`.
 
 Depth model weights are not included. Their applicable licenses accompany their
-separate model distributions.
+separate model distributions. The same holds for the matte worker's models: SAM 2.1
+and MediaPipe's selfie segmenter (Apache-2.0) and torchvision's RAFT weights
+(BSD-3-Clause code). See the repository's `docs/cgt-t5-matte-models.md`.

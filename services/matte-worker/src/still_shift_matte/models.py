@@ -89,4 +89,8 @@ class FakeMatteAdapter:
 def create_adapter(name: str) -> MatteAdapter:
     if name == "fake":
         return FakeMatteAdapter()
+    if name == "skin-sam2.1":
+        from .skin_sam2 import SkinSam2Adapter
+
+        return SkinSam2Adapter()
     raise ValueError(f"Unknown matte adapter: {name}")

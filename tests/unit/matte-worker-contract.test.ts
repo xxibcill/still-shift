@@ -87,6 +87,46 @@ describe("matte worker protocol", () => {
     expect(parseMatteWorkerResponse(failure)).toEqual(failure);
   });
 
+  it("passes a flicker measurement through unchanged", () => {
+    const measured = {
+      protocolVersion: MATTE_WORKER_PROTOCOL_VERSION,
+      status: "measured",
+      flagAbove: 0.5,
+      flowModel: prepared.models[0],
+      device: "cpu",
+      shots: [
+        {
+          start: 0,
+          endExclusive: 5,
+          frames: 3,
+          appliedCorrection: 4,
+          addedFlicker: 1.2,
+          typicalAddedFlicker: -0.1,
+          worstFrame: 2,
+          region: { x: 0, y: 4, width: 16, height: 16 },
+          flagged: true,
+          closeUp: "/review/shot-01.before-after.mp4",
+        },
+        {
+          start: 5,
+          endExclusive: 8,
+          frames: 0,
+          appliedCorrection: null,
+          addedFlicker: null,
+          typicalAddedFlicker: null,
+          worstFrame: null,
+          region: null,
+          flagged: false,
+          closeUp: null,
+        },
+      ],
+    };
+    expect(parseMatteWorkerResponse(measured)).toEqual(measured);
+    expect(
+      parseMatteWorkerResponse({ ...measured, flagAbove: undefined }),
+    ).toEqual(invalid);
+  });
+
   it.each([undefined, "matte-worker-2", "depth-worker-1", 1])(
     "rejects an unsupported protocol version: %s",
     (protocolVersion) => {
