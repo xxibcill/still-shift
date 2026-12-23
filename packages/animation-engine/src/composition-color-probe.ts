@@ -30,6 +30,7 @@ import {
   suggestSampledKey,
   type Region,
 } from "@still-shift/color-science";
+import { evaluateComp } from "../../renderer-core/src/composition/evaluate/evaluate.ts";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import {
   isolateLayer,
@@ -106,9 +107,15 @@ export async function probeCompositionFile(
           { path: "for-key" },
         );
     }
-    const chromaStages = effects.flatMap((effect, i) =>
-      effect.effect === "grade.chroma" && effect.enabled !== false ? [i] : [],
-    );
+    // Those that run on this frame: an effect is also off outside its in and
+    // out points, which only the evaluated state knows.
+    const chromaStages = effects.some((e) => e.effect === "grade.chroma")
+      ? evaluateComp(comp, frame)
+          .layers.find((l) => l.id === layer!.id)!
+          .effects.flatMap((effect, i) =>
+            effect.effect === "grade.chroma" && effect.enabled ? [i] : [],
+          )
+      : [];
     // Stage k renders the first k effects (as composited, for the means).
     const stageVariants = Array.from({ length: effects.length + 1 }, (_, k) =>
       isolateLayer(comp, layer!.id, request.isolate, (l) =>

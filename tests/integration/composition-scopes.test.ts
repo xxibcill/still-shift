@@ -291,6 +291,12 @@ describe("comp probe", () => {
               enabled: false,
               params: { gain: 4 },
             },
+            {
+              id: "late",
+              effect: "grade.chroma",
+              inPoint: 1,
+              params: { gain: 1.3 },
+            },
           ],
         },
         ...["#ff0000", "#8a7f74"].map((color, i) => ({
@@ -325,14 +331,17 @@ describe("comp probe", () => {
       ).stages.map((stage) => stage.gamutReduced);
     };
     const none = { pixels: 0, fraction: 0 };
-    // The input stage and a disabled effect report no count.
-    expect(await probe(0)).toEqual([undefined, none, none, undefined]);
-    expect(await probe(1)).toEqual([
+    const half = { pixels: 1600, fraction: 0.5 };
+    // The input stage, a disabled effect and one before its in point report
+    // no count.
+    expect(await probe(0)).toEqual([
       undefined,
       none,
-      { pixels: 1600, fraction: 0.5 },
+      none,
+      undefined,
       undefined,
     ]);
+    expect(await probe(1)).toEqual([undefined, none, half, undefined, half]);
   });
 
   it.each(["canvas2d", "webgl2"])(
