@@ -46,9 +46,11 @@ still hold before relying on them.
 - **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
   with a PR open against `main`. 4K no longer falls back to a multi-second
   JavaScript path. By owner decision, family scenes use three times their grain
-  `amount` at `size` 0.5; native `stylize.grain` is unchanged. The nine PR #108
-  review findings are fixed (2026-12-23) and it is ready to merge. Linux baselines
-  are stale and deferred. See
+  `amount` at `size` 0.5; native `stylize.grain` is unchanged. Both PR #108
+  review rounds (nine and eight findings) are fixed (2026-12-23) and it waits for the
+  owner's merge decision. Grain on a 3D layer or inside a moving precomp moves and
+  blurs with it; this is documented, not changed. Linux baselines are stale and
+  deferred. See
   [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
 - **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
@@ -324,6 +326,25 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-23 — Film grain: second PR #108 review and fixes
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `c1df3f2c`)
+- **Scope:** eight new findings on
+  [PR #108](https://github.com/xxibcill/still-shift/pull/108): seven commits and one
+  PR description edit.
+- **Done:** grain is held in an echo of a precomp that has just ended; the
+  exposure-hold cache follows effect registration; the kernel's unused origin is gone;
+  the decision log has its reason; four claims and the research links are corrected.
+- **Found:** grain on a 3D layer or inside a moving precomp is fixed to that surface,
+  so motion blur cut its standard deviation from 15.6 to 7.2 in a test at 16 pixels per
+  frame. The docs now say so and recommend a full-frame adjustment layer.
+- **Results:** all `check:fast` steps pass (496 files, 5,221 tests), as do
+  `composition-webgl` (40 byte-exact grain checks), `composition-exposure`,
+  `composition-effects` and `composition-family-timeline`.
+- **Not run:** `composition-baselines`, the adapter groups, `pnpm check`.
+- **Open / next:** merge decision (owner); Linux baselines (need Docker).
+- **Records:** [plan](film-grain-upgrade-plan.md#algorithm-integer-exact-on-both-backends)
 
 ### 2026-12-23 — Film grain: PR #108 review fixes
 
