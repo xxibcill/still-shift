@@ -62,6 +62,19 @@ export const MatteModelSchema = z.object({
   weightsChecksum: ChecksumSchema,
 });
 
+/** How a matte was made: the part of the response that reports keep. */
+export const MatteProvenanceSchema = z.object({
+  cacheKey: HashSchema,
+  pipelineVersion: NonEmptyStringSchema,
+  adapter: NonEmptyStringSchema,
+  models: z.array(MatteModelSchema).min(1),
+  device: NonEmptyStringSchema,
+  /** False when the device may give other bytes for the same input. */
+  reproducible: z.boolean(),
+  /** A rejected shot's frames are black, so it reads as a shot without skin. */
+  shots: z.array(MatteShotSchema).min(1),
+});
+
 export const MatteWorkerMetricsSchema = z.object({
   inferenceMs: DurationSchema,
   totalPreparationMs: DurationSchema,
@@ -75,18 +88,12 @@ export const MattePreparedResponseSchema = z
   .object({
     protocolVersion: z.literal(MATTE_WORKER_PROTOCOL_VERSION),
     status: z.literal("prepared"),
+    ...MatteProvenanceSchema.shape,
     kind: MatteKindSchema,
     sourceHash: ChecksumSchema,
-    pipelineVersion: NonEmptyStringSchema,
-    cacheKey: HashSchema,
     cacheStatus: CacheStatusSchema,
     cacheInvalidated: z.boolean(),
     cacheDirectory: NonEmptyStringSchema,
-    adapter: NonEmptyStringSchema,
-    models: z.array(MatteModelSchema).min(1),
-    device: NonEmptyStringSchema,
-    /** False when the device may give other bytes for the same input. */
-    reproducible: z.boolean(),
     /** One opaque gray PNG per source frame, pinned by `manifestPath`. */
     sequence: z.object({
       path: NonEmptyStringSchema,
@@ -98,7 +105,6 @@ export const MattePreparedResponseSchema = z
       height: PositiveSchema,
       frameCount: PositiveSchema,
     }),
-    shots: z.array(MatteShotSchema).min(1),
     metrics: MatteWorkerMetricsSchema,
   })
   .superRefine(({ shots, sequence }, context) => {

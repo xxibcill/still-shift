@@ -28,8 +28,7 @@ import {
 } from "./composition-color-skin.ts";
 import { AUTO_MATTE, writeSkinMatte } from "./composition-color-matte.ts";
 import {
-  MatteModelSchema,
-  MatteShotSchema,
+  MatteProvenanceSchema,
   type PreparedMatteResult,
 } from "../../scene-contract/src/matte-worker.ts";
 import {
@@ -325,19 +324,7 @@ const SkinMatchReportSchema = z
           .strict()
           .nullable(),
         /** CGT T5: how the matte worker made it, with `--skin-matte auto`. */
-        worker: z
-          .object({
-            cacheKey: z.string(),
-            pipelineVersion: z.string(),
-            adapter: z.string(),
-            models: z.array(MatteModelSchema).min(1),
-            device: z.string(),
-            reproducible: z.boolean(),
-            /** A rejected shot's frames are black, so it reads as no-skin. */
-            shots: z.array(MatteShotSchema).min(1),
-          })
-          .strict()
-          .optional(),
+        worker: MatteProvenanceSchema.strict().optional(),
       })
       .strict(),
     shots: z
@@ -1505,19 +1492,8 @@ async function autoColorClipRun(
               shots: featheredShots,
             }
           : null,
-        ...(worker
-          ? {
-              worker: {
-                cacheKey: worker.cacheKey,
-                pipelineVersion: worker.pipelineVersion,
-                adapter: worker.adapter,
-                models: worker.models,
-                device: worker.device,
-                reproducible: worker.reproducible,
-                shots: worker.shots,
-              },
-            }
-          : {}),
+        // Parsing keeps the provenance and drops the rest of the response.
+        ...(worker ? { worker: MatteProvenanceSchema.parse(worker) } : {}),
       },
       shots: results.map((result, i) => shotReport(result.detail, groups[i]!)),
     };
