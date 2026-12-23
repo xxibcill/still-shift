@@ -72,7 +72,11 @@ fourth one, so a matte lost for three frames or fewer can pass.
 
 On the CPU with five threads and deterministic kernels, two separate runs of the whole
 LST121 cut into separate caches gave 422
-byte-identical frames (one manifest hash). An opt-in test repeats this on a small clip. The promise is for one machine and one
+byte-identical frames (one manifest hash). Two opt-in tests repeat this on synthetic
+input, one model each: SAM 2.1 writes the same PNG bytes for a small clip whose seed is
+given, and MediaPipe finds the same probabilities. Both models together have only the
+LST121 run, since MediaPipe finds no skin in a synthetic picture. The promise is for one
+machine and one
 locked environment; the cache key includes the platform and package versions. MPS makes
 no such promise, and its result says so (`reproducible: false`).
 

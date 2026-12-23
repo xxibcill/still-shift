@@ -107,5 +107,5 @@ follow the longest shot, not the clip. A 72-frame 1080×1920 shot needs about
 `pnpm test:matte` runs the Python tests.
 `tests/integration/matte-worker-protocol.test.ts` runs the real command against the
 shared schema and reads the matte back through the engine's media path. Neither
-downloads weights. `STILL_SHIFT_MATTE_MODELS=1 pnpm test:matte` also runs SAM 2.1
-twice on the CPU and compares the bytes; it needs the weights.
+downloads weights. `STILL_SHIFT_MATTE_MODELS=1 pnpm test:matte` also runs each
+real model twice on the CPU and compares the bytes; it needs the weights.

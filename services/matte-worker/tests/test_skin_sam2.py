@@ -1,13 +1,17 @@
-"""The skin adapter's decisions, with both models replaced; one test runs SAM 2.1."""
+"""The skin adapter's decisions, with both models replaced; two opt-in tests run the real ones."""
 
 from __future__ import annotations
 
 import os
+import subprocess
+import tempfile
 import unittest
 from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import numpy as np
 from still_shift_matte.models import ShotVerdict
+from still_shift_matte.preparation import MattePreparationService
 from still_shift_matte.skin_sam2 import SkinFinder, SkinSam2Adapter
 
 HEIGHT, WIDTH = 48, 64
@@ -154,18 +158,37 @@ class CloserLookTests(unittest.TestCase):
 
 @unittest.skipUnless(
     os.environ.get("STILL_SHIFT_MATTE_MODELS") == "1",
-    "set STILL_SHIFT_MATTE_MODELS=1 to run SAM 2.1 (323 MB of weights)",
+    "set STILL_SHIFT_MATTE_MODELS=1 to run the real models (340 MB of weights)",
 )
 class RealModelTests(unittest.TestCase):
-    def test_the_cpu_gives_the_same_matte_twice(self) -> None:
-        frames = np.repeat(np.repeat(moving_square(6), 4, axis=1), 4, axis=2)
-        mattes = []
-        for _ in range(2):
-            adapter = SkinSam2Adapter()
-            adapter._load("cpu")
-            adapter._finder = square_of  # type: ignore[assignment]
-            matte = np.zeros(frames.shape[:3], np.uint8)
-            verdict = adapter.segment(frames, matte, "cpu")
-            self.assertIsNone(verdict.rejection)
-            mattes.append(matte)
-        self.assertEqual(mattes[0].tobytes(), mattes[1].tobytes())
+    """Each model on its own: MediaPipe finds no skin in a synthetic picture."""
+
+    frames = np.repeat(np.repeat(moving_square(6), 4, axis=1), 4, axis=2)
+
+    def test_sam_writes_the_same_png_bytes_twice(self) -> None:
+        count, height, width = self.frames.shape[:3]
+        with tempfile.TemporaryDirectory() as directory:
+            clip = Path(directory) / "clip.mkv"
+            command = ["ffmpeg", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24"]
+            command += ["-s", f"{width}x{height}", "-r", "24", "-i", "-", "-c:v", "ffv1"]
+            command += ["-pix_fmt", "bgr0", str(clip)]
+            subprocess.run(command, input=self.frames.tobytes(), check=True)
+            runs = []
+            for name in ("first", "second"):
+                adapter = SkinSam2Adapter()
+                adapter._load("cpu")
+                adapter._finder = square_of  # type: ignore[assignment]
+                service = MattePreparationService(adapter, Path(directory) / name)
+                result = service.prepare(clip, "skin", [(0, count)])
+                self.assertEqual(result["cacheStatus"], "miss")
+                self.assertEqual(result["shots"][0]["status"], "written")
+                pattern = result["sequence"]["path"]
+                runs.append([Path(pattern % index).read_bytes() for index in range(count)])
+        self.assertEqual(runs[0], runs[1])
+
+    def test_mediapipe_finds_the_same_probabilities_twice(self) -> None:
+        noise = np.random.default_rng(1).integers(0, 256, (320, 180, 3), np.uint8)
+        for frame in (self.frames[0], noise):
+            first, second = (SkinFinder()(frame) for _ in range(2))
+            self.assertGreater(float(first.max()), 0)
+            self.assertEqual(first.tobytes(), second.tobytes())
