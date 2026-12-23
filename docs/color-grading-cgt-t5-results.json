@@ -41,55 +41,77 @@
   "worker": {
     "device": "cpu",
     "threads": 5,
-    "pipelineVersion": "matte-prep-1",
+    "pipelineVersion": "matte-prep-2",
     "shots": {
       "S02": {
         "status": "written",
         "seedFrame": 36,
         "seedPixels": 67593,
         "seedConfidence": 0.885,
-        "agreement": 0.945
+        "agreement": 0.945,
+        "lowestAgreement": 0.937,
+        "lowestAgreementAllFrames": 0.932,
+        "lowestAgreementFrame": 67
       },
       "S04": {
         "status": "written",
         "seedFrame": 108,
         "seedPixels": 116308,
         "seedConfidence": 0.882,
-        "agreement": 0.95
+        "agreement": 0.95,
+        "lowestAgreement": 0.931,
+        "lowestAgreementAllFrames": 0.931,
+        "lowestAgreementFrame": 80
       },
       "S01": {
         "status": "written",
         "seedFrame": 180,
         "seedPixels": 41287,
         "seedConfidence": 0.839,
-        "agreement": 0.852
+        "agreement": 0.852,
+        "lowestAgreement": 0.728,
+        "lowestAgreementAllFrames": 0.728,
+        "lowestAgreementFrame": 148
       },
       "S03": {
         "status": "written",
         "seedFrame": 252,
         "seedPixels": 251520,
         "seedConfidence": 0.894,
-        "agreement": 0.958
+        "agreement": 0.958,
+        "lowestAgreement": 0.941,
+        "lowestAgreementAllFrames": 0.94,
+        "lowestAgreementFrame": 221
       },
       "S05": {
         "status": "written",
         "seedFrame": 324,
         "seedPixels": 96101,
         "seedConfidence": 0.866,
-        "agreement": 0.9
+        "agreement": 0.9,
+        "lowestAgreement": 0.869,
+        "lowestAgreementAllFrames": 0.868,
+        "lowestAgreementFrame": 293
       },
       "S07": {
         "status": "written",
         "seedFrame": 391,
         "seedPixels": 57491,
         "seedConfidence": 0.864,
-        "agreement": 0.941
+        "agreement": 0.941,
+        "lowestAgreement": 0.881,
+        "lowestAgreementAllFrames": 0.881,
+        "lowestAgreementFrame": 384
       }
     },
     "seconds": {
-      "inferenceTwoRunsAtOnce": [992, 977]
+      "inferenceTwoRunsAtOnce": [992, 977],
+      "inferenceFinalRun": 1018,
+      "finalRunNote": "other test suites ran beside it"
     },
-    "peakMemoryBytes": 2451587072
+    "peakMemoryBytes": 2451587072,
+    "pipelineNote": "The first two runs were matte-prep-1. matte-prep-2 adds the lowest-agreement limit. Its run on 2026-12-24 gives the same matte bytes, seeds, confidences and agreements, so the other measurements here hold for it.",
+    "lowestAgreementNote": "lowestAgreement is what the worker reads, on every fourth frame and the five typical ones; lowestAgreementAllFrames is over every frame of the shot."
   },
   "determinism": {
     "what": "two complete CPU runs of the cut, separate processes and caches",
@@ -97,7 +119,9 @@
       "sha256:9a2b47620d9fb7922938e0c2f23e9c4ce1d3729a09d775cfecfddac8befbf892",
       "sha256:9a2b47620d9fb7922938e0c2f23e9c4ce1d3729a09d775cfecfddac8befbf892"
     ],
-    "verdict": "pass: all 422 frames are byte-identical"
+    "verdict": "pass: all 422 frames are byte-identical",
+    "finalPipelineManifest": "sha256:9a2b47620d9fb7922938e0c2f23e9c4ce1d3729a09d775cfecfddac8befbf892",
+    "finalPipelineVerdict": "pass: matte-prep-2 gives the same 422 frames"
   },
   "t2Bounds": {
     "bounds": {
