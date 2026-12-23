@@ -391,6 +391,14 @@ blur; glow, grain, procedural fields, light sweeps and shadows; geometric and
 map-based distortion; wipes/dissolves; and temporal echo. Masks, mattes, camera
 projection and effect ordering matter to the resulting picture.
 
+For film grain, add `stylize.grain` to a full-frame adjustment layer, set `amount`
+and key `evolution` to the frame number so the pattern changes every frame. `size`
+sets coarseness, `chroma` adds color grain, `response` picks a flat, negative-film
+or print-film brightness curve, and `bandpass` makes it crisper. Grain on a 3D layer
+or inside a moving precomp moves and blurs with it instead of staying on the screen. See
+[film grain](./composition-reference.md#film-grain-stylizegrain-200) for ranges and
+for adjusting scenes made with version 1.0.0.
+
 Use the [mask/effect example](../examples/composition/04-mask-effects.ts) and the
 [generated effect parameter reference](./composition-reference.md) to choose exact
 IDs and bounds. A map-based effect uses a checked layer route in the same scope;

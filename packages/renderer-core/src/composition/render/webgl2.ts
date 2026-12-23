@@ -19,6 +19,7 @@ import {
 } from "./webgl-projective.ts";
 import { blurPadding } from "./webgl-blur-padding.ts";
 import { accumulateWebglExposure } from "./webgl-exposure.ts";
+import { closeExposureShare, openExposureShare } from "./exposure-share.ts";
 import { blurKernelLength } from "./webgl-blur-kernel.ts";
 import { WebglPaint } from "./webgl-paint.ts";
 import { WebglDamage } from "./webgl-damage.ts";
@@ -1190,6 +1191,7 @@ export function createWebgl2Backend(
       let background: number | undefined;
       try {
         exposure = true;
+        openExposureShare(effects, dst, (surface) => device.release(surface));
         const renderSample = (i: number) => {
           render(i);
           if (i === 0) background = bounds.clearColor(dst);
@@ -1229,6 +1231,7 @@ export function createWebgl2Backend(
         exposure = false;
         damage.reset();
         device.setFrameClip();
+        closeExposureShare(effects);
       }
     },
     present: () => device.present(target),

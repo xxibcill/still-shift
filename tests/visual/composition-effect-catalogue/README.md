@@ -20,3 +20,9 @@ source digest and pinned raster fingerprint. All other original hashes, includin
 all WebGL frames, remain required. The corrected Canvas oracle records the
 premultiplied coverage equations; it does not relax pixel tiers or replace legacy
 CE0 baselines.
+
+`stylize.grain` 2.0.0 replaced the original grain, which changes every frame of
+`catalogue-stylize-light` on both backends. Its hashes are in
+`darwin-arm64-grain-2.0.0.json`, checked against the effect version, source digest
+and raster fingerprint, and written with `--write-grain-baseline`. The original
+file and sampled PNGs still show grain 1.0.0 for that fixture.

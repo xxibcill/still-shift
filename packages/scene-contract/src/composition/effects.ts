@@ -118,14 +118,32 @@ export const COMPOSITION_EFFECTS: Readonly<
     { color: "#ffffff" },
     { generatesContent: true, preservesOpaque: true },
   ),
+  // 2.0.0: integer-exact shaped grain added to existing color
+  // (docs/film-grain-upgrade-plan.md). `response`: 0 flat, 1 negative, 2 print.
   "stylize.grain": defineEffect(
     {
       amount: { default: 0, min: 0, max: 1 },
-      seed: { default: 1, min: 0, max: 2147483647, integer: true },
-      evolution: { default: 0, min: -216000, max: 216000 },
+      // seed and evolution pick the pattern: one pattern per exposure.
+      seed: {
+        default: 1,
+        min: 0,
+        max: 2147483647,
+        integer: true,
+        exposureHold: true,
+      },
+      evolution: {
+        default: 0,
+        min: -216000,
+        max: 216000,
+        exposureHold: true,
+      },
+      size: { default: 1, min: 0.5, max: 8 },
+      chroma: { default: 0, min: 0, max: 1 },
+      response: { default: 1, min: 0, max: 2, integer: true },
+      bandpass: { default: 0, min: 0, max: 1 },
     },
     {},
-    { generatesContent: true, preservesOpaque: true },
+    { version: "2.0.0", preservesOpaque: true },
   ),
   "blur.gaussian": defineEffect({ radius: { default: 0, min: 0, max: 1000 } }),
   "blur.directional": defineEffect({

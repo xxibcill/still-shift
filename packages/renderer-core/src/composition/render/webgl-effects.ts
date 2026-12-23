@@ -26,6 +26,7 @@ import { cssColor, type Canvas2dBackend } from "./canvas2d.ts";
 import type { Bounds, Rgba } from "../evaluate/types.ts";
 import type { RenderEffect } from "./graph.ts";
 import type { WebglDevice, WebglSurface } from "./webgl-device.ts";
+import type { ExposureShare } from "./exposure-share.ts";
 import { blendShader } from "./webgl-blend.ts";
 
 type BuiltinLifetime = {
@@ -43,7 +44,7 @@ type BuiltinLifetime = {
   particles?: Partial<Parameters<typeof paintRisingParticles>[1]> | undefined;
   values?: ArrayBufferView | undefined;
   source?: WebglSurface | undefined;
-  cleanup?: "plain" | "grain" | "glow" | undefined;
+  cleanup?: "plain" | "glow" | undefined;
 };
 function clearBuiltin(value: BuiltinLifetime) {
   for (const array of value.arrays) array.length = 0;
@@ -132,8 +133,7 @@ function releaseBuiltinNative(
   let failed = false,
     first: unknown;
   try {
-    if (cleanup === "grain") device.gl.disable(device.gl.BLEND);
-    else if (cleanup === "glow") bounds.release(source);
+    if (cleanup === "glow") bounds.release(source);
   } catch (error) {
     failed = true;
     first = error;
@@ -391,6 +391,8 @@ vec4 translatedX(float shift) {
 export class WebglEffects {
   private readonly paints: WebglPaint;
   private readonly disjointPaints: WebglDisjointPaints;
+  /** Set by the backend while it averages shutter samples. */
+  share: ExposureShare<WebglSurface> | undefined;
   constructor(
     private readonly device: WebglDevice,
     private readonly raster: Canvas2dBackend,
@@ -777,7 +779,9 @@ export class WebglEffects {
         this.bounds.full(dst);
         continue;
       }
-      if (renderGpuEffect(this.device, dst, effect, layers)) {
+      if (
+        renderGpuEffect(this.device, dst, effect, layers, undefined, this.share)
+      ) {
         this.bounds.full(dst);
         continue;
       }
@@ -908,72 +912,6 @@ export class WebglEffects {
                 ),
                 builtinText(phase, blendShader("normal", true)),
               );
-            break;
-          }
-          case "stylize.grain": {
-            phase = builtinLifetime();
-            const seed =
-              ((p.seed as number) +
-                Math.floor(p.evolution as number) * 7919) >>>
-              0;
-            // The grain repeats every 128 pixels. Evaluate the generator once per
-            // tile texel, storing its exact byte alpha, instead of per frame pixel.
-            phase.cleanup = "grain";
-            const tile = (phase.source = this.device.surface(128, 128));
-            let failed = false;
-            try {
-              this.device.pass(
-                `uniform vec2 seedParts; uniform float amount;
-          uint advance(uint state,uint count) {
-            uint a=1664525u,c=1013904223u,m=1u,b=0u;
-            for(int i=0;i<16;i++) {
-              if((count&1u)!=0u) {m*=a;b=b*a+c;}
-              c*=a+1u; a*=a; count>>=1;
-            }
-            return state*m+b;
-          }
-          void main() {
-            uvec2 p=uvec2(gl_FragCoord.xy);
-            uint seed=uint(seedParts.x)+(uint(seedParts.y)<<16);
-            uint value=advance(seed,(p.y*128u+p.x)*2u+1u);
-            uint next=value*1664525u+1013904223u;
-            pixel=vec4(value<2147483648u?0.0:1.0,0.0,0.0,floor(float(next)*(1.0/4294967296.0)*amount*255.0+0.5)/255.0);
-          }`,
-                tile,
-                builtinInputs(phase, []),
-                builtinUniforms(phase, {
-                  seedParts: builtinArray(phase, [seed & 65535, seed >>> 16]),
-                  amount: p.amount as number,
-                }),
-              );
-              // Fixed-function source-over equals bytes(g + d·(1−a)) for every
-              // grain byte and backdrop byte, without copying the backdrop.
-              const gl = this.device.gl;
-              gl.enable(gl.BLEND);
-              gl.blendEquation(gl.FUNC_ADD);
-              gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-              this.device.pass(
-                `void main() {
-            vec4 grain=texelFetch(source,ivec2(uvec2(gl_FragCoord.xy)%128u),0);
-            float a=floor(grain.a*255.0+0.5)/255.0;
-            pixel=vec4(vec3(grain.r*a),a);
-          }`,
-                dst,
-                builtinInputs(phase, [tile]),
-                builtinUniforms(phase, {}),
-                true,
-              );
-            } catch (error) {
-              failed = true;
-              try {
-                releaseBuiltinNative(this.device, this.bounds, phase);
-              } catch {
-                /* Preserve original grain failure. */
-              }
-              throw error;
-            } finally {
-              finishBuiltinNative(this.device, this.bounds, phase, failed);
-            }
             break;
           }
           case "light.sweep": {

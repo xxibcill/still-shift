@@ -13,6 +13,11 @@ import { installCanvasLinear } from "./canvas-linear.ts";
 import { cssColor } from "./canvas-color.ts";
 import { drawShapes } from "./draw-shapes.ts";
 import { applyCanvasEffects } from "./effects.ts";
+import {
+  closeExposureShare,
+  openExposureShare,
+  type ExposureShare,
+} from "./exposure-share.ts";
 import type {
   BezierPath,
   CompositionBlendMode,
@@ -142,6 +147,8 @@ export type Canvas2dBackendOptions = {
 };
 
 export type Canvas2dBackend = RenderBackend<CanvasSurface> & {
+  /** Set while shutter samples are averaged, for effects that hold a result. */
+  share?: ExposureShare<Int16Array> | undefined;
   /** Software filter preparation has its own pool; ordinary surfaces stay unchanged. */
   createSurface(
     width: number,
@@ -738,21 +745,26 @@ export function createCanvas2dBackend(
         );
       } else accumulation.fill(0);
       let pixels: ImageData | undefined;
-      for (let sample = 0; sample < count; sample++) {
-        draw(sample);
-        pixels = readRenderImageData(
-          target.ctx,
-          0,
-          0,
-          target.width,
-          target.height,
-        );
-        for (let index = 0; index < length; index++)
-          accumulation[index] = accumulation[index]! + pixels.data[index]!;
-        if (sample < count - 1) {
-          releaseRenderPixels(pixels.data);
-          pixels = undefined;
+      openExposureShare(backend, target, releaseRenderPixels);
+      try {
+        for (let sample = 0; sample < count; sample++) {
+          draw(sample);
+          pixels = readRenderImageData(
+            target.ctx,
+            0,
+            0,
+            target.width,
+            target.height,
+          );
+          for (let index = 0; index < length; index++)
+            accumulation[index] = accumulation[index]! + pixels.data[index]!;
+          if (sample < count - 1) {
+            releaseRenderPixels(pixels.data);
+            pixels = undefined;
+          }
         }
+      } finally {
+        closeExposureShare(backend);
       }
       for (let index = 0; index < length; index++)
         pixels!.data[index] = Math.round(accumulation[index]! / count);

@@ -15,6 +15,7 @@ import { mapEffectKernel } from "./map-effects.ts";
 import { shadowEffectKernel } from "./shadow-effects.ts";
 import { radialDistortionKernel } from "./radial-distortion.ts";
 import { stylizeEffectKernel } from "./stylize-effects.ts";
+import { filmGrainEffectKernel } from "./film-grain-effect.ts";
 import { noiseEffectKernel } from "./noise-effects.ts";
 import { warpEffectKernel } from "./warp-effects.ts";
 import { sampledBlurKernel } from "./sampled-blur.ts";
@@ -22,12 +23,19 @@ import { transitionEffectKernel } from "./transition-effects.ts";
 import { colorEffectKernel } from "./color-effects.ts";
 import { gradeEffectKernel } from "./grade-effects.ts";
 import { floatGradeKernel } from "./float-grade.ts";
-import { assertEffectVersion, COPY_SHADER } from "./effect-shared.ts";
+import {
+  assertEffectVersion,
+  COPY_SHADER,
+  EFFECT_SCRATCH_SIDE,
+  EFFECT_SCRATCH_SURFACES,
+  effectScratchPixels,
+} from "./effect-shared.ts";
 import {
   compositionEffectDefinition,
   registerCompositionEffectDefinition,
   type CompositionEffectDefinition,
 } from "@still-shift/scene-contract";
+import type { EffectShare, ExposureShare } from "./exposure-share.ts";
 import type { RenderEffect } from "./graph.ts";
 import type { CanvasSurface } from "./canvas2d.ts";
 import type { CanvasEffectContext } from "./effects.ts";
@@ -44,6 +52,8 @@ export type GpuEffectContext = {
     vertices: Float32Array<ArrayBuffer>,
   ): void;
   readonly layers: ReadonlyMap<string, WebglSurface>;
+  /** Set while shutter samples are averaged. Internal to built-in effects. */
+  readonly share?: EffectShare<WebglSurface> | undefined;
   createSurface(width: number, height: number): WebglSurface;
   releaseSurface(surface: WebglSurface): void;
   /** Upload deterministic byte control data or premultiplied color bytes to an owned texture. */
@@ -110,6 +120,7 @@ export const compositionEffectPlugin = (id: string) =>
   meshEffectKernel(id) ??
   noiseEffectKernel(id) ??
   stylizeEffectKernel(id) ??
+  filmGrainEffectKernel(id) ??
   radialDistortionKernel(id) ??
   shadowEffectKernel(id) ??
   mapEffectKernel(id);
@@ -252,7 +263,7 @@ class EffectSurfaces<S extends { width: number; height: number }> {
     private allocate: ((width: number, height: number) => S) | undefined,
     private release: ((surface: S) => void) | undefined,
   ) {
-    this.maximum = Math.max(32 * 1024 * 1024, input.width * input.height * 4);
+    this.maximum = effectScratchPixels(input);
   }
   create = (width: number, height: number): S => {
     if (this.closed)
@@ -261,9 +272,9 @@ class EffectSurfaces<S extends { width: number; height: number }> {
       this.dimensions = [width, height];
       if (
         !this.dimensions.every(
-          (n) => Number.isSafeInteger(n) && n > 0 && n <= 8192,
+          (n) => Number.isSafeInteger(n) && n > 0 && n <= EFFECT_SCRATCH_SIDE,
         ) ||
-        this.owned!.size >= 32 ||
+        this.owned!.size >= EFFECT_SCRATCH_SURFACES ||
         this.pixels + width * height > this.maximum
       )
         throw Error("comp-effect-surface: scratch surface budget exceeded");
@@ -302,6 +313,12 @@ class EffectSurfaces<S extends { width: number; height: number }> {
     this.pixels -= surface.width * surface.height;
     this.release!(surface);
   };
+  /** Give up ownership without releasing the surface. */
+  detach(surface: S): void {
+    this.require(surface);
+    this.owned!.delete(surface);
+    this.pixels -= surface.width * surface.height;
+  }
   dispose(): void {
     if (this.closed) return;
     let failed = false,
@@ -351,6 +368,8 @@ export function renderGpuEffect(
   layers?: ReadonlyMap<string, WebglSurface>,
   /** A fused run (CG2 float grade) that stands in for `effect`'s plugin. */
   override?: Readonly<CompositionEffectPlugin>,
+  /** Results shared by the shutter samples of one exposure. */
+  exposure?: ExposureShare<WebglSurface>,
 ): boolean {
   const plugin = override ?? checkedPlugin(effect);
   if (!plugin) return false;
@@ -373,6 +392,14 @@ export function renderGpuEffect(
     const context: GpuEffectContext = (phase.context = {
       layers: inputs,
       placement: effect.placement,
+      share: exposure && {
+        get: (key: string) => exposure.get(key),
+        open: (key: string, bytes: number) => exposure.open(key, bytes),
+        add(key: string, surface: WebglSurface) {
+          surfaces.detach(surface);
+          exposure.add(key, surface);
+        },
+      },
       readBytes(source) {
         surfaces.require(source);
         if (!phase.readbacks) {
@@ -408,7 +435,7 @@ export function renderGpuEffect(
       pass(fragment, output, inputs, uniforms) {
         surfaces.require(output);
         for (const source of inputs) {
-          surfaces.require(source);
+          if (!exposure?.has(source)) surfaces.require(source);
           if (source === output || source.texture === output.texture)
             throw Error(
               "comp-effect-surface: input and output textures overlap",
@@ -472,6 +499,7 @@ export function renderCanvasEffect(
       (phase.context = {
         layers: inputs,
         placement: effect.placement,
+        share: context.share,
         createSurface: surfaces.create,
         releaseSurface: surfaces.remove,
         clear(surface, background) {

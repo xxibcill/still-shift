@@ -1,5 +1,4 @@
 import { seededRandom } from "./commerce-effect-motion.ts";
-import type { PixelSurface } from "./pixel-effects.ts";
 import { renderMemory } from "./managed-memory-context.ts";
 import {
   allocateRenderMetadata,
@@ -139,31 +138,4 @@ export function paintRisingParticles(
       if (particles) releaseRenderMetadata(particles);
     }
   }
-}
-export function paintFilmGrain(
-  ctx: CanvasRenderingContext2D,
-  effect: { amount: number; seed: number; evolution: number },
-  grain: PixelSurface,
-  width: number,
-  height: number,
-) {
-  const random = seededRandom(
-    effect.seed + Math.floor(effect.evolution) * 7919,
-  );
-  const pixels = grain.ctx.createImageData(
-    grain.canvas.width,
-    grain.canvas.height,
-  );
-  for (let index = 0; index < pixels.data.length; index += 4) {
-    const value = random() < 0.5 ? 0 : 255;
-    pixels.data[index] = value;
-    pixels.data[index + 1] = value;
-    pixels.data[index + 2] = value;
-    pixels.data[index + 3] = Math.round(random() * effect.amount * 255);
-  }
-  grain.ctx.putImageData(pixels, 0, 0);
-  ctx.save();
-  ctx.fillStyle = ctx.createPattern(grain.canvas, "repeat")!;
-  ctx.fillRect(0, 0, width, height);
-  ctx.restore();
 }

@@ -1966,7 +1966,8 @@ class Evaluation {
         state.layer.type === "precomp" &&
         (state.visible ||
           ctx.matteLayers.has(state.id) ||
-          this.effectSourceLayer(ctx.scope, state.id))
+          this.effectSourceLayer(ctx.scope, state.id) ||
+          this.options.precompContent?.has(layerKey(ctx.route, state.id)))
       )
         state.precomp = this.tree(this.run(this.child(ctx, state.layer)));
     }

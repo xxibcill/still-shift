@@ -43,6 +43,16 @@ still hold before relying on them.
 
 ## Current state
 
+- **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
+  with a PR open against `main`. 4K no longer falls back to a multi-second
+  JavaScript path. By owner decision, family scenes use three times their grain
+  `amount` at `size` 0.5; native `stylize.grain` is unchanged. Both PR #108
+  review rounds (nine and eight findings) are fixed (2026-12-23) and it waits for the
+  owner's merge decision. Grain on a 3D layer or inside a moving precomp moves and
+  blurs with it; this is documented, not changed. Linux baselines are stale and
+  deferred. See
+  [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
+
 - **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
   speech, discovery, media, layout, Director and metering tools are built on
   `codex/creative-authoring-p5-p11` in
@@ -390,6 +400,84 @@ still hold before relying on them.
 - **Records:** [worker README](../services/matte-worker/README.md),
   [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
 
+### 2026-12-23 — Film grain: second PR #108 review and fixes
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `c1df3f2c`)
+- **Scope:** eight new findings on
+  [PR #108](https://github.com/xxibcill/still-shift/pull/108): seven commits and one
+  PR description edit.
+- **Done:** grain is held in an echo of a precomp that has just ended; the
+  exposure-hold cache follows effect registration; the kernel's unused origin is gone;
+  the decision log has its reason; four claims and the research links are corrected.
+- **Found:** grain on a 3D layer or inside a moving precomp is fixed to that surface,
+  so motion blur cut its standard deviation from 15.6 to 7.2 in a test at 16 pixels per
+  frame. The docs now say so and recommend a full-frame adjustment layer.
+- **Results:** all `check:fast` steps pass (496 files, 5,221 tests), as do
+  `composition-webgl` (40 byte-exact grain checks), `composition-exposure`,
+  `composition-effects` and `composition-family-timeline`.
+- **Not run:** `composition-baselines`, the adapter groups, `pnpm check`.
+- **Open / next:** merge decision (owner); Linux baselines (need Docker).
+- **Records:** [plan](film-grain-upgrade-plan.md#algorithm-integer-exact-on-both-backends)
+
+### 2026-12-23 — Film grain: PR #108 review fixes
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `0332f9ef`)
+- **Scope:** the nine review findings on
+  [PR #108](https://github.com/xxibcill/still-shift/pull/108), one commit each.
+- **Done:** grain is now held in effect inputs and echo history too; float error in
+  `evolution` no longer doubles the work; shutter samples share the grain fields; an
+  independent grain reference checks the kernel; shared helpers; corrected evidence,
+  cost, decision-log and [next-release](npm-release-next.md) notes.
+- **Results:** 16-sample 1080p frame 711 → 468 ms on Canvas, 548 → 367 ms on pinned
+  WebGL, same bytes. The `check:fast` steps pass; one unrelated plate test hit its
+  30 s limit while everything ran in parallel, and passes alone in 18 s. Seven
+  browser groups, `commerce-effects` and the grain-only adapter cases pass.
+- **Not run:** `composition-baselines`, the full adapter groups, `pnpm check`.
+- **Open / next:** merge decision (owner); Linux baselines (need Docker).
+- **Records:** [plan](film-grain-upgrade-plan.md#checkpoints)
+
+### 2026-12-22 — Film grain G6: performance and family look
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `344894d3`)
+- **Scope:** slice G6 of the film grain plan.
+- **Done:** WebGL grain runs in strips that always fit the scratch budget, so the
+  readback fallback is gone; the JavaScript kernel keeps only the rows it needs;
+  added a benchmark and an owner review page generator. The owner chose ×3 strength
+  and size 0.5 for family scenes; the oracle and `commerce/atom-grain` follow.
+- **Results:** heaviest 4K frame on the GPU 41 s → 0.36 s; 1080p defaults 34 ms
+  Canvas, 32 ms pinned WebGL. Output is byte-identical in every case timed
+  before and after (all 20 at 1080p, part of the 4K set). The
+  `check:fast` steps (5,207 tests) and the grain browser checks pass. Two Canvas
+  speed ratios failed first (1.27, 1.37) and pass after removing wasted alpha work
+  (1.07, 1.10).
+- **Rejected / do not repeat:** a shared noise texture for the shaders (8–27%
+  slower on the pinned renderer). Do not judge timings while other work is using
+  the CPU; the benchmark refuses to start on a busy machine.
+- **Open / next:** PR review; Linux baselines (need Docker).
+- **Records:** [plan checkpoint](film-grain-upgrade-plan.md#checkpoints),
+  [timing](film-grain-g6-timing-results.json)
+
+### 2026-12-22 — Film grain G5: oracle, baselines and docs
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `b1f6b5a2`)
+- **Scope:** slice G5 of the film grain plan.
+- **Done:** switched the legacy oracle to the 2.0.0 kernel and removed
+  `paintFilmGrain`; added a browser check for grain with motion blur; rewrote the
+  one grain composition baseline; added a versioned CE6 grain hash file; updated
+  the guides and skills.
+- **Results:** `check:fast` (5,205 tests), exposure, effects, full composition
+  baselines (176 items) and the story adapter pass. The commerce adapter group passed
+  after the commit (50 min). The owner stopped the long queue, so the remaining
+  groups ran only their grain cases where a filter exists: all pass, in about
+  5 min. The cinematic group is partial, with its grain case exact.
+- **Rejected / do not repeat:** rewriting the frozen CE6 catalogue with
+  `--write-ce6-baseline`. It also overwrites the transition hashes; use
+  `--write-grain-baseline`. Also do not queue full adapter groups for an effect
+  change; use `--only` and `--variant`.
+- **Open / next:** G6 (timing, memory, owner review, and the `amount` strength
+  decision). Linux baselines need Docker.
+- **Records:** [plan checkpoint](film-grain-upgrade-plan.md#checkpoints)
+
 ### 2026-12-22 — Fixed the PR 107 review findings
 
 - **Agent / branch:** Claude Code on `codex/creative-authoring-p5-p11` from `64cb49d2`
@@ -570,6 +658,95 @@ still hold before relying on them.
   three sandbox failures passed separately with localhost and ps access.
 - BUSY exit 75. Registered job 189 at position 10 without retry. No encoded
   proof, AV acceptance or token savings yet. See the pilot README for retries.
+
+### 2026-12-21 — Film grain 2.0.0 G4: exposure hold
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2`.
+- **Done:** an `exposureHold` flag on scalar effect properties, set on grain's
+  `seed` and `evolution`. `mixExposure` gives motion-blurred layers the frame's
+  own held values, so grain is the same with motion blur on or off.
+- **Results:** 4 new unit tests; the family timeline expectation changed from
+  per-sub-sample evolution to the frame's evolution. `pnpm check:fast` passes
+  (5,205 tests), and `test:browser:composition-exposure` passes.
+- **Open / next:** G5. Adapter groups with motion-blurred grain are expected to
+  change together with the baselines.
+- **Records:** [plan G4 checkpoint](film-grain-upgrade-plan.md#2026-12-21--g4-exposure-hold).
+
+### 2026-12-12 — Film grain 2.0.0 G3: WebGL2 shader passes
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2`.
+- **Done:** horizontal, vertical and final integer shaders replace the G2 WebGL
+  readback, which remains only as a fallback when the scratch budget is
+  exceeded. The scratch budget constants are now shared in `effect-shared.ts`.
+- **Results:**
+  - `test:browser:composition-webgl` passes, with 24/24 byte-exact grain checks
+    on the shader path and Canvas-versus-WebGL grain at maxDelta 0.
+  - `pnpm check:fast` passes: 5,201 tests.
+- **Open / next:** G4 (exposure hold); G6 timing for the shaders and the 4K
+  readback fallback.
+- **Records:** [plan G3 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g3-webgl2-shader-passes).
+
+### 2026-12-12 — Film grain 2.0.0 G2: contract and Canvas backend
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2`.
+- **Done:**
+  - `stylize.grain` 2.0.0 contract with the new parameters.
+  - A new grain plugin: Canvas uses the kernel directly, WebGL uses a readback
+    of the same kernel until G3.
+  - Removed the 1.0.0 built-ins and tile shader.
+  - Regenerated the composition reference and the native appearance closure.
+  - Updated the WebGL built-in metadata tests, the WebGL and pixel references,
+    and the WebGL grain check.
+- **Results:**
+  - `pnpm check:fast` passes: 5,200 tests.
+  - `test:browser:composition-webgl` passes, with 24 byte-exact grain checks.
+  - `test:browser:composition-effects` fails only at the frozen CE6 hashes for
+    `catalogue-stylize-light`, the grain fixture.
+  - A write-mode rerun used only to get past that assertion passes its grain
+    pixel references (maxDelta 0 on native targets). Its baseline writes were
+    restored.
+- **Found:**
+  - The grain origin is always 0, because window effects crop back to the
+    viewport. This corrects the G1 plan note.
+  - In the write-mode rerun only, `catalogue-transition` Canvas hashes changed,
+    although that fixture has no grain. Check this in G5.
+- **Open / next:**
+  - G3, the WebGL shader.
+  - G5 must regenerate the CE6 catalogue baseline and switch the legacy oracle.
+  - Untracked kernel memory, noted for G6.
+- **Records:** [plan G2 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g2-contract-and-canvas-backend).
+
+### 2026-12-12 — Film grain 2.0.0: research, owner decisions and G1 kernel
+
+- **Agent / branch:** Claude Code on `codex/film-grain-2` (from `main` `25166740`).
+- **Scope:**
+  - Research on 2026-12-08: [film-grain-research.md](film-grain-research.md).
+  - The owner's eight decisions and slices G1–G6:
+    [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
+  - The G1 reference kernel.
+- **Decisions:**
+  - Bump to 2.0.0 and replace 1.0.0. The engine keeps one version per effect, so
+    old scenes cannot stay on 1.0.0.
+  - Grain only on existing color.
+  - Grain fixed for the whole frame during motion blur. This is new: in 1.0.0,
+    sub-samples before a frame's centre use the previous frame's grain.
+  - Screen space, with `size` in composition pixels.
+  - Brightness-curve presets only, band-pass included, no dithering.
+- **Done:** an integer-exact kernel with a pcg3d hash, Irwin–Hall n = 8 noise,
+  separable 4096-sum kernels, band-pass, normalisation to σ = 256, a
+  variance-preserving crossfade, chroma mixing and a luma LUT, plus 16 unit tests.
+  Screen-space mapping is confirmed through `EffectWindow`, and because the noise
+  is hashed by coordinate, no edge handling is needed.
+- **Results:** `pnpm check:fast` passes (495 files, 5,201 tests). No browser group
+  ran because no renderer path changed. Statistics are in the plan's G1 checkpoint.
+- **Rejected / do not repeat:** fixed tight mean thresholds on correlated grain.
+  They failed on ordinary sampling noise; use standard errors and several seeds.
+- **Open / next:**
+  - G2 (contract and Canvas).
+  - `Math.exp` kernel weights may round differently in other JS engines; freeze
+    them as tables if exports must match across browsers.
+  - Patent caution: do not fit the blur to Boolean-model statistics.
+- **Records:** [plan G1 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g1-reference-kernel).
 
 ### 2026-12-12 — CGT T5 entry: decisions 17–18, alignment gate, worker design
 
