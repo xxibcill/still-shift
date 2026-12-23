@@ -608,6 +608,7 @@ export async function runCompositionCommand(
       command === "scopes" ||
       command === "probe" ||
       command === "product-color" ||
+      command === "matte-flicker" ||
       command === "grade"
     )
       return await runScopeCommand(args, io);

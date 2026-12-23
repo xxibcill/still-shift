@@ -278,6 +278,8 @@ DawDreamer, NumPy, SciPy and their native libraries are installed separately;
 their binaries are not in this npm package. See `THIRD-PARTY-NOTICES.md`.
 Depth preparation is also opt-in: `still-shift setup depth` uses `uv` and the
 included Python lockfile. Depth models are obtained separately when requested.
+`still-shift setup matte` installs the same environment for automatic skin mattes
+(`comp auto-color --skin-matte auto`), whose models download on first use.
 
 ## Lab and AI skills
 

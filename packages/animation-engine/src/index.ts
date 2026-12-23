@@ -222,4 +222,5 @@ export * from "./composition-color-scopes.ts";
 export * from "./composition-color-probe.ts";
 export * from "./composition-grade-key.ts";
 export * from "./composition-product-color.ts";
+export * from "./composition-matte-flicker.ts";
 export * from "./composition-grade-interchange.ts";

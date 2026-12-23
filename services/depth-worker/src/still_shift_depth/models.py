@@ -10,6 +10,8 @@ from typing import Protocol
 import numpy as np
 from PIL import Image
 
+from .support import sha256_file
+
 MODEL_ID = "depth-anything/Depth-Anything-V2-Small-hf"
 MODEL_REVISION = "5426e4f0f36572d16453bbda7a8389317b1bef99"
 MODEL_WEIGHT_SHA256 = "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70"
@@ -92,14 +94,6 @@ def choose_device(requested: str) -> str:
     if requested not in {"cpu", "cuda", "mps"}:
         raise RuntimeError(f"Unsupported inference device: {requested}")
     return requested
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as file:
-        for chunk in iter(lambda: file.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 class DepthAnythingV2SmallAdapter:

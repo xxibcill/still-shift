@@ -535,19 +535,40 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
   `--protect-highlights`, `--white-balance-model adaptation`,
   `--luma-contrast` and `--zone-exposure` are A4 solver options and fail
   with `--match-frame`.
-- **`--skin-matte <m.%06d.png> --skin-reference <still>
---skin-reference-matte <mask>`** (CGT T4, with `--per-shot true`) match
+- **`--skin-matte <m.%06d.png|auto> --skin-reference <still>
+--skin-reference-matte <mask|auto>`** (CGT T4, with `--per-shot true`) match
   the presenter's skin in every shot to one reference still, after any look
   and `--match-frame`.
   - **Inputs:**
     - `--skin-matte` is the clip's skin matte: one opaque gray PNG per source
-      frame (white is skin), numbered from 0, made on this input. A SAM 2.1
-      matte made outside the repository is one example.
+      frame (white is skin), numbered from 0, made on this input.
+      `auto` makes it with the local matte worker (see below).
     - `--skin-reference` is a PNG or JPEG of the presenter, and
-      `--skin-reference-matte` is its skin mask at the same size.
+      `--skin-reference-matte` is its skin mask at the same size, or
+      `auto`.
     - The still's pixels are read as sRGB. A still with an embedded ICC
       profile that is not sRGB (Display P3 or Adobe RGB, for example) is
-      refused; convert it to sRGB first.
+      refused; convert it to sRGB first. So is a JPEG stored rotated or
+      mirrored (many phone photos are); save an upright copy first.
+  - **`auto`:** the [matte worker](../../services/matte-worker/README.md)
+    finds skin with MediaPipe and follows it through each detected shot with
+    SAM 2.1, on this computer.
+    - Install its runtime once with `still-shift setup matte`. In a
+      repository checkout, `uv sync --frozen` does the same. The first run
+      downloads about 340 MB of model weights.
+    - It takes about 3 seconds a frame on the CPU, and is cached by the
+      clip's content. `STILL_SHIFT_MATTE_DEVICE=mps` uses an Apple GPU, which
+      does not promise the same bytes every time.
+    - The frames are copied to `<report>.skin-matte/`. The report's
+      `matte.worker` block records the models and each shot's verdict. A shot
+      the worker rejects has a black matte and is reported `no-skin`.
+    - Look at the matte before you rely on it. Skin-coloured objects next to
+      skin can be included. MediaPipe is weaker on the darkest skin (Monk tones
+      9–10, by its [model card](../../docs/cgt-t5-matte-models.md)); pass your
+      own matte if the automatic one misses skin or is rejected.
+    - `auto` takes all the skin in the reference still, legs and arms
+      included, so a full-length photo's target can differ from its face's
+      colour. Pass a mask, or a still cropped to the face, to aim at the face.
   - **Target:** the mean CIELAB a\* and b\* of the mask's core (more than
     10 px inside it). Lightness is not matched, so each shot keeps its own
     L\* and lighting.
@@ -709,6 +730,37 @@ x,y,w,h`. The report (`still-shift-color-scopes-1`, validated by a schema)
   other enabled effect (a blur, a transform, grain) fails with
   `comp-product-color-effects`, because it moves or mixes pixels. A grade on
   an adjustment layer is not included.
+
+## Edge flicker of a matted correction
+
+A correction bound to a matte can flicker along the matte's edge. `comp
+matte-flicker` (CGT T5) measures how much flicker the correction adds in each
+shot, and shows the shots worth a look:
+
+```bash
+pnpm --silent still-shift comp matte-flicker --input fixed.composition.json --output flicker-review
+```
+
+- **What it compares:** the composition as it is, and the same composition
+  with one effect switched off. The default is skin matching
+  (`auto-skin-match`, matte `skin-matte`). Name another with `--effect` and
+  `--matte`. Give `--before <composition>` instead of `--effect` for a hold
+  that is built from layers.
+- **The number:** the worst frame's 95th percentile of added flicker, in Δab,
+  over the pixels within 6 px of the matte's edge. Movement is taken out with
+  optical flow (RAFT) first. It is measured at the correction the shot
+  actually gets.
+- **A flag is not a failure.** A shot above 0.5 Δab is listed in
+  `flaggedShots` and gets a close-up of its worst area,
+  `shot-NN.before-after.mp4` (before on the left). A person decides whether the
+  flicker shows. The number alone cannot tell: accepted shots have measured up
+  to 2.4 Δab.
+- **Matte and shots:** the matte needs one frame per composition frame, at the
+  composition's size. Shots are the video's hard cuts unless given, as in
+  `--shots 0:72,72:144`.
+- **Output:** a new folder with `matte-flicker.json` and the close-ups.
+- **Cost:** the composition is rendered twice, to temporary PNG frames in the
+  output folder. The flow model (20 MB) is downloaded on the first run.
 
 ## Grade interchange: LUTs and ASC CDL
 

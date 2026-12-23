@@ -1,7 +1,8 @@
 /**
  * CG3 measurement commands: `comp scopes`, `comp probe` and `comp grade diff`;
  * CG6 `comp grade key` (matte views and the matte-stability metric); CGT T1
- * `comp product-color` (a product's colour per shot against a reference).
+ * `comp product-color` (a product's colour per shot against a reference) and
+ * T5 `comp matte-flicker` (the edge flicker a matted correction adds).
  * Reports are deterministic JSON; outputs (report, images, stills) are never
  * overwritten.
  */
@@ -12,6 +13,7 @@ import {
   measureGradeKey,
   measureProductColor,
   probeCompositionFile,
+  reviewMatteFlicker,
 } from "@still-shift/animation-engine";
 import { parseNamedArguments, requireArgument } from "../named-options.ts";
 import { programError } from "./errors.ts";
@@ -52,6 +54,19 @@ function frameRange(values: Map<string, string>) {
       "frame-range",
     );
   return [Number(match![1]), Number(match![2])] as const;
+}
+/** `start:end,…` in frames, end exclusive; the worker checks the coverage. */
+function shotRanges(text: string | undefined) {
+  return text?.split(",").map((part) => {
+    const match = /^(\d+):(\d+)$/.exec(part.trim());
+    if (!match)
+      programError(
+        "comp-program-option",
+        "--shots must be start:end,start:end (end exclusive)",
+        "shots",
+      );
+    return [Number(match![1]), Number(match![2])] as const;
+  });
 }
 export function flag(values: Map<string, string>, name: string) {
   const text = values.get(name);
@@ -176,6 +191,36 @@ export async function runScopeCommand(
       { backend: backend(values), isolate: flag(values, "isolate") },
     );
     await emit(io, report, output);
+    return 0;
+  }
+  if (command === "matte-flicker") {
+    const values = parseNamedArguments(args.slice(1), [
+      "input",
+      "output",
+      "effect",
+      "before",
+      "matte",
+      "shots",
+      "backend",
+    ]);
+    if (values.has("effect") && values.has("before"))
+      programError(
+        "comp-program-option",
+        "Give --effect or --before, not both",
+        "before",
+      );
+    const report = await reviewMatteFlicker({
+      input: requireArgument(values, "input"),
+      output: requireArgument(values, "output"),
+      effect: values.get("effect"),
+      before: values.get("before"),
+      matte: values.get("matte"),
+      shots: shotRanges(values.get("shots")),
+      backend: backend(values),
+      progress: (message) =>
+        io.stderr(JSON.stringify({ status: "progress", message }) + "\n"),
+    });
+    await emit(io, report, undefined);
     return 0;
   }
   if (command === "grade" && args[1] === "diff") {

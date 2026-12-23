@@ -43,6 +43,7 @@ import { compositionMediaCacheDirectory } from "./composition-media-cache-storag
 import { decodeCompositionRgbaPng } from "./composition-media-color.ts";
 import { prepareCompositionVisualMedia } from "./composition-media-cache.ts";
 import { compositionSequenceFramePath } from "./composition-media-sequence.ts";
+import { AUTO_MATTE, stillSkinMask } from "./composition-color-matte.ts";
 import {
   AUTO_COLOR_STAGE_IDS,
   type ColorCorrectionEffect,
@@ -322,7 +323,11 @@ async function checkStillIsSrgb(path: string) {
     );
 }
 
-async function decodeStill(path: string, signal?: AbortSignal) {
+async function decodeStill(
+  path: string,
+  option: "skin-reference" | "skin-reference-matte",
+  signal?: AbortSignal,
+) {
   const { stdout } = await runProcess(
     "ffprobe",
     [
@@ -331,7 +336,7 @@ async function decodeStill(path: string, signal?: AbortSignal) {
       "-select_streams",
       "v:0",
       "-show_entries",
-      "stream=width,height",
+      "stream=width,height:frame_side_data=side_data_type",
       "-of",
       "json",
       path,
@@ -344,9 +349,25 @@ async function decodeStill(path: string, signal?: AbortSignal) {
       { path },
     ),
   );
-  const stream = (
-    JSON.parse(stdout) as { streams?: { width?: number; height?: number }[] }
-  ).streams?.[0];
+  const { streams, frames } = JSON.parse(stdout) as {
+    streams?: { width?: number; height?: number }[];
+    frames?: { side_data_list?: { side_data_type?: string }[] }[];
+  };
+  // FFmpeg turns such a picture when it decodes it, but the size above and the
+  // matte worker's mask are of the picture as stored.
+  if (
+    frames?.some((frame) =>
+      frame.side_data_list?.some(({ side_data_type }) =>
+        side_data_type?.includes("displaymatrix"),
+      ),
+    )
+  )
+    passageError(
+      "comp-auto-color-skin",
+      `${path} is stored rotated or mirrored, with an EXIF orientation; save it upright first (open it in an image editor and export a new copy)`,
+      { path: option },
+    );
+  const stream = streams?.[0];
   const width = stream?.width ?? 0,
     height = stream?.height ?? 0;
   if (!width || !height || width * height > 64_000_000)
@@ -399,8 +420,13 @@ export async function loadSkinReference(
   signal?: AbortSignal,
 ): Promise<SkinReference> {
   await checkStillIsSrgb(resolve(still));
-  const image = await decodeStill(resolve(still), signal);
-  const matte = await decodeStill(resolve(mask), signal);
+  const image = await decodeStill(resolve(still), "skin-reference", signal);
+  const { width, height } = image;
+  const maskPath =
+    mask === AUTO_MATTE
+      ? await stillSkinMask({ path: resolve(still), width, height }, signal)
+      : resolve(mask);
+  const matte = await decodeStill(maskPath, "skin-reference-matte", signal);
   if (image.width !== matte.width || image.height !== matte.height)
     passageError(
       "comp-auto-color-skin",

@@ -1,9 +1,10 @@
 [project]
 name = "still-shift-depth-worker"
 version = "0.2.0"
-description = "Reusable Still Shift depth preparation and cache worker"
+description = "Reusable Still Shift depth and matte preparation workers"
 requires-python = "==3.12.11"
 dependencies = [
+  "ai-edge-litert==2.5.0",
   "numpy==2.5.3",
   "opencv-python-headless==5.0.0.93",
   "pillow==12.3.0",
@@ -14,6 +15,7 @@ dependencies = [
 
 [project.scripts]
 still-shift-depth = "still_shift_depth.cli:main"
+still-shift-matte = "still_shift_matte.cli:main"
 
 [build-system]
 requires = ["hatchling==1.32.4"]
@@ -28,7 +30,10 @@ dev = [
 package = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["services/depth-worker/src/still_shift_depth"]
+packages = [
+  "services/depth-worker/src/still_shift_depth",
+  "services/matte-worker/src/still_shift_matte",
+]
 
 [tool.ruff]
 target-version = "py312"

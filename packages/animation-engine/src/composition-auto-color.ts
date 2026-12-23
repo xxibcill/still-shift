@@ -26,6 +26,11 @@ import {
   type Lab,
   type SkinShotDetail,
 } from "./composition-color-skin.ts";
+import { AUTO_MATTE, writeSkinMatte } from "./composition-color-matte.ts";
+import {
+  MatteProvenanceSchema,
+  type PreparedMatteResult,
+} from "../../scene-contract/src/matte-worker.ts";
 import {
   CompositionSchema,
   EffectInstanceSchema,
@@ -167,12 +172,13 @@ export type AutoColorRequest = ColorFrameOptions & {
   /**
    * CGT T4 skin matching: the skin matte frames, one per source frame
    * (a pattern with one `%0Nd`, frame 0 first), made on this input. With
-   * `skinReference` and `skinReferenceMatte`; needs `perShot`.
+   * `skinReference` and `skinReferenceMatte`; needs `perShot`. `auto` makes
+   * it with the local matte worker (CGT T5).
    */
   skinMatte?: string | undefined;
   /** The reference still of the presenter (PNG or JPEG). */
   skinReference?: string | undefined;
-  /** The reference still's skin mask (white skin), the still's size. */
+  /** The reference still's skin mask (white skin), its size, or `auto`. */
   skinReferenceMatte?: string | undefined;
   /**
    * Legacy only: write report 2 with the scopes block (grade reports always
@@ -317,6 +323,8 @@ const SkinMatchReportSchema = z
           })
           .strict()
           .nullable(),
+        /** CGT T5: how the matte worker made it, with `--skin-matte auto`. */
+        worker: MatteProvenanceSchema.strict().optional(),
       })
       .strict(),
     shots: z
@@ -825,7 +833,7 @@ export async function compareClipAudio(
   };
 }
 
-async function findColorShots(clip: ColorClip, signal?: AbortSignal) {
+export async function findColorShots(clip: ColorClip, signal?: AbortSignal) {
   const proxies = await colorLumaProxies(clip, signal, "per-shot");
   if (proxies.length !== clip.probe.frameCount)
     passageError(
@@ -1108,9 +1116,18 @@ async function autoColorClipRun(
     ? {
         manifest: `${skinBase}.json`,
         feathered: `${skinBase}-feathered`,
+        // The worker's frames, copied beside the report.
+        frames: request.skinMatte === AUTO_MATTE ? skinBase : undefined,
         featheredManifest: `${skinBase}-feathered.json`,
       }
     : undefined;
+  // The matte frames' path is a numbered pattern, which allows one % only.
+  if (skinPaths && skinBase.includes("%"))
+    passageError(
+      "comp-auto-color-output",
+      `The skin matte is written beside the report, whose path must not contain %: ${reportTarget}`,
+      { path: "report" },
+    );
   for (const [path, option] of [
     [request.output, "output"],
     [request.writeComposition, "write-composition"],
@@ -1118,6 +1135,7 @@ async function autoColorClipRun(
     [diffPaths?.still, "diff"],
     [diffPaths?.sheet, "diff"],
     [skinPaths?.manifest, "report"],
+    [skinPaths?.frames, "report"],
     [skinPaths?.feathered, "report"],
     [skinPaths?.featheredManifest, "report"],
   ] as const)
@@ -1325,18 +1343,30 @@ async function autoColorClipRun(
       request.skinReferenceMatte!,
       request.signal,
     );
-    skinFiles.push(skinPaths.manifest);
-    const pinned = await pinSkinMatte(
-      clip,
-      request.skinMatte!,
-      skinPaths.manifest,
-    );
-    skinMatte = pinned;
-    const hardMattes = await readSkinMatte(pinned, ordinals, request);
-    const mattes = new Map(hardMattes);
     const ranges: (readonly [number, number])[] = temporal
       ? shots
       : [[0, clip.probe.frameCount]];
+    let pattern = request.skinMatte!;
+    let worker: PreparedMatteResult | undefined;
+    if (skinPaths.frames) {
+      progress(
+        `making the skin matte (${clip.probe.frameCount} frames; a few seconds each unless cached)`,
+      );
+      skinFiles.push(skinPaths.frames);
+      const { width, height } = clip.probe;
+      const made = await writeSkinMatte(
+        { path: clip.path, width, height, shots: ranges },
+        skinPaths.frames,
+        request.signal,
+      );
+      pattern = made.pattern;
+      worker = made.result;
+    }
+    skinFiles.push(skinPaths.manifest);
+    const pinned = await pinSkinMatte(clip, pattern, skinPaths.manifest);
+    skinMatte = pinned;
+    const hardMattes = await readSkinMatte(pinned, ordinals, request);
+    const mattes = new Map(hardMattes);
     const groups = temporal ? shotSamples : [frames];
     const before = (i: number) =>
       temporal ? [...effects, ...shotEffects[i]!] : effects;
@@ -1462,6 +1492,8 @@ async function autoColorClipRun(
               shots: featheredShots,
             }
           : null,
+        // Parsing keeps the provenance and drops the rest of the response.
+        ...(worker ? { worker: MatteProvenanceSchema.parse(worker) } : {}),
       },
       shots: results.map((result, i) => shotReport(result.detail, groups[i]!)),
     };
