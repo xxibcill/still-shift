@@ -76,19 +76,20 @@ frames are black, so a reader treats it as a shot without skin:
 
 The command still succeeds.
 
-| Code                     | Meaning                                           |
-| ------------------------ | ------------------------------------------------- |
-| `INPUT_UNREADABLE`       | The path is not a readable file                   |
-| `INPUT_DECODE_FAILED`    | FFmpeg cannot decode it                           |
-| `INPUT_UNSUPPORTED`      | Rotated, or not exactly one video stream          |
-| `INPUT_CHANGED`          | The clip was edited while the matte was prepared  |
-| `SHOTS_INVALID`          | The shots do not cover the clip's frames in order |
-| `CONFIGURATION_INVALID`  | The cache path cannot be used                     |
-| `DEVICE_UNSUPPORTED`     | The adapter does not run on that device           |
-| `DECODER_UNAVAILABLE`    | `ffmpeg` or `ffprobe` is missing                  |
-| `MATTE_INFERENCE_FAILED` | The model failed                                  |
-| `OUTPUT_WRITE_FAILED`    | The cache could not be written                    |
-| `PREPARATION_FAILED`     | Anything unexpected                               |
+| Code                     | Meaning                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `INPUT_UNREADABLE`       | The path is not a readable file                                                 |
+| `INPUT_DECODE_FAILED`    | FFmpeg cannot decode it                                                         |
+| `INPUT_UNSUPPORTED`      | Rotated, or not exactly one video stream                                        |
+| `INPUT_CHANGED`          | The clip was edited while the matte was prepared                                |
+| `SHOTS_INVALID`          | The shots do not cover the clip's frames in order                               |
+| `INPUT_MISMATCH`         | `flicker`: before, after, the matte and the shots differ in size or frame count |
+| `CONFIGURATION_INVALID`  | The cache path cannot be used                                                   |
+| `DEVICE_UNSUPPORTED`     | The adapter does not run on that device                                         |
+| `DECODER_UNAVAILABLE`    | `ffmpeg` or `ffprobe` is missing                                                |
+| `MATTE_INFERENCE_FAILED` | The model failed                                                                |
+| `OUTPUT_WRITE_FAILED`    | The cache could not be written                                                  |
+| `PREPARATION_FAILED`     | Anything unexpected                                                             |
 
 ## Cache
 
