@@ -66,6 +66,15 @@ still hold before relying on them.
   sessions and independent reviewers. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
 
+- **CGT T5 (2026-12-23):** W1–W5 are built and open for review in
+  [PR #109](https://github.com/xxibcill/still-shift/pull/109), not merged. `comp auto-color --skin-matte auto` finds and
+  follows skin with MediaPipe and SAM 2.1, and `comp matte-flicker` flags
+  shots for a visual check. The LST121 run passes T2's bounds that decision 18
+  keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
+  steady" ([results](color-grading-cgt-t5-results.json)). The PR's
+  19 review findings (two rounds) are fixed. The owner approved RAFT for the
+  flicker review (2026-12-24, decision 17). Next: the merge decision.
+
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
   passes 15(a). The owner then switched to a fashion photo's skin colour.
@@ -74,7 +83,7 @@ still hold before relying on them.
   with deviation. Every corrected shot is now feathered by default. Five
   review findings are fixed on the PR (2026-12-11): chunked feathered-matte
   reads, a `clipped` status, the dead-band target's L\*, a non-sRGB
-  reference profile refused, and tests. Ready to merge in PR #105.
+  reference profile refused, and tests. Merged in PR #105 (`25166740`).
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
@@ -84,10 +93,9 @@ still hold before relying on them.
   4 Δab covers only the within-Reel skin gap, not the untested distance to
   the presenter's reference still.
   The owner judged the 4 Δab real-matte face video "Looks steady".
-  Decision 15(a) adopted (2026-12-11): T5 mattes must keep the added edge
-  flicker at the worst frame's p95 at or below 0.5 Δab at 4 Δab. Owed at
-  T5 entry: a check on T2's trousers hold and a rule for other corrections.
-  T4 skin matching may start. See the
+  Decision 18 (2026-12-12) replaced 15(a)'s pass bound: added edge flicker
+  above 0.5 Δab at the worst frame's p95 flags a shot for the owner's view
+  and does not fail it. The checks owed at T5 entry are done. See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
@@ -104,7 +112,7 @@ still hold before relying on them.
     allowed but no hue change.
   - Q4: fix the key offset leak; done as `grade.key` 1.1.0 (above).
 
-  Q2, Q5–Q9 and decision 15(a) are still open. The skin-edge flicker
+  Q2 and Q5–Q9 are still open; decision 18 settled 15(a). The skin-edge flicker
   evidence for 15(b) is recorded (T4, above). Next: the skin report (S1),
   skin fixtures (S2) and skin hold (S3).
 
@@ -149,16 +157,12 @@ still hold before relying on them.
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
   first; T2 passed with deviation on 2026-12-08. T4's overall-tone matching
-  (`--match-frame`) is in review on `codex/cgt-t4`
+  (`--match-frame`) is merged
   ([PR #100](https://github.com/xxibcill/still-shift/pull/100), 2026-12-09;
   [results](./color-grading-cgt-t4-results.json)); its LST121 sheet awaits
-  the owner's look. T4's skin matching waits for skin-edge evidence or the
-  owner (decision 15). Owner decisions pending:
+  the owner's look. T4's skin matching and T5 followed (above). Owner decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
-  - T5's model and the jitter bound its mattes must meet (decision 15);
-    SAM 2.1 is the tested candidate ([PR #99](https://github.com/xxibcill/still-shift/pull/99)).
-    T5 first runs T2's untested trim and remap alignment check;
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);
   - CG8: the missed high-bit levels check, and whether `release:check` adds
@@ -326,6 +330,114 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CGT T5: PR #109 second review fixed
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation` (from `14d53f6e`).
+- **Done:** seven findings posted on the PR and fixed, one commit each; one was only in
+  the PR description. The main one: the first `comp matte-flicker` run on a machine
+  failed, because `torch.hub` printed its download message into the worker's JSON. RAFT
+  now downloads quietly beside MediaPipe's model, and its hash is checked before it loads.
+- **Results:** LST121 on the final `matte-prep-2` gives the same 422 frames as before.
+  Its lowest agreement is 0.728–0.940 ([results](color-grading-cgt-t5-results.json)).
+- **Verification:** the `check:fast` steps, `test:matte` (29 pass, 2 opt-in), both opt-in
+  real-model tests, `test:depth`, and the skin, colour and worker protocol suites pass.
+  In the unit run, 14 tests hit their time limits beside other lanes; their 12 files
+  pass on their own. Not run: `check:runtime` as a whole, browser groups, the package
+  build, `pnpm check` and `release:check`.
+- **Do not repeat:** a cached model hides first-run faults. Test downloads with an
+  empty cache.
+- **Open / next:** the owner's merge decision.
+
+### 2026-12-23 — CGT T5: PR #109 review findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation` (from `7b4d8f41`).
+- **Done:** 12 findings posted on the PR and fixed, one commit each. Three were bugs:
+  - A matte lost for almost half a shot was accepted. Every fourth frame must now
+    overlap MediaPipe's mask by at least 0.5. LST121's worst frame has 0.728.
+  - A JPEG reference with an EXIF rotation gave a wrong target. It is refused.
+  - `--skin-matte auto` failed on a new report folder, after the slow step.
+- **Results:** S02's halo is measured with a correction applied (1.694 Δab): 0.0.
+  The pipeline version is now `matte-prep-2`, so cached mattes are made again.
+- **Verification:** every `check:fast` step (497 files, 5,242 unit tests), the matte,
+  depth, protocol and colour suites, both real-model determinism tests and
+  `test:browser:color-grading-cga2` pass. One colour CLI test hit its 5 s limit
+  beside ten other lanes; its file passes on its own. Not run: `check:runtime`,
+  `pnpm check`, `release:check`, the package build, and a new real-model run on LST121.
+- **Owner's decision (2026-12-24):** RAFT is approved for `comp matte-flicker`;
+  added to decision 17, which did not name it.
+- **Open / next:** the merge of [PR #109](https://github.com/xxibcill/still-shift/pull/109).
+
+### 2026-12-23 — CGT T5 W2–W5: automatic skin mattes and the flicker review
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation`, after W1
+  (`1fe5c4a5`).
+- **Done:** the real adapter `skin-sam2.1`, the
+  [model record](cgt-t5-matte-models.md), `--skin-matte auto`,
+  `--skin-reference-matte auto`, `setup matte` and `comp matte-flicker`. The
+  owner approved the downloads (SAM 2.1, MediaPipe's model, `ai-edge-litert`).
+- **Results (LST121, six shots):**
+  - Two complete CPU runs gave 422 byte-identical frames.
+  - Area flicker, skin selection, alignment and halo pass T2's bounds on every
+    shot. The room changes by at most 1 code.
+  - With T4's reference mask the solve matches T4's: same status on every
+    shot, corrections within 0.27 Δab.
+  - Flagged for a look: S04, S01 and S07, the three shots the owner accepted
+    in T4.
+- **Rejected / do not repeat:**
+  - Seeding SAM once from MediaPipe leaves one blocky frame per shot.
+  - One MediaPipe look at the whole frame takes S01's phone case for skin.
+    Tiles over the whole frame lose the limbs. A second look at the face only
+    fixes the first without causing the second.
+- **Known limits:** the automatic mask of a full-length photo includes the
+  legs, which moved the photo's target from b\* 20.6 to 18.9. An illustration
+  with an empty black area gave a confident wrong find. Part of the fringe over
+  the forehead is included in S03.
+- **Verification:** every `check:fast` step passes in parallel lanes (495
+  files, 5,206 unit tests), with 24 matte Python tests (one more, opt-in, runs
+  SAM and passes), 14 depth tests, both worker protocols, the four colour
+  integration suites, `test:browser:color-grading-cga2` and the package build
+  with its wheel. Three integration tests first hit their time limits while
+  full renders or other groups ran beside them; each passes on its own. Not
+  run: `check:runtime`, which CONTRIBUTING.md asks for on worker changes (its
+  `test:runtime`, full `test:integration` and `test:browser:smoke` were
+  skipped; its matte and depth tests ran), the full `pnpm check`,
+  `release:check` and `setup matte` from an installed package.
+- **Owner's view (2026-12-23):** "Looks steady", on the before-and-after
+  close-ups of the three flagged shots. T5's last check is ticked.
+- **After merging `main` (`44826d69`):** every `check:fast` step (497 files,
+  5,242 unit tests), the matte, depth, protocol and colour suites and the CGA2
+  browser group pass. The package build was not rerun.
+- **Open / next:** the owner's review and merge decision on
+  [PR #109](https://github.com/xxibcill/still-shift/pull/109).
+- **Records:** [results](color-grading-cgt-t5-results.json),
+  [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
+
+### 2026-12-23 — CGT T5 W1: matte worker protocol, command, cache and fake adapter
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation`, with
+  `origin/main` `27023754` merged in.
+- **Done:** `services/matte-worker` (`still-shift-matte prepare`), the shared
+  schema `scene-contract/src/matte-worker.ts`, and `pnpm test:matte`, which
+  also runs in `check:runtime`. The depth worker's cache lock, hashing and
+  failure type moved to `still_shift_depth/support.py` for both workers; its
+  cache keys do not change.
+- **Results:**
+  - The engine's media path reads the worker's matte back exactly, frame for
+    frame, on a synthetic moving clip.
+  - One real Flow clip (LST121 S01, 72 frames, 1080×1920) takes 5.4 s with
+    the fake adapter. Two runs in separate caches give the same sequence hash.
+  - `pnpm build:package` ships both workers, and the packaged
+    `pyproject.toml` builds its wheel.
+  - Every `check:fast` step passes, run in parallel lanes (495 files, 5,205
+    unit tests), with 12 matte and 14 depth Python tests and both workers'
+    protocol integration suites (7 tests).
+- **Not run:** `release:check`, the full `pnpm check` and browser groups. No
+  rendering code changed.
+- **Open / next:** W2, the real adapters, model record and rejection
+  thresholds.
+- **Records:** [worker README](../services/matte-worker/README.md),
+  [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
 
 ### 2026-12-23 — Film grain: second PR #108 review and fixes
 
@@ -674,6 +786,28 @@ still hold before relying on them.
     them as tables if exports must match across browsers.
   - Patent caution: do not fit the blur to Boolean-model statistics.
 - **Records:** [plan G1 checkpoint](film-grain-upgrade-plan.md#2026-12-12--g1-reference-kernel).
+
+### 2026-12-12 — CGT T5 entry: decisions 17–18, alignment gate, worker design
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation` (from `25166740`).
+- **Decisions:**
+  - 17: SAM 2.1 approved; MediaPipe's skin classes seed SAM; skin mattes
+    only.
+  - 18: the 15(a) number flags a shot for the owner's visual review and
+    does not fail it; it is measured at the applied correction, and mattes
+    stay feathered.
+- **Alignment gate:** pass, with deviation (owner).
+  - The engine binds a matte through a trim, stretch ±, a keyed remap and
+    S07's trim exactly (IoU 1.0).
+  - A source-made S07 matte is below 0.98 IoU on 9 of 62 frames, with no
+    time shift. That is SAM's run-to-run variation, which T2's own two runs
+    share.
+- **Owed 15(a) items:** T2's accepted trousers hold fails 15(a) (up to
+  1.45 Δab), which led to decision 18.
+- **Design:** the worker in slices W1–W5 (engine plan, T5).
+- **Records:** [alignment and owed checks](color-grading-cgt-t5-alignment-results.json),
+  [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
+- **Open / next:** W1 (protocol, schema, CLI, fake adapter, cache).
 
 ### 2026-12-11 — PR #105 review: 5 findings, one commit each
 

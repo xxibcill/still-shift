@@ -271,6 +271,7 @@ pnpm build
 pnpm test:unit
 pnpm test:integration
 pnpm test:depth
+pnpm test:matte
 pnpm benchmark
 pnpm toolchain:check
 pnpm depth:prepare -- --input path/to/image.png --adapter fake

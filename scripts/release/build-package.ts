@@ -202,11 +202,15 @@ async function copyRuntimeAssets(root: string, output: string) {
     "uv.lock",
   ])
     await cp(resolve(root, file), resolve(output, file));
-  await cp(
-    resolve(root, "services/depth-worker/src"),
-    resolve(output, "services/depth-worker/src"),
-    { recursive: true, filter: (file) => includeSourcePath(root, file) },
-  );
+  // pyproject.toml builds both workers, so `setup depth` needs both sources.
+  for (const worker of [
+    "services/depth-worker/src",
+    "services/matte-worker/src",
+  ])
+    await cp(resolve(root, worker), resolve(output, worker), {
+      recursive: true,
+      filter: (file) => includeSourcePath(root, file),
+    });
   await cp(
     resolve(root, "assets/ecommerce-motion/fonts"),
     resolve(output, "assets/ecommerce-motion/fonts"),
@@ -280,6 +284,7 @@ async function copyCorrespondingSource(root: string, output: string) {
     "scripts/release",
     "scripts/soundtrack",
     "services/depth-worker/src",
+    "services/matte-worker/src",
     "assets/ecommerce-motion/fonts",
   ]) {
     await cp(resolve(root, path), resolve(output, "source", path), {

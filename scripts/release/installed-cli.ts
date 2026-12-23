@@ -26,9 +26,9 @@ async function command(
 async function setup(args: string[]): Promise<number> {
   if (
     args.length !== 1 ||
-    !["browser", "soundtrack", "depth"].includes(args[0]!)
+    !["browser", "soundtrack", "depth", "matte"].includes(args[0]!)
   )
-    throw new Error("Usage: still-shift setup browser|soundtrack|depth");
+    throw new Error("Usage: still-shift setup browser|soundtrack|depth|matte");
   if (args[0] === "browser") {
     const manifestPath = fileURLToPath(
       import.meta.resolve("playwright/package.json"),
@@ -42,7 +42,8 @@ async function setup(args: string[]): Promise<number> {
       "chromium",
     ]);
   }
-  if (args[0] === "depth")
+  // One Python environment holds both workers; weights download on first use.
+  if (args[0] === "depth" || args[0] === "matte")
     return command(
       "uv",
       ["sync", "--frozen", "--no-dev", "--python", "3.12.11"],
@@ -90,7 +91,7 @@ export async function runInstalledCli(args: string[]): Promise<number> {
         return 0;
       }
       console.log(
-        "Install optional runtimes: still-shift setup browser|soundtrack|depth\n",
+        "Install optional runtimes: still-shift setup browser|soundtrack|depth|matte\n",
       );
       return await runCli(args, {
         stdout: (text) =>
