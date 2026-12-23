@@ -563,7 +563,9 @@ pnpm --silent still-shift comp auto-color --input raw-clips/ --output fixed/ --d
       `matte.worker` block records the models and each shot's verdict. A shot
       the worker rejects has a black matte and is reported `no-skin`.
     - Look at the matte before you rely on it. Skin-coloured objects next to
-      skin can be included.
+      skin can be included. MediaPipe is weaker on the darkest skin (Monk tones
+      9–10, by its [model card](../../docs/cgt-t5-matte-models.md)); pass your
+      own matte if the automatic one misses skin or is rejected.
     - `auto` takes all the skin in the reference still, legs and arms
       included, so a full-length photo's target can differ from its face's
       colour. Pass a mask, or a still cropped to the face, to aim at the face.

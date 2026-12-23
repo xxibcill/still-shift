@@ -21,6 +21,7 @@ whose SHA-256 differs.
 Sources:
 
 - [MediaPipe image segmenter models](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter)
+- [Model card of the multiclass segmenter](https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Multiclass%20Segmentation.pdf)
 - [SAM 2.1 model card at the pinned revision](https://huggingface.co/facebook/sam2.1-hiera-base-plus/tree/b7320756a13354e7530a63935656d35b2f91a290)
 - [torchvision RAFT](https://docs.pytorch.org/vision/stable/models/raft.html)
 
@@ -61,6 +62,10 @@ fourth one, so a matte lost for three frames or fewer can pass.
 
 **What the limits do not catch:**
 
+- MediaPipe is weaker on the darkest skin. Its model card gives the 256 px model a mean
+  IoU of 68.25 % on Monk tones 9–10 (31 pictures), against 73.46–79.18 % on the other
+  tones. It both finds the skin and judges the finished matte, so on such skin a good
+  matte can be rejected, and a matte that misses skin can pass. LST121 does not test this.
 - One illustration (a wheat field on empty black) gave a confident wrong find in the
   black area: 7.6 % of the frame at 0.86. The seed limits accept it.
 - Thin hair over skin can be included. In S03 the matte takes in part of the fringe over
