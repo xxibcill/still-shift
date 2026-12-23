@@ -39,11 +39,12 @@ REFINE_FRAMES = 4
 
 # Rejection limits, set on LST121 (2026-12-23; docs/cgt-t5-matte-models.md).
 MIN_SEED_SHARE = 0.002
-"""Of the frame. LST121's shots have 0.023-0.124; pictures without skin have 0."""
+"""Of the frame. LST121's shots have 0.020-0.122; pictures without skin have 0."""
 MIN_SEED_CONFIDENCE = 0.7
-"""LST121's shots have 0.84-0.89; weak finds on illustrations have 0.55-0.58."""
+"""LST121's shots have 0.84-0.89; most weak finds on illustrations have
+0.51-0.68."""
 MIN_AGREEMENT = 0.8
-"""LST121's shots have 0.88-0.95; a matte that stops following has at most 0.79."""
+"""LST121's shots have 0.85-0.96; a matte that stops following has at most 0.79."""
 
 MIN_LOWEST_AGREEMENT = 0.5
 """On the worst checked frame, so a matte lost for part of a shot is not hidden by
