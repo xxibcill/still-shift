@@ -56,11 +56,13 @@ still hold before relying on them.
   sessions and independent reviewers. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
 
-- **CGT T5 (2026-12-12):** entry done on `codex/cgt-t5-segmentation`:
-  decisions 17–18, the alignment gate (pass, with deviation) and the
-  worker design. **W1 is built (2026-12-23)**: the matte worker's protocol,
-  command, cache and `fake` adapter. It cannot find skin yet. Next: W2, the
-  MediaPipe and SAM 2.1 adapters. The branch is local only, not pushed.
+- **CGT T5 (2026-12-23):** W1–W5 are built on `codex/cgt-t5-segmentation`
+  (local only, not pushed). `comp auto-color --skin-matte auto` finds and
+  follows skin with MediaPipe and SAM 2.1, and `comp matte-flicker` flags
+  shots for a visual check. The LST121 run passes T2's bounds that decision 18
+  keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
+  steady" ([results](color-grading-cgt-t5-results.json)). Next: a PR to
+  `main`.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -322,6 +324,45 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-23 — CGT T5 W2–W5: automatic skin mattes and the flicker review
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation`, after W1
+  (`1fe5c4a5`).
+- **Done:** the real adapter `skin-sam2.1`, the
+  [model record](cgt-t5-matte-models.md), `--skin-matte auto`,
+  `--skin-reference-matte auto`, `setup matte` and `comp matte-flicker`. The
+  owner approved the downloads (SAM 2.1, MediaPipe's model, `ai-edge-litert`).
+- **Results (LST121, six shots):**
+  - Two complete CPU runs gave 422 byte-identical frames.
+  - Area flicker, skin selection, alignment and halo pass T2's bounds on every
+    shot. The room changes by at most 1 code.
+  - With T4's reference mask the solve matches T4's: same status on every
+    shot, corrections within 0.27 Δab.
+  - Flagged for a look: S04, S01 and S07, the three shots the owner accepted
+    in T4.
+- **Rejected / do not repeat:**
+  - Seeding SAM once from MediaPipe leaves one blocky frame per shot.
+  - One MediaPipe look at the whole frame takes S01's phone case for skin.
+    Tiles over the whole frame lose the limbs. A second look at the face only
+    fixes the first without causing the second.
+- **Known limits:** the automatic mask of a full-length photo includes the
+  legs, which moved the photo's target from b\* 20.6 to 18.9. An illustration
+  with an empty black area gave a confident wrong find. Part of the fringe over
+  the forehead is included in S03.
+- **Verification:** every `check:fast` step passes in parallel lanes (495
+  files, 5,206 unit tests), with 24 matte Python tests (one more, opt-in, runs
+  SAM and passes), 14 depth tests, both worker protocols, the four colour
+  integration suites, `test:browser:color-grading-cga2` and the package build
+  with its wheel. Three integration tests first hit their time limits while
+  full renders or other groups ran beside them; each passes on its own. Not
+  run: the full `pnpm check`, `release:check` and `setup matte` from an
+  installed package.
+- **Owner's view (2026-12-23):** "Looks steady", on the before-and-after
+  close-ups of the three flagged shots. T5's last check is ticked.
+- **Open / next:** a PR to `main`.
+- **Records:** [results](color-grading-cgt-t5-results.json),
+  [engine plan, T5](color-grading-engine-plan.md#t5--segmentation-worker-conditional).
 
 ### 2026-12-23 — CGT T5 W1: matte worker protocol, command, cache and fake adapter
 

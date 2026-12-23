@@ -249,27 +249,27 @@ These are recommendations to confirm at CG1, each with a fallback.
 
 ## Milestone tracker
 
-| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                              | Hana priority      |
-| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | ----------------------------------- | ------------------ |
-| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                     | —                  |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                      | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1, T2, T4 merged; T5 W1 of 5 built | 1–2 (by slice)     |
-| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                     | —                  |
-| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                     | —                  |
-| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                     | —                  |
-| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                     | —                  |
-| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                     | —                  |
-| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                     | —                  |
-| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                     | —                  |
-| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                     | —                  |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                     | Not for Hana       |
-| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                            | Later              |
-| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                            | 2 (lint rules)     |
-| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                            | Later              |
-| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                            | Later              |
-| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed                            | 2 (midtone detail) |
-| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                            | Later              |
-| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                            | Not for Hana       |
+| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                                             | Hana priority      |
+| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | -------------------------------------------------- | ------------------ |
+| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                                    | —                  |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                                     | 1 (A6 review)      |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1, T2, T4 merged; T5 built and passed, not merged | 1–2 (by slice)     |
+| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                                    | —                  |
+| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                                    | —                  |
+| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                                    | —                  |
+| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                                    | —                  |
+| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                                    | —                  |
+| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                                    | —                  |
+| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                                    | —                  |
+| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                                    | —                  |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                                    | Not for Hana       |
+| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                                           | Later              |
+| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                                           | 2 (lint rules)     |
+| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                                           | Later              |
+| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                                           | Later              |
+| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Proposed                                           | 2 (midtone detail) |
+| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                                           | Later              |
+| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                                           | Not for Hana       |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
 re-estimate at entry against the then-current code. "Merged" means the code
@@ -316,8 +316,8 @@ by what it does for those Reels. CGT was approved on 2026-12-07
 T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). The skin-edge flicker
 evidence of [decision 15(b)](#owner-decisions) is recorded and passes by its written rule
-([T4](#t4--match-shots-to-a-hero-shot)); T4's skin matching now waits on the owner's view of its
-review videos, and T5 on the owner's model approval. Nothing else in this section is started.
+([T4](#t4--match-shots-to-a-hero-shot)); T4, with skin matching, is merged (PR #105), and [T5](#t5--segmentation-worker-conditional)
+is built and passed (2026-12-23) but not merged. T3 is not started.
 
 **Priority 1: matters a lot**
 
@@ -626,7 +626,7 @@ amount of punch that looks right.
 **Status:** proposed 2026-12-02; approved by the owner 2026-12-07 ("approve
 CGT, start T1"). T1 merged as PR #96 (0201a452, 2026-12-08), after a
 review whose 19 findings were each fixed in its own commit
-([results](./color-grading-cgt-results.json)); T2 fails as written, owner pass, 2026-12-08 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)); T3–T5 are not started, and T5 needs the owner's model approval. Part of the [Hana grading plan](#hana-grading-plan)
+([results](./color-grading-cgt-results.json)); T2 fails as written, owner pass, 2026-12-08 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)); T4 merged as PR #105; T5 built and passed 2026-12-23, not merged; T3 is not started. Part of the [Hana grading plan](#hana-grading-plan)
 (2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
 conditional on a T2 pass.
 
@@ -1331,11 +1331,24 @@ is built, from decision 15(a):
   - The npm package now ships the matte worker's source, because
     `pyproject.toml` builds both workers and `setup depth` needs it.
 - W2: the real MediaPipe and SAM 2.1 adapters, model record and
-  determinism test.
-- W3: `--skin-matte auto` and `setup matte`.
+  determinism test. **Built 2026-12-23**
+  ([model record](./cgt-t5-matte-models.md)). Three changes to the design
+  above, each made on evidence from LST121:
+  - MediaPipe looks twice: at the whole frame, then closer at the face. One
+    look took a peach phone case in front of the face (S01) for skin.
+  - SAM's own mask after four frames reseeds the full pass, because
+    MediaPipe's 256 px mask is too coarse to keep and SAM returns its seed
+    frame unchanged.
+  - SAM 2.1 runs through the pinned `transformers`, not Meta's own package,
+    so no dependency is built from a repository checkout.
+- W3: `--skin-matte auto` and `setup matte`. **Built 2026-12-23.**
+  `--skin-reference-matte auto` was added, so a match needs only a photo.
 - W4: acceptance on LST121 against T2's mattes and the T2 bounds under
-  decision 18.
-- W5: the flicker-review command.
+  decision 18. **Run 2026-12-23** ([results](./color-grading-cgt-t5-results.json)).
+- W5: the flicker-review command. **Built 2026-12-23** as
+  `comp matte-flicker`. Given T2's stored flows, its measure reproduces all
+  12 per-shot values T4 recorded for two renders. Computing the flow itself,
+  it stays within 0.025 Δab of the six it was run on.
 
 **Checks**
 
@@ -1369,11 +1382,34 @@ is built, from decision 15(a):
           not failed automatically;
         - mattes stay feathered.
 
-- [ ] The worker's mattes meet the T2 pass bounds on the T2 Reel, with the
+- [x] The worker's mattes meet the T2 pass bounds on the T2 Reel, with the
       edge-jitter bound the owner sets for T5 ([decision 15](#owner-decisions)):
-      SAM 2.1 fails the written one.
-- [ ] A low-confidence or unstable matte is reported and not written.
-- [ ] The same input and model version give the same matte.
+      SAM 2.1 fails the written one. **Measured 2026-12-23**
+      ([results](./color-grading-cgt-t5-results.json)): the bounds pass, and
+      the owner's view, which decision 18 puts in place of the jitter bound,
+      is "Looks steady".
+
+      - **Bounds:** area flicker (worst 95th percentile 1.2 %, worst frame
+        4.1 %), skin selection (0 % on the trousers, at most 0.3 % on the
+        room), alignment and halo pass on all six shots.
+      - **Against T2's mattes:** IoU 0.93–0.99 on four shots. S01 (0.70) and
+        S05 (0.89) differ because T2 left out the face beside the phone and
+        the worker includes it.
+      - **Against T4's solve:** with T4's reference mask, every shot keeps
+        its status and its correction changes by at most 0.27 Δab.
+      - **Edge flicker:** S04 (1.93), S01 (1.38) and S07 (1.58) are flagged,
+        the same three shots the owner accepted in T4.
+      - **Owner's view, recorded apart from the numbers (2026-12-23):** asked
+        whether the before-and-after close-ups of the three flagged shots
+        look steady, the owner answered "Looks steady".
+
+- [x] A low-confidence or unstable matte is reported and not written.
+      Tested with stand-in models, because none of the six real shots is
+      rejected. The limits do not catch everything: an illustration with an
+      empty black area gave a confident wrong find
+      ([limits](./cgt-t5-matte-models.md#limits-and-what-they-were-set-on)).
+- [x] The same input and model version give the same matte. Two CPU runs of
+      the whole cut gave 422 byte-identical frames.
 
 ### Not in CGT
 

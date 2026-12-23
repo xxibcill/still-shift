@@ -1,0 +1,815 @@
+{
+  "schema": "cgt-t5-results-1",
+  "milestone": "CGT T5 skin-matte worker, slices W2-W5",
+  "date": "2026-12-23",
+  "status": "pass: the bounds decision 18 keeps pass, and the owner judged the flagged shots steady (2026-12-23)",
+  "ownerView": {
+    "date": "2026-12-23",
+    "question": "Do the three close-ups look steady to you?",
+    "answer": "Looks steady",
+    "shots": ["S04", "S01", "S07"],
+    "reviewed": "comp matte-flicker before-and-after close-ups of the run with T4's reference mask (autoMatteT4Mask)"
+  },
+  "inputs": {
+    "clip": "LST121 motion.mp4 (owner production, not committed), sha256:4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573",
+    "shots": {
+      "S02": [0, 72],
+      "S04": [72, 144],
+      "S01": [144, 216],
+      "S03": [216, 288],
+      "S05": [288, 360],
+      "S07": [360, 422]
+    },
+    "references": "MASTER01 and the owner's fashion photo, as in color-grading-cgt-t4-skin-match-results.json",
+    "notCommitted": "No footage, matte, still, render or script is committed."
+  },
+  "models": [
+    {
+      "id": "mediapipe/selfie_multiclass_256x256",
+      "revision": "float32/1",
+      "license": "Apache-2.0",
+      "weightsChecksum": "sha256:c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
+    },
+    {
+      "id": "facebook/sam2.1-hiera-base-plus",
+      "revision": "b7320756a13354e7530a63935656d35b2f91a290",
+      "license": "Apache-2.0",
+      "weightsChecksum": "sha256:2012733a0de5d03efd1bba550a2847c4551be9ef2e0d497c83074df66189f780"
+    }
+  ],
+  "modelRecord": "cgt-t5-matte-models.md",
+  "worker": {
+    "device": "cpu",
+    "threads": 5,
+    "pipelineVersion": "matte-prep-1",
+    "shots": {
+      "S02": {
+        "status": "written",
+        "seedFrame": 36,
+        "seedPixels": 67593,
+        "seedConfidence": 0.885,
+        "agreement": 0.945
+      },
+      "S04": {
+        "status": "written",
+        "seedFrame": 108,
+        "seedPixels": 116308,
+        "seedConfidence": 0.882,
+        "agreement": 0.95
+      },
+      "S01": {
+        "status": "written",
+        "seedFrame": 180,
+        "seedPixels": 41287,
+        "seedConfidence": 0.839,
+        "agreement": 0.852
+      },
+      "S03": {
+        "status": "written",
+        "seedFrame": 252,
+        "seedPixels": 251520,
+        "seedConfidence": 0.894,
+        "agreement": 0.958
+      },
+      "S05": {
+        "status": "written",
+        "seedFrame": 324,
+        "seedPixels": 96101,
+        "seedConfidence": 0.866,
+        "agreement": 0.9
+      },
+      "S07": {
+        "status": "written",
+        "seedFrame": 391,
+        "seedPixels": 57491,
+        "seedConfidence": 0.864,
+        "agreement": 0.941
+      }
+    },
+    "seconds": {
+      "inferenceTwoRunsAtOnce": [992, 977]
+    },
+    "peakMemoryBytes": 2451587072
+  },
+  "determinism": {
+    "what": "two complete CPU runs of the cut, separate processes and caches",
+    "sequenceManifests": [
+      "sha256:9a2b47620d9fb7922938e0c2f23e9c4ce1d3729a09d775cfecfddac8befbf892",
+      "sha256:9a2b47620d9fb7922938e0c2f23e9c4ce1d3729a09d775cfecfddac8befbf892"
+    ],
+    "verdict": "pass: all 422 frames are byte-identical"
+  },
+  "t2Bounds": {
+    "bounds": {
+      "areaFlicker": "95th percentile <= 2 %, worst frame <= 5 %, no frame below half the median",
+      "skinSelectsSkin": "mean <= 1 % in the trousers core and the room core",
+      "alignment": "422 frames at 1080x1920; frame-to-frame IoU below 0.5 only at cuts",
+      "outerHalo": "median <= 1.0 dab, 3-10 px outside the matte",
+      "edgeJitter": "T2's written bound (median <= 0.5 px, 95th percentile <= 1.0 px) was replaced by decision 18; reported for comparison"
+    },
+    "shots": {
+      "S02": {
+        "frames": 72,
+        "size": [1080, 1920],
+        "iouAgainstT2": {
+          "median": 0.971,
+          "min": 0.963
+        },
+        "areaFlicker": {
+          "p95": 0.0082,
+          "worst": 0.0151,
+          "worstFrame": 26,
+          "minOverMedian": 0.91
+        },
+        "frameToFrameIouMin": 0.824,
+        "skinInTrousersCore": 0.0,
+        "skinInRoomCore": 0.0,
+        "edgeJitterMotionCompensated": {
+          "worker": [0.834, 1.575],
+          "t2": [0.885, 1.625]
+        }
+      },
+      "S04": {
+        "frames": 72,
+        "size": [1080, 1920],
+        "iouAgainstT2": {
+          "median": 0.983,
+          "min": 0.975
+        },
+        "areaFlicker": {
+          "p95": 0.005,
+          "worst": 0.0113,
+          "worstFrame": 130,
+          "minOverMedian": 0.952
+        },
+        "frameToFrameIouMin": 0.642,
+        "skinInTrousersCore": 0.0,
+        "skinInRoomCore": 0.0,
+        "edgeJitterMotionCompensated": {
+          "worker": [0.897, 5.693],
+          "t2": [0.94, 5.843]
+        }
+      },
+      "S01": {
+        "frames": 72,
+        "size": [1080, 1920],
+        "iouAgainstT2": {
+          "median": 0.704,
+          "min": 0.666
+        },
+        "areaFlicker": {
+          "p95": 0.0047,
+          "worst": 0.0074,
+          "worstFrame": 190,
+          "minOverMedian": 0.921
+        },
+        "frameToFrameIouMin": 0.789,
+        "skinInTrousersCore": 0.0,
+        "skinInRoomCore": 0.00311,
+        "edgeJitterMotionCompensated": {
+          "worker": [0.62, 1.701],
+          "t2": [0.782, 2.401]
+        }
+      },
+      "S03": {
+        "frames": 72,
+        "size": [1080, 1920],
+        "iouAgainstT2": {
+          "median": 0.927,
+          "min": 0.91
+        },
+        "areaFlicker": {
+          "p95": 0.0036,
+          "worst": 0.0115,
+          "worstFrame": 265,
+          "minOverMedian": 0.95
+        },
+        "frameToFrameIouMin": 0.926,
+        "skinInTrousersCore": 0.0,
+        "skinInRoomCore": 0.0,
+        "edgeJitterMotionCompensated": {
+          "worker": [0.337, 0.915],
+          "t2": [0.27, 0.509]
+        }
+      },
+      "S05": {
+        "frames": 72,
+        "size": [1080, 1920],
+        "iouAgainstT2": {
+          "median": 0.885,
+          "min": 0.781
+        },
+        "areaFlicker": {
+          "p95": 0.0013,
+          "worst": 0.003,
+          "worstFrame": 288,
+          "minOverMedian": 0.934
+        },
+        "frameToFrameIouMin": 0.718,
+        "skinInTrousersCore": 0.0,
+        "skinInRoomCore": 0.0,
+        "edgeJitterMotionCompensated": {
+          "worker": [0.716, 2.573],
+          "t2": [0.849, 2.953]
+        }
+      },
+      "S07": {
+        "frames": 62,
+        "size": [1080, 1920],
+        "iouAgainstT2": {
+          "median": 0.986,
+          "min": 0.971
+        },
+        "areaFlicker": {
+          "p95": 0.0123,
+          "worst": 0.041,
+          "worstFrame": 395,
+          "minOverMedian": 0.883
+        },
+        "frameToFrameIouMin": 0.748,
+        "skinInTrousersCore": 0.0,
+        "skinInRoomCore": 0.0,
+        "edgeJitterMotionCompensated": {
+          "worker": [1.166, 3.284],
+          "t2": [1.198, 3.36]
+        }
+      }
+    },
+    "renderSpill": {
+      "what": "skin-matched render against the same render without it, photo reference, every 6th frame",
+      "shots": {
+        "S02": {
+          "outerHaloMedianAB": 0.0,
+          "appliedCoreAB": 0.0,
+          "roomMaxCode": 0,
+          "roomMeanCode": 0.0
+        },
+        "S04": {
+          "outerHaloMedianAB": 0.0,
+          "appliedCoreAB": 2.328,
+          "roomMaxCode": 0,
+          "roomMeanCode": 0.0
+        },
+        "S01": {
+          "outerHaloMedianAB": 0.0,
+          "appliedCoreAB": 2.952,
+          "roomMaxCode": 0,
+          "roomMeanCode": 0.0
+        },
+        "S03": {
+          "outerHaloMedianAB": 0.0,
+          "appliedCoreAB": 4.153,
+          "roomMaxCode": 1,
+          "roomMeanCode": 0.0
+        },
+        "S05": {
+          "outerHaloMedianAB": 0.0,
+          "appliedCoreAB": 2.637,
+          "roomMaxCode": 0,
+          "roomMeanCode": 0.0
+        },
+        "S07": {
+          "outerHaloMedianAB": 0.0,
+          "appliedCoreAB": 4.65,
+          "roomMaxCode": 0,
+          "roomMeanCode": 0.0
+        }
+      }
+    },
+    "verdict": "pass on area flicker, skin selection, alignment and halo, on all six shots",
+    "againstT2": "T2's mattes left out the face beside the phone in S01 and S05, so a low IoU there is the worker covering more skin. S03 differs mostly at the fringe: the worker includes part of the hair over the forehead (about 17,000-20,000 px early and mid-shot, 4,000 px near the end) that T2 left out. Checked by eye on overlays."
+  },
+  "solves": {
+    "autoMatteT4Mask": {
+      "what": "--skin-matte auto with T4's hand-prompted mask of the photo, so only the clip's matte differs",
+      "reference": {
+        "sha256": "sha256:37b8b5ce803aabd8db804cf52e4cbc99c87129e46e789574b467ae9101d6a603",
+        "maskSha256": "sha256:fa71e13f85c4b74de939f42416d58fb81ac3a3085fc7ff6fcea1ce29f1b0b3fb",
+        "corePixels": 10822,
+        "lab": [54.723, 13.77, 20.58]
+      },
+      "t4ReferenceLab": [54.723, 13.77, 20.58],
+      "shots": {
+        "S02": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 112718,
+            "distanceBefore": 1.826,
+            "distanceAfter": 0.032,
+            "correction": 1.826
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 117732,
+            "distanceBefore": 1.867,
+            "distanceAfter": 0.041,
+            "correction": 1.867
+          }
+        },
+        "S04": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 254467,
+            "distanceBefore": 3.561,
+            "distanceAfter": 0.01,
+            "correction": 3.561
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 258188,
+            "distanceBefore": 3.573,
+            "distanceAfter": 0.008,
+            "correction": 3.573
+          }
+        },
+        "S01": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 53921,
+            "distanceBefore": 3.789,
+            "distanceAfter": 0.008,
+            "correction": 3.789
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 39866,
+            "distanceBefore": 4.001,
+            "distanceAfter": 0.008,
+            "correction": 4.001
+          }
+        },
+        "S03": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 584634,
+            "distanceBefore": 5.174,
+            "distanceAfter": 0.015,
+            "correction": 5.174
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 562918,
+            "distanceBefore": 5.155,
+            "distanceAfter": 0.005,
+            "correction": 5.155
+          }
+        },
+        "S05": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 187328,
+            "distanceBefore": 1.242,
+            "distanceAfter": 0.014,
+            "correction": 1.242
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 158757,
+            "distanceBefore": 1.506,
+            "distanceAfter": 0.004,
+            "correction": 1.506
+          }
+        },
+        "S07": {
+          "worker": {
+            "status": "outside",
+            "corePixels": 105264,
+            "distanceBefore": 7.397,
+            "distanceAfter": 2.919,
+            "correction": 4.5
+          },
+          "t4": {
+            "status": "outside",
+            "corePixels": 108311,
+            "distanceBefore": 7.399,
+            "distanceAfter": 2.923,
+            "correction": 4.5
+          }
+        }
+      }
+    },
+    "autoBothPhoto": {
+      "what": "both mattes auto; the photo's automatic mask weights the legs much more than T4's mask did, which moves the target",
+      "reference": {
+        "sha256": "sha256:37b8b5ce803aabd8db804cf52e4cbc99c87129e46e789574b467ae9101d6a603",
+        "maskSha256": "sha256:4b2ec999038b01d262b50d016cdcbca188a4d651a366baaa727e950c94bfb28d",
+        "corePixels": 42204,
+        "lab": [53.247, 13.811, 18.879]
+      },
+      "t4ReferenceLab": [54.723, 13.77, 20.58],
+      "shots": {
+        "S02": {
+          "worker": {
+            "status": "within-dead-band",
+            "corePixels": 112718,
+            "distanceBefore": 0.463,
+            "distanceAfter": 0.463,
+            "correction": 0
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 117732,
+            "distanceBefore": 1.867,
+            "distanceAfter": 0.041,
+            "correction": 1.867
+          }
+        },
+        "S04": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 254467,
+            "distanceBefore": 2.357,
+            "distanceAfter": 0.036,
+            "correction": 2.357
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 258188,
+            "distanceBefore": 3.573,
+            "distanceAfter": 0.008,
+            "correction": 3.573
+          }
+        },
+        "S01": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 53921,
+            "distanceBefore": 2.965,
+            "distanceAfter": 0.005,
+            "correction": 2.965
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 39866,
+            "distanceBefore": 4.001,
+            "distanceAfter": 0.008,
+            "correction": 4.001
+          }
+        },
+        "S03": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 584634,
+            "distanceBefore": 4.026,
+            "distanceAfter": 0.016,
+            "correction": 4.026
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 562918,
+            "distanceBefore": 5.155,
+            "distanceAfter": 0.005,
+            "correction": 5.155
+          }
+        },
+        "S05": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 187328,
+            "distanceBefore": 2.595,
+            "distanceAfter": 0.012,
+            "correction": 2.595
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 158757,
+            "distanceBefore": 1.506,
+            "distanceAfter": 0.004,
+            "correction": 1.506
+          }
+        },
+        "S07": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 105264,
+            "distanceBefore": 5.969,
+            "distanceAfter": 1.494,
+            "correction": 4.477
+          },
+          "t4": {
+            "status": "outside",
+            "corePixels": 108311,
+            "distanceBefore": 7.399,
+            "distanceAfter": 2.923,
+            "correction": 4.5
+          }
+        }
+      }
+    },
+    "autoBothMaster01": {
+      "what": "both mattes auto",
+      "maskIoUAgainstT4": 0.974,
+      "reference": {
+        "sha256": "sha256:43e1798cac39a77413dce736ea32b10caa431586c42600828cdc9111d7c8767d",
+        "maskSha256": "sha256:458052ec188f1ba7f508df30129c6b834a78c5c272bb748dec9fd556aad59bea",
+        "corePixels": 302620,
+        "lab": [60.443, 10.744, 14.858]
+      },
+      "t4ReferenceLab": [60.927, 10.772, 14.912],
+      "shots": {
+        "S02": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 112718,
+            "distanceBefore": 5.307,
+            "distanceAfter": 0.01,
+            "correction": 5.307
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 117732,
+            "distanceBefore": 5.213,
+            "distanceAfter": 0.008,
+            "correction": 5.213
+          }
+        },
+        "S04": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 254467,
+            "distanceBefore": 2.941,
+            "distanceAfter": 0.065,
+            "correction": 2.941
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 258188,
+            "distanceBefore": 2.87,
+            "distanceAfter": 0.073,
+            "correction": 2.87
+          }
+        },
+        "S01": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 53921,
+            "distanceBefore": 3.177,
+            "distanceAfter": 0.004,
+            "correction": 3.177
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 39866,
+            "distanceBefore": 2.901,
+            "distanceAfter": 0.006,
+            "correction": 2.901
+          }
+        },
+        "S03": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 584634,
+            "distanceBefore": 1.704,
+            "distanceAfter": 0.003,
+            "correction": 1.704
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 562918,
+            "distanceBefore": 1.712,
+            "distanceAfter": 0.003,
+            "correction": 1.712
+          }
+        },
+        "S05": {
+          "worker": {
+            "status": "outside",
+            "corePixels": 187328,
+            "distanceBefore": 6.67,
+            "distanceAfter": 0.702,
+            "correction": 6
+          },
+          "t4": {
+            "status": "outside",
+            "corePixels": 158757,
+            "distanceBefore": 6.648,
+            "distanceAfter": 0.659,
+            "correction": 6
+          }
+        },
+        "S07": {
+          "worker": {
+            "status": "matched",
+            "corePixels": 105264,
+            "distanceBefore": 0.924,
+            "distanceAfter": 0.292,
+            "correction": 0.924
+          },
+          "t4": {
+            "status": "matched",
+            "corePixels": 108311,
+            "distanceBefore": 0.987,
+            "distanceAfter": 0.341,
+            "correction": 0.987
+          }
+        }
+      }
+    }
+  },
+  "flicker": {
+    "measure": "comp matte-flicker: decision 18, worst frame at the 95th percentile of edge pixels, dab",
+    "validation": {
+      "storedFlows": "all 12 values T4 recorded for two renders reproduced",
+      "ownFlow": {
+        "t4Recorded": {
+          "S02": 0.427,
+          "S04": 2.4,
+          "S01": 1.501,
+          "S03": 0.02,
+          "S05": 0.252,
+          "S07": 1.575
+        },
+        "measured": {
+          "S02": 0.409,
+          "S04": 2.403,
+          "S01": 1.478,
+          "S03": 0.02,
+          "S05": 0.229,
+          "S07": 1.574
+        }
+      }
+    },
+    "autoMatteT4Mask": {
+      "flagAbove": 0.5,
+      "device": "mps",
+      "flaggedShots": ["S04", "S01", "S07"],
+      "shots": {
+        "S02": {
+          "frames": 70,
+          "appliedCorrection": 1.685,
+          "addedFlicker": 0.167,
+          "typicalAddedFlicker": 0.013,
+          "worstFrame": 29,
+          "region": {
+            "x": 302,
+            "y": 787,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": false
+        },
+        "S04": {
+          "frames": 70,
+          "appliedCorrection": 3.656,
+          "addedFlicker": 1.933,
+          "typicalAddedFlicker": 0.489,
+          "worstFrame": 123,
+          "region": {
+            "x": 587,
+            "y": 1036,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": true
+        },
+        "S01": {
+          "frames": 70,
+          "appliedCorrection": 3.849,
+          "addedFlicker": 1.375,
+          "typicalAddedFlicker": 0.191,
+          "worstFrame": 156,
+          "region": {
+            "x": 13,
+            "y": 793,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": true
+        },
+        "S03": {
+          "frames": 70,
+          "appliedCorrection": 5.36,
+          "addedFlicker": 0.037,
+          "typicalAddedFlicker": -0.015,
+          "worstFrame": 231,
+          "region": {
+            "x": 283,
+            "y": 234,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": false
+        },
+        "S05": {
+          "frames": 70,
+          "appliedCorrection": 1.265,
+          "addedFlicker": 0.138,
+          "typicalAddedFlicker": 0.036,
+          "worstFrame": 310,
+          "region": {
+            "x": 362,
+            "y": 401,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": false
+        },
+        "S07": {
+          "frames": 60,
+          "appliedCorrection": 4.567,
+          "addedFlicker": 1.584,
+          "typicalAddedFlicker": 0.719,
+          "worstFrame": 394,
+          "region": {
+            "x": 0,
+            "y": 524,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": true
+        }
+      }
+    },
+    "autoBothPhoto": {
+      "flagAbove": 0.5,
+      "device": "mps",
+      "flaggedShots": ["S04", "S01", "S07"],
+      "shots": {
+        "S02": {
+          "frames": 70,
+          "appliedCorrection": 0,
+          "addedFlicker": 0,
+          "typicalAddedFlicker": 0,
+          "worstFrame": 1,
+          "region": {
+            "x": 0,
+            "y": 0,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": false
+        },
+        "S04": {
+          "frames": 70,
+          "appliedCorrection": 2.335,
+          "addedFlicker": 1.248,
+          "typicalAddedFlicker": 0.331,
+          "worstFrame": 123,
+          "region": {
+            "x": 625,
+            "y": 1036,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": true
+        },
+        "S01": {
+          "frames": 70,
+          "appliedCorrection": 2.949,
+          "addedFlicker": 0.974,
+          "typicalAddedFlicker": 0.143,
+          "worstFrame": 156,
+          "region": {
+            "x": 13,
+            "y": 793,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": true
+        },
+        "S03": {
+          "frames": 70,
+          "appliedCorrection": 4.143,
+          "addedFlicker": 0.032,
+          "typicalAddedFlicker": -0.007,
+          "worstFrame": 231,
+          "region": {
+            "x": 285,
+            "y": 234,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": false
+        },
+        "S05": {
+          "frames": 70,
+          "appliedCorrection": 2.636,
+          "addedFlicker": 0.05,
+          "typicalAddedFlicker": -0.007,
+          "worstFrame": 320,
+          "region": {
+            "x": 387,
+            "y": 401,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": false
+        },
+        "S07": {
+          "frames": 60,
+          "appliedCorrection": 4.65,
+          "addedFlicker": 1.576,
+          "typicalAddedFlicker": 0.68,
+          "worstFrame": 393,
+          "region": {
+            "x": 0,
+            "y": 575,
+            "width": 360,
+            "height": 360
+          },
+          "flagged": true
+        }
+      }
+    }
+  }
+}
