@@ -72,7 +72,7 @@ still hold before relying on them.
   shots for a visual check. The LST121 run passes T2's bounds that decision 18
   keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
   steady" ([results](color-grading-cgt-t5-results.json)). The PR's
-  12 review findings are fixed. The owner approved RAFT for the
+  19 review findings (two rounds) are fixed. The owner approved RAFT for the
   flicker review (2026-12-24, decision 17). Next: the merge decision.
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
@@ -330,6 +330,24 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CGT T5: PR #109 second review fixed
+
+- **Agent / branch:** Claude Code on `codex/cgt-t5-segmentation` (from `14d53f6e`).
+- **Done:** seven findings posted on the PR and fixed, one commit each; one was only in
+  the PR description. The main one: the first `comp matte-flicker` run on a machine
+  failed, because `torch.hub` printed its download message into the worker's JSON. RAFT
+  now downloads quietly beside MediaPipe's model, and its hash is checked before it loads.
+- **Results:** LST121 on the final `matte-prep-2` gives the same 422 frames as before.
+  Its lowest agreement is 0.728–0.940 ([results](color-grading-cgt-t5-results.json)).
+- **Verification:** the `check:fast` steps, `test:matte` (29 pass, 2 opt-in), both opt-in
+  real-model tests, `test:depth`, and the skin, colour and worker protocol suites pass.
+  In the unit run, 14 tests hit their time limits beside other lanes; their 12 files
+  pass on their own. Not run: `check:runtime` as a whole, browser groups, the package
+  build, `pnpm check` and `release:check`.
+- **Do not repeat:** a cached model hides first-run faults. Test downloads with an
+  empty cache.
+- **Open / next:** the owner's merge decision.
 
 ### 2026-12-23 — CGT T5: PR #109 review findings fixed
 
