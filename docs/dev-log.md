@@ -82,7 +82,7 @@ still hold before relying on them.
   with deviation. Every corrected shot is now feathered by default. Five
   review findings are fixed on the PR (2026-12-11): chunked feathered-matte
   reads, a `clipped` status, the dead-band target's L\*, a non-sRGB
-  reference profile refused, and tests. Ready to merge in PR #105.
+  reference profile refused, and tests. Merged in PR #105 (`25166740`).
 
 - **T4 skin-edge evidence (2026-12-11):** a skin correction through T2's SAM
   skin matte adds about no flicker at the skin edge against F1+, far below
@@ -92,10 +92,9 @@ still hold before relying on them.
   4 Δab covers only the within-Reel skin gap, not the untested distance to
   the presenter's reference still.
   The owner judged the 4 Δab real-matte face video "Looks steady".
-  Decision 15(a) adopted (2026-12-11): T5 mattes must keep the added edge
-  flicker at the worst frame's p95 at or below 0.5 Δab at 4 Δab. Owed at
-  T5 entry: a check on T2's trousers hold and a rule for other corrections.
-  T4 skin matching may start. See the
+  Decision 18 (2026-12-12) replaced 15(a)'s pass bound: added edge flicker
+  above 0.5 Δab at the worst frame's p95 flags a shot for the owner's view
+  and does not fail it. The checks owed at T5 entry are done. See the
   [results](color-grading-cgt-t4-skin-edge-results.json).
 
 - **`grade.key` 1.1.0 (2026-12-10):** `offsetMode` 1 lets a matte hold a
@@ -112,7 +111,7 @@ still hold before relying on them.
     allowed but no hue change.
   - Q4: fix the key offset leak; done as `grade.key` 1.1.0 (above).
 
-  Q2, Q5–Q9 and decision 15(a) are still open. The skin-edge flicker
+  Q2 and Q5–Q9 are still open; decision 18 settled 15(a). The skin-edge flicker
   evidence for 15(b) is recorded (T4, above). Next: the skin report (S1),
   skin fixtures (S2) and skin hold (S3).
 
@@ -157,16 +156,12 @@ still hold before relying on them.
   [results](./color-grading-cgt-results.json)). The
   [Hana grading plan](./color-grading-engine-plan.md#hana-grading-plan) comes
   first; T2 passed with deviation on 2026-12-08. T4's overall-tone matching
-  (`--match-frame`) is in review on `codex/cgt-t4`
+  (`--match-frame`) is merged
   ([PR #100](https://github.com/xxibcill/still-shift/pull/100), 2026-12-09;
   [results](./color-grading-cgt-t4-results.json)); its LST121 sheet awaits
-  the owner's look. T4's skin matching waits for skin-edge evidence or the
-  owner (decision 15). Owner decisions pending:
+  the owner's look. T4's skin matching and T5 followed (above). Owner decisions pending:
   - the graded a\* (peach) range, still uncalibrated (decision 11 set the
     distance bound on 2026-12-08);
-  - T5's model and the jitter bound its mattes must meet (decision 15);
-    SAM 2.1 is the tested candidate ([PR #99](https://github.com/xxibcill/still-shift/pull/99)).
-    T5 first runs T2's untested trim and remap alignment check;
   - visual review of the CGA2 A6 default switch, and of ACES 2.0 on
     authorized log footage (decision 14);
   - CG8: the missed high-bit levels check, and whether `release:check` adds
