@@ -7,7 +7,7 @@
  * composition that reads them does not depend on it.
  */
 import { access, copyFile, mkdir } from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { runProcess } from "@still-shift/execution-runtime/subprocess";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import {
@@ -143,6 +143,7 @@ export async function writeSkinMatte(
 ) {
   const result = await prepareSkinMatte(source, "skin-matte", signal);
   const { path, frameCount } = result.sequence;
+  await mkdir(dirname(directory), { recursive: true });
   await mkdir(directory, { recursive: false });
   for (let ordinal = 0; ordinal < frameCount; ordinal++) {
     signal?.throwIfAborted();

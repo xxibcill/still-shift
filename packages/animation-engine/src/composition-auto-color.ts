@@ -1134,6 +1134,13 @@ async function autoColorClipRun(
         featheredManifest: `${skinBase}-feathered.json`,
       }
     : undefined;
+  // The matte frames' path is a numbered pattern, which allows one % only.
+  if (skinPaths && skinBase.includes("%"))
+    passageError(
+      "comp-auto-color-output",
+      `The skin matte is written beside the report, whose path must not contain %: ${reportTarget}`,
+      { path: "report" },
+    );
   for (const [path, option] of [
     [request.output, "output"],
     [request.writeComposition, "write-composition"],

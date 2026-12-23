@@ -235,7 +235,9 @@ describe("CGT T4 skin matching", () => {
     process.env.STILL_SHIFT_CACHE_DIR = join(root, "worker-cache");
     try {
       const f = await fixture("auto", [212, 160, 150]);
-      const composition = join(f.dir, "out.composition.json");
+      // A new folder: the matte is the first thing written into it.
+      const out = join(f.dir, "new", "folder");
+      const composition = join(out, "out.composition.json");
       const auto = f
         .args(["--write-composition", composition])
         .map((value, i, all) =>
@@ -247,10 +249,7 @@ describe("CGT T4 skin matching", () => {
       expect(result.code, result.stderr).toBe(0);
       const report = AutoColorReportSchema.parse(
         JSON.parse(
-          await readFile(
-            join(f.dir, "out.composition.auto-color.json"),
-            "utf8",
-          ),
+          await readFile(join(out, "out.composition.auto-color.json"), "utf8"),
         ),
       );
       if (report.schemaVersion !== "still-shift-auto-color-report-2")
@@ -268,7 +267,7 @@ describe("CGT T4 skin matching", () => {
       expect(shots.every((shot) => shot.corePixels > 2000)).toBe(true);
       expect(reference.corePixels).toBeGreaterThan(2000);
       // The frames are copied beside the report, out of the worker's cache.
-      const frames = join(f.dir, "out.composition.auto-color.skin-matte");
+      const frames = join(out, "out.composition.auto-color.skin-matte");
       expect(await readdir(frames)).toHaveLength(12);
       expect(await readFile(composition, "utf8")).not.toContain("worker-cache");
 
@@ -397,6 +396,15 @@ describe("CGT T4 skin matching", () => {
       expect(result.code).not.toBe(0);
       expect(failure(result.stderr).diagnostics[0]!.code).toBe(code);
     }
+    // The matte's numbered pattern allows one %, so this fails before any work.
+    const percent = join(f.dir, "50%", "o.composition.json");
+    const pattern = await run(f.args(["--write-composition", percent]));
+    expect(pattern.code).not.toBe(0);
+    expect(failure(pattern.stderr).diagnostics[0]).toMatchObject({
+      code: "comp-auto-color-output",
+      path: "report",
+    });
+    expect(await exists(join(f.dir, "50%"))).toBe(false);
     await writeFile(
       join(f.dir, "o.composition.auto-color.skin-matte.json"),
       "keep\n",
