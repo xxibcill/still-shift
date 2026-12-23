@@ -447,8 +447,8 @@ It multiplies OKLCh chroma C by
 - **Gamut:** a pixel never gets more chroma than the working gamut holds:
   linear 0–1 on a display, no negative channel in a scene-referred space. A
   color held back this way keeps its lightness and hue and never ends below
-  its own chroma. A value that an earlier operator pushed outside stays as it
-  is, for a later one to recover. `comp probe` counts held-back pixels per
+  its own chroma. A value that an earlier operator pushed outside goes no
+  further out than the margin below, so a later one can recover it. `comp probe` counts held-back pixels per
   `grade.chroma` stage (`gamutReduced`).
 - The limit has a small margin so that neighbouring colors stay close: a
   near-black channel may pass zero by 0.002 of the brightest one (6.6 codes on
@@ -457,7 +457,8 @@ It multiplies OKLCh chroma C by
   The quantizer clips the excess.
 - At the gamut edge one code of input can still matter: in saturated blues and
   bright yellows, neighbours may end about 0.02–0.04 apart in OKLab at gains
-  of 1.2–1.6. Raising `gain` past what fits can lower a held-back color's
+  of 1.2–1.6, and up to 0.05 when an earlier operator has already pushed the
+  color outside (saturated blues in `linear-bt709` at 1.4). Raising `gain` past what fits can lower a held-back color's
   chroma again (by up to 0.12 of its input chroma over 20,000 sampled colors,
   between gains 1 and 3).
 - **Creases on saturated gradients:** where a smooth gradient meets the gamut

@@ -696,11 +696,11 @@ const mat3 LMS_TO_LAB=${mat3Glsl(OKLAB_LMS_TO_LAB)};
 const mat3 LAB_TO_LMS=${mat3Glsl(OKLAB_LAB_TO_LMS)};
 vec3 gChromaAt(vec3 lab,float scale,mat3 fromLms){vec3 r=LAB_TO_LMS*vec3(lab.x,lab.yz*scale);return fromLms*(r*r*r);}
 float gChordShare(vec3 from,vec3 to,float ceiling){
-  float low=-${CHROMA_GAMUT_MARGIN.below}*max(0.0,max(max(from.r,from.g),from.b)),high=ceiling+${CHROMA_GAMUT_MARGIN.above};
-  float share=1.0;
+  float below=${CHROMA_GAMUT_MARGIN.below}*max(0.0,max(max(from.r,from.g),from.b)),share=1.0;
   for(int c=0;c<3;c++){
-    if(to[c]<low)share=min(share,from[c]<=low?0.0:(from[c]-low)/(from[c]-to[c]));
-    else if(to[c]>high)share=min(share,from[c]>=high?0.0:(from[c]-high)/(from[c]-to[c]));
+    float low=min(0.0,from[c])-below,high=max(ceiling,from[c])+${CHROMA_GAMUT_MARGIN.above};
+    if(to[c]<low)share=min(share,(from[c]-low)/(from[c]-to[c]));
+    else if(to[c]>high)share=min(share,(from[c]-high)/(from[c]-to[c]));
   }
   return share;
 }

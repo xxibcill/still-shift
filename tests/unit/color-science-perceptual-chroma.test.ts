@@ -136,12 +136,50 @@ describe("grade.chroma properties", () => {
       ).toBeGreaterThan(-1e-6);
   });
 
-  it("returns a value that arrives outside the gamut unchanged, and counts it", () => {
+  it("moves a value that arrives outside the gamut no further than the margin, and counts it", () => {
     const outside: Rgb = [1.3, 0.4, 0.3];
-    expect(
-      evaluateGradeChroma(outside, gradeChromaControls({ gain: 2, boost: 0 })),
-    ).toEqual({ value: outside, reduced: true });
+    const { value, reduced } = evaluateGradeChroma(
+      outside,
+      gradeChromaControls({ gain: 2, boost: 0 }),
+    );
+    expect(reduced).toBe(true);
+    // 0.01 of linear light is under 1.1 codes this far up the sRGB curve.
+    expect(value[0]).toBeGreaterThan(outside[0]);
+    expect((value[0] - outside[0]) * 255).toBeLessThan(1.1);
   });
+
+  it.each(["legacy-srgb", "acescg", "linear-bt709"] as const)(
+    "has no jump for input outside the gamut in %s",
+    (space) => {
+      // Between random colors with channels below 0 (and above 1), narrow in
+      // on the steepest place: a jump stays, a slope shrinks to nothing.
+      const controls = gradeChromaControls({ gain: 1.3, boost: 0 }, space);
+      let seed = 1;
+      const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+      const color = (): Rgb => [0, 0, 0].map(() => next() * 2 - 0.1) as never;
+      for (let walk = 0; walk < 4000; walk++) {
+        const from = color(),
+          to = color();
+        if (Math.max(...from) <= 0 || Math.max(...to) <= 0) continue;
+        const at = (t: number) =>
+          evaluateGradeChroma(
+            from.map((c, i) => c + (to[i]! - c) * t) as never,
+            controls,
+          ).value;
+        const apart = (s: number, t: number) => {
+          const [a, b] = [at(s), at(t)];
+          return Math.max(...a.map((c, i) => Math.abs(c - b[i]!)));
+        };
+        let [low, high] = [0, 1];
+        for (let step = 0; step < 30; step++) {
+          const middle = (low + high) / 2;
+          if (apart(low, middle) > apart(middle, high)) high = middle;
+          else low = middle;
+        }
+        expect(apart(low, high)).toBeLessThan(1e-4);
+      }
+    },
+  );
 
   it("bounds a scene-referred space below only", () => {
     // Bright and saturated: outside a display, inside ACEScg.

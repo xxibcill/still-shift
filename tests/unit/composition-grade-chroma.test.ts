@@ -83,7 +83,10 @@ describe("grade.chroma in the float grade stage", () => {
     const ops = floatGradeSegments(run).flatMap((segment) => segment.ops);
     let v: Rgb = [0.9, 0.7, 0.6];
     for (const op of ops) v = op.apply(v);
-    [0.9, 0.7, 0.6].forEach((c, i) => expect(v[i]).toBeCloseTo(c, 12));
+    // Within half a code: past the gamut only the margin is added.
+    [0.9, 0.7, 0.6].forEach((c, i) =>
+      expect(Math.abs(v[i]! - c) * 255).toBeLessThan(0.5),
+    );
   });
 
   it("returns an ACEScct value it leaves alone as it came, however bright", () => {

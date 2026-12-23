@@ -113,15 +113,16 @@ SPACES = {
 def exit_share(start: np.ndarray, end: np.ndarray, top: float) -> float:
     """How much of the straight line start -> end is inside the gamut's margin.
 
-    A side of the gamut that `end` does not cross never limits it, and a start
-    already past a side that `end` crosses gives 0.
+    A side of the gamut that `end` does not cross never limits it. Where the
+    start is already past a side, the margin is measured from the start.
     """
-    low, high = -MARGIN_BELOW * max(0.0, start.max()), top + MARGIN_ABOVE
+    low = np.minimum(0.0, start) - MARGIN_BELOW * max(0.0, start.max())
+    high = np.maximum(top, start) + MARGIN_ABOVE
     below, above = end < low, end > high
 
     def inside(share: float) -> bool:
         x = (1 - share) * start + share * end
-        return bool(np.all(x[below] > low) and np.all(x[above] < high))
+        return bool(np.all(x[below] > low[below]) and np.all(x[above] < high[above]))
 
     if not (below.any() or above.any()):
         return 1.0
@@ -207,7 +208,7 @@ def vectors() -> dict:
     return {
         "schema": "still-shift-color-reference-vectors-1",
         "kind": "grade-chroma",
-        "description": "CGT T3 grade.chroma on straight working values in each working space: OKLCh chroma times gain * (1 + boost * (1 - smoothstep(0, 0.32, C))) at constant OKLab lightness and hue. A factor above 1 is held at the working gamut (margin 0.002 of the brightest channel below, 0.01 above), found by two straight-line steps in linear light, and never goes below the input's own chroma; `reduced` marks those values.",
+        "description": "CGT T3 grade.chroma on straight working values in each working space: OKLCh chroma times gain * (1 + boost * (1 - smoothstep(0, 0.32, C))) at constant OKLab lightness and hue. A factor above 1 is held at the working gamut (margin 0.002 of the brightest channel below, 0.01 above, both measured from the input where it is already outside), found by two straight-line steps in linear light, and never goes below the input's own chroma; `reduced` marks those values.",
         "generator": GENERATOR,
         "references": {"numpy": np.__version__, "python": platform.python_version()},
         "license": "Generated numeric reference data; no third-party content. Same terms as the repository.",

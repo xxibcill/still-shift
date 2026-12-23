@@ -94,23 +94,25 @@ export const chromaFactor = (chroma: number, k: GradeChroma) =>
 
 /**
  * The share of the straight line from `from` to `to` (linear working RGB)
- * that stays inside the gamut and its margin; 0 when `from` is outside where
- * `to` is.
+ * that stays inside the gamut and its margin. Where `from` is itself outside,
+ * its own value is the bound, so such a channel goes no further out than the
+ * margin.
  *
  * Why a line: near blue, the edge of an RGB gamut runs almost along OKLab's
  * lines of constant lightness and hue, leaving and re-entering them. Finding
  * "the" exit on such a line jumps between neighbouring colors. In linear
  * light the gamut is convex, so a straight line has one exit, and a start
- * that is inside by a margin moves that exit continuously.
+ * that is inside by a margin moves that exit continuously. Measuring the
+ * margin from an outside start keeps that true there: a fixed bound would
+ * switch between no change and all of it as `to` crosses the bound.
  */
 function chordShare(from: Rgb, to: Rgb, ceiling: number) {
-  const low = -CHROMA_GAMUT_MARGIN.below * Math.max(0, ...from);
-  const high = ceiling + CHROMA_GAMUT_MARGIN.above;
+  const below = CHROMA_GAMUT_MARGIN.below * Math.max(0, ...from);
   const share = perChannel((c) => {
+    const low = Math.min(0, from[c]) - below;
+    const high = Math.max(ceiling, from[c]) + CHROMA_GAMUT_MARGIN.above;
     const edge = to[c] < low ? low : to[c] > high ? high : null;
-    if (edge === null) return 1;
-    const outside = edge === low ? from[c] <= low : from[c] >= high;
-    return outside ? 0 : (from[c] - edge) / (from[c] - to[c]);
+    return edge === null ? 1 : (from[c] - edge) / (from[c] - to[c]);
   });
   return Math.min(...share);
 }
@@ -143,8 +145,8 @@ export function evaluateGradeChroma(
   let out = scaled(scale);
   let reduced = false;
   // Only added chroma is taken back (the scale never drops below 1), so a
-  // value that arrives outside the gamut stays for a later operator to
-  // recover. Each step lands nearer the edge: the color curves, the line
+  // value that arrives outside the gamut stays there, within the margin, for
+  // a later operator to recover. Each step lands nearer the edge: the color curves, the line
   // does not.
   if (scale > 1)
     for (let step = 0; step < CHROMA_LIMIT_STEPS; step++) {

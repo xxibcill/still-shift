@@ -1021,6 +1021,12 @@ _Gamut limit, revised during implementation (2026-12-24):_
   exact. A margin (0.002 of the brightest channel below zero, 0.01 above 1)
   makes the limit continuous. Four steps end closer to the edge but bring the
   steepness back, so two are used.
+- **Input already outside, corrected in review (2026-12-24):** the bound was
+  fixed, so a channel that arrived below it got all of the added chroma or
+  none, depending on which side the result fell. After `grade.primary`
+  saturation 1.2, one code of green moved the output's green by 62 codes in
+  `linear-bt709`. The margin is now measured from the input where the input is
+  outside, which removes the jump. Input inside the gamut is unchanged.
 - **Consequence:** a held-back color may sit a few codes outside before the
   quantizer clips it. The stated bounds did not change, and every vector now
   meets 1e-9, not only the values that are not reduced.
