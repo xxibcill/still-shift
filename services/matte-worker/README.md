@@ -89,7 +89,7 @@ The command still succeeds.
 | `DEVICE_UNSUPPORTED`     | The adapter does not run on that device                                         |
 | `DECODER_UNAVAILABLE`    | `ffmpeg` or `ffprobe` is missing                                                |
 | `MATTE_INFERENCE_FAILED` | The model failed                                                                |
-| `OUTPUT_WRITE_FAILED`    | The cache could not be written                                                  |
+| `OUTPUT_WRITE_FAILED`    | The cache could not be written, or `flicker` could not encode a close-up        |
 | `PREPARATION_FAILED`     | Anything unexpected                                                             |
 
 ## Cache
