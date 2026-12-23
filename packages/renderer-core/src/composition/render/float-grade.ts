@@ -491,9 +491,12 @@ const OPERATORS: Readonly<
     const ceiling = decodeCeiling(curve);
     const evaluate = (v: Rgb) => {
       const decodable = perChannel((c) => Math.min(v[c], ceiling));
-      const { value, reduced } = evaluateGradeChroma(decodable, controls);
+      const { value, changed, reduced } = evaluateGradeChroma(
+        decodable,
+        controls,
+      );
       // A value left alone stays as it came, as in the kernel.
-      return { value: value === decodable ? v : value, reduced };
+      return { value: changed ? value : v, reduced };
     };
     /** The kernel, then `use` with its result `gc`, `changed` and `reduced`. */
     const glsl =

@@ -79,6 +79,7 @@ describe("grade.chroma properties", () => {
       for (const v of vectors.input)
         expect(evaluateGradeChroma(v, controls)).toEqual({
           value: v,
+          changed: false,
           reduced: false,
         });
     },

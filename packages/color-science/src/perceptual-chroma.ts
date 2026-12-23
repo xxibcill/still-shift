@@ -118,13 +118,15 @@ function chordShare(from: Rgb, to: Rgb, ceiling: number) {
 }
 
 /**
- * `grade.chroma` on one working value. `reduced` is true when the gamut kept
- * the pixel from the chroma it was asked for.
+ * `grade.chroma` on one working value. `changed` is false when the chroma is
+ * left alone: `value` is then `v` itself, without a round trip through OKLab.
+ * `reduced` is true when the gamut kept the pixel from the chroma it was asked
+ * for.
  */
 export function evaluateGradeChroma(
   v: Rgb,
   k: GradeChromaControls,
-): { value: Rgb; reduced: boolean } {
+): { value: Rgb; changed: boolean; reduced: boolean } {
   const { transfer } = k;
   const linear = transfer ? perChannel((c) => transfer.decode(v[c])) : v;
   const cone = apply(k.toLms, linear);
@@ -156,11 +158,12 @@ export function evaluateGradeChroma(
       scale = 1 + share * (scale - 1);
       out = scaled(scale);
     }
-  if (scale === 1) return { value: v, reduced };
+  if (scale === 1) return { value: v, changed: false, reduced };
   return {
     value: perChannel((c) =>
       limitGrade(transfer ? transfer.encode(out[c]) : out[c]),
     ),
+    changed: true,
     reduced,
   };
 }
