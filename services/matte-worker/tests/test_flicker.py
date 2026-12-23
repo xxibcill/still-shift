@@ -7,6 +7,7 @@ import dataclasses
 import io
 import json
 import os
+import pickle
 import subprocess
 import sys
 import tempfile
@@ -143,6 +144,40 @@ class FlowWeightsTests(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue())["shots"][0]["frames"], 1)
             self.assertTrue(self.cached.is_file())
             self.served.unlink(missing_ok=True)
+
+    def test_a_tampered_weight_file_never_runs_code(self) -> None:
+        marker = self.root / "ran"
+        torch.save({"weight": RunsCode(marker)}, self.root / "tampered.pth")
+        self.cached.parent.mkdir(parents=True)
+        # In the cache: its hash differs, so it is replaced before it is read.
+        self.cached.write_bytes((self.root / "tampered.pth").read_bytes())
+        flicker.raft_flow("cpu")
+        self.assertEqual(sha256_file(self.cached), flicker.FLOW_MODEL.weights_sha256)
+        # Even with the pinned hash, only tensors load.
+        self.cached.write_bytes((self.root / "tampered.pth").read_bytes())
+        pinned = dataclasses.replace(flicker.FLOW_MODEL, weights_sha256=sha256_file(self.cached))
+        with (
+            mock.patch.object(flicker, "FLOW_MODEL", pinned),
+            self.assertRaises(pickle.UnpicklingError),
+        ):
+            flicker.raft_flow("cpu")
+        self.assertFalse(marker.exists())
+
+    def test_a_download_with_another_hash_is_refused(self) -> None:
+        self.served.write_bytes(b"something else")
+        with self.assertRaisesRegex(RuntimeError, "SHA-256"):
+            flicker.raft_flow("cpu")
+        self.assertEqual(list(self.cached.parent.iterdir()), [])
+
+
+class RunsCode:
+    """Creates `marker` when it is unpickled without restrictions."""
+
+    def __init__(self, marker: Path) -> None:
+        self.marker = marker
+
+    def __reduce__(self) -> tuple:
+        return Path.touch, (self.marker,)
 
 
 if __name__ == "__main__":

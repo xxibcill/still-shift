@@ -97,7 +97,7 @@ def raft_flow(device: str) -> tuple[FlowPair, ModelIdentity, str]:
         device = "mps" if torch.backends.mps.is_available() else "cpu"
     weights = fetch_weights(FLOW_URL, FLOW_MODEL.weights_sha256)
     model = raft_large()
-    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=False))
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
     model.eval().to(device)
 
     def tensor(frame: np.ndarray) -> Any:
