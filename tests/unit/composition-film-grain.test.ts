@@ -29,12 +29,8 @@ const params = (overrides: Partial<FilmGrainParams> = {}): FilmGrainParams => ({
   ...overrides,
 });
 
-const field = (
-  overrides: Partial<FilmGrainParams>,
-  size = 128,
-  x0 = 0,
-  y0 = 0,
-) => filmGrainChannels(filmGrainPlan(params(overrides)), x0, y0, size, size);
+const field = (overrides: Partial<FilmGrainParams>, size = 128) =>
+  filmGrainChannels(filmGrainPlan(params(overrides)), size, size);
 
 const mean = (values: ArrayLike<number>) => {
   let sum = 0;
@@ -154,10 +150,10 @@ describe("film grain 2.0.0 reference kernel", () => {
       fade1: 81,
       sigma: 3264,
     });
-    expect(filmGrainChannels(plan, -3, 5, 4, 2).map((c) => [...c])).toEqual([
-      [-223, -288, -312, -373, -175, -186, -229, -356],
-      [-146, -185, -161, -146, -221, -270, -291, -321],
-      [-139, -191, -234, -259, -77, -115, -206, -313],
+    expect(filmGrainChannels(plan, 4, 2).map((c) => [...c])).toEqual([
+      [340, 121, -115, -266, 231, 44, -173, -291],
+      [169, 17, -184, -307, 55, -95, -264, -312],
+      [147, 61, 2, -24, 27, -45, -78, -46],
     ]);
   });
 
@@ -227,19 +223,17 @@ describe("film grain 2.0.0 reference kernel", () => {
     expect(std(banded)).toBeLessThan(std(plain) * 0.6);
   });
 
-  it("depends only on screen coordinates, not on the surface rectangle", () => {
+  it("depends only on pixel coordinates, not on the surface size", () => {
     const full = field({ size: 2, chroma: 0.5, bandpass: 0.5 }, 96);
     const part = filmGrainChannels(
       filmGrainPlan(params({ size: 2, chroma: 0.5, bandpass: 0.5 })),
-      17,
-      31,
       40,
       24,
     );
     for (let c = 0; c < 3; c++)
       for (let y = 0; y < 24; y++)
         for (let x = 0; x < 40; x++)
-          expect(part[c]![y * 40 + x]).toBe(full[c]![(y + 31) * 96 + x + 17]);
+          expect(part[c]![y * 40 + x]).toBe(full[c]![y * 96 + x]);
   });
 
   it("crossfades evolution without losing strength", () => {

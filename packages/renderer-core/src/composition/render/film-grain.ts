@@ -278,7 +278,7 @@ export function filmGrainBounds(plan: FilmGrainPlan) {
 const clampField = (value: number) =>
   Math.max(-FILM_GRAIN_FIELD_LIMIT, Math.min(FILM_GRAIN_FIELD_LIMIT, value));
 
-/** One row of `filmGrainNoise`, starting at screen column `x0`. */
+/** One row of `filmGrainNoise`, starting at column `x0`. */
 function noiseRow(out: Int32Array, x0: number, y: number, key: number) {
   const row = (Math.imul(y, 1664525) + 1013904223) | 0;
   const depth = (Math.imul(key, 1664525) + 1013904223) | 0;
@@ -367,15 +367,13 @@ export function filmGrainWorkLength(plan: FilmGrainPlan, width: number) {
 }
 
 /**
- * Grain rows from screen row `y0` downwards. Each call returns the next row for
+ * Grain rows from the top of the frame downwards. Each call returns the next row for
  * each channel: one shared array when chroma is 0, else R, G and B. The arrays
  * are views of `work` that the next call overwrites. Only the rows the blur can
  * still reach are kept, so memory does not grow with the frame height.
  */
 function grainRows(
   plan: FilmGrainPlan,
-  x0: number,
-  y0: number,
   width: number,
   work: Int32Array,
 ): () => Int32Array[] {
@@ -395,7 +393,7 @@ function grainRows(
       out = take(width);
     let filled = 0;
     const fill = () => {
-      noiseRow(noise, x0 - rows.reach, y0 - rows.reach + filled, key);
+      noiseRow(noise, -rows.reach, filled - rows.reach, key);
       blurRow(noise, plan.narrow, narrow[filled % rows.narrow]!, rows.reach);
       if (plan.wide)
         blurRow(noise, plan.wide, wide[filled % rows.wide]!, rows.reach);
@@ -446,21 +444,17 @@ function grainRows(
 }
 
 /**
- * Final grain per channel over a screen-space rectangle, σ ≈ 256 before amount
- * and response. One shared array when chroma is 0, else R, G and B arrays.
- * The values depend only on screen coordinates, never on the rectangle.
+ * Final grain per channel over a whole frame, σ ≈ 256 before amount and response.
+ * One shared array when chroma is 0, else R, G and B arrays. The value at a pixel
+ * depends only on its coordinates, never on the size of the frame.
  */
 export function filmGrainChannels(
   plan: FilmGrainPlan,
-  x0: number,
-  y0: number,
   width: number,
   height: number,
 ): Int32Array[] {
   const next = grainRows(
     plan,
-    x0,
-    y0,
     width,
     new Int32Array(filmGrainWorkLength(plan, width)),
   );
@@ -485,7 +479,7 @@ export function fillFilmGrainFields(
   height: number,
   work: Int32Array,
 ): void {
-  const next = grainRows(plan, 0, 0, width, work);
+  const next = grainRows(plan, width, work);
   for (let y = 0; y < height; y++)
     next().forEach((row, c) => fields[c]!.set(row, y * width));
 }
@@ -520,7 +514,7 @@ export function applyFilmGrain(
   const length = filmGrainWorkLength(plan, width);
   if (work && work.length < length)
     throw Error("comp-film-grain: working buffer is too small");
-  const next = grainRows(plan, 0, 0, width, work ?? new Int32Array(length));
+  const next = grainRows(plan, width, work ?? new Int32Array(length));
   addGrain(plan, pixels, width, height, next);
 }
 
