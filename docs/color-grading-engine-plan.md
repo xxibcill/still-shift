@@ -1370,11 +1370,14 @@ is built, from decision 15(a):
         runs on the cut differ as much on S07 (min 0.971).
 
 - [x] Owed from decision 15(a) (2026-12-12,
-      [results](./color-grading-cgt-t5-alignment-results.json), `owed15a`): - **The bound on T2's trousers hold:** the hold the owner accepted
-      fails 15(a) on S04 (0.998), S01 (0.541) and S05 (1.451). - **Evidence across cases:** - accepted by the owner: up to 1.45 Δab (trousers) and up to
-      2.40 Δab (hands, T4 photo run); - a matte built to wobble: 1.72–2.43 Δab.
+      [results](./color-grading-cgt-t5-alignment-results.json), `owed15a`).
 
-        The ranges overlap, so the number cannot be a verdict on its own.
+      - **The bound on T2's trousers hold:** the hold the owner accepted
+        fails 15(a) on S04 (0.998), S01 (0.541) and S05 (1.451).
+      - **Evidence across cases:** the owner accepted up to 1.45 Δab
+        (trousers) and up to 2.40 Δab (hands, T4 photo run). A matte built
+        to wobble has 1.72–2.43 Δab. The ranges overlap, so the number
+        cannot be a verdict on its own.
       - **Rule adopted by the owner, 2026-12-12 ([decision 18](#owner-decisions)):**
         - measure at the correction actually applied (for a hold, the
           grade's own change in the held region);
