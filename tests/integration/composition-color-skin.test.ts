@@ -8,6 +8,7 @@ import {
   mkdir,
   mkdtemp,
   readFile,
+  readdir,
   rm,
   writeFile,
 } from "node:fs/promises";
@@ -224,6 +225,120 @@ describe("CGT T4 skin matching", () => {
       ),
     ).toBe(true);
   }, 120_000);
+
+  it("makes the matte and the reference mask with the matte worker", async () => {
+    // The fake adapter marks warm pixels; the second shot's skin and the
+    // still are warm too, so both shots and the mask are found.
+    process.env.STILL_SHIFT_MATTE_ADAPTER = "fake";
+    process.env.STILL_SHIFT_CACHE_DIR = join(root, "worker-cache");
+    try {
+      const f = await fixture("auto", [212, 160, 150]);
+      const composition = join(f.dir, "out.composition.json");
+      const auto = f
+        .args(["--write-composition", composition])
+        .map((value, i, all) =>
+          ["--skin-matte", "--skin-reference-matte"].includes(all[i - 1]!)
+            ? "auto"
+            : value,
+        );
+      const result = await run(auto);
+      expect(result.code, result.stderr).toBe(0);
+      const report = AutoColorReportSchema.parse(
+        JSON.parse(
+          await readFile(
+            join(f.dir, "out.composition.auto-color.json"),
+            "utf8",
+          ),
+        ),
+      );
+      if (report.schemaVersion !== "still-shift-auto-color-report-2")
+        throw Error("Expected report 2");
+      const { matte, shots, reference } = report.temporal!.skin!;
+      expect(matte.worker).toMatchObject({
+        adapter: "fake",
+        device: "cpu",
+        reproducible: true,
+        shots: [
+          { start: 0, endExclusive: 6, status: "written" },
+          { start: 6, endExclusive: 12, status: "written" },
+        ],
+      });
+      expect(shots.every((shot) => shot.corePixels > 2000)).toBe(true);
+      expect(reference.corePixels).toBeGreaterThan(2000);
+      // The frames are copied beside the report, out of the worker's cache.
+      const frames = join(f.dir, "out.composition.auto-color.skin-matte");
+      expect(await readdir(frames)).toHaveLength(12);
+      expect(await readFile(composition, "utf8")).not.toContain("worker-cache");
+
+      // A failed worker leaves nothing behind that would block a retry.
+      process.env.STILL_SHIFT_MATTE_DEVICE = "mps";
+      const other = join(f.dir, "other.composition.json");
+      const failed = await run(
+        auto.map((value) => (value === composition ? other : value)),
+      );
+      expect(failed.code).not.toBe(0);
+      const [diagnostic] = failure(failed.stderr).diagnostics;
+      expect(diagnostic!.code).toBe("comp-matte-worker");
+      expect(diagnostic!.path).toBe("skin-reference-matte");
+      expect(await readdir(f.dir)).not.toContain(
+        "other.composition.auto-color.skin-matte",
+      );
+    } finally {
+      delete process.env.STILL_SHIFT_MATTE_ADAPTER;
+      delete process.env.STILL_SHIFT_MATTE_DEVICE;
+      delete process.env.STILL_SHIFT_CACHE_DIR;
+    }
+  }, 120_000);
+
+  it("reviews the edge flicker a skin match adds", async () => {
+    process.env.STILL_SHIFT_MATTE_ADAPTER = "fake";
+    try {
+      const f = await fixture("flicker", [212, 160, 150]);
+      const composition = join(f.dir, "out.composition.json");
+      const made = await run(f.args(["--write-composition", composition]));
+      expect(made.code, made.stderr).toBe(0);
+      const review = join(f.dir, "review");
+      const args = [
+        ...["matte-flicker", "--input", composition],
+        ...["--output", review],
+      ];
+      const result = await run(args);
+      expect(result.code, result.stderr).toBe(0);
+      const report = JSON.parse(result.stdout);
+      expect(report).toMatchObject({
+        schemaVersion: "still-shift-matte-flicker-1",
+        before: { withoutEffect: "auto-skin-match" },
+        flagAbove: 0.5,
+        flaggedShots: [],
+        shots: [
+          { start: 0, endExclusive: 6, frames: 4, flagged: false },
+          { start: 6, endExclusive: 12, frames: 4, flagged: false },
+        ],
+      });
+      // "Before" really is without the correction, and nothing moves.
+      for (const shot of report.shots) {
+        expect(shot.appliedCorrection).toBeGreaterThan(0.5);
+        expect(Math.abs(shot.addedFlicker)).toBeLessThan(0.1);
+      }
+      // The rendered frames are gone; the report stays.
+      expect(await readdir(review)).toEqual(["matte-flicker.json"]);
+
+      const again = await run(args);
+      expect(failure(again.stderr).diagnostics[0]).toMatchObject({
+        code: "comp-matte-flicker",
+        path: "output",
+      });
+      const other = join(f.dir, "other-review");
+      const unknown = await run([
+        ...["matte-flicker", "--input", composition],
+        ...["--output", other, "--effect", "nothing"],
+      ]);
+      expect(failure(unknown.stderr).diagnostics[0]!.path).toBe("effect");
+      expect(await exists(other)).toBe(false);
+    } finally {
+      delete process.env.STILL_SHIFT_MATTE_ADAPTER;
+    }
+  }, 180_000);
 
   it("refuses incomplete skin options, no per-shot, and existing matte files", async () => {
     const f = await fixture("options", [208, 162, 146]);

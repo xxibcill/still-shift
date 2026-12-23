@@ -38,7 +38,7 @@ npx still-shift comp render --input composition.ts --output clip.mp4
 
 Use Node 22.23.1 or a newer Node 22 release, and FFmpeg/ffprobe 8.0.1 for rendering.
 See the [npm guide](./npm-package-readme.md) for public imports and optional
-`setup depth` / `setup soundtrack` runtimes. Native composition audio uses FFmpeg
+`setup depth` / `setup matte` / `setup soundtrack` runtimes. Native composition audio uses FFmpeg
 without the optional soundtrack Python backend. The verified release platform is
 macOS on Apple Silicon.
 
@@ -474,6 +474,22 @@ brightness, neutral balance and colour strength. A shot that differs by more
 than the match bounds on one of these, such as a high-key studio shot among
 room shots, keeps that one at source, and the report lists it. See the
 [CLI reference](../tools/still-shift-cli/README.md#automatic-color-for-flat-clips).
+
+To give a presenter the same skin colour in every shot, add a reference photo
+of them. Run `npx still-shift setup matte` once, then:
+
+```sh
+npx still-shift comp auto-color --input clip.mp4 --output fixed.mp4 --per-shot true \
+  --skin-matte auto --skin-reference photo.jpg --skin-reference-matte auto \
+  --write-composition fixed.composition.json
+npx still-shift comp matte-flicker --input fixed.composition.json --output flicker-review
+```
+
+`auto` finds the skin and follows it on your computer, which takes minutes for
+a short clip. Look at the matte frames it writes before you rely on them. The
+second command measures the flicker the correction adds along the matte's edge,
+and saves a before-and-after close-up of each shot you should check by eye. See
+the [CLI reference](../tools/still-shift-cli/README.md#edge-flicker-of-a-matted-correction).
 
 ### Mesh warp and puppet animation
 

@@ -43,6 +43,7 @@ import { compositionMediaCacheDirectory } from "./composition-media-cache-storag
 import { decodeCompositionRgbaPng } from "./composition-media-color.ts";
 import { prepareCompositionVisualMedia } from "./composition-media-cache.ts";
 import { compositionSequenceFramePath } from "./composition-media-sequence.ts";
+import { AUTO_MATTE, stillSkinMask } from "./composition-color-matte.ts";
 import {
   AUTO_COLOR_STAGE_IDS,
   type ColorCorrectionEffect,
@@ -400,7 +401,12 @@ export async function loadSkinReference(
 ): Promise<SkinReference> {
   await checkStillIsSrgb(resolve(still));
   const image = await decodeStill(resolve(still), signal);
-  const matte = await decodeStill(resolve(mask), signal);
+  const { width, height } = image;
+  const maskPath =
+    mask === AUTO_MATTE
+      ? await stillSkinMask({ path: resolve(still), width, height }, signal)
+      : resolve(mask);
+  const matte = await decodeStill(maskPath, signal);
   if (image.width !== matte.width || image.height !== matte.height)
     passageError(
       "comp-auto-color-skin",
