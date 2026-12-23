@@ -12,11 +12,14 @@ import {
   encodedToOklab,
   evaluateGradeChroma,
   gradeChromaControls,
+  linearToOklab,
   NEUTRAL_GRADE_CHROMA,
+  OKLAB_LAB_TO_LMS,
   WORKING_SPACES,
   type Rgb,
   type WorkingSpace,
 } from "@still-shift/color-science";
+import { apply } from "../../packages/color-science/src/matrix.ts";
 
 type Vectors = {
   tolerances: { float64Port: { absolute: number } };
@@ -192,7 +195,39 @@ describe("grade.chroma properties", () => {
     ).toBe(false);
   });
 
-  it("keeps the chroma order at every boost", () => {
+  it("nearly keeps the chroma order at the gamut edge", () => {
+    // The worst places found over all lightnesses and hues (plan, T3).
+    for (const [settings, lightness, hue, bound] of [
+      [{ gain: 1.2, boost: 0 }, 0.44, 266, 0.002],
+      [{ gain: 1.6, boost: 0.5 }, 0.32, 262, 0.02],
+    ] as const) {
+      const controls = gradeChromaControls(settings, "linear-bt709");
+      const angle = (hue * Math.PI) / 180;
+      let most = 0,
+        reversal = 0;
+      for (let c = 0; c < CHROMA_BOOST_RANGE; c += 0.001) {
+        const root = apply(OKLAB_LAB_TO_LMS, [
+          lightness,
+          c * Math.cos(angle),
+          c * Math.sin(angle),
+        ]);
+        const linear = apply(
+          controls.fromLms,
+          root.map((x) => x ** 3) as never,
+        );
+        if (linear.some((x) => x < 0 || x > 1)) continue;
+        const [, a, b] = linearToOklab(
+          evaluateGradeChroma(linear, controls).value,
+        );
+        most = Math.max(most, Math.hypot(a, b));
+        reversal = Math.max(reversal, most - Math.hypot(a, b));
+      }
+      expect(reversal).toBeGreaterThan(0);
+      expect(reversal).toBeLessThan(bound);
+    }
+  });
+
+  it("keeps the chroma order at every boost, before the gamut limit", () => {
     for (const boost of [-1, -0.5, 0.5, 1]) {
       let last = -1;
       for (let c = 0; c <= 2 * CHROMA_BOOST_RANGE; c += 0.001) {

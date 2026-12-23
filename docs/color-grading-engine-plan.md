@@ -969,8 +969,10 @@ _Design (2026-12-23, written before implementation; the owner asked for T3):_
   The chroma factor is `gain · (1 + boost · (1 − smoothstep(0, 0.32, C)))`,
   and a and b are multiplied by it. 0.32 is about the largest OKLCh chroma in
   BT.709 (magenta, 0.3225), so `boost` moves the palest colors most. Chroma
-  order is kept: a more colorful pixel never ends below a paler one of the
-  same lightness and hue.
+  order is kept by this factor: a more colorful pixel never ends below a paler
+  one of the same lightness and hue. The gamut limit can reverse it slightly:
+  by up to 0.0014 of chroma at gain 1.2, and 0.019 at gain 1.6 with boost 0.5
+  (dark blues).
 - **Working space:** the operator decodes the composition's real working space
   (legacy encoded sRGB, ACEScct, ACEScg or linear BT.709). `grade.primary`
   applies its formula to whatever codes it is given; this operator cannot,
