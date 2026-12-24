@@ -302,9 +302,9 @@ slot:
 and `comp grade cdl-export` / `cdl-import` exchange `grade.cdl` values as ASC
 CDL (`.cc`, `.ccc`, `.cdl`); see the
 [CLI reference](../tools/still-shift-cli/README.md#grade-interchange-luts-and-asc-cdl).
-A bake holds only pointwise operators (`grade.*`); any other effect refuses
-to bake. Tolerance: a 33³ bake reproduces the stack within 2 code values
-(65³ within 1) on the CG0 stills; a channel that crosses zero into a CDL power
+A bake holds only pointwise `grade.*` operators; `grade.key`,
+`grade.midtone-detail` and every other effect refuse to bake. Tolerance: a 33³
+bake reproduces the stack within 2 code values (65³ within 1) on the CG0 stills; a channel that crosses zero into a CDL power
 puts a kink in one grid cell (up to 4.2·10⁻³ at 33³, still one code value).
 
 `pnpm test:browser:color-grading-cg5` checks identity LUTs (pixels unchanged
