@@ -2,7 +2,7 @@
   "schema": "cg10-results-1",
   "milestone": "CG10a: skin and shot lint",
   "date": "2026-12-24",
-  "status": "design approved (owner, 2026-12-24); no code yet",
+  "status": "built (2026-12-24), no bounds shipped; owner's calibration open",
   "evidence": {
     "footage": "LST121 motion.mp4 (owner production, not committed), sha256:4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573; 422 frames, 1080x1920, six shots",
     "renders": "local T4 renders: ungraded source, tone-matched, and tone and skin matched to the owner's photo with every shot feathered (the version the owner accepted 2026-12-11)",
@@ -62,5 +62,68 @@
   },
   "ownerDecisions": [
     "engine plan decision 19: approved, no bounds until the calibration sheet is judged"
-  ]
+  ],
+  "build": {
+    "syntheticRecovery": {
+      "what": "FFV1 video of flat areas, two shots with different skin places, hidden unbound video matte, float reference grade on the second shot; expected values worked out in the test",
+      "backends": ["canvas2d", "webgl2"],
+      "bounds": {
+        "skinDab": 0.1,
+        "luma": 0.005,
+        "neutral": 0.005,
+        "saturation": 0.01
+      },
+      "met": true,
+      "test": "tests/integration/composition-shot-color.test.ts"
+    },
+    "lst121": {
+      "what": "the evidence footage, whole pixel path, five samples per shot, feathered matte; the tone-matched composition is a scratch copy with the matte layer added, hidden",
+      "skinCutDab": {
+        "ungraded": [1.1136, 2.5281, 3.3571, 1.8317, 3.9567],
+        "toneMatched": [2.8327, 0.9949, 1.2731, 5.248, 7.5527],
+        "toneAndSkinMatched": [0.1561, 0.0937, 0.0903, 0.2981, 2.9147]
+      },
+      "largestDifferenceFromEvidenceDab": 0.17,
+      "boundDab": 0.2,
+      "flaggedWithSkinCut4": {
+        "toneMatched": ["S03-S05", "S05-S07"],
+        "toneAndSkinMatched": []
+      },
+      "canvas2dAgainstWebgl2": "identical reported values (tone-matched)"
+    },
+    "runtime": {
+      "what": "comp lint --pixels true on LST121 (422 frames, 1080x1920, six shots), media cache warm, one run each, development machine",
+      "withRulesSeconds": 118.2,
+      "withoutRulesSeconds": 99.4,
+      "evidenceStepSeconds": [19.2, 23.4],
+      "beforeOptimising": "52-64 s for the evidence step: the matte was prepared twice and each frame was base64-encoded in JavaScript (211 ms, now 2 ms)"
+    },
+    "memory": {
+      "frameDataBoundMiB": 128,
+      "how": "by batch size: RGBA8 and its base64 copy, plus one byte per pixel of skin core for five samples",
+      "nodePeakRssMB": {
+        "sixShots": [827, 944],
+        "twoShots": 954
+      },
+      "note": "Node's peak process memory does not grow with the shot count; it is above the frame-data bound because it includes loading, runtime and memory not yet collected."
+    },
+    "deliberateBreaks": "9 of 9 caught by the tests (bound comparison, waiver neighbours, skin floor, lightness judged, uncovered pixels, hidden matte, matte media, source read as graded, erosion)",
+    "reportWithoutShotColor": "byte-identical apart from the added block (LST121 and synthetic video)",
+    "verification": {
+      "passed": [
+        "check:fast steps, run separately: schema, boundaries, formatting, ESLint, build, package types, 5,383 unit tests",
+        "integration: composition-shot-color, -product-color, -lint-cli, -lint-cache, -program-cli, -font-coverage, -grade-interchange, -scopes, passage-lint, export-cancellation",
+        "browser: composition-quality, composition-text-legibility, composition-colour-accuracy, composition-media"
+      ],
+      "reruns": [
+        "composition-scopes: one comp probe test hit its 5 s limit beside the unit suite; alone, 14 of 14 pass"
+      ],
+      "notRun": [
+        "pnpm check",
+        "check:runtime",
+        "release:check",
+        "Linux baselines"
+      ]
+    }
+  }
 }

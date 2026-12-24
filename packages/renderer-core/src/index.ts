@@ -147,6 +147,7 @@ export {
   COMPOSITION_LINT_PROFILES,
   declaresTextLegibility,
   EDITORIAL_TITLE_PROFILE,
+  resolveCompositionQualityPolicy,
   TEXT_CONTRAST_METHODS,
   type CompositionLintProfile,
   type CompositionPhysicalProofHold,
@@ -158,6 +159,28 @@ export {
   type ReadingMotionSettings,
 } from "./composition/reading-motion.ts";
 export { analyzeRenderedCompositionQuality } from "./composition/quality-render.ts";
+export {
+  CompositionShotColorSchema,
+  declaresShotColor,
+  SHOT_COLOR_CODES,
+  type CompositionShotColor,
+  type ShotColorCode,
+  type ShotColorEvidence,
+  type ShotColorLab,
+  type ShotColorShotEvidence,
+  type ShotColorSide,
+  type ShotColorTone,
+} from "./composition/shot-color-policy.ts";
+export {
+  analyzeShotColor,
+  SHOT_COLOR_MINIMUM_SKIN_PIXELS,
+  SHOT_COLOR_VERSION,
+  type ShotColorDimension,
+  type ShotColorDistance,
+  type ShotColorReport,
+  type ShotColorStatus,
+  type ShotColorToneChange,
+} from "./composition/shot-color.ts";
 export {
   analyzeTextLegibility,
   legibilityWords,

@@ -40,6 +40,7 @@ import {
   type LayerPixelEnergy,
 } from "./story-continuous-quality.ts";
 import { evaluatePreparedNode, type Property } from "./prepared-scene.ts";
+import { analyzeShotColor } from "./composition/shot-color.ts";
 import { analyzeTextLegibility } from "./composition/text-legibility.ts";
 import type { StoryRenderScene } from "./story-scene.ts";
 import type { PreparedNode } from "../../scene-contract/src/prepared.ts";
@@ -489,6 +490,10 @@ export function analyzeCompositionQuality(
     ? analyzeTextLegibility(comp, frames, resolved)
     : undefined;
   if (textLegibility) diagnostics.push(...textLegibility.diagnostics);
+  const shotColor = resolved.shotColor
+    ? analyzeShotColor(comp, { ...resolved, shotColor: resolved.shotColor })
+    : undefined;
+  if (shotColor) diagnostics.push(...shotColor.diagnostics);
   const physicalProofHolds = classifyPhysicalProofHolds(
     frames,
     resolved,
@@ -549,6 +554,7 @@ export function analyzeCompositionQuality(
         }
       : {}),
     ...(textLegibility ? { textLegibility: textLegibility.report } : {}),
+    ...(shotColor ? { shotColor: shotColor.report } : {}),
     ...(resolved.speechCaptions?.length
       ? {
           speechCaptions: analyzeCompositionSpeechCaptions(

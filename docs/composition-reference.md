@@ -3620,7 +3620,9 @@ The rules are `frozen-run`, `frozen-pixels`, `velocity-discontinuity`,
 `text-off-canvas` and `orphaned-decoration`
 ([below](#title-framing-and-decoration-guards-et5a)), plus the opt-in legibility
 rules `text-contrast`, `x-height-floor` and `platform-safe-zone`
-([below](#text-legibility-over-video-et3)). Defaults retain the continuous-motion
+([below](#text-legibility-over-video-et3)) and the opt-in colour rules
+`skin-target`, `skin-shot-mismatch` and `tone-shot-mismatch`
+([below](#skin-and-shot-colour-cg10a)). Defaults retain the continuous-motion
 six-frame frozen-run allowance (unchanged adjacent comparisons). Reading uses
 consecutive revealed, opaque, settled text frames, with separate word budgets for
 heading, label, qualification and body. Off-canvas/safe-area checks use conservative
@@ -3824,6 +3826,86 @@ most six layers keep theirs across frames (more on screen together get a pair
 per frame), so long caption runs fit WebGL2's per-page context limit. On
 the 7 s 1080×1920 proof clip, see the
 [ET3 results](./editorial-typography-et3-results.json) for measured runtime.
+
+### Skin and shot colour (CG10a)
+
+Declaring `shotColor` in the lint policy (or in the saved
+`metadata.readingPolicy`) measures the presenter's skin and the overall tone of
+each shot, and compares neighbouring shots. It needs `--pixels true`. Without the
+block, reports are unchanged.
+
+```json
+{
+  "shots": [
+    { "id": "S05", "start": 0, "end": 72 },
+    { "id": "S07", "start": 72, "end": 134 }
+  ],
+  "shotColor": {
+    "footage": { "S05": "clip", "S07": "clip" },
+    "skin": { "matte": "skin-matte", "target": [54.723, 13.77, 20.58] },
+    "tolerance": {
+      "skinTarget": 1.5,
+      "skinCut": 1.5,
+      "tone": { "luma": 0.03, "neutral": 0.04, "saturation": [0.85, 1.18] }
+    },
+    "waivers": [
+      {
+        "shot": "S07",
+        "rules": ["tone-shot-mismatch"],
+        "reason": "studio look"
+      }
+    ]
+  }
+}
+```
+
+**There are no built-in tolerances.** The numbers above only show the format. A
+measure without a tolerance is reported with status `no-tolerance` and gives no
+finding. Bounds wait for the owner's calibration
+([plan, decision 19](./color-grading-engine-plan.md#owner-decisions)).
+
+- `footage` names the graded root layer of each shot. Shots left out, such as
+  title cards, are listed as `skippedShots`, and the footage on either side of them
+  is compared.
+- `skin.matte` is a root layer, hidden or not, whose gray picture is light on skin,
+  as `comp auto-color --skin-matte` writes it. It is drawn over black where its own
+  timing and placement put it, as `grade.key` reads a matte with `matteMode` 1, so
+  it must be placed like the footage. `skin.target` is the CIELAB (D65) colour the
+  skin should have; `comp auto-color --skin-reference` reports it. Without `target`
+  only the cuts are compared.
+
+| Rule                 | Measured                                                                                                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skin-target`        | a\*b\* distance (Δab) from a shot's mean skin colour to `target`                                                                                                                       |
+| `skin-shot-mismatch` | Δab between the skin of two neighbouring shots                                                                                                                                         |
+| `tone-shot-mismatch` | Change between two neighbouring shots of median luma (0–1), of the neutral balance (R/G and B/G of near-neutral pixels, relative) and of mean saturation (ratio); one finding for each |
+
+Findings are warnings unless `severities` raises them. Each has a `shotColor` field
+with the shots, the tolerance, the value `before` the grade and, when that is known,
+its `cause`: `footage` when the clips already exceed the tolerance, `grade` when only
+the graded picture does. `deltaL` is reported beside skin distances and never judged,
+because shots keep their own lighting.
+
+**Method.** Five frames inside each shot are rendered by the export renderer with the
+footage layer alone, at full opacity: once without the layer's effects and once with
+them. A grade on a parent group is part of both. Skin is the matte's core (128 or
+lighter, eroded by 10 pixels). Tone uses every pixel the layer covers.
+
+**Waivers** need a `reason` and are listed in the report. Cuts beside a waived shot
+have status `waived`, and the nearest unwaived shots on either side are compared with
+each other. A tone waiver does not cover skin.
+
+**Not measured is never a pass.** `shotColor.limitations` names shots with under
+2,000 skin-core pixels over the samples (the nearest shots with skin are then
+compared), cuts where under 5 % of a shot is near neutral (`neutral` only), footage
+that draws nothing on sampled frames, a matte placed differently from the footage,
+effects that are not colour effects, and visible adjustment layers above the footage,
+which the measurement does not include. Native 3D compositions, and frames over about
+9.3 million pixels, are not measured. An unknown shot or layer, a coloured matte, or
+a skin tolerance without the matte or target it needs is an error.
+
+Frames are read in batches, with at most 128 MiB of frame data held at once. See the
+[CG10 results](./color-grading-cg10-results.json) for agreement and runtime.
 
 ### Editorial title lint profile (ET6b)
 
