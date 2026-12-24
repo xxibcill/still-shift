@@ -43,8 +43,8 @@ still hold before relying on them.
 
 ## Current state
 
-- **CG10a skin and shot lint (2026-12-24):** built on `codex/cg10-grade-lint`, not
-  pushed ([plan](color-grading-engine-plan.md#cg10a--skin-and-shot-lint),
+- **CG10a skin and shot lint (2026-12-24):** built and in review from
+  `codex/cg10-grade-lint` ([plan](color-grading-engine-plan.md#cg10a--skin-and-shot-lint),
   [results](color-grading-cg10-results.json)). `comp lint` with a `shotColor` policy
   measures skin and tone per shot and across cuts. No bounds ship (decision 19): the
   calibration sheet is still to be made, and judged by the owner.
