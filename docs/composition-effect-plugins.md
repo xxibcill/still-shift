@@ -173,8 +173,8 @@ any effect.
   shadows weight `1 − smoothstep(0, 0.6, Y)`, highlights `smoothstep(0.4, 1, Y)`)
   → `saturation` about Rec.709 luma → `hue` rotation about the luma axis in
   degrees → `colorBoost` (saturation scaled by `1 + colorBoost·(1 − s)`, `s` the
-  HSV saturation, so soft colors move most). Midtone detail is spatial and is
-  deferred to CG13.
+  HSV saturation, so soft colors move most). Midtone detail is spatial: see
+  [`grade.midtone-detail`](#midtone-detail-cg13a).
 - `grade.white-balance`: Bradford chromatic adaptation in linear BT.709 light
   from the stated illuminant to D65, BT.709's white, so a grey lit by that
   illuminant becomes R = G = B. `temperature` is the illuminant's correlated
@@ -421,6 +421,69 @@ input of the operations it scopes, never their output.
 masks on the CG0 sweeps, the key taken from the input, window edges against
 the mask rasterizer, byte-identical pixels outside keys, float64 parity on
 both backends and the matte-stability metric on the moving CG0 clip.
+
+### Midtone detail (CG13a)
+
+`grade.midtone-detail` lifts or softens cloth texture, pleats and other
+mid-scale luma detail without halos at strong edges
+([plan, CG13a](./color-grading-engine-plan.md#cg13a--midtone-detail)). It is
+the first `grade.*` operator that reads neighbouring pixels, and it runs
+inside the float grade stage like the others.
+
+```json
+[
+  {
+    "id": "not-skin",
+    "effect": "grade.key",
+    "params": {
+      "qualifier": 1,
+      "hueCenter": 25,
+      "hueWidth": 10,
+      "hueSoftness": 12,
+      "saturationMin": 0.18,
+      "saturationSoftness": 0.08,
+      "blur": 3,
+      "invert": 1
+    }
+  },
+  {
+    "id": "cloth",
+    "effect": "grade.midtone-detail",
+    "params": { "amount": 0.5 }
+  }
+]
+```
+
+- `amount` −1 to 2 (0 is neutral): −1 removes the detail, 1 doubles it.
+  `size` 1–32 is the Gaussian σ of the neighbourhood in composition pixels
+  (default 6). `edge` 0.01–0.5 is the local contrast, as a standard deviation
+  of luma, above which a change counts as an edge and is left alone (default
+  0.06; raise it to include bolder ribbing, at the cost of stronger halos).
+- The effect fades in from black to `shadowEnd` (0.15) and out from
+  `highlightStart` (0.8) to white, by the local base luma.
+- Output = v + `amount` · w(B) · (Y − B) on R, G and B alike, so Cb and Cr do
+  not change. B is a self-guided filter of BT.709 luma Y (clamped to 0–1).
+- **It lifts everything mid-scale**, including skin texture, compression
+  blocks and frame-to-frame noise. Scope it with `grade.key` (as above) or a
+  matte and start near `amount` 0.5.
+- Under a key, the neighbourhood is read from the whole input frame, so the
+  key's edge does not change the detail inside it. Alpha and bounds never
+  change, and transparent pixels do not contribute.
+- It measures the working space's own codes, as `grade.primary` does. ACEScct
+  suits it; in linear spaces such as ACEScg, `edge` means linear light.
+- **Not pointwise:** `comp grade bake` refuses it
+  (`comp-grade-not-pointwise`), looks cannot contain it and the auto-color
+  prediction refuses it. A clip that uses it leaves the CG8 direct high-bit
+  path, and in a color-managed composition it ends the CG7 source stage.
+- **Cost:** ten extra GPU passes. At the default `size` a 1080×1920 frame takes
+  about 0.4 s more on the pinned software renderer, and time grows with
+  `size`. Each one adds two planes to the run's budget of 12 key textures.
+  At 4K the scratch budget holds one operator beside one key with matte
+  finesse; more in the same run may fail with `comp-effect-surface`.
+
+`pnpm test:browser:color-grading-cg13` checks parity with the float64
+reference, neutral settings, keys, halos, transparent areas and two working
+spaces. `pnpm color:cg13-vectors --check` regenerates the NumPy vectors.
 
 ## Native transitions
 

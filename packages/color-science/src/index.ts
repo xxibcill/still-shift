@@ -191,6 +191,14 @@ export type {
   SampledRange,
 } from "./keys.ts";
 export {
+  applyMidtoneDetail,
+  DETAIL_UNCOVERED,
+  detailLuma,
+  midtoneDetailBase,
+  midtoneWeight,
+} from "./detail.ts";
+export type { DetailBase, MidtoneDetail } from "./detail.ts";
+export {
   COLOR_SPACE_TRANSFORM_SPACES,
   conversionMatrix,
   DEFAULT_MANAGED_WORKING_SPACE,

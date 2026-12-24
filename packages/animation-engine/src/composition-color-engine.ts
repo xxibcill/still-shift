@@ -45,6 +45,7 @@ import {
 import {
   floatGradeOp,
   floatGradeSegments,
+  pointwiseOps,
   quantizeGrade,
   type FloatGradeOp,
   type FloatGradeSegment,
@@ -334,7 +335,7 @@ const MAX_PREDICTED_MATTES = 3;
 function gradeRunSegments(
   effects: readonly ColorCorrectionEffect[],
   mattes?: KeyMattes,
-): FloatGradeSegment[] {
+): (Omit<FloatGradeSegment, "ops"> & { ops: FloatGradeOp[] })[] {
   for (const effect of effects) {
     const space = (effect as { workingSpace?: string }).workingSpace;
     if (space !== undefined && space !== "legacy-srgb")
@@ -372,7 +373,10 @@ function gradeRunSegments(
         `comp-auto-color: grade.key "${key.id}" reads its matte's alpha; the prediction reads luma mattes only`,
       );
   }
-  return segments;
+  return segments.map((segment) => ({
+    ...segment,
+    ops: pointwiseOps(segment.ops),
+  }));
 }
 
 /**

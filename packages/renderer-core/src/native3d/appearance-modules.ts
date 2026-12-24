@@ -32,6 +32,10 @@ export const native3DAppearanceModules: readonly {
     url: new URL("../../../color-science/src/curves.ts", import.meta.url),
   },
   {
+    name: "color-science/src/detail.ts",
+    url: new URL("../../../color-science/src/detail.ts", import.meta.url),
+  },
+  {
     name: "color-science/src/errors.ts",
     url: new URL("../../../color-science/src/errors.ts", import.meta.url),
   },
@@ -449,6 +453,13 @@ export const native3DAppearanceModules: readonly {
   {
     name: "renderer-core/src/composition/render/flat-lighting.ts",
     url: new URL("../composition/render/flat-lighting.ts", import.meta.url),
+  },
+  {
+    name: "renderer-core/src/composition/render/float-grade-detail.ts",
+    url: new URL(
+      "../composition/render/float-grade-detail.ts",
+      import.meta.url,
+    ),
   },
   {
     name: "renderer-core/src/composition/render/float-grade-keys.ts",

@@ -43,6 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
+- **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is built on
+  `codex/cg13-midtone-detail`, not merged. It lifts cloth texture without halos and
+  meets its software bounds. No look, solver or auto-color uses it. The owner's view
+  of the review clips is open. The rest of CG13 stays by need
+  ([results](color-grading-cg13-results.json)).
+
 - **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
   with a PR open against `main`. 4K no longer falls back to a multi-second
   JavaScript path. By owner decision, family scenes use three times their grain
@@ -330,6 +336,29 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CG13a: midtone detail
+
+- **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `70e0c034`).
+- **Scope:** CG13's midtone detail only, as the Hana plan asks.
+- **Done:** `grade.midtone-detail`, the first grade operator that reads neighbouring
+  pixels: float64 reference, WebGL2 passes, NumPy vectors, unit and browser tests, a CE6
+  catalogue cell and docs. Bake, looks, the auto-color prediction, the source stage and
+  the direct path refuse it or route around it.
+- **Results:** Canvas exact, WebGL2 within 1 code; 7-code halo on a half-range step.
+  About 0.44 s more per 1080×1920 frame. On an LST021 clip, jacket texture +24% at
+  `amount` 1, mean color within 0.3 of a code
+  ([results](color-grading-cg13-results.json)).
+- **Rejected / do not repeat:** a Gaussian base (61-code halo on the same step).
+- **Known limits:** it also lifts compression artefacts, shimmer and skin texture. Hold
+  skin with a key and start near `amount` 0.5.
+- **Verification:** the `check:fast` steps pass (5,266 unit tests), as do the browser groups
+  `color-grading-cg13`, CG2, CG4–CG8, CGA2 and `composition-effects`. In the
+  `composition-scopes` integration file, four tests hit their 5 s limit beside other
+  lanes; the file passes alone. Not run: `pnpm check`, `check:runtime`,
+  `release:check`, Linux baselines.
+- **Open / next:** the owner's view of the look. `codex/cgt-t3` (PR #110) edits the same
+  grade lists, catalogue and docs, so whichever merges second needs a conflict resolved.
 
 ### 2026-12-24 — CGT T5: PR #109 second review fixed
 

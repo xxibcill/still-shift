@@ -56,13 +56,24 @@ import {
   GRADE_KEY_MATTE_SLOT,
   type CompositionMediaColor,
   isFloatGradeEffect,
+  isSpatialGradeEffect,
   type FloatGradeEffectId,
+  type PointwiseGradeEffectId,
 } from "@still-shift/scene-contract";
 import { readRenderImageData } from "../../managed-memory-context.ts";
 import type { CompositionEffectPlugin } from "./effect-plugins.ts";
 import { assertEffectVersion, COPY_SHADER } from "./effect-shared.ts";
 import type { RenderEffect, SceneStage } from "./graph.ts";
 import type { Matrix } from "../../node-transform.ts";
+import {
+  applyDetailFrame,
+  DETAIL_GLSL,
+  detailPlanesGpu,
+  midtoneDetailOp,
+  UNCOVERED_GLSL,
+  type DetailTextures,
+  type SpatialGradeOp,
+} from "./float-grade-detail.ts";
 import {
   evaluateKey,
   GRADE_KEY,
@@ -119,6 +130,8 @@ type OpResources = {
 /** One operator of a run: its float64 reference and its fused-shader GLSL. */
 export type FloatGradeOp = {
   readonly id: OperatorId;
+  /** Only a `SpatialGradeOp` has this: it tells the two apart. */
+  readonly spatial?: undefined;
   /** The float64 reference (the Canvas path and tests). */
   apply(v: Rgb): Rgb;
   /**
@@ -137,6 +150,23 @@ export type FloatGradeOp = {
    */
   glsl(uniform: (name: string) => string, resources: OpResources): OpGlsl;
 };
+
+/**
+ * CG13: a run member's op. A spatial one reads its neighbours, so it has no
+ * `apply`: only the frame-wide paths can run it.
+ */
+export type GradeRunOp = FloatGradeOp | SpatialGradeOp;
+
+/** `ops` for a per-color consumer; a spatial op there is an error, not a skip. */
+export function pointwiseOps(ops: readonly GradeRunOp[]): FloatGradeOp[] {
+  return ops.map((op) => {
+    if (op.spatial)
+      throw Error(
+        `comp-grade-not-pointwise: ${op.id} reads neighbouring pixels; it cannot be evaluated per color`,
+      );
+    return op;
+  });
+}
 
 /** The effect a run member came from (its prepared LUTs ride under a symbol). */
 type OpSource = {
@@ -236,7 +266,7 @@ const columns = (m: Mat3) =>
  * Each operator in one place: its sampled parameters → an op (float64
  * reference and GLSL), or null when the settings are neutral.
  */
-type OperatorId = Exclude<FloatGradeEffectId, typeof GRADE_KEY>;
+type OperatorId = PointwiseGradeEffectId;
 const OPERATORS: Readonly<
   Record<OperatorId, (p: Params, source?: OpSource) => FloatGradeOp | null>
 > = {
@@ -539,8 +569,28 @@ export const floatGradeOp = (
     throw Error(
       "grade.key is a key for the operations after it, not an operator",
     );
+  if (isSpatialGradeEffect(id))
+    throw Error(
+      `comp-grade-not-pointwise: ${id} reads neighbouring pixels; it has no per-color operator`,
+    );
   return OPERATORS[id](p, source);
 };
+
+/** CG13: the op of any run member but a key, spatial ones included. */
+const gradeRunOp = (
+  id: Exclude<FloatGradeEffectId, typeof GRADE_KEY>,
+  p: Params,
+  source: OpSource,
+): GradeRunOp | null =>
+  isSpatialGradeEffect(id)
+    ? midtoneDetailOp({
+        amount: n(p, "amount"),
+        size: n(p, "size"),
+        edge: n(p, "edge"),
+        shadowEnd: n(p, "shadowEnd"),
+        highlightStart: n(p, "highlightStart"),
+      })
+    : floatGradeOp(id, p, source);
 
 /** Straight float → straight byte, half up, clamped (the one quantization). */
 export const quantizeGrade = (v: number) =>
@@ -762,7 +812,7 @@ const stored = (value: number, alpha: number) =>
  * unkeyed). Segments that change nothing are dropped and a key's view ends
  * the run.
  */
-type Segment = { key: KeySpec | null; ops: FloatGradeOp[] };
+type Segment = { key: KeySpec | null; ops: GradeRunOp[] };
 export type FloatGradeSegment = Segment;
 type RunMember = {
   effect: string;
@@ -783,8 +833,8 @@ export function floatGradeSegments(
       all.push({ key: keyIsNeutral(spec) ? null : spec, ops: [] });
       continue;
     }
-    const op = floatGradeOp(
-      member.effect as FloatGradeEffectId,
+    const op = gradeRunOp(
+      member.effect as Exclude<FloatGradeEffectId, typeof GRADE_KEY>,
       member.params,
       member,
     );
@@ -832,7 +882,9 @@ export const isSceneReferred = (encoding: SourceEncoding) =>
 /**
  * Take the run the source stage can run off the front of a stack (`effects`,
  * edited in place): enabled `grade.*` effects without an effect window, up to
- * the first `grade.key` that is not pointwise: one that reads neighbours or
+ * the first CG13 spatial operator (whatever its settings, so the split does
+ * not move while its amount animates) or `grade.key` that is not pointwise:
+ * one that reads neighbours or
  * other layers (a window, a matte or matte finesse) or position (a gradient,
  * whose placement maps composition pixels, not source-frame pixels). The
  * stage is therefore strictly per pixel. Disabled effects inside the run leave the stack
@@ -844,6 +896,7 @@ export function takeSourceStage(effects: RenderEffect[]): RenderEffect[] {
   for (const [index, effect] of effects.entries()) {
     if (!effect.enabled) continue;
     if (!isFloatGradeEffect(effect.effect) || effect.window) break;
+    if (isSpatialGradeEffect(effect.effect)) break;
     if (effect.effect === GRADE_KEY) {
       const spec = keySpec(effect as never);
       if (spec.window || spec.matte || spec.spatial || spec.gradient) break;
@@ -917,7 +970,7 @@ export function sourceStagePixels(
   const segments = floatGradeSegments(
     stage.effects as unknown as RunMember[],
     false,
-  );
+  ).map((segment) => ({ ...segment, ops: pointwiseOps(segment.ops) }));
   const view = segments.find((segment) => segment.key?.view)?.key?.view;
   const stripRows = Math.max(
     1,
@@ -1009,10 +1062,13 @@ function inWorkingSpace(
   return result;
 }
 
-/** Texture samplers of a keyed run: 0–2 as the unkeyed run, then each key's. */
-function keyTextures(segments: readonly Segment[]) {
+/**
+ * Texture samplers of a run in segments: 0–2 as the fused run, then each
+ * key's, then the two base planes of each spatial op (by segment and op).
+ */
+function segmentTextures(segments: readonly Segment[]) {
   let next = 3;
-  const textures = segments.map((segment): KeyTextures => {
+  const keys = segments.map((segment): KeyTextures => {
     const k = segment.key;
     if (!k) return {};
     return {
@@ -1021,27 +1077,42 @@ function keyTextures(segments: readonly Segment[]) {
       ...(k.spatial ? { mask: next++ } : {}),
     };
   });
+  const details = segments.map((segment) =>
+    segment.ops.map((op): DetailTextures | null =>
+      op.spatial ? { slope: next++, intercept: next++ } : null,
+    ),
+  );
   if (next - 3 > MAX_RUN_KEY_TEXTURES)
     throw Error(
-      "comp-grade-key-budget: one grade run reads at most 12 key textures (windows, mattes, finesse)",
+      "comp-grade-key-budget: one grade run reads at most 12 key textures (windows, mattes, finesse) and detail planes (two per grade.midtone-detail)",
     );
-  return textures;
+  return { keys, details };
 }
 
+/** Whether a run needs more than one fused pass over single pixels. */
+const needsSegments = (segments: readonly Segment[]) =>
+  segments.some((s) => s.key || s.ops.some((op) => op.spatial));
+
 /**
- * The keyed run's fragment shader; with `maskFor`, the pass that writes key
- * `maskFor`'s clipped qualifier (float bits) from its input instead.
+ * The segmented run's fragment shader. With `stop`, a pass that ends early
+ * and writes float bits instead: a key's clipped qualifier from its input, or
+ * (`op`) the luma entering that spatial op of the segment.
  */
-function keyedShader(
+function segmentShader(
   segments: readonly Segment[],
   parts: readonly OpGlsl[][],
   keys: readonly ({ declare: string } | null)[],
-  maskFor?: number,
+  stop?: { readonly segment: number; readonly op?: number },
 ) {
   const body: string[] = [];
   for (const [j, segment] of segments.entries()) {
-    if (j === maskFor) {
-      body.push(`pixel=kPack(k${j}Q(v));return;`);
+    if (j === stop?.segment) {
+      if (stop.op === undefined) body.push(`pixel=kPack(k${j}Q(v));return;`);
+      else
+        body.push(
+          ...parts[j]!.slice(0, stop.op).map((p) => p.call),
+          "pixel=kPack(clamp(dot(v,LUMA),0.0,1.0));return;",
+        );
       break;
     }
     const calls = parts[j]!.map((p) => p.call).join("\n  ");
@@ -1059,8 +1130,12 @@ function keyedShader(
         `if(kv${j}<=0.0)v=ka${j};else{if(kv${j}<1.0)v=ka${j}+(v-ka${j})*kv${j};touched=true;}`,
       );
   }
+  const transparent = !stop
+    ? "vec4(0.0)"
+    : `kPack(${stop.op === undefined ? "0.0" : UNCOVERED_GLSL})`;
+  const spatial = segments.some((s) => s.ops.some((op) => op.spatial));
   return `${GLSL_COMMON}
-${KEY_GLSL}
+${KEY_GLSL}${spatial ? DETAIL_GLSL : ""}
 ${parts
   .flat()
   .map((p) => p.declare)
@@ -1069,7 +1144,7 @@ ${keys.flatMap((k) => (k ? [k.declare] : [])).join("\n")}
 void main(){
   vec4 sourcePixel=texelFetch(source,ivec2(gl_FragCoord.xy),0);
   vec4 stored=floor(sourcePixel*255.0+0.5);
-  if(stored.a<=0.0){pixel=${maskFor === undefined ? "vec4(0.0)" : "kPack(0.0)"};return;}
+  if(stored.a<=0.0){pixel=${transparent};return;}
   vec3 v=stored.rgb/stored.a;
   bool touched=false;
   ${body.join("\n  ")}
@@ -1079,19 +1154,23 @@ void main(){
 }`;
 }
 
-function renderKeyedGpu(
+function renderSegmentsGpu(
   context: Parameters<CompositionEffectPlugin["renderGpu"]>[0],
   input: Parameters<CompositionEffectPlugin["renderGpu"]>[1],
   segments: readonly Segment[],
 ) {
-  const output = context.createSurface(input.width, input.height);
   // Tables and LUTs as the unkeyed run packs them, in op order.
   const tables: Float32Array[] = [];
   const lutFloats: Float32Array[] = [];
   let lutLength = 0,
     index = 0;
-  const parts = segments.map((segment) =>
-    segment.ops.map((op) => {
+  const { keys: textures, details } = segmentTextures(segments);
+  const parts = segments.map((segment, j) =>
+    segment.ops.map((op, o) => {
+      if (op.spatial) {
+        const i = index++;
+        return op.glsl((name) => `g${i}${name}`, details[j]![o]!);
+      }
       const rows = (op.tables ?? []).map((table) => tables.push(table) - 1);
       const lutBase = lutLength;
       if (op.lutFloats) {
@@ -1102,7 +1181,6 @@ function renderKeyedGpu(
       return op.glsl((name) => `g${i}${name}`, { rows, lutBase });
     }),
   );
-  const textures = keyTextures(segments);
   const keys = segments.map((s, j) =>
     s.key ? keyGlsl(j, s.key, textures[j]!) : null,
   );
@@ -1145,31 +1223,61 @@ function renderKeyedGpu(
       if (at.matte !== undefined) inputs[at.matte] = layer(matteSlot!);
       if (at.mask !== undefined) inputs[at.mask] = input;
     }
-    // Spatial keys: write each one's qualifier from its input, refine it,
-    // then bind it (later keys' passes read the earlier keys' masks).
-    for (const [j, segment] of segments.entries()) {
-      const k = segment.key;
-      if (!k?.spatial) continue;
-      const raw = context.createSurface(input.width, input.height);
+    // Every sampler the shader declares is bound before its plane exists.
+    for (const at of details.flat())
+      if (at) inputs[at.slope] = inputs[at.intercept] = input;
+    /** Float bits of the run stopped early (see `segmentShader`). */
+    const stopped = (stop: { segment: number; op?: number }) => {
+      const plane = context.createSurface(input.width, input.height);
       context.pass(
-        keyedShader(segments, parts, keys, j),
-        raw,
+        segmentShader(segments, parts, keys, stop),
+        plane,
         inputs,
         uniforms,
       );
-      const refined = refineMaskGpu(context, raw, k);
-      if (refined !== raw) context.releaseSurface(raw);
-      owned.push(refined);
-      inputs[textures[j]!.mask!] = refined;
+      return plane;
+    };
+    // In run order, so a later pass reads the earlier masks and planes.
+    // Spatial keys: write each one's qualifier from its input, refine it,
+    // then bind it. Spatial ops: the same with the luma entering them.
+    for (const [j, segment] of segments.entries()) {
+      const k = segment.key;
+      if (k?.spatial) {
+        const raw = stopped({ segment: j });
+        const refined = refineMaskGpu(context, raw, k);
+        if (refined !== raw) context.releaseSurface(raw);
+        owned.push(refined);
+        inputs[textures[j]!.mask!] = refined;
+      }
+      for (const [o, op] of segment.ops.entries()) {
+        if (!op.spatial) continue;
+        const { slope, intercept } = detailPlanesGpu(
+          context,
+          stopped({ segment: j, op: o }),
+          input,
+          op,
+        );
+        owned.push(slope, intercept);
+        const at = details[j]![o]!;
+        inputs[at.slope] = slope;
+        inputs[at.intercept] = intercept;
+      }
     }
-    context.pass(keyedShader(segments, parts, keys), output, inputs, uniforms);
+    // Created last: the passes above need the scratch budget at 4K.
+    const output = context.createSurface(input.width, input.height);
+    context.pass(
+      segmentShader(segments, parts, keys),
+      output,
+      inputs,
+      uniforms,
+    );
     return output;
   } finally {
     for (const surface of owned) context.releaseSurface(surface);
   }
 }
 
-function renderKeyedCanvas(
+function renderSegmentsCanvas(
   context: Parameters<NonNullable<CompositionEffectPlugin["renderCanvas"]>>[0],
   input: Parameters<NonNullable<CompositionEffectPlugin["renderCanvas"]>>[1],
   segments: readonly Segment[],
@@ -1213,17 +1321,40 @@ function renderKeyedCanvas(
     value[i * 3 + 1] = v[1];
     value[i * 3 + 2] = v[2];
   };
-  const run = (ops: readonly FloatGradeOp[], v: Rgb) => {
-    let out = v;
-    for (const op of ops) out = op.apply(out);
-    return out;
+  /** A segment's result per pixel, from the values as they are now. */
+  const scopedResult = (ops: readonly GradeRunOp[]): ((i: number) => Rgb) => {
+    if (!ops.some((op) => op.spatial)) {
+      const pointwise = pointwiseOps(ops);
+      return (i) => {
+        let out = at(i);
+        for (const op of pointwise) out = op.apply(out);
+        return out;
+      };
+    }
+    let frame: Float64Array = value;
+    for (const op of ops) {
+      if (op.spatial) {
+        frame = applyDetailFrame(op, frame, alpha, width, height);
+        continue;
+      }
+      const next = new Float64Array(frame);
+      for (let i = 0; i < count; i++)
+        if (alpha[i])
+          next.set(
+            op.apply([frame[i * 3]!, frame[i * 3 + 1]!, frame[i * 3 + 2]!]),
+            i * 3,
+          );
+      frame = next;
+    }
+    return (i) => [frame[i * 3]!, frame[i * 3 + 1]!, frame[i * 3 + 2]!];
   };
   for (const segment of segments) {
     const k = segment.key;
+    const result = scopedResult(segment.ops);
     if (!k) {
       for (let i = 0; i < count; i++)
         if (alpha[i]) {
-          put(i, run(segment.ops, at(i)));
+          put(i, result(i));
           touched[i] = 1;
         }
       continue;
@@ -1239,7 +1370,7 @@ function renderKeyedCanvas(
     for (let i = 0; i < count; i++) {
       if (!alpha[i]) continue;
       const a = at(i),
-        b = run(segment.ops, a);
+        b = result(i);
       if (k.view) {
         put(i, keyView(k.view, key[i]!, b));
         touched[i] = 1;
@@ -1270,10 +1401,10 @@ function runPlugin(
       : definition,
     renderGpu(context, input, params) {
       const segments = segmentsFor(params);
-      if (segments.some((s) => s.key))
-        return renderKeyedGpu(context, input, segments);
+      if (needsSegments(segments))
+        return renderSegmentsGpu(context, input, segments);
       const output = context.createSurface(input.width, input.height);
-      const ops = segments.flatMap((s) => s.ops);
+      const ops = segments.flatMap((s) => pointwiseOps(s.ops));
       if (!ops.length) {
         context.pass(COPY_SHADER, output, [input]);
         return output;
@@ -1300,10 +1431,10 @@ function runPlugin(
     },
     renderCanvas(context, input, params) {
       const segments = segmentsFor(params);
-      if (segments.some((s) => s.key))
-        return renderKeyedCanvas(context, input, segments);
+      if (needsSegments(segments))
+        return renderSegmentsCanvas(context, input, segments);
       const output = context.createSurface(input.width, input.height);
-      const ops = segments.flatMap((s) => s.ops);
+      const ops = segments.flatMap((s) => pointwiseOps(s.ops));
       if (!ops.length) {
         output.ctx.drawImage(input.canvas, 0, 0);
         return output;

@@ -24,7 +24,7 @@ import {
   type CubeLut,
   type Rgb,
 } from "@still-shift/color-science";
-import type { FloatGradeEffectId } from "@still-shift/scene-contract";
+import type { PointwiseGradeEffectId } from "@still-shift/scene-contract";
 import {
   floatGradeOp,
   quantizeGrade,
@@ -82,7 +82,7 @@ export const COLOR_LOOK_CURVE_POINTS = 16;
 /** A look effect: a float grade operator, optionally bound to a LUT asset. */
 export type ColorLookEffect = {
   id: string;
-  effect: FloatGradeEffectId;
+  effect: PointwiseGradeEffectId;
   params: Record<string, number | number[][]>;
   assets?: Record<string, string>;
 };

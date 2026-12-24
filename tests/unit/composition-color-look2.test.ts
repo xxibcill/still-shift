@@ -391,13 +391,12 @@ describe("look 2 documents", () => {
         ],
       }),
     ).toBe("comp-look-format");
-    // Keys are not look operators (a look must bake to a LUT).
-    expect(
-      code({
-        ...valid,
-        effects: [{ id: "x", effect: "grade.key", params: {} }],
-      }),
-    ).toBe("comp-look-format");
+    // Keys and spatial operators are not look operators (a look must bake
+    // to a LUT).
+    for (const effect of ["grade.key", "grade.midtone-detail"])
+      expect(
+        code({ ...valid, effects: [{ id: "x", effect, params: {} }] }),
+      ).toBe("comp-look-format");
     // A LUT in another space would render through CG7's conversions, which
     // the look's prediction, fit and export do not model.
     const lutLook = (inputSpace: string) => ({
