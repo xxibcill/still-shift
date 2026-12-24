@@ -169,6 +169,7 @@ export {
   KEY_VIEW_GRAY,
   KEY_VIEWS,
   keyView,
+  LINEAR_TO_OKLAB_LMS,
   linearRange,
   linearToOklab,
   lumaQualifier,
@@ -177,6 +178,7 @@ export {
   mixKeyed,
   NEUTRAL_KEY_QUALIFIER,
   NEUTRAL_MATTE_FINESSE,
+  OKLAB_LMS_TO_LAB,
   qualify,
   refineMatte,
   rgbQualifier,
@@ -190,6 +192,17 @@ export type {
   RgbRanges,
   SampledRange,
 } from "./keys.ts";
+export {
+  CHROMA_BOOST_RANGE,
+  CHROMA_GAMUT_MARGIN,
+  CHROMA_LIMIT_STEPS,
+  chromaFactor,
+  evaluateGradeChroma,
+  gradeChromaControls,
+  NEUTRAL_GRADE_CHROMA,
+  OKLAB_LAB_TO_LMS,
+} from "./perceptual-chroma.ts";
+export type { GradeChroma, GradeChromaControls } from "./perceptual-chroma.ts";
 export {
   applyMidtoneDetail,
   DETAIL_UNCOVERED,

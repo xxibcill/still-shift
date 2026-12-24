@@ -25,6 +25,8 @@ export type SpatialGradeOp = {
     readonly settings: MidtoneDetail;
     readonly kernel: MatteKernel;
   };
+  /** CGT T3: only `grade.chroma` has one. */
+  readonly gamutView?: undefined;
   /** The fused shader's part, given the samplers of the base's two planes. */
   glsl(
     uniform: (name: string) => string,

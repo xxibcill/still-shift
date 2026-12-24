@@ -74,6 +74,13 @@ export const native3DAppearanceModules: readonly {
     ),
   },
   {
+    name: "color-science/src/perceptual-chroma.ts",
+    url: new URL(
+      "../../../color-science/src/perceptual-chroma.ts",
+      import.meta.url,
+    ),
+  },
+  {
     name: "color-science/src/primaries.ts",
     url: new URL("../../../color-science/src/primaries.ts", import.meta.url),
   },

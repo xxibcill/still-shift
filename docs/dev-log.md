@@ -49,21 +49,29 @@ still hold before relying on them.
   of the review clips is open. The rest of CG13 stays by need
   ([results](color-grading-cg13-results.json)).
 
-- **Film grain 2.0.0, G1–G6 built (2026-12-22):** on `codex/film-grain-2`
-  with a PR open against `main`. 4K no longer falls back to a multi-second
+- **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is merged as
+  [PR #110](https://github.com/xxibcill/still-shift/pull/110); its
+  11 review findings are fixed. It changes OKLCh chroma at constant lightness
+  and hue and stops at the gamut; `comp probe` counts held-back pixels. No
+  look or solver uses it: that is a separate owner decision. Against
+  `grade.primary` it halves CIELAB hue drift on skin, where the drift was
+  already under 1.5°; on the chart the gain is mostly in lightness. Saturated
+  blue and yellow gradients can crease from about gain 1.2. See the
+  [plan](./color-grading-engine-plan.md#t3--perceptual-chroma-operator) and
+  [results](./color-grading-cgt-t3-results.json).
+
+- **Film grain 2.0.0, G1–G6 built (2026-12-22):** merged as
+  [PR #108](https://github.com/xxibcill/still-shift/pull/108). 4K no longer falls back to a multi-second
   JavaScript path. By owner decision, family scenes use three times their grain
   `amount` at `size` 0.5; native `stylize.grain` is unchanged. Both PR #108
-  review rounds (nine and eight findings) are fixed (2026-12-23) and it waits for the
-  owner's merge decision. Grain on a 3D layer or inside a moving precomp moves and
+  review rounds (nine and eight findings) are fixed (2026-12-23). Grain on a 3D layer or inside a moving precomp moves and
   blurs with it; this is documented, not changed. Linux baselines are stale and
   deferred. See
   [film-grain-upgrade-plan.md](film-grain-upgrade-plan.md).
 
 - **Creative authoring P5–P11 (2026-12-22)** PR #106 is merged. The timing,
-  speech, discovery, media, layout, Director and metering tools are built on
-  `codex/creative-authoring-p5-p11` in
-  [PR #107](https://github.com/xxibcill/still-shift/pull/107), which is ready for
-  review and not merged. Its 25 review findings are posted and 24 are fixed. The
+  speech, discovery, media, layout, Director and metering tools are merged as
+  [PR #107](https://github.com/xxibcill/still-shift/pull/107). Its 25 review findings are posted and 24 are fixed. The
   PR's wide scope stays as it is. The first real render, job
   344, failed on two defects that are now fixed. Its replacement, job 355,
   passed the pixel check. The owner passed speech
@@ -72,14 +80,14 @@ still hold before relying on them.
   sessions and independent reviewers. No Core or production changes. See the
   [handoff](creative-authoring-p5-p11-handoff.md).
 
-- **CGT T5 (2026-12-23):** W1–W5 are built and open for review in
-  [PR #109](https://github.com/xxibcill/still-shift/pull/109), not merged. `comp auto-color --skin-matte auto` finds and
+- **CGT T5 (2026-12-23):** W1–W5 are merged as
+  [PR #109](https://github.com/xxibcill/still-shift/pull/109). `comp auto-color --skin-matte auto` finds and
   follows skin with MediaPipe and SAM 2.1, and `comp matte-flicker` flags
   shots for a visual check. The LST121 run passes T2's bounds that decision 18
   keeps, and the owner judged the flagged shots S04, S01 and S07 "Looks
   steady" ([results](color-grading-cgt-t5-results.json)). The PR's
   19 review findings (two rounds) are fixed. The owner approved RAFT for the
-  flicker review (2026-12-24, decision 17). Next: the merge decision.
+  flicker review (2026-12-24, decision 17).
 
 - **CGT T4 skin matching (2026-12-11):** built in PR #105. LST121 against
   MASTER01 matches five shots within 0.34 Δab, and every shot feathered
@@ -357,8 +365,45 @@ still hold before relying on them.
   `composition-scopes` integration file, four tests hit their 5 s limit beside other
   lanes; the file passes alone. Not run: `pnpm check`, `check:runtime`,
   `release:check`, Linux baselines.
-- **Open / next:** the owner's view of the look. `codex/cgt-t3` (PR #110) edits the same
-  grade lists, catalogue and docs, so whichever merges second needs a conflict resolved.
+- **Merge:** PR #110 (`grade.chroma`) landed first; `main` (`f338fb2f`) is merged in and
+  its conflicts are resolved, keeping both operators. On the merged tree the `check:fast`
+  steps (5,339 unit tests), the same browser groups and `color-grading-cgt-t3` pass.
+- **Open / next:** the owner's view of the look.
+
+### 2026-12-24 — CGT T3: PR #110 review, 11 findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cgt-t3` (from `cb7cf1e5`)
+- **Done:** each finding posted on the PR and fixed in its own commit, the last
+  one by merging `main` (`70e0c034`). Three were bugs:
+  - The gamut limit jumped for input already outside the gamut: one code of green
+    moved the output by up to 67. The margin is now measured from the input there.
+  - `comp probe` counted held-back pixels after the display clip and missed most
+    of them in ACEScg. The renderer now marks them (`gamutView`, preview only).
+  - It also counted effects outside their in and out points.
+- **Verification:** the `check:fast` steps, nine browser groups and two
+  integration files pass. Six tests timed out under load and pass alone
+  ([results](./color-grading-cgt-t3-results.json)). Not run: `check:runtime`,
+  `pnpm check`, any footage.
+- **Known limit:** the jump is gone, but blues stay steep at the gamut edge (up to
+  0.05 OKLab per code at gain 1.4).
+- **Open / next:** the owner's merge decision.
+
+### 2026-12-24 — CGT T3: perceptual chroma operator
+
+- **Agent / branch:** Claude Code on `codex/cgt-t3` (from `44826d69`)
+- **Done:** `grade.chroma` (`gain`, `boost`): float64 reference, WebGL2 kernel,
+  NumPy vectors, `comp probe` count, CE6 cell and docs.
+- **Results:** all three T3 checks pass; Canvas equals the reference and WebGL2
+  is within 1 code.
+- **Rejected / do not repeat:** finding the gamut edge along constant lightness
+  and hue, with or without a tolerance. Near blue that line re-enters the
+  gamut, so neighbouring colors jump.
+- **Known limits:** saturated blue and yellow gradients can crease from about
+  gain 1.2, and baked LUTs miss CG5's tolerance there.
+- **Open / next:** the owner decides whether the house look should use it, after
+  seeing it on footage.
+- **Records:** [results, with what ran and did not](./color-grading-cgt-t3-results.json),
+  [plan](./color-grading-engine-plan.md#t3--perceptual-chroma-operator)
 
 ### 2026-12-24 — CGT T5: PR #109 second review fixed
 

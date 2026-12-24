@@ -16,6 +16,7 @@ import {
   effectStages,
   floatGradeOp,
   floatGradeSegments,
+  GAMUT_VIEW,
   pointwiseOps,
   sourceStagePixels,
   takeSourceStage,
@@ -163,6 +164,31 @@ describe("grade.midtone-detail in a grade run", () => {
     expect(() => gpuPasses(runOf(...six, detail("d6")))).toThrow(
       /comp-grade-key-budget/,
     );
+  });
+});
+
+describe("grade.midtone-detail beside grade.chroma (CGT T3)", () => {
+  const chroma = (view = 0) =>
+    effect("c", "grade.chroma", { gain: 1.4, [GAMUT_VIEW]: view });
+
+  it("shares one fused run", () => {
+    const { passes } = gpuPasses(runOf(detail(), chroma()));
+    expect(passes).toHaveLength(11);
+    expect(passes.at(-1)!.fragment).toMatch(
+      /v=gDetail\([\s\S]*changed=gChroma\(/,
+    );
+  });
+
+  it("still runs before the gamut view that ends the run", () => {
+    expect(
+      floatGradeSegments([detail(), chroma(1), gain("b")] as never),
+    ).toMatchObject([
+      {
+        key: null,
+        gamutView: true,
+        ops: [{ id: ID }, { id: "grade.chroma" }],
+      },
+    ]);
   });
 });
 

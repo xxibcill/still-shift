@@ -25,7 +25,7 @@ import {
   COMPOSITION_WEBGL_RENDERER_VERSION,
 } from "./webgl2.ts";
 import type { RenderBackend, Surface } from "./backend.ts";
-import type { RenderGraphOptions, ViewTransform } from "./graph.ts";
+import type { GamutView, RenderGraphOptions, ViewTransform } from "./graph.ts";
 import { prepareLut, type PreparedLut } from "./luts.ts";
 import {
   lutAssetProblem,
@@ -474,6 +474,8 @@ type CompositionPreviewOptions = {
    * transform for this preview). Export never sets it.
    */
   viewTransform?: ViewTransform;
+  /** CGT T3: preview-only mask of one `grade.chroma`'s held-back pixels. */
+  gamutView?: GamutView;
 };
 
 /** Prepared local content and coverage, reusable without retaining a backend's surfaces. */
@@ -693,6 +695,7 @@ function prepareCompositionPreviewOnCanvas(
   const renderingOptions: RenderGraphOptions = {
     ...evaluationOptions,
     ...(options.viewTransform ? { viewTransform: options.viewTransform } : {}),
+    ...(options.gamutView ? { gamutView: options.gamutView } : {}),
     ...(resources.luts ? { luts: resources.luts } : {}),
     nativeArtworkBounds: text.nativeContentBounds,
   };

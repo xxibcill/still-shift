@@ -1060,6 +1060,8 @@ Identifiers: `time`, `frame`, `value`, `index`, `layerCount`, `fps`. Components:
 | `grade.key`                    | `view`               | scalar | `0`                         | 0–3 (integer)                                |
 | `grade.color-space-transform`  | `from`               | scalar | `0`                         | 0–6 (integer)                                |
 | `grade.color-space-transform`  | `to`                 | scalar | `0`                         | 0–6 (integer)                                |
+| `grade.chroma`                 | `gain`               | scalar | `1`                         | 0–4                                          |
+| `grade.chroma`                 | `boost`              | scalar | `0`                         | -1–1                                         |
 | `grade.midtone-detail`         | `amount`             | scalar | `0`                         | -1–2                                         |
 | `grade.midtone-detail`         | `size`               | scalar | `6`                         | 1–32                                         |
 | `grade.midtone-detail`         | `edge`               | scalar | `0.06`                      | 0.01–0.5                                     |

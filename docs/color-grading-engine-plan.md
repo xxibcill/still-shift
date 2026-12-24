@@ -250,27 +250,27 @@ These are recommendations to confirm at CG1, each with a fallback.
 
 ## Milestone tracker
 
-| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                                             | Hana priority      |
-| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | -------------------------------------------------- | ------------------ |
-| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                                    | —                  |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                                     | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | T1, T2, T4 merged; T5 built and passed, not merged | 1–2 (by slice)     |
-| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                                    | —                  |
-| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                                    | —                  |
-| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                                    | —                  |
-| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                                    | —                  |
-| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                                    | —                  |
-| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                                    | —                  |
-| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                                    | —                  |
-| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                                    | —                  |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                                    | Not for Hana       |
-| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                                           | Later              |
-| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                                           | 2 (lint rules)     |
-| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                                           | Later              |
-| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                                           | Later              |
-| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Midtone detail built; rest proposed                | 2 (midtone detail) |
-| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                                           | Later              |
-| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                                           | Not for Hana       |
+| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                              | Hana priority      |
+| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | ----------------------------------- | ------------------ |
+| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                     | —                  |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                      | 1 (A6 review)      |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Merged (T1–T5)                      | 1–2 (by slice)     |
+| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                     | —                  |
+| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                     | —                  |
+| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                     | —                  |
+| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                     | —                  |
+| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                     | —                  |
+| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                     | —                  |
+| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                     | —                  |
+| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                     | —                  |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                     | Not for Hana       |
+| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                            | Later              |
+| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                            | 2 (lint rules)     |
+| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                            | Later              |
+| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                            | Later              |
+| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Midtone detail built; rest proposed | 2 (midtone detail) |
+| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                            | Later              |
+| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                            | Not for Hana       |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
 re-estimate at entry against the then-current code. "Merged" means the code
@@ -318,7 +318,7 @@ T2 fails as written and was recorded as a pass by the owner on 2026-12-08
 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)). The skin-edge flicker
 evidence of [decision 15(b)](#owner-decisions) is recorded and passes by its written rule
 ([T4](#t4--match-shots-to-a-hero-shot)); T4, with skin matching, is merged (PR #105), and [T5](#t5--segmentation-worker-conditional)
-is built and passed (2026-12-23), in review as PR #109. T3 is not started.
+merged as PR #109 (2026-12-24). T3 merged as PR #110 (2026-12-24).
 
 **Priority 1: matters a lot**
 
@@ -627,7 +627,7 @@ amount of punch that looks right.
 **Status:** proposed 2026-12-02; approved by the owner 2026-12-07 ("approve
 CGT, start T1"). T1 merged as PR #96 (0201a452, 2026-12-08), after a
 review whose 19 findings were each fixed in its own commit
-([results](./color-grading-cgt-results.json)); T2 fails as written, owner pass, 2026-12-08 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)); T4 merged as PR #105; T5 built and passed 2026-12-23, not merged; T3 is not started. Part of the [Hana grading plan](#hana-grading-plan)
+([results](./color-grading-cgt-results.json)); T2 fails as written, owner pass, 2026-12-08 ([verdict](#t2--subject-matte-test-through-the-existing-matte-slot)); T4 merged as PR #105; T5 merged as PR #109 (2026-12-24); T3 merged as PR #110 (2026-12-24, [results](./color-grading-cgt-t3-results.json)) and is not used by any look or solver. Part of the [Hana grading plan](#hana-grading-plan)
 (2026-12-07): T1, T2 and T4 are priority 1, T3 priority 2, and T5 is
 conditional on a T2 pass.
 
@@ -947,17 +947,133 @@ mattes". A fail ends T5 and the skin half of T4.
 
 **Checks**
 
-- [ ] Float64 reference, GPU kernel, neutral identity and reference vectors,
-      within the approved parity bound.
-- [ ] On the hue and saturation sweeps, OKLab lightness and hue of in-gamut
+- [x] Float64 reference, GPU kernel, neutral identity and reference vectors,
+      within the approved parity bound. Vectors within 1e-9 in all four
+      working spaces; Canvas equals the reference; WebGL2 within 1 code on
+      the CG0 stills and 65,536 seeded colors.
+- [x] On the hue and saturation sweeps, OKLab lightness and hue of in-gamut
       pixels stay within a stated bound; gamut-reduced pixels are counted,
-      not measured.
-- [ ] The same chroma change made with `grade.primary` and with the new
+      not measured. Float64 drift 1.2e-15; rendered drift at most 0.0018 in
+      lightness and 0.0019 in hue, against bounds of 0.004 and 0.006.
+- [x] The same chroma change made with `grade.primary` and with the new
       operator is compared on the CG0 chart and skin fixtures, and the hue
-      and lightness differences are recorded.
+      and lightness differences are recorded. See the table below.
 
 A perceptual boost still raises the chroma of a pale product. It removes hue
 drift; it does not replace a product hold (T2).
+
+_Design (2026-12-23, written before implementation; the owner asked for T3):_
+
+- **Effect:** `grade.chroma` 1.0.0, a `grade.*` operator with two scalars:
+  `gain` (0–4, neutral 1) and `boost` (−1 to 1, neutral 0).
+- **Formula:** working value → linear light → OKLab (L, a, b), C = √(a² + b²).
+  The chroma factor is `gain · (1 + boost · (1 − smoothstep(0, 0.32, C)))`,
+  and a and b are multiplied by it. 0.32 is about the largest OKLCh chroma in
+  BT.709 (magenta, 0.3225), so `boost` moves the palest colors most. Chroma
+  order is kept by this factor: a more colorful pixel never ends below a paler
+  one of the same lightness and hue. The gamut limit can reverse it slightly:
+  by up to 0.0014 of chroma at gain 1.2, and 0.019 at gain 1.6 with boost 0.5
+  (dark blues).
+- **Working space:** the operator decodes the composition's real working space
+  (legacy encoded sRGB, ACEScct, ACEScg or linear BT.709). `grade.primary`
+  applies its formula to whatever codes it is given; this operator cannot,
+  because hue and lightness are only held if the light is right.
+- **Gamut:** the legacy space is display-referred, so its gamut is linear
+  BT.709 from 0 to 1. A color-managed space is scene-referred, so its gamut
+  is "no negative channel" in its own primaries, with no upper bound. When a
+  factor above 1 would leave the gamut, chroma stops at the boundary, found
+  by bisection, at the same L and hue. (_Revised, see below._)
+- **Never below the input:** the gamut limit only takes back what the
+  operator added. A pixel that an earlier operator already pushed outside
+  keeps its own chroma, so the next operator can still recover it (the CG2
+  rule for a grade run). A factor of 1 or less is never limited.
+- **Count:** a pixel whose requested chroma was not reached counts as
+  gamut-reduced. The float64 reference reports it, and `comp probe` gives the
+  count for the region at each `grade.chroma` stage.
+
+_Bounds, stated before measuring:_
+
+- **Parity:** Canvas equals the float64 reference; WebGL2 is within one 8-bit
+  code value (decision 3); repeats are byte-identical.
+- **Reference vectors:** an independent NumPy implementation that finds the
+  gamut boundary from polynomial roots, not bisection. Within 1e-9, or 1e-6
+  for gamut-reduced values. (_Not as built, see below._)
+- **Sweeps, float64:** in-gamut pixels keep OKLab L within 1e-6 and hue
+  within 1e-6, the latter as ΔH = 2·√(C₁C₂)·sin(Δh/2), so near-neutral
+  pixels do not swing the angle.
+- **Sweeps, rendered 8-bit:** in-gamut pixels keep L within 0.004 and ΔH
+  within 0.006. This is the rounding of the output, not the operator.
+- **Comparison:** each chart and skin patch gets the OKLCh chroma that
+  `grade.primary` gives it, through `grade.chroma`'s `gain`; the hue and
+  lightness each one moves are recorded.
+
+_Gamut limit, revised during implementation (2026-12-24):_
+
+- **Bisection was wrong.** The independent vectors disagreed by up to 0.2.
+  Near blue, the edge of BT.709 runs almost along OKLab's lines of constant
+  lightness and hue, leaving and re-entering them. The strict edge therefore
+  jumps between neighbouring colors, which could draw contours in a night
+  sky.
+- **A tolerance does not fix it.** The first repair let channels pass zero by
+  up to 8e-4. The jump only moved: one code of green still took the output's
+  green from 34 to 0, and every tolerance tried, up to 0.02, has the same
+  fold.
+- **As built:** in linear light the gamut is convex, so the straight line
+  from the input to the requested color has one exit, in closed form. Its
+  share of the line scales the added chroma, twice, so lightness and hue stay
+  exact. A margin (0.002 of the brightest channel below zero, 0.01 above 1)
+  makes the limit continuous. Four steps end closer to the edge but bring the
+  steepness back, so two are used.
+- **Input already outside, corrected in review (2026-12-24):** the bound was
+  fixed, so a channel that arrived below it got all of the added chroma or
+  none, depending on which side the result fell. After `grade.primary`
+  saturation 1.2, one code of green moved the output's green by 62 codes in
+  `linear-bt709`. The margin is now measured from the input where the input is
+  outside, which removes the jump. Input inside the gamut is unchanged.
+- **What the vectors check:** the NumPy script now follows the same straight
+  line, with the same two steps and margins, and finds its exit by bisection
+  instead of in closed form. Its 1e-9 match checks the port and the color
+  math, not the choice of limit.
+- **Consequence:** a held-back color may sit a few codes outside before the
+  quantizer clips it. The stated bounds did not change, and every vector now
+  meets 1e-9, not only the values that are not reduced.
+
+_LUT bake, a deviation from CG5's tolerance (2026-12-24):_ CG5 bakes a
+pointwise stack within 2 codes at 33³ and 1 at 65³. `grade.chroma` meets that
+only when it lowers chroma (1 code). Raising it reaches 3 codes at 33³ and 1 at
+65³ on the chart and skin patches, and 14 and 9 on the sweeps, because a grid
+cell cannot hold the gamut edge that crosses it. Bakes are allowed and the
+error is documented; whether to refuse them is open.
+
+_Measured against `grade.primary` (2026-12-24,
+[results](./color-grading-cgt-t3-results.json)):_ each patch gets the same
+OKLCh chroma from both. In OKLab `grade.chroma` moves neither hue nor
+lightness, by design. CIELAB does not share that design, so it is the fairer
+judge. Mean / largest change:
+
+| Patches | `grade.primary`  | Its OKLab hue (°) | Its CIELAB hue (°) | `grade.chroma` CIELAB hue (°) | `grade.primary` L\* | `grade.chroma` L\* |
+| ------- | ---------------- | ----------------- | ------------------ | ----------------------------- | ------------------- | ------------------ |
+| Chart   | `saturation` 1.3 | 1.17 / 3.96       | 1.36 / 3.06        | 1.24 / 4.13                   | 1.31 / 4.59         | 0.33 / 0.84        |
+| Chart   | `saturation` 0.7 | 1.31 / 2.96       | 1.91 / 5.93        | 1.41 / 5.28                   | 1.06 / 3.83         | 0.29 / 0.68        |
+| Chart   | `colorBoost` 0.5 | 0.80 / 1.66       | 1.05 / 2.38        | 0.82 / 2.54                   | 0.78 / 2.08         | 0.20 / 0.44        |
+| Skin    | `saturation` 1.3 | 0.57 / 1.30       | 0.74 / 1.31        | 0.30 / 0.67                   | 0.46 / 0.81         | 0.16 / 0.25        |
+| Skin    | `saturation` 0.7 | 0.46 / 0.98       | 0.84 / 1.47        | 0.42 / 0.86                   | 0.34 / 0.61         | 0.16 / 0.24        |
+| Skin    | `colorBoost` 0.5 | 0.50 / 0.92       | 0.69 / 1.21        | 0.29 / 0.63                   | 0.41 / 0.64         | 0.15 / 0.22        |
+
+- **Skin:** less than half the hue drift and 35–46% of the lightness
+  change of `grade.primary`. The drift removed is small: under 1.5° at a 30%
+  chroma change.
+- **Chart:** lightness changes about a quarter as much. The mean CIELAB hue
+  drift is only 8–26% lower, and the worst patch is worse than
+  `grade.primary`'s in two of three rows: OKLab and CIELAB disagree on blues.
+- **Saturated gradients are worse than with `grade.primary`.** Three smooth
+  synthetic gradients (blue, yellow, skin) showed a visible crease at the
+  gamut edge in blue and yellow; `grade.primary` drew none. Largest change in
+  one pixel, in codes, at gain 1.2 on yellow: 20.6, or 10.4 with plain
+  clipping and no gamut limit, or 1.4 with `grade.primary`. So the crease
+  comes first from scaling chroma in linear light, and the limit sharpens it
+  by up to about twice. Skin stayed smooth at 1.2. A soft knee before the
+  edge might ease it but would also lower in-gamut chroma; it was not tried.
 
 ### T4 — Match shots to a hero shot
 
@@ -1666,7 +1782,8 @@ float32 curve tables bit-exactly through an RGBA8 texture.
 - [x] Malformed, oversized or wrong-hash LUTs fail before rendering, with
       located diagnostics when the composition is read (no browser).
 - [x] A baked `.cube` of a pointwise stack reproduces that stack within the
-      stated tolerance (33³ ≤ 2 code values, 65³ ≤ 1); a non-pointwise stack
+      stated tolerance (33³ ≤ 2 code values, 65³ ≤ 1; `grade.chroma` misses
+      it when it raises chroma, see [T3](#t3--perceptual-chroma-operator)); a non-pointwise stack
       (any effect that is not `grade.*`, blur included) refuses to bake.
 - [x] CDL round trip preserves values exactly (deviation from "exactly as
       text"): exact float64 values written as canonical shortest decimals, so

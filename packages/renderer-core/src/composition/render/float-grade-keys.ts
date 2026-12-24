@@ -262,15 +262,7 @@ float kHsl(vec3 v,vec4 h,vec3 s,vec3 l){
 }
 vec3 kOklab(vec3 v){
   vec3 c=vec3(gDec(v.r),gDec(v.g),gDec(v.b));
-  vec3 lms=vec3(
-    0.4122214708*c.r+0.5363325363*c.g+0.0514459929*c.b,
-    0.2119034982*c.r+0.6806995451*c.g+0.1073969566*c.b,
-    0.0883024619*c.r+0.2817188376*c.g+0.6299787005*c.b);
-  lms=pow(lms,vec3(1.0/3.0));
-  return vec3(
-    0.2104542553*lms.x+0.793617785*lms.y-0.0040720468*lms.z,
-    1.9779984951*lms.x-2.428592205*lms.y+0.4505937099*lms.z,
-    0.0259040371*lms.x+0.7827717662*lms.y-0.808675766*lms.z);
+  return LMS_TO_LAB*pow(LINEAR_TO_LMS*c,vec3(1.0/3.0));
 }
 float kNear(float d,vec2 rs){
   if(d<=rs.x)return 1.0;
