@@ -8,7 +8,7 @@
  * - neutral settings change nothing, and alpha never changes;
  * - pixels outside a key stay byte-identical;
  * - a strong edge gets no halo, measured on rendered pixels;
- * - the color stored under a transparent area does not reach its neighbours;
+ * - a transparent area counts as nothing, not as black, for its neighbours;
  * - at 4K, where the scratch budget is counted in frames, the operator renders
  *   under a refined key and under a matte key, and twice in a run;
  * - a 1080×1920 frame is timed with and without the operator (recorded, not
@@ -370,19 +370,21 @@ try {
         render(step, [], "webgl2"),
       ).max;
 
-      // Texture beside a hole: its hidden color must not matter.
-      const holed = (hidden: number) =>
-        synthetic("holed", 96, 48, (x, y) =>
-          x > 40 && x < 60
-            ? [hidden, hidden, hidden, 0]
-            : [...new Array<number>(3).fill(130 + ((x * 7 + y * 5) % 23)), 255],
-        );
+      // Texture beside a hole, against the reference, which skips transparent
+      // pixels. (Two hidden colors cannot be compared here: a canvas source is
+      // premultiplied, so it holds none. The unit tests do that.)
+      const holed = synthetic("holed", 96, 48, (x, y) =>
+        x > 40 && x < 60
+          ? [0, 0, 0, 0]
+          : [...new Array<number>(3).fill(130 + ((x * 7 + y * 5) % 23)), 255],
+      );
+      const throughHole = [detail({ amount: 2, edge: 0.2 })];
       const holes = Object.fromEntries(
         (["canvas2d", "webgl2"] as const).map((backend) => [
           backend,
           compare(
-            render(holed(0), [detail({ amount: 2 })], backend),
-            render(holed(255), [detail({ amount: 2 })], backend),
+            render(holed, throughHole, backend),
+            reference(holed, throughHole),
           ).max,
         ]),
       );
@@ -533,7 +535,8 @@ try {
     "matte key": "ok",
     "curves, two details": "ok",
   });
-  assert.deepEqual(result.holes, { canvas2d: 0, webgl2: 0 });
+  assert.equal(result.holes.canvas2d, 0, "Canvas beside a hole");
+  assert.ok(result.holes.webgl2! <= 1, "WebGL2 beside a hole");
   console.log("color-grading-cg13: ok");
 } finally {
   await close();

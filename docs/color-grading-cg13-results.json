@@ -34,7 +34,9 @@
       "insideVersusUnkeyedMaxDifference": 0
     },
     "transparentAreas": {
-      "maxDifferenceWhenHiddenColorChanges": 0
+      "input": "texture beside a hole, amount 2, edge 0.2, against the float64 reference",
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 0
     },
     "managedSpaces": {
       "acescct": {
