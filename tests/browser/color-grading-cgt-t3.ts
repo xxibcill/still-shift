@@ -267,7 +267,7 @@ try {
             // The keyed case is held to the other backend; the rest to the
             // float64 reference, on opaque pixels.
             if (segments.length && !segments.some((s) => s.key)) {
-              const ops = segments.flatMap((s) => s.ops);
+              const ops = segments.flatMap((s) => fg.pointwiseOps(s.ops));
               const want = canvas.slice();
               for (let at = 0; at < want.length; at += 4)
                 if (still.rgba[at + 3] === 255)

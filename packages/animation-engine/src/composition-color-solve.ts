@@ -23,6 +23,9 @@ import {
 } from "@still-shift/renderer-core";
 import {
   FLOAT_GRADE_EFFECT_IDS,
+  isSpatialGradeEffect,
+  type FloatGradeEffectId,
+  type SpatialGradeEffectId,
   GRADE_EFFECT_IDS,
   isFloatGradeEffect,
 } from "@still-shift/scene-contract";
@@ -63,8 +66,12 @@ export const COLOR_CORRECTION_EFFECTS = [
   "color.levels",
   "color.curves",
   ...GRADE_EFFECT_IDS,
-  // grade.lut is a look-2 LUT; its effect carries the prepared table.
-  ...FLOAT_GRADE_EFFECT_IDS,
+  // grade.lut is a look-2 LUT; its effect carries the prepared table. CG13
+  // spatial operators have no per-color reference, so they are not here.
+  ...FLOAT_GRADE_EFFECT_IDS.filter(
+    (id): id is Exclude<FloatGradeEffectId, SpatialGradeEffectId> =>
+      !isSpatialGradeEffect(id),
+  ),
 ] as const;
 export type ColorCorrectionEffectId = (typeof COLOR_CORRECTION_EFFECTS)[number];
 export type ColorCorrectionEffect = {

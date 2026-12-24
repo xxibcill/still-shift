@@ -28,7 +28,12 @@ export {
   GRADE_KEY_MATTE_SLOT,
   GRADE_KEY_SAMPLES,
   isFloatGradeEffect,
+  isPointwiseGradeEffect,
+  isSpatialGradeEffect,
+  SPATIAL_GRADE_EFFECT_IDS,
   type FloatGradeEffectId,
+  type PointwiseGradeEffectId,
+  type SpatialGradeEffectId,
 } from "./float-grade-effects.ts";
 
 function defineEffect(

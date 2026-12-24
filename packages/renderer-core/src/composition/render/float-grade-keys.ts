@@ -46,7 +46,10 @@ export const GRADE_KEY_WINDOW_SLOT = "window";
 /** A key member's layer slot inside its run (effect ids are unique per stack). */
 export const keyLayerSlot = (effectId: string, slot: string) =>
   `${effectId}/${slot}`;
-/** Textures a key may add to the run's shader: window, matte, matte finesse. */
+/**
+ * Textures a run's shader may read besides its input, curves and LUTs: each
+ * key's window, matte and matte finesse, and two planes per midtone detail.
+ */
 export const MAX_RUN_KEY_TEXTURES = 12;
 
 type KeyEffect = {
@@ -95,8 +98,11 @@ const sampleRgb = (value: unknown): Rgb =>
       ]
     : ([...(value as readonly number[]).slice(0, 3)] as unknown as Rgb);
 
-/** The matte kernel for σ: `blur.gaussian`'s and mask feather's three boxes. */
-function matteKernel(sigma: number): MatteKernel {
+/**
+ * The matte (and CG13 detail) kernel for σ: `blur.gaussian`'s and mask
+ * feather's three boxes.
+ */
+export function matteKernel(sigma: number): MatteKernel {
   const kernel = blurKernel(sigma);
   try {
     return { weights: [...kernel.weights], divisor: kernel.divisor };
@@ -383,7 +389,8 @@ export function keyGlsl(j: number, k: KeySpec, textures: KeyTextures) {
 
 // --- Matte finesse passes (GPU) ------------------------------------------------------
 
-const FINESSE_HEADER = `
+/** Float bits in RGBA8 texels, for the finesse and CG13 detail passes. */
+export const FINESSE_HEADER = `
 float kBits(vec4 texel){uvec4 b=uvec4(floor(texel*255.0+0.5));return uintBitsToFloat(b.r|(b.g<<8u)|(b.b<<16u)|(b.a<<24u));}
 vec4 kPack(float f){uint u=floatBitsToUint(f);return vec4(float(u&255u),float((u>>8u)&255u),float((u>>16u)&255u),float(u>>24u))/255.0;}
 float kAt(sampler2D t,ivec2 p){ivec2 n=textureSize(t,0);return kBits(texelFetch(t,clamp(p,ivec2(0),n-1),0));}`;
@@ -429,8 +436,8 @@ void main(){
   pixel=kPack(v);
 }`;
 
-/** The minimal GPU context the finesse passes need. */
-type FinesseContext<S> = {
+/** The minimal GPU context the finesse and detail passes need. */
+export type FinesseContext<S> = {
   createSurface(width: number, height: number): S;
   releaseSurface(surface: S): void;
   uploadBytes(surface: S, bytes: Uint8Array<ArrayBuffer>): void;

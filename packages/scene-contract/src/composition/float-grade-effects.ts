@@ -110,10 +110,25 @@ export const FLOAT_GRADE_EFFECT_IDS = [
   "grade.key",
   "grade.color-space-transform",
   "grade.chroma",
+  "grade.midtone-detail",
 ] as const;
 export type FloatGradeEffectId = (typeof FLOAT_GRADE_EFFECT_IDS)[number];
 export const isFloatGradeEffect = (id: string): id is FloatGradeEffectId =>
   (FLOAT_GRADE_EFFECT_IDS as readonly string[]).includes(id);
+/** CG13: operators that read neighbouring pixels, so no color alone decides their output. */
+export const SPATIAL_GRADE_EFFECT_IDS = ["grade.midtone-detail"] as const;
+export type SpatialGradeEffectId = (typeof SPATIAL_GRADE_EFFECT_IDS)[number];
+export const isSpatialGradeEffect = (id: string): id is SpatialGradeEffectId =>
+  (SPATIAL_GRADE_EFFECT_IDS as readonly string[]).includes(id);
+/** Operators that map each color on its own: a LUT can hold them. */
+export type PointwiseGradeEffectId = Exclude<
+  FloatGradeEffectId,
+  SpatialGradeEffectId | "grade.key"
+>;
+export const isPointwiseGradeEffect = (
+  id: string,
+): id is PointwiseGradeEffectId =>
+  isFloatGradeEffect(id) && id !== "grade.key" && !isSpatialGradeEffect(id);
 
 export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
   Record<FloatGradeEffectId, CompositionEffectDefinition>
@@ -371,5 +386,21 @@ export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
   "grade.chroma": effect({
     gain: scalar(1, 0, 4),
     boost: scalar(0, -1, 1),
+  }),
+  /**
+   * CG13a: luma detail (Y − B) scaled by `amount` in the midtones: v +
+   * amount · w(B) · (Y − B) on R, G and B alike. B is a self-guided filter of
+   * luma over a Gaussian neighbourhood of σ `size` (composition pixels), so
+   * changes well above `edge` (standard deviation of luma) are kept and get
+   * no halo. w rises from black to `shadowEnd` and falls from
+   * `highlightStart` to white. −1 removes the detail, 1 doubles it. Not
+   * pointwise: it reads its whole input frame, before a key mixes the result.
+   */
+  "grade.midtone-detail": effect({
+    amount: scalar(0, -1, 2),
+    size: scalar(6, 1, 32),
+    edge: scalar(0.06, 0.01, 0.5),
+    shadowEnd: scalar(0.15, 0.01, 0.5),
+    highlightStart: scalar(0.8, 0.5, 0.99),
   }),
 };

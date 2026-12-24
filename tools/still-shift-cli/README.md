@@ -772,9 +772,9 @@ pnpm --silent still-shift comp grade cdl-import --input shots.ccc --correction s
 
 - **`grade bake`** evaluates a root layer's effect stack at `--frame`
   (default 0) and writes it as a 3D `.cube` (`--size` 2–129 grid points,
-  default 33; optional `--title`) over the 0–1 input range. Only `grade.*`
-  operators are pointwise; any other enabled effect fails with
-  `comp-grade-not-pointwise` naming it. Disabled and neutral effects are listed
+  default 33; optional `--title`) over the 0–1 input range. Only pointwise
+  `grade.*` operators fit in a LUT; `grade.key`, `grade.midtone-detail` and any
+  other enabled effect fail with `comp-grade-not-pointwise` naming it. Disabled and neutral effects are listed
   as skipped. A 33³ bake reproduces the stack within 2 code values (65³ within
   1); see [LUTs and CDL interchange](../../docs/composition-effect-plugins.md#luts-and-cdl-interchange-cg5).
 - **`grade cdl-export`** writes the layer's enabled `grade.cdl` effects (or

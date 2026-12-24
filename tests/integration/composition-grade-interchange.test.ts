@@ -260,6 +260,30 @@ describe("comp grade bake", () => {
     expect(diagnostic!.code).toBe("comp-grade-not-pointwise");
     expect(diagnostic!.message).toMatch(/grade\.key \("sky"\)/);
   });
+  it("refuses grade.midtone-detail (CG13: it reads neighbouring pixels)", async () => {
+    const input = await write("detail", [
+      ...STACK.slice(0, 1),
+      {
+        id: "cloth",
+        effect: "grade.midtone-detail",
+        params: { amount: 0.5 },
+      },
+    ]);
+    const result = await run([
+      "grade",
+      "bake",
+      "--input",
+      input,
+      "--layer",
+      "chart",
+      "--output",
+      join(root, "detail.cube"),
+    ]);
+    expect(result.code).not.toBe(0);
+    const [diagnostic] = failure(result.stderr).diagnostics;
+    expect(diagnostic!.code).toBe("comp-grade-not-pointwise");
+    expect(diagnostic!.message).toMatch(/grade\.midtone-detail \("cloth"\)/);
+  });
   it("names --size when the grid is out of range", async () => {
     const input = await write("sized", STACK.slice(0, 1));
     for (const size of ["1", "130"]) {

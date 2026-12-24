@@ -24,7 +24,7 @@ import {
 import {
   compositionEffectDefinition,
   compositionWorkingSpace,
-  isFloatGradeEffect,
+  isPointwiseGradeEffect,
   type FloatGradeEffectId,
 } from "@still-shift/scene-contract";
 import { evaluateComp } from "../../renderer-core/src/composition/evaluate/evaluate.ts";
@@ -113,10 +113,10 @@ export async function bakeCompositionGrade(
       skipped.push({ id: effect.id, reason: "disabled" });
       continue;
     }
-    if (!isFloatGradeEffect(effect.effect) || effect.effect === "grade.key")
+    if (!isPointwiseGradeEffect(effect.effect))
       passageError(
         "comp-grade-not-pointwise",
-        `Cannot bake ${effect.effect} ("${effect.id}"): only grade.* operators are pointwise; a LUT cannot hold blurs, keys (grade.key), distortions or the legacy color.* byte kernels`,
+        `Cannot bake ${effect.effect} ("${effect.id}"): only pointwise grade.* operators fit; a LUT cannot hold blurs, keys (grade.key), detail (grade.midtone-detail), distortions or the legacy color.* byte kernels`,
         at,
       );
     const { luts: lutSlots } = bindEffectLuts(

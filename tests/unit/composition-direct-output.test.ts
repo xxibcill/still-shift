@@ -140,6 +140,16 @@ describe("direct output eligibility", () => {
       /blur\.gaussian.*not a pointwise grade/,
     ],
     [
+      "a grade operator that reads neighbours (CG13), even at amount 0",
+      (d) => {
+        d.layers[0].effects = [
+          primary,
+          { id: "d", effect: "grade.midtone-detail", params: { amount: 0 } },
+        ];
+      },
+      /grade\.midtone-detail.*not a pointwise grade/,
+    ],
+    [
       "frame blending between source frames",
       (d) => {
         d.layers[0].frameBlending = "linear";

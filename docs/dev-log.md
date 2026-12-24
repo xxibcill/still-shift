@@ -43,8 +43,15 @@ still hold before relying on them.
 
 ## Current state
 
-- **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is built, in
-  [PR #110](https://github.com/xxibcill/still-shift/pull/110), and not merged; its
+- **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is merged as
+  [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings are
+  fixed. It lifts cloth texture without halos and meets its software bounds. Owner's
+  verdict on one LST021 shot: "0.5 with skin held looks right". No look, solver or
+  auto-color uses it: that is a separate owner decision. The rest of CG13 stays by need
+  ([results](color-grading-cg13-results.json)).
+
+- **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is merged as
+  [PR #110](https://github.com/xxibcill/still-shift/pull/110); its
   11 review findings are fixed. It changes OKLCh chroma at constant lightness
   and hue and stops at the gamut; `comp probe` counts held-back pixels. No
   look or solver uses it: that is a separate owner decision. Against
@@ -338,6 +345,64 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CG13a: owner's verdict, PR #111 merged
+
+- **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `6e9a58bd`)
+- **Owner's verdict:** "0.5 with skin held looks right", from four versions of one LST021
+  shot (without, 0.5 and 1 with skin held, 1 everywhere). The clips are not committed.
+- **Done:** the verdict is in the plan and results file; the owner asked for the merge.
+- **Verification:** documentation only since the PR #111 review round; formatting checked.
+- **Open / next:** whether a look or solver should use the effect is undecided.
+
+### 2026-12-24 — CG13a: PR #111 review, 9 findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `28b08a5f`)
+- **Done:** nine findings, each an inline PR comment. Eight have their own commit; the
+  ninth (wrong error codes) was in the PR body and is corrected there.
+- **Bug fixed:** at 4K, detail under a refined or matte key failed with
+  `comp-effect-surface`: the four-frame scratch budget also counts the input copy and
+  each key layer's copy. A grade run with a detail operator may now own eight frames
+  (253 MiB at 3840×2160); every other effect keeps four.
+- **Tests:** the browser group renders three such stacks at 4096×2160, checks alpha
+  bytes, and compares texture beside a hole with the reference. The old hole check
+  could not fail. With the budget, the coverage test and alpha each broken on purpose,
+  the new checks fail.
+- **Verification:** the `check:fast` steps, run side by side: 5,339 of 5,341 unit tests,
+  and the two that hit their time limits (`mechanism-cue-plate-overlays`,
+  `mechanism-slotted-retention`) pass when rerun alone. Browser groups
+  `color-grading-cg2`, `-cg4` to `-cg8`, `-cga2`, `-cgt-t3`, `-cg13` and
+  `composition-effects` pass, as do the `composition-grade-interchange` and
+  `composition-scopes` integration files. Not run: `pnpm check`, `check:runtime`,
+  `release:check`, `color-grading-cg7-memory`, Linux baselines. 4K was not timed.
+- **Open / next:** the owner's view of the look.
+
+### 2026-12-24 — CG13a: midtone detail
+
+- **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `70e0c034`).
+- **Scope:** CG13's midtone detail only, as the Hana plan asks.
+- **Done:** `grade.midtone-detail`, the first grade operator that reads neighbouring
+  pixels: float64 reference, WebGL2 passes, NumPy vectors, unit and browser tests, a CE6
+  catalogue cell and docs. Bake, looks, the auto-color prediction, the source stage and
+  the direct path refuse it or route around it.
+- **Results:** Canvas exact, WebGL2 within 1 code; 7-code halo on a half-range step.
+  About 0.40 s more per 1080×1920 frame (0.44 s in all). On an LST021 clip, jacket
+  texture +24% at `amount` 1, mean color within 0.32 of a code
+  ([results](color-grading-cg13-results.json)).
+- **Rejected / do not repeat:** a Gaussian base (61-code halo on the same step).
+- **Known limits:** it also lifts compression artefacts, shimmer and skin texture. Hold
+  skin with a key and start near `amount` 0.5.
+- **Verification:** the `check:fast` steps pass (5,266 unit tests), as do the browser groups
+  `color-grading-cg13`, CG2, CG4–CG8, CGA2 and `composition-effects`. In the
+  `composition-scopes` integration file, four tests hit their 5 s limit beside other
+  lanes; the file passes alone. Not run: `pnpm check`, `check:runtime`,
+  `release:check`, Linux baselines.
+- **Merge:** PR #110 (`grade.chroma`) landed first; `main` (`f338fb2f`) is merged in and
+  its conflicts are resolved, keeping both operators. On the merged tree the `check:fast`
+  steps (5,339 unit tests), the same browser groups and `color-grading-cgt-t3` pass.
+  Two `composition-scopes` tests hit their 5 s limit beside another file; alone, all 14
+  pass. `color-grading-cg7-memory` was not run on it.
+- **Open / next:** the owner's view of the look.
 
 ### 2026-12-24 — CGT T3: PR #110 review, 11 findings fixed
 

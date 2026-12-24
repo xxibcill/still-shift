@@ -31,6 +31,7 @@ import {
   CG6_KEY_GRADE_EFFECTS,
   CG7_MANAGED_GRADE_EFFECTS,
   CGT_CHROMA_GRADE_EFFECTS,
+  CG13_DETAIL_GRADE_EFFECTS,
 } from "../../benchmarks/fixtures/composition/ce6/catalogue.ts";
 
 const digest = (bytes: Uint8Array | string) =>
@@ -67,6 +68,8 @@ export async function runEffectCatalogueAcceptance(
     ),
     /** CGT T3 grade.chroma: its own baseline file. */
     writingChromaGrade = process.argv.includes("--write-chroma-grade-baseline"),
+    /** CG13a grade.midtone-detail: its own baseline file. */
+    writingDetailGrade = process.argv.includes("--write-detail-grade-baseline"),
     /** stylize.grain 2.0.0 replaced the CE6 grain: its own file for that fixture. */
     writingGrain = process.argv.includes("--write-grain-baseline"),
     directory = await mkdtemp(join(tmpdir(), "ce6-native-export-"));
@@ -298,7 +301,8 @@ export async function runEffectCatalogueAcceptance(
                   id !== "catalogue-lut-grade" &&
                   id !== "catalogue-key-grade" &&
                   id !== "catalogue-managed-grade" &&
-                  id !== "catalogue-chroma-grade",
+                  id !== "catalogue-chroma-grade" &&
+                  id !== "catalogue-detail-grade",
               ),
             ),
           }),
@@ -717,6 +721,48 @@ export async function runEffectCatalogueAcceptance(
       assert.deepEqual(chromaGrade.effectVersions, chromaGradeVersions);
       expected["catalogue-chroma-grade"] =
         chromaGrade.items["catalogue-chroma-grade"];
+      // CG13a: grade.midtone-detail, its own cell and baseline file.
+      assert.equal(Object.hasOwn(expected, "catalogue-detail-grade"), false);
+      const detailGradePath = join(
+        baselineDirectory,
+        `${environment.platform}-${environment.arch}-detail-grade-1.json`,
+      );
+      const detailGradeVersions = Object.fromEntries(
+        CG13_DETAIL_GRADE_EFFECTS.map((id) => [
+          id,
+          compositionEffectDefinition(id)!.version,
+        ]),
+      );
+      if (writingDetailGrade)
+        await writeFile(
+          detailGradePath,
+          await format(
+            JSON.stringify({
+              version: "composition-detail-grade-catalogue-baseline-1",
+              environment,
+              effectVersions: detailGradeVersions,
+              items: {
+                "catalogue-detail-grade": items["catalogue-detail-grade"],
+              },
+            }),
+            { parser: "json" },
+          ),
+        );
+      const detailGrade = JSON.parse(await readFile(detailGradePath, "utf8"));
+      assert.equal(
+        detailGrade.version,
+        "composition-detail-grade-catalogue-baseline-1",
+      );
+      assert.equal(
+        detailGrade.environment.rasterFingerprint,
+        environment.rasterFingerprint,
+      );
+      assert.deepEqual(Object.keys(detailGrade.items), [
+        "catalogue-detail-grade",
+      ]);
+      assert.deepEqual(detailGrade.effectVersions, detailGradeVersions);
+      expected["catalogue-detail-grade"] =
+        detailGrade.items["catalogue-detail-grade"];
       assert.deepEqual(items, expected, "CE6 full-frame hashes");
     }
     const hardware = await shapeHardwarePreview(root, fixtures, fixtureLuts);

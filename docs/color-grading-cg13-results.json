@@ -1,0 +1,109 @@
+{
+  "schema": "cg13-results-1",
+  "milestone": "CG13a: grade.midtone-detail (the midtone detail slice of CG13)",
+  "date": "2026-12-24",
+  "status": "built; stated software bounds pass; the owner accepted amount 0.5 with skin held on one shot",
+  "environment": "darwin-arm64, pinned Chromium 151 with SwiftShader; software measurements are not visual acceptance",
+  "bounds": {
+    "referenceVectors": {
+      "bound": 1e-12,
+      "cases": 8,
+      "result": "pass",
+      "source": "benchmarks/fixtures/color/cg13/vectors/midtone-detail.json (independent NumPy)"
+    },
+    "parity": {
+      "cells": 24,
+      "stills": ["chart-24", "skin-tones", "noisy-gradient", "alpha-patches"],
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 1,
+      "webglChannelsAtOne": 91,
+      "repeatMaxDifference": 0
+    },
+    "halo": {
+      "input": "0.25/0.75 step, defaults, amount 1",
+      "boundCodes": 8,
+      "renderedCodes": 7,
+      "alsoChecked": "at most a fifth of a plain Gaussian base's overshoot (unit test)"
+    },
+    "neutral": {
+      "maxDifference": 0
+    },
+    "key": {
+      "stillSelected": 0.477,
+      "outsideMaxDifference": 0,
+      "insideVersusUnkeyedMaxDifference": 0
+    },
+    "alpha": {
+      "input": "alpha-patches over a transparent background, amount 2, alone and under a refined key",
+      "changedAlphaBytes": 0
+    },
+    "transparentAreas": {
+      "input": "texture beside a hole, amount 2, edge 0.2, against the float64 reference",
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 0
+    },
+    "managedSpaces": {
+      "acescct": {
+        "backendsMaxDifference": 1
+      },
+      "acescg": {
+        "backendsMaxDifference": 1
+      }
+    },
+    "existingRuns": "every earlier CE6 catalogue cell still matches its own baseline exactly"
+  },
+  "timing": {
+    "what": "one 1080x1920 frame in the preview, animated amount, median of 3, group run alone; milliseconds",
+    "gradePrimary": 34,
+    "detailSize3": 263,
+    "detailSize6Default": 437,
+    "detailSize12": 850,
+    "weightsInShaderConstants": "replaced a weight texture: 517 to 391 ms at size 6, same pixels",
+    "peakFullSizeSurfaces": 3
+  },
+  "footage": {
+    "clip": "24 frames from the owner's LST021 rough assembly, re-encoded with x264 at CRF 12 (not committed)",
+    "grade": "comp auto-color's own stack, then grade.midtone-detail; luma in 8-bit codes, measured on the exported MP4s",
+    "columns": [
+      "luma standard deviation",
+      "mean frame-to-frame luma change",
+      "largest mean RGB shift"
+    ],
+    "jacket": {
+      "without": [12.9, 4.95, 0],
+      "amount0.5SkinHeld": [14.3, 5.96, 0.03],
+      "amount1SkinHeld": [15.81, 6.99, 0.24],
+      "amount1": [15.97, 7.11, 0.22]
+    },
+    "wall": {
+      "without": [1.51, 0.13, 0],
+      "amount0.5SkinHeld": [1.51, 0.15, 0.08],
+      "amount1SkinHeld": [1.57, 0.17, 0.21],
+      "amount1": [1.62, 0.21, 0.28]
+    },
+    "face": {
+      "without": [38.34, 8.05, 0],
+      "amount0.5SkinHeld": [38.72, 8.2, 0.26],
+      "amount1SkinHeld": [39.16, 8.36, 0.32],
+      "amount1": [41.6, 9.32, 0.25]
+    },
+    "reading": "It lifts cloth texture without moving average color. It lifts compression and generation artefacts and motion shimmer with it, and roughens skin unless a key holds it. Regions are fixed boxes on a moving subject, so the frame-to-frame figures include motion."
+  },
+  "ownerView": {
+    "date": "2026-12-24",
+    "viewed": "one LST021 shot: without, amount 0.5 skin held, amount 1 skin held, amount 1 everywhere",
+    "verdict": "0.5 with skin held looks right"
+  },
+  "prototype": {
+    "what": "NumPy, three frames of LST040 and LST021, 0.5 step at amount 1",
+    "gaussianOvershootCodes": 60.6,
+    "guidedOvershootCodesAtEdge0.05": 5.27,
+    "decision": "self-guided filter as the base"
+  },
+  "notDone": [
+    "any use by a look, solver or auto-color",
+    "4K timing",
+    "Linux catalogue baselines",
+    "sharpen, noise reduction, grain, halation, glow and vignette in the float stage (rest of CG13, by need)"
+  ]
+}

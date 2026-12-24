@@ -128,6 +128,12 @@ export function ce6EffectCases(
     "grade.color-space-transform": { from: 3, to: 1 },
     // CGT T3: the gain rises far enough for the paints to meet the gamut.
     "grade.chroma": { gain: animated(0.4, 2.2), boost: 0.4 },
+    // CG13a: a high edge threshold, so the hard-edged paints count as detail.
+    "grade.midtone-detail": {
+      amount: animated(-0.8, 1.6),
+      size: 4,
+      edge: 0.4,
+    },
     "transition.linear-wipe": {
       progress: animated(0.1, 0.85),
       softness: 0.15,
@@ -274,6 +280,7 @@ export const CE6_NATIVE_FIXTURES = [
   "catalogue-key-grade",
   "catalogue-managed-grade",
   "catalogue-chroma-grade",
+  "catalogue-detail-grade",
 ] as const;
 /** CGA grade effects, kept out of the frozen color catalogue cell layout. */
 const GRADE_EFFECTS: readonly string[] = GRADE_EFFECT_IDS;
@@ -318,6 +325,8 @@ export const CG7_MANAGED_GRADE_EFFECTS = gradeIds(
 );
 /** CGT T3: grade.chroma, its own cell and baseline file. */
 export const CGT_CHROMA_GRADE_EFFECTS = gradeIds("grade.chroma");
+/** CG13a: grade.midtone-detail, its own cell and baseline file. */
+export const CG13_DETAIL_GRADE_EFFECTS = gradeIds("grade.midtone-detail");
 const KEY_GRADE_PARAMS = {
   qualifier: 1,
   hueCenter: 38,
@@ -396,6 +405,7 @@ export function ce6NativeFixtures(): [string, Composition][] {
       [...CG6_KEY_GRADE_EFFECTS],
       [...CG7_MANAGED_GRADE_EFFECTS],
       [...CGT_CHROMA_GRADE_EFFECTS],
+      [...CG13_DETAIL_GRADE_EFFECTS],
     ];
   return families.map((effects, family) => {
     const doc: Composition = {

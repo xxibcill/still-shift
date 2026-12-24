@@ -28,6 +28,8 @@ import {
   CompositionLutAssetSchema,
   compositionEffectDefinition,
   FLOAT_GRADE_EFFECT_IDS,
+  isPointwiseGradeEffect,
+  type PointwiseGradeEffectId,
   type CompositionLutAsset,
 } from "@still-shift/scene-contract";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
@@ -90,9 +92,9 @@ const LookEffectSchema = z
       .max(128),
     // Operators only: a look is pointwise, so it bakes to a LUT.
     effect: z.enum(
-      FLOAT_GRADE_EFFECT_IDS.filter((id) => id !== "grade.key") as [
-        Exclude<(typeof FLOAT_GRADE_EFFECT_IDS)[number], "grade.key">,
-        ...Exclude<(typeof FLOAT_GRADE_EFFECT_IDS)[number], "grade.key">[],
+      FLOAT_GRADE_EFFECT_IDS.filter(isPointwiseGradeEffect) as [
+        PointwiseGradeEffectId,
+        ...PointwiseGradeEffectId[],
       ],
     ),
     params: z.record(

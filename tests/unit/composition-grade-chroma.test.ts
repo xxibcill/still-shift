@@ -26,6 +26,7 @@ import {
   floatGradeOp,
   floatGradeSegments,
   GAMUT_VIEW,
+  pointwiseOps,
   sourceStagePixels,
 } from "../../packages/renderer-core/src/composition/render/float-grade.ts";
 
@@ -81,7 +82,9 @@ describe("grade.chroma in the float grade stage", () => {
         ...params,
       },
     }));
-    const ops = floatGradeSegments(run).flatMap((segment) => segment.ops);
+    const ops = floatGradeSegments(run).flatMap((segment) =>
+      pointwiseOps(segment.ops),
+    );
     let v: Rgb = [0.9, 0.7, 0.6];
     for (const op of ops) v = op.apply(v);
     // Within half a code: past the gamut only the margin is added.
@@ -122,7 +125,7 @@ describe("grade.chroma in the float grade stage", () => {
     });
     const shown = (members: ReturnType<typeof member>[], v: Rgb) =>
       floatGradeSegments(members)
-        .flatMap((segment) => segment.ops)
+        .flatMap((segment) => pointwiseOps(segment.ops))
         .reduce((value, op) => op.apply(value), v);
     const view = { gain: 1.2, [GAMUT_VIEW]: 1 };
     const push = { saturation: 1.3 };
