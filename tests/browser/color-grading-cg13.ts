@@ -5,7 +5,8 @@
  * - alone, inside a run, twice in a run, under a key and in a color-managed
  *   composition: Canvas equals the float64 reference on opaque pixels, WebGL2
  *   is within one 8-bit code value, repeats are byte-identical;
- * - neutral settings change nothing, and alpha never changes;
+ * - neutral settings change nothing; alpha keeps its bytes over a transparent
+ *   background, alone and under a key;
  * - pixels outside a key stay byte-identical;
  * - a strong edge gets no halo, measured on rendered pixels;
  * - a transparent area counts as nothing, not as black, for its neighbours;
@@ -144,7 +145,7 @@ try {
             images: new Map<string, CanvasImageSource>([["still", source]]),
             fonts: new Map(),
           },
-          { backend },
+          { backend, preserveAlpha: "background" in extra },
         );
       const render = (...args: Parameters<typeof open>) => {
         const preview = open(...args);
@@ -289,6 +290,33 @@ try {
           ),
         ]),
       );
+
+      // Coverage: over a transparent background the frame keeps the source's
+      // alpha, byte for byte, alone and under a key.
+      const patches = stills.find((s) => s.id === "alpha-patches")!;
+      const coverage = Object.fromEntries(
+        (["canvas2d", "webgl2"] as const).map((backend) => [
+          backend,
+          [
+            [detail({ amount: 2 })],
+            [
+              { effect: "grade.key", params: { qualifier: 3, blur: 2 } },
+              detail({ amount: 2 }),
+            ],
+          ].map((effects) => {
+            const pixels = render(patches, effects, backend, {
+              background: "#00000000",
+            });
+            let differing = 0;
+            for (let at = 3; at < pixels.length; at += 4)
+              if (pixels[at] !== patches.rgba[at]) differing++;
+            return differing;
+          }),
+        ]),
+      );
+      const partial = patches.rgba.filter(
+        (a, at) => at % 4 === 3 && a > 0 && a < 255,
+      ).length;
 
       // Color-managed: the detail is measured in the working space.
       const managed = Object.fromEntries(
@@ -483,7 +511,18 @@ try {
           }
         }),
       );
-      return { parity, neutral, managed, keyed, halo, holes, at4k, timing };
+      return {
+        parity,
+        neutral,
+        coverage,
+        partial,
+        managed,
+        keyed,
+        halo,
+        holes,
+        at4k,
+        timing,
+      };
     },
     { stills },
   );
@@ -513,6 +552,8 @@ try {
     assert.ok(cell.changed > 0, `${name}: the operator does something`);
   }
   assert.deepEqual(result.neutral, { canvas2d: 0, webgl2: 0 });
+  assert.ok(result.partial > 0, "the still has translucent pixels");
+  assert.deepEqual(result.coverage, { canvas2d: [0, 0], webgl2: [0, 0] });
   for (const [space, cell] of Object.entries(
     result.managed as Record<string, { backends: number; changed: number }>,
   )) {

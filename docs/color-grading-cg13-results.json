@@ -33,6 +33,10 @@
       "outsideMaxDifference": 0,
       "insideVersusUnkeyedMaxDifference": 0
     },
+    "alpha": {
+      "input": "alpha-patches over a transparent background, amount 2, alone and under a refined key",
+      "changedAlphaBytes": 0
+    },
     "transparentAreas": {
       "input": "texture beside a hole, amount 2, edge 0.2, against the float64 reference",
       "canvasMaxDifference": 0,
