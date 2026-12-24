@@ -354,8 +354,8 @@ still hold before relying on them.
   catalogue cell and docs. Bake, looks, the auto-color prediction, the source stage and
   the direct path refuse it or route around it.
 - **Results:** Canvas exact, WebGL2 within 1 code; 7-code halo on a half-range step.
-  About 0.44 s more per 1080×1920 frame. On an LST021 clip, jacket texture +24% at
-  `amount` 1, mean color within 0.3 of a code
+  About 0.40 s more per 1080×1920 frame (0.44 s in all). On an LST021 clip, jacket
+  texture +24% at `amount` 1, mean color within 0.32 of a code
   ([results](color-grading-cg13-results.json)).
 - **Rejected / do not repeat:** a Gaussian base (61-code halo on the same step).
 - **Known limits:** it also lifts compression artefacts, shimmer and skin texture. Hold

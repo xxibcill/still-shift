@@ -2178,7 +2178,7 @@ _Checks for this slice:_
       the default `size`, 0.03 s for a lone `grade.primary`.
 - [ ] Tried on the owner's footage; the owner's view of the look is recorded.
       _Tried 2026-12-24:_ jacket texture +24% at `amount` 1 and +11% at 0.5,
-      with the mean color within 0.3 of a code. It also lifts compression
+      with the mean color within 0.32 of a code. It also lifts compression
       artefacts and shimmer, and roughens skin unless a key holds it. The
       owner's view is open.
 
