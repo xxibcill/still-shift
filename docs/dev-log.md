@@ -368,6 +368,8 @@ still hold before relying on them.
 - **Merge:** PR #110 (`grade.chroma`) landed first; `main` (`f338fb2f`) is merged in and
   its conflicts are resolved, keeping both operators. On the merged tree the `check:fast`
   steps (5,339 unit tests), the same browser groups and `color-grading-cgt-t3` pass.
+  Two `composition-scopes` tests hit their 5 s limit beside another file; alone, all 14
+  pass. `color-grading-cg7-memory` was not run on it.
 - **Open / next:** the owner's view of the look.
 
 ### 2026-12-24 — CGT T3: PR #110 review, 11 findings fixed
