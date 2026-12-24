@@ -47,7 +47,9 @@ still hold before relying on them.
   `codex/cg13-midtone-detail`, not merged. It lifts cloth texture without halos and
   meets its software bounds. No look, solver or auto-color uses it. The owner's view
   of the review clips is open. The rest of CG13 stays by need
-  ([results](color-grading-cg13-results.json)).
+  ([results](color-grading-cg13-results.json)). In review as
+  [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings
+  are fixed.
 
 - **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is merged as
   [PR #110](https://github.com/xxibcill/still-shift/pull/110); its
@@ -344,6 +346,28 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CG13a: PR #111 review, 9 findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `28b08a5f`)
+- **Done:** nine findings, each an inline PR comment. Eight have their own commit; the
+  ninth (wrong error codes) was in the PR body and is corrected there.
+- **Bug fixed:** at 4K, detail under a refined or matte key failed with
+  `comp-effect-surface`: the four-frame scratch budget also counts the input copy and
+  each key layer's copy. A grade run with a detail operator may now own eight frames
+  (253 MiB at 3840×2160); every other effect keeps four.
+- **Tests:** the browser group renders three such stacks at 4096×2160, checks alpha
+  bytes, and compares texture beside a hole with the reference. The old hole check
+  could not fail. With the budget, the coverage test and alpha each broken on purpose,
+  the new checks fail.
+- **Verification:** the `check:fast` steps, run side by side: 5,339 of 5,341 unit tests,
+  and the two that hit their time limits (`mechanism-cue-plate-overlays`,
+  `mechanism-slotted-retention`) pass when rerun alone. Browser groups
+  `color-grading-cg2`, `-cg4` to `-cg8`, `-cga2`, `-cgt-t3`, `-cg13` and
+  `composition-effects` pass, as do the `composition-grade-interchange` and
+  `composition-scopes` integration files. Not run: `pnpm check`, `check:runtime`,
+  `release:check`, `color-grading-cg7-memory`, Linux baselines. 4K was not timed.
+- **Open / next:** the owner's view of the look.
 
 ### 2026-12-24 — CG13a: midtone detail
 
