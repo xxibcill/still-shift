@@ -43,6 +43,15 @@ export type DetailTextures = {
   readonly intercept: number;
 };
 
+/**
+ * Full-size frames a run with a detail op may own. A run holds its input copy,
+ * a copy of each key's window and matte, each key's refined matte and two
+ * planes per detail op, plus two frames while it works. Eight fit one op under
+ * a key that uses all three, or two ops under a refined key (seven each), and
+ * leave one for curve tables and LUTs.
+ */
+export const DETAIL_RUN_SCRATCH_FRAMES = 8;
+
 /** The op for sampled settings, or null when they change nothing. */
 export function midtoneDetailOp(
   settings: MidtoneDetail,
@@ -156,8 +165,8 @@ void main(){
  * The base's two planes on the GPU from `luma` (float bits, uncovered where
  * transparent), which it releases. `frame` supplies coverage. At most three
  * full-size surfaces are alive at once, including `luma`; the order below
- * keeps it so. The effect scratch budget is four at 4K, which leaves one for
- * a key's matte finesse or a large LUT in the same run.
+ * keeps it so. With the stage's input copy that is the whole scratch budget
+ * of a lone effect at 4K, so a run states `DETAIL_RUN_SCRATCH_FRAMES`.
  */
 export function detailPlanesGpu<S extends { width: number; height: number }>(
   context: FinesseContext<S>,

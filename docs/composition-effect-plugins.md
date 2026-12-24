@@ -55,7 +55,9 @@ Each callback owns its input snapshot and scratch surfaces for that invocation.
 It can return the input or an unreleased surface created through its context;
 the output must have the input dimensions. Input/output texture feedback and
 foreign or released outputs fail explicitly. Scratch ownership is limited to
-32 surfaces and 128 MiB, or four full-size frames for larger compositions.
+32 surfaces and 128 MiB, or four full-size frames for larger compositions; the
+input copy and the copies of layer inputs count. (A built-in grade run with
+[`grade.midtone-detail`](#midtone-detail-cg13a) may own eight frames.)
 Surfaces are released after success or failure. The target receives the output
 only after callback and output validation succeed. Canvas callbacks use the same
 ownership rules and can draw/read their owned Canvas surfaces. A missing optional
@@ -541,8 +543,11 @@ inside the float grade stage like the others.
 - **Cost:** ten extra GPU passes. At the default `size` a 1080×1920 frame takes
   about 0.4 s more on the pinned software renderer, and time grows with
   `size`. Each one adds two planes to the run's budget of 12 key textures.
-  At 4K the scratch budget holds one operator beside one key with matte
-  finesse; more in the same run may fail with `comp-effect-surface`.
+  A run with this operator may own eight full-size scratch frames (253 MiB at
+  3840×2160) instead of four. That holds one operator under a key with a
+  window, a matte and matte finesse, or two operators under a key with matte
+  finesse, beside curves and LUTs; more in the same run may fail at 4K with
+  `comp-effect-surface`.
 
 `pnpm test:browser:color-grading-cg13` checks parity with the float64
 reference, neutral settings, keys, halos, transparent areas and two working

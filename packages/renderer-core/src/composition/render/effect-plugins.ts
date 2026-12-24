@@ -80,6 +80,14 @@ export type CompositionEffectPlugin = {
     params: Parameters,
   ): CanvasSurface;
 };
+/** A fused run (CG2 float grade) that stands in for its first effect's plugin. */
+export type EffectRunPlugin = CompositionEffectPlugin & {
+  /**
+   * Full-size frames the run may own, when it needs more than one effect's
+   * share (`EFFECT_SCRATCH_FRAMES`). Never read from a registered plugin.
+   */
+  readonly scratchFrames?: number;
+};
 const plugins = new Map<string, Readonly<CompositionEffectPlugin>>();
 
 /** Install in each rendering host. Documents capture versions, not executable functions. */
@@ -250,7 +258,10 @@ function effectCopy(
   }
 }
 
-/** A callback owns at most 32 surfaces and 128 MiB (or four full-size frames). */
+/**
+ * A callback owns at most 32 surfaces and 128 MiB, or four full-size frames
+ * (more only for a run that states `scratchFrames`).
+ */
 class EffectSurfaces<S extends { width: number; height: number }> {
   private owned: Set<S> | undefined = new Set<S>();
   private dimensions: number[] | undefined;
@@ -262,8 +273,9 @@ class EffectSurfaces<S extends { width: number; height: number }> {
     input: S,
     private allocate: ((width: number, height: number) => S) | undefined,
     private release: ((surface: S) => void) | undefined,
+    frames?: number,
   ) {
-    this.maximum = effectScratchPixels(input);
+    this.maximum = effectScratchPixels(input, frames);
   }
   create = (width: number, height: number): S => {
     if (this.closed)
@@ -367,7 +379,7 @@ export function renderGpuEffect(
   effect: RenderEffect,
   layers?: ReadonlyMap<string, WebglSurface>,
   /** A fused run (CG2 float grade) that stands in for `effect`'s plugin. */
-  override?: Readonly<CompositionEffectPlugin>,
+  override?: Readonly<EffectRunPlugin>,
   /** Results shared by the shutter samples of one exposure. */
   exposure?: ExposureShare<WebglSurface>,
 ): boolean {
@@ -380,6 +392,7 @@ export function renderGpuEffect(
       target,
       (w, h) => device.surface(w, h),
       (s) => device.release(s),
+      override?.scratchFrames,
     ));
     const input = (phase.input = surfaces.create(target.width, target.height));
     effectCopy(phase, device, input, target);
@@ -471,7 +484,7 @@ export function renderCanvasEffect(
   effect: RenderEffect,
   layers?: ReadonlyMap<string, CanvasSurface>,
   /** A fused run (CG2 float grade) that stands in for `effect`'s plugin. */
-  override?: Readonly<CompositionEffectPlugin>,
+  override?: Readonly<EffectRunPlugin>,
 ): boolean {
   const plugin = override ?? checkedPlugin(effect);
   if (!plugin) return false;
@@ -486,6 +499,7 @@ export function renderCanvasEffect(
       target,
       (w, h) => context.createSurface(w, h),
       (s) => context.releaseSurface(s),
+      override?.scratchFrames,
     ));
     const input = (phase.input = surfaces.create(target.width, target.height));
     input.ctx.drawImage(target.canvas, 0, 0);

@@ -12,9 +12,16 @@ export function assertEffectVersion(effect: RenderEffect, version: string) {
     );
 }
 
-/** Scratch pixels one effect callback may own, including its input copy. */
-export const effectScratchPixels = (input: { width: number; height: number }) =>
-  Math.max(32 * 1024 * 1024, input.width * input.height * 4);
+/** Full-size frames one effect callback may own at any size. */
+export const EFFECT_SCRATCH_FRAMES = 4;
+/**
+ * Scratch pixels one effect callback may own, including its input copy and
+ * the copies of its layer inputs.
+ */
+export const effectScratchPixels = (
+  input: { width: number; height: number },
+  frames = EFFECT_SCRATCH_FRAMES,
+) => Math.max(32 * 1024 * 1024, input.width * input.height * frames);
 /** Most surfaces, and the largest side, one effect callback may own. */
 export const EFFECT_SCRATCH_SURFACES = 32;
 export const EFFECT_SCRATCH_SIDE = 8192;

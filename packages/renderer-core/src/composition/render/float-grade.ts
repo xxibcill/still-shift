@@ -70,13 +70,17 @@ import {
   type PointwiseGradeEffectId,
 } from "@still-shift/scene-contract";
 import { readRenderImageData } from "../../managed-memory-context.ts";
-import type { CompositionEffectPlugin } from "./effect-plugins.ts";
+import type {
+  CompositionEffectPlugin,
+  EffectRunPlugin,
+} from "./effect-plugins.ts";
 import { assertEffectVersion, COPY_SHADER } from "./effect-shared.ts";
 import type { RenderEffect, SceneStage } from "./graph.ts";
 import type { Matrix } from "../../node-transform.ts";
 import {
   applyDetailFrame,
   DETAIL_GLSL,
+  DETAIL_RUN_SCRATCH_FRAMES,
   detailPlanesGpu,
   midtoneDetailOp,
   UNCOVERED_GLSL,
@@ -1386,7 +1390,8 @@ function renderSegmentsGpu(
         inputs[at.intercept] = intercept;
       }
     }
-    // Created last: the passes above need the scratch budget at 4K.
+    // Created last: the passes above need the scratch budget at 4K, where a
+    // run without a detail op has four frames.
     const output = context.createSurface(input.width, input.height);
     context.pass(
       segmentShader(segments, parts, keys),
@@ -1625,7 +1630,7 @@ export function floatGradeKernel(
 export function floatGradeRun(
   stack: readonly RenderEffect[],
   start: number,
-): { plugin: Readonly<CompositionEffectPlugin>; end: number } | undefined {
+): { plugin: Readonly<EffectRunPlugin>; end: number } | undefined {
   const first = stack[start];
   if (!first?.enabled || !isFloatGradeEffect(first.effect) || first.window)
     return undefined;
@@ -1668,13 +1673,17 @@ export function floatGradeRun(
       : [],
   );
   return {
-    plugin: Object.freeze(
-      runPlugin(
+    plugin: Object.freeze({
+      ...runPlugin(
         first.effect,
         () => floatGradeSegments(members as unknown as RunMember[]),
         slots,
       ),
-    ),
+      // By member, not op: the budget stays put while an amount passes 0.
+      ...(members.some((m) => isSpatialGradeEffect(m.effect))
+        ? { scratchFrames: DETAIL_RUN_SCRATCH_FRAMES }
+        : {}),
+    }),
     end,
   };
 }
@@ -1686,7 +1695,7 @@ export function floatGradeRun(
  */
 export function* effectStages(stack: readonly RenderEffect[]): Generator<{
   effect: RenderEffect;
-  run: Readonly<CompositionEffectPlugin> | undefined;
+  run: Readonly<EffectRunPlugin> | undefined;
 }> {
   for (let index = 0; index < stack.length; index++) {
     const effect = stack[index]!;

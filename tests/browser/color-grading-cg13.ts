@@ -9,6 +9,8 @@
  * - pixels outside a key stay byte-identical;
  * - a strong edge gets no halo, measured on rendered pixels;
  * - the color stored under a transparent area does not reach its neighbours;
+ * - at 4K, where the scratch budget is counted in frames, the operator renders
+ *   under a refined key and under a matte key, and twice in a run;
  * - a 1080×1920 frame is timed with and without the operator (recorded, not
  *   a bound).
  *
@@ -55,7 +57,11 @@ try {
         "/packages/scene-contract/src/index.ts",
       )) as typeof Contract;
       type Still = (typeof stills)[number];
-      type Effect = { effect: string; params?: Record<string, unknown> };
+      type Effect = {
+        effect: string;
+        params?: Record<string, unknown>;
+        inputs?: Record<string, string>;
+      };
       type Backend = "canvas2d" | "webgl2";
       const DETAIL = "grade.midtone-detail";
       const withDefaults = (e: Effect) =>
@@ -82,6 +88,7 @@ try {
         effects: Effect[],
         backend: Backend,
         extra: object = {},
+        source = canvasOf(still),
       ) =>
         m.createCompositionPreview(
           document.createElement("canvas"),
@@ -104,6 +111,18 @@ try {
               },
             ],
             layers: [
+              // A key's matte, hidden behind the image.
+              ...(effects.some((e) => e.inputs)
+                ? [
+                    {
+                      id: "under",
+                      type: "solid",
+                      color: "#ffffff",
+                      size: [still.width, still.height],
+                      transform: { anchor: [0, 0], position: [0, 0] },
+                    },
+                  ]
+                : []),
               {
                 id: "image",
                 type: "image",
@@ -115,15 +134,14 @@ try {
                   id: `g${i}`,
                   effect: e.effect,
                   params: e.params ?? {},
+                  ...(e.inputs ? { inputs: e.inputs } : {}),
                 })),
               },
             ],
             ...extra,
           } as unknown as Composition,
           {
-            images: new Map<string, CanvasImageSource>([
-              ["still", canvasOf(still)],
-            ]),
+            images: new Map<string, CanvasImageSource>([["still", source]]),
             fonts: new Map(),
           },
           { backend },
@@ -404,7 +422,66 @@ try {
           }
         }),
       );
-      return { parity, neutral, managed, keyed, halo, holes, timing };
+
+      // 4K: past 32 megapixels the scratch budget is a number of frames, and
+      // DCI 4K leaves nothing over for a curve table. Only that it renders is
+      // checked here; the pixels are the parity cells' business.
+      const skin: Effect = {
+        effect: "grade.key",
+        params: { qualifier: 1, hueCenter: 25, hueWidth: 10, blur: 3 },
+      };
+      const curves: Effect = {
+        effect: "grade.curves",
+        params: {
+          master: [
+            [0, 0],
+            [0.5, 0.55],
+            [1, 1],
+          ],
+        },
+      };
+      const matte: Effect = {
+        effect: "grade.key",
+        params: { matteMode: 1 },
+        inputs: { matte: "under" },
+      };
+      const large = document.createElement("canvas");
+      large.width = 4096;
+      large.height = 2160;
+      const paint = large.getContext("2d")!;
+      paint.fillStyle = "#909090";
+      paint.fillRect(0, 0, large.width, large.height);
+      paint.fillStyle = "#a08070";
+      for (let x = 0; x < large.width; x += 8)
+        paint.fillRect(x, 0, 4, large.height);
+      const at4k = Object.fromEntries(
+        Object.entries({
+          "refined key": [skin, detail({ amount: 0.5, size: 1 })],
+          "matte key": [matte, detail({ amount: 0.5, size: 1 })],
+          "curves, two details": [
+            curves,
+            detail({ amount: 0.5, size: 1 }),
+            detail({ amount: 0.5, size: 2 }),
+          ],
+        }).map(([name, effects]) => {
+          const preview = open(
+            { id: "large", width: 4096, height: 2160, rgba: [] },
+            effects,
+            "webgl2",
+            {},
+            large,
+          );
+          try {
+            preview.renderFrame(0);
+            return [name, "ok"];
+          } catch (error) {
+            return [name, String(error)];
+          } finally {
+            preview.dispose();
+          }
+        }),
+      );
+      return { parity, neutral, managed, keyed, halo, holes, at4k, timing };
     },
     { stills },
   );
@@ -451,6 +528,11 @@ try {
     assert.ok(cell.selected > 0.1 && cell.selected < 0.9, `${backend}: split`);
   }
   assert.ok(result.halo > 0 && result.halo <= 8, `halo ${result.halo} codes`);
+  assert.deepEqual(result.at4k, {
+    "refined key": "ok",
+    "matte key": "ok",
+    "curves, two details": "ok",
+  });
   assert.deepEqual(result.holes, { canvas2d: 0, webgl2: 0 });
   console.log("color-grading-cg13: ok");
 } finally {
