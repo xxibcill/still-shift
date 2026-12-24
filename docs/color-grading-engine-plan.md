@@ -7,7 +7,8 @@ PR #77 (d165aae1), CG3–CG5 PR #78 (c3553e60), CG6 PR #79 (a47fa6d0), CG7
 PR #81 (3fd7b207) and CG8 PR #92 (069883a5). CGA2 (CGA on the grade engine)
 is PRs #80, #82, #83, #87, #88 and #89, with the A3 review follow-ups in
 PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults.
-CG13a (midtone detail) merged as PR #111 (2026-12-24). Reprioritized 2026-12-07: **the [Hana grading plan](#hana-grading-plan)
+CG13a (midtone detail) merged as PR #111 (2026-12-24). CG10's skin and shot rules are
+designed as [CG10a](#cg10a--skin-and-shot-lint) and approved (2026-12-24). Reprioritized 2026-12-07: **the [Hana grading plan](#hana-grading-plan)
 comes first**. It is CGT T1, T2 and T4, two owner reviews, then CGT T3, CG13
 midtone detail and CG10 grade lint. The owner approved CGT on 2026-12-07;
 T1 merged as PR #96 (0201a452); the rest of the Hana plan is not started. Owner reviews of the merged work are still open; see
@@ -249,27 +250,27 @@ These are recommendations to confirm at CG1, each with a fallback.
 
 ## Milestone tracker
 
-| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                               | Hana priority      |
-| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | ------------------------------------ | ------------------ |
-| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                      | —                  |
-| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                       | 1 (A6 review)      |
-| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Merged (T1–T5)                       | 1–2 (by slice)     |
-| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                      | —                  |
-| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                      | —                  |
-| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                      | —                  |
-| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                      | —                  |
-| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                      | —                  |
-| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                      | —                  |
-| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                      | —                  |
-| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                      | —                  |
-| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                      | Not for Hana       |
-| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                             | Later              |
-| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Proposed                             | 2 (lint rules)     |
-| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                             | Later              |
-| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                             | Later              |
-| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Midtone detail merged; rest proposed | 2 (midtone detail) |
-| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                             | Later              |
-| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                             | Not for Hana       |
+| ID   | Milestone                                               | Depends on                     | Estimate (active days) | Status                                      | Hana priority      |
+| ---- | ------------------------------------------------------- | ------------------------------ | ---------------------- | ------------------------------------------- | ------------------ |
+| CGA  | Auto exposure, contrast, saturation, white balance      | owner: review                  | 5–8                    | Merged (PR #70)                             | —                  |
+| CGA2 | [CGA on the grade engine](./color-grading-cga2-plan.md) | CG2–CG6, owner: approval       | 10–16 (12–19 with A5)  | Merged (A0–A6)                              | 1 (A6 review)      |
+| CGT  | Product targets and subject selection for graded Reels  | CG3, CG6, owner: approval      | 9–15 (14–24 with T5)   | Merged (T1–T5)                              | 1–2 (by slice)     |
+| CG0  | Fixtures, reference vectors and baseline                | owner: approval (given)        | 2–3                    | Merged (PR #77)                             | —                  |
+| CG1  | Color-science core and contract design                  | CG0, owner: decided 2026-11-20 | 4–6                    | Merged (PR #77)                             | —                  |
+| CG2  | Float grade stage and primary corrections               | CG1                            | 5–8 (WB, mixer seeded) | Merged (PR #77)                             | —                  |
+| CG3  | Scopes, probes and machine-readable measurement         | CG1 (ET2 merged)               | 3–5 (stats seeded)     | Merged (PR #78)                             | —                  |
+| CG4  | Curves and tonal-range tools                            | CG2                            | 4–6                    | Merged (PR #78)                             | —                  |
+| CG5  | LUT and CDL interchange                                 | CG2                            | 3–5                    | Merged (PR #78)                             | —                  |
+| CG6  | Keys: qualifiers, windows and matte finesse             | CG2, CG3                       | 6–9                    | Merged (PR #79)                             | —                  |
+| CG7  | Scene-referred input and working space                  | CG2, owner: decided 2026-11-23 | 6–10 (BT.601 done)     | Merged (PR #81)                             | —                  |
+| CG8  | Output transforms and 10-bit delivery                   | CG7                            | 5–8                    | Merged (PR #92)                             | Not for Hana       |
+| CG9  | Node graph and reusable looks                           | CG4–CG6                        | 6–10                   | Proposed                                    | Later              |
+| CG10 | Grade lint and solvers                                  | CG3, CG6                       | 4–6 (solvers seeded)   | Skin and shot rules approved; rest proposed | 2 (lint rules)     |
+| CG11 | AI and code authoring surface                           | CG9, CG10                      | 4–7                    | Proposed                                    | Later              |
+| CG12 | Tracking and object mattes                              | CG6                            | 5–8                    | Proposed                                    | Later              |
+| CG13 | Texture and finishing operations                        | CG6                            | 4–7                    | Midtone detail merged; rest proposed        | 2 (midtone detail) |
+| CG14 | Lab grading workspace                                   | CG3, CG9, owner: scope         | 8–15                   | Proposed                                    | Later              |
+| CG15 | Parity proof and acceptance on authorized footage       | CG8, CG9, owner: footage       | 3–5                    | Proposed                                    | Not for Hana       |
 
 CGA stands alone at about 5–8 active days. CG0–CG15 total about 75–122 active days. Estimates are planning ranges, not deadlines;
 re-estimate at entry against the then-current code. "Merged" means the code
@@ -2060,6 +2061,168 @@ a reference shot. CG10 starts from these and does not rebuild them.
 - [ ] Solver output is ordinary grade parameters that validate and render.
 - [ ] Rules run on native video (requires the ET2 fix) within memory limits.
 
+### CG10a — Skin and shot lint
+
+The two rules the Hana plan asks for: skin that is off its target, and shots
+that do not match across a cut. The other CG10 rules and all solvers stay later.
+
+_Design (2026-12-24, approved by the owner the same day, written before implementation):_
+
+**Why it is worth having.** `comp auto-color` checks its own result while it
+solves. Nothing checks skin and tone across the shots of a finished Reel: one
+graded by hand, assembled from separate clips, or changed after the solve. LST121
+shows the gap. Tone matching (T4) brought the room shots within 0.016 median luma
+at each cut, yet widened the skin gap at three of the five cuts. Skin distance
+across each cut, mean a\*b\* of the skin core:
+
+| Cut       | Ungraded (Δab) | Tone-matched (Δab) | Tone and skin matched, accepted by the owner (Δab) |
+| --------- | -------------- | ------------------ | -------------------------------------------------- |
+| S02 → S04 | 1.0            | 2.8                | 0.1                                                |
+| S04 → S01 | 2.7            | 1.2                | 0.2                                                |
+| S01 → S03 | 3.4            | 1.3                | 0.2                                                |
+| S03 → S05 | 1.9            | 5.1                | 0.3                                                |
+| S05 → S07 | 3.8            | 7.4                | 2.8                                                |
+
+A whole-frame measure cannot see this, so skin and tone are separate rules.
+
+**What the test on LST121 settled** ([evidence](./color-grading-cg10-results.json);
+one Reel, one presenter):
+
+- **Skin is selected by a matte, not by a box.** This departs from the plan's
+  "declared region". A box fixed on the face in the middle frame differed from
+  the skin matte by 1.1–12.0 Δab. With a skin-colour gate it still differed by up
+  to 3.5, and it gave the wrong answer at cuts (1.0 where the matte reads 2.9,
+  3.9 where it reads 1.1). The boxes were placed by a script, not by hand, so a
+  careful hand-drawn box may do better. The presenter still moves out of it.
+- **The measure is steady.** Within a shot, single frames stay within 0.65 Δab of
+  the shot's mean. Five sampled frames give that mean within 0.08 Δab, three
+  within 0.16. The rule samples five.
+- **A feathered matte is good enough.** Compositions written by `auto-color` hold
+  only the feathered copy. Its core reads within 0.07 Δab of the raw matte's.
+- **Deliberate changes must be declared.** The studio shot S07 differs from S05 by
+  0.20 luma, 15 % neutral and a saturation ratio of 0.28. That is the design of
+  the Reel, not an error.
+
+**Policy.** A new optional `shotColor` block in the `comp lint` policy. Shots come
+from the policy's existing `shots`; no cuts are guessed. Without the block, lint
+and its report are unchanged.
+
+```json
+{
+  "shots": [
+    { "id": "S05", "start": 0, "end": 72 },
+    { "id": "S07", "start": 72, "end": 134 }
+  ],
+  "shotColor": {
+    "footage": { "S05": "clip", "S07": "clip" },
+    "skin": { "matte": "skin-matte", "target": [54.723, 13.77, 20.58] },
+    "tolerance": {
+      "skinTarget": 1.5,
+      "skinCut": 1.5,
+      "tone": { "luma": 0.03, "neutral": 0.04, "saturation": [0.85, 1.18] }
+    },
+    "waivers": [
+      {
+        "shot": "S07",
+        "rules": ["tone-shot-mismatch"],
+        "reason": "studio look"
+      }
+    ]
+  }
+}
+```
+
+The numbers under `tolerance` show the format only; they are not proposed bounds.
+
+- `footage` names the graded layer of each shot. Shots left out, such as title
+  cards, are skipped.
+- `skin.matte` is a layer of the composition, hidden or not, as `auto-color`
+  writes it. `skin.target` is the CIELAB of the presenter's reference still,
+  which `auto-color` already reports. Without `target` only the cut rule runs.
+- Each tolerance is optional. A missing one is measured and reported, and
+  produces no finding.
+
+**Rules**
+
+| Code                 | Measures                                                                                                   | Reported beside it, never judged         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `skin-target`        | Δab from the shot's skin to `target`                                                                       | ΔL\*, the same distance before the grade |
+| `skin-shot-mismatch` | Δab between the skin of two neighbouring shots                                                             | ΔL\*, the same distance before the grade |
+| `tone-shot-mismatch` | T4's three tone measures between two shots: median luma, neutral ratios, mean saturation; one finding each | The same differences before the grade    |
+
+- **Before and after.** Each sample is measured with and without the layer's
+  effects, as T1 does, so a finding says whether the clip or the grade caused it.
+- **Lightness is never judged on skin.** T4 keeps each shot's own L\* on purpose.
+- **Waivers** need a reason and are listed in the report. The shots on either side
+  of a waived shot are then compared with each other. A tone waiver does not
+  cover skin: the presenter should look the same in the studio.
+- **Severity** is a warning, so lint still exits 0. A policy can raise it through
+  the existing `severities`.
+
+**Unmeasured is never a pass.** The report lists these as limitations:
+
+- lint without `--pixels true`;
+- a shot with fewer than 2,000 skin-core pixels over its samples (T4's floor). The
+  cut rule then compares the nearest shots that do have skin;
+- fewer than 5 % near-neutral pixels, for the neutral measure only (T4's floor);
+- a visible adjustment layer with effects above the footage. The layer is
+  measured alone, so that grade would be missed.
+
+An unknown layer or shot, or a matte that is not opaque grey, is an error.
+
+**Implementation**
+
+- Evidence is gathered before the analysis and passed in, as the ET3 font check
+  does (`withTextLegibilityFonts`). The rules are pure functions beside the other
+  lint rules.
+- Reused as they are: `keyInputComposition` and `renderLayerRegions` (T1's isolated
+  source and graded renders), `productSampleFrames`, `skinCore`, `meanCoreLab`,
+  `deltaAb` and `shotTone`. The matte is rendered as its own isolated layer, so
+  trims and retimes apply to it as they do to the footage.
+- New: the policy schema, the evidence step, the rules and report block, and reading
+  shots in batches. `renderLayerRegions` returns every requested frame at once, and
+  six shots of whole 1080×1920 frames before and after would be about 500 MB.
+
+_Bounds, stated before measuring:_
+
+- **Recovery:** on a synthetic two-shot clip with a known matte, skin offset and tone
+  offset, every measure is within 0.1 Δab, 0.005 luma, 0.5 % neutral and 1 %
+  saturation of the applied value.
+- **Agreement:** on LST121 the rules give the table above within 0.2 Δab.
+- **Memory:** at most 128 MiB of frame pixels held at once, whatever the shot count.
+
+_Checks for this slice:_
+
+- [ ] Each rule has a passing and a failing fixture with measured values.
+- [ ] LST121, with `skinCut` set to 4 for the test: the tone-matched render is flagged
+      at S03 → S05 and S05 → S07 only, and the accepted render nowhere.
+- [ ] A waived shot is reported as waived, its neighbours are compared, and its skin
+      is still judged.
+- [ ] Every unmeasured case above appears in the report and none reads as a pass.
+- [ ] Reports without `shotColor` keep their bytes, and the rules run on native video
+      within the memory bound.
+- [ ] Time on a six-shot 1080×1920 Reel is recorded.
+- [ ] The owner's calibration is recorded, apart from the software checks.
+
+**Calibration.** The recorded views cannot set a bound. The owner preferred the
+skin-matched LST121, which still holds a 2.8 Δab step into the studio shot. They were
+never asked which steps they can see. The proposed sheet follows decision 11: blind
+pairs of neighbouring shots with the skin set 0–8 Δab apart, judged "same" or
+"different", and a second set for tone. It uses existing footage and mattes and costs
+nothing to make.
+
+**Not in this slice**
+
+- Skin hue spread and chroma rules (skin research S4), and every other CG10 rule.
+- Any automatic fix. The finding points to `comp auto-color`'s matching.
+- Drift that builds up in small steps over many shots. `skin-target` catches it for
+  skin; nothing catches it for tone.
+- A face-only measure. On LST121 the face and all visible skin gave different answers
+  at S04 → S01 (4.6 against 1.1 Δab), from very few face pixels in S01. The slice
+  measures all visible skin, as T4 matches it.
+
+**Owner decision:** [19](#owner-decisions).
+
 ## CG11 — AI and code authoring surface
 
 **Scope**
@@ -2371,5 +2534,13 @@ grade by a person and one by an AI, reviewed by the owner.
       before and after. It is not failed automatically, and the owner's
       view is recorded apart from the number.
     - Mattes stay feathered for every corrected shot.
+
+19. CG10a, the skin and shot lint ([design](#cg10a--skin-and-shot-lint)).
+    **Decided 2026-12-24** (owner: "Build, no limits yet. Approve as drafted; rules
+    report numbers until you judge the sheet"):
+    - (a) The slice is approved, with skin selected by a matte. A Reel without a
+      skin matte gets the tone rule only.
+    - (b) No bounds ship. A rule without a tolerance reports its numbers and gives no
+      finding. The calibration sheet is still to be made and judged.
 
 Decisions 6, 7, 8 and 9 are also still open.

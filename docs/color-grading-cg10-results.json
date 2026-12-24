@@ -1,0 +1,66 @@
+{
+  "schema": "cg10-results-1",
+  "milestone": "CG10a: skin and shot lint",
+  "date": "2026-12-24",
+  "status": "design approved (owner, 2026-12-24); no code yet",
+  "evidence": {
+    "footage": "LST121 motion.mp4 (owner production, not committed), sha256:4ef274fca93163b46847c81a41ce4d39f05e2e51ba4a88c942ad4d35e0b40573; 422 frames, 1080x1920, six shots",
+    "renders": "local T4 renders: ungraded source, tone-matched, and tone and skin matched to the owner's photo with every shot feathered (the version the owner accepted 2026-12-11)",
+    "matte": "T2 SAM 2.1 skin mattes; core = matte >= 128 eroded by a 21x21 square, as skinCore",
+    "method": "NumPy, read only. Every third frame; mean CIELAB (D65) of the core, weighted by pixels over the shot; distances in a*b*. Tone on every fourth pixel in x and y: median of per-frame median luma, mean HSV saturation, near-neutral linear R/G and B/G.",
+    "crossCheck": "The tone-matched shot means reproduce comp auto-color's recorded T4 values within 0.3 dab (color-grading-cgt-t4-skin-match-results.json, before)",
+    "cuts": ["S02-S04", "S04-S01", "S01-S03", "S03-S05", "S05-S07"],
+    "skinCutDab": {
+      "ungraded": [1.04, 2.68, 3.42, 1.9, 3.81],
+      "toneMatched": [2.75, 1.16, 1.25, 5.14, 7.39],
+      "toneAndSkinMatched": [0.08, 0.2, 0.16, 0.25, 2.75]
+    },
+    "toneCut": {
+      "luma": {
+        "ungraded": [0.02, 0.063, 0.009, 0.005, 0.241],
+        "toneMatched": [0.012, 0.016, 0.016, 0.013, 0.197]
+      },
+      "neutral": {
+        "ungraded": [0.026, 0.047, 0.035, 0.018, 0.132],
+        "toneMatched": [0.02, 0.012, 0.012, 0.012, 0.153]
+      },
+      "saturationRatio": {
+        "ungraded": [1.09, 0.94, 1.18, 0.76, 0.31],
+        "toneMatched": [1.07, 0.98, 1.02, 0.97, 0.27]
+      }
+    },
+    "withinShot": {
+      "largestSingleFrameDeviationDab": 0.65,
+      "fiveSampleMeanErrorDab": 0.08,
+      "threeSampleMeanErrorDab": 0.16
+    },
+    "boxAgainstMatte": {
+      "what": "tone-matched render, five frames per shot; box = inner 60% of the topmost skin component in the middle frame, fixed for the shot",
+      "shots": ["S02", "S04", "S01", "S03", "S05", "S07"],
+      "boxErrorDab": [4.96, 1.12, 12.01, 2.01, 9.92, 2.9],
+      "gatedBoxErrorDab": [2.54, 1.3, 1.73, 0.7, 3.49, 0.55],
+      "gate": "L* 45-92, C* 8-40, hue 35-80 degrees",
+      "cutDab": {
+        "matte": [2.85, 1.05, 1.29, 5.17, 7.47],
+        "gatedBox": [1.02, 3.89, 2.03, 3.88, 6.53],
+        "faceOnly": [1.63, 4.55, 3.43, 5.71, 8.34]
+      },
+      "limit": "The boxes were placed by a script, not by hand."
+    },
+    "featheredAgainstRawMatteDab": {
+      "max": 0.073
+    },
+    "scriptsSha256": {
+      "skin.py": "514e6d391d85d30684cd5ae2b1e0c09518991651fff8213a394cb0ce9d250490",
+      "box.py": "9b85e29d847e99673e6380ffebc564a87f039901d90763db393279fa48142917",
+      "feather.py": "4bfd1e394ffee7d770be38b9e87ce06a423386a44974a52912d95e19f0e1a78c"
+    },
+    "limitations": [
+      "One Reel, one presenter, one matte tool.",
+      "No recorded owner view says which cuts look mismatched, so no bound follows from these numbers."
+    ]
+  },
+  "ownerDecisions": [
+    "engine plan decision 19: approved, no bounds until the calibration sheet is judged"
+  ]
+}
