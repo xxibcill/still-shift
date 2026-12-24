@@ -20,6 +20,7 @@ import type * as Renderer from "@still-shift/renderer-core";
 import type { BrowserRuntimeOptions } from "@still-shift/execution-runtime/browser";
 import { withRendererPage } from "./composition-browser-page.ts";
 import { loadComposition } from "./composition-render.ts";
+import { withShotColorEvidence } from "./composition-shot-color.ts";
 
 export { closeViteServer } from "./composition-browser-page.ts";
 
@@ -122,6 +123,11 @@ async function lintOwnedComposition(
       }),
       validationDiagnostics: loaded.warnings,
     };
+  policy = await withShotColorEvidence(loaded, input, policy, {
+    ...options,
+    backend,
+  });
+  options.signal?.throwIfAborted();
   const result = await withRendererPage(
     loaded.assetPaths,
     { ...options, cacheDirectoryPrefix: "composition-lint-vite-" },

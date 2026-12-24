@@ -43,6 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
+- **CG10a skin and shot lint (2026-12-24):** built and in review from
+  `codex/cg10-grade-lint` ([plan](color-grading-engine-plan.md#cg10a--skin-and-shot-lint),
+  [results](color-grading-cg10-results.json)). `comp lint` with a `shotColor` policy
+  measures skin and tone per shot and across cuts. No bounds ship (decision 19): the
+  calibration sheet is still to be made, and judged by the owner.
+
 - **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is merged as
   [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings are
   fixed. It lifts cloth texture without halos and meets its software bounds. Owner's
@@ -345,6 +351,43 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CG10a: skin and shot lint built
+
+- **Agent / branch:** Claude Code on `codex/cg10-grade-lint` (from `0edaa82b`)
+- **Done:** the `shotColor` lint policy with `skin-target`, `skin-shot-mismatch` and
+  `tone-shot-mismatch`; the measuring step on native video; tests and docs. Without a
+  tolerance a rule only reports.
+- **Results:** LST121 agrees with the evidence within 0.17 Δab (bound 0.2). With a test
+  tolerance of 4, only S03 → S05 and S05 → S07 are flagged on the tone-matched version,
+  and nothing on the accepted one. Known offsets are recovered on both backends. The
+  rules add 19 s to a 99 s pixel lint of that Reel
+  ([results](color-grading-cg10-results.json)).
+- **Also changed:** `comp probe` and `comp product-color` send frames from the page
+  faster, with the same bytes.
+- **Known limits:** the layer is measured alone, so an adjustment layer above it is
+  named, not measured. A matte must be placed like its footage.
+- **Verification:** the `check:fast` steps (5,383 unit tests), ten integration files
+  and the browser groups `composition-quality`, `composition-text-legibility`,
+  `composition-colour-accuracy` and `composition-media` pass. One `comp probe` test in
+  `composition-scopes` hit its 5 s limit beside the unit suite; alone, all 14 pass. Not
+  run: `pnpm check`, `check:runtime`, `release:check`, Linux baselines.
+- **Open / next:** the calibration sheet.
+
+### 2026-12-24 — CG10a: skin and shot lint designed and approved
+
+- **Agent / branch:** Claude Code on `codex/cg10-grade-lint` (from `0546b038`)
+- **Scope:** design only, for the Hana plan's two CG10 rules. No code.
+- **Done:** the CG10a section, owner decision 19 and the
+  [evidence](color-grading-cg10-results.json), measured on local LST121 files.
+- **Results:** whole-frame tone matching widened the skin gap at three of five cuts (S05 → S07:
+  3.8 → 7.4 Δab), so skin needs its own rule. The skin core is steady within 0.65 Δab
+  inside a shot.
+- **Rejected / do not repeat:** a fixed box for skin. It misread by 1.1–12.0 Δab, and by up
+  to 3.5 with a colour gate.
+- **Verification:** formatting only.
+- **Owner:** approved with no bounds (decision 19).
+- **Open / next:** the implementation (above).
 
 ### 2026-12-24 — CG13a: owner's verdict, PR #111 merged
 

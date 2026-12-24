@@ -8,6 +8,12 @@ import {
   type PassageDiagnostic,
 } from "../passage-diagnostics.ts";
 import type { Bounds, EvaluationOptions } from "./evaluate/types.ts";
+import {
+  assertShotColorReferences,
+  CompositionShotColorSchema,
+  SHOT_COLOR_CODES,
+  type ShotColorEvidence,
+} from "./shot-color-policy.ts";
 
 export const MOTION_LINT_CODES = [
   "frozen-run",
@@ -30,6 +36,7 @@ export const MOTION_LINT_CODES = [
   "text-contrast",
   "x-height-floor",
   "platform-safe-zone",
+  ...SHOT_COLOR_CODES,
 ] as const;
 /** ET3 legibility rules; they run only when `textLegibility` is declared. */
 export const TEXT_LEGIBILITY_CODES = [
@@ -77,6 +84,16 @@ export type MotionLintDiagnostic = PassageDiagnostic & {
   words?: { word: string; index: number; contrast: number; frame: number }[];
   /** ET3: the declared per-layer waiver that kept this finding advisory. */
   waiver?: { reason: string };
+  /** CG10a: the shots compared, the bound, and the value before the grade. */
+  shotColor?: {
+    shots: string[];
+    dimension?: "luma" | "neutral" | "saturation";
+    tolerance: number | [number, number];
+    before: number | null;
+    deltaL?: number;
+    /** `footage`: the clips already exceed the tolerance before the grade. */
+    cause?: "footage" | "grade";
+  };
 };
 const nonnegative = z.number().finite().nonnegative();
 const positive = z.number().finite().positive();
@@ -346,6 +363,8 @@ export const CompositionQualityPolicySchema = z
       .partialRecord(z.enum(MOTION_LINT_CODES), z.enum(["error", "warning"]))
       .optional(),
     textLegibility: CompositionTextLegibilitySchema.optional(),
+    /** CG10a: skin and shot colour rules; no bound is built in. */
+    shotColor: CompositionShotColorSchema.optional(),
   })
   .strict();
 /**
@@ -375,6 +394,8 @@ export type CompositionQualityPolicy = z.infer<
   textLegibilityEvidence?: TextLegibilityEvidence;
   /** ET5a runtime evidence; never part of a saved policy. */
   textFramingEvidence?: TextFramingEvidence;
+  /** CG10a runtime evidence; never part of a saved policy. */
+  shotColorEvidence?: ShotColorEvidence;
 };
 /** ET6b: a text layer's glyphs at one frame, for the reading-motion rule. */
 export type TextGlyphMotion = {
@@ -499,6 +520,7 @@ export function resolveCompositionQualityPolicy(
     evaluation,
     textLegibilityEvidence,
     textFramingEvidence,
+    shotColorEvidence,
     ...settings
   } = input;
   const savedPolicy = comp.metadata?.readingPolicy;
@@ -611,6 +633,8 @@ export function resolveCompositionQualityPolicy(
       "Shots must cover the complete composition timeline",
       { path: `shots.${shots.length - 1}.end` },
     );
+  if (policy.shotColor)
+    assertShotColorReferences(comp, policy.shotColor, shots);
   const declarationIds = new Set<string>();
   for (const [index, declaration] of (
     policy.readingDeclarations ?? []
@@ -838,6 +862,7 @@ export function resolveCompositionQualityPolicy(
     evaluation: evaluation ?? {},
     ...(textLegibilityEvidence ? { textLegibilityEvidence } : {}),
     ...(textFramingEvidence ? { textFramingEvidence } : {}),
+    ...(shotColorEvidence ? { shotColorEvidence } : {}),
     pixelHashes: pixelSignatures,
     pixelMethod: pixelChangedCounts
       ? ("grayscale-energy" as const)
