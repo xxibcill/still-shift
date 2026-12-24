@@ -16,6 +16,10 @@
  * It is taken from the layer's straight value at that stage, as a key reads
  * it: the layer and its parents at full opacity with the normal blend and no
  * background, counting only pixels the layer covers.
+ *
+ * CGT T3: a `grade.chroma` stage also reports how many of those pixels its
+ * working gamut held back. The renderer marks them itself (`gamutView`), from
+ * the unclamped float value the operator reads.
  */
 import { CompositionNodeMemory } from "@still-shift/execution-runtime/export";
 import type { Composition } from "@still-shift/scene-contract";
@@ -26,6 +30,7 @@ import {
   suggestSampledKey,
   type Region,
 } from "@still-shift/color-science";
+import { evaluateComp } from "../../renderer-core/src/composition/evaluate/evaluate.ts";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import {
   isolateLayer,
@@ -102,41 +107,65 @@ export async function probeCompositionFile(
           { path: "for-key" },
         );
     }
-    // Stage k renders the first k effects (as composited, for the means);
-    // the last variant is the suggestion's: the layer's straight value
-    // entering the sampled stage, as a key reads it (no opacity, blend or
-    // background).
-    const variants: Composition[] = [
-      ...Array.from({ length: effects.length + 1 }, (_, k) =>
-        isolateLayer(comp, layer!.id, request.isolate, (l) =>
-          l.id === layer!.id
-            ? ({ ...l, effects: effects.slice(0, k) } as typeof l)
-            : l,
-        ),
+    // Those that run on this frame: an effect is also off outside its in and
+    // out points, which only the evaluated state knows.
+    const chromaStages = effects.some((e) => e.effect === "grade.chroma")
+      ? evaluateComp(comp, frame)
+          .layers.find((l) => l.id === layer!.id)!
+          .effects.flatMap((effect, i) =>
+            effect.effect === "grade.chroma" && effect.enabled ? [i] : [],
+          )
+      : [];
+    // Stage k renders the first k effects (as composited, for the means).
+    const stageVariants = Array.from({ length: effects.length + 1 }, (_, k) =>
+      isolateLayer(comp, layer!.id, request.isolate, (l) =>
+        l.id === layer!.id
+          ? ({ ...l, effects: effects.slice(0, k) } as typeof l)
+          : l,
       ),
-      keyInputComposition(
+    );
+    // The layer's straight value after its first `length` effects, as a key
+    // reads it (no opacity, blend or background).
+    const straight = (length: number) => ({
+      composition: keyInputComposition(
         comp,
         layer!.id,
         request.isolate,
-        effects.slice(0, sampled),
+        effects.slice(0, length),
       ),
-    ];
-    // Stage variants are read as channel sums; the suggestion's variant
-    // keeps its transparent root and is read whole.
+      preserveAlpha: true,
+      read: "bytes" as const,
+    });
+    // Stage variants are read as channel sums; the straight ones keep their
+    // transparent root and are read whole.
     const readings = await renderLayerRegions(
       loaded,
-      variants.map((composition, k) =>
-        k === variants.length - 1
-          ? { composition, preserveAlpha: true, read: "bytes" as const }
-          : { composition, preserveAlpha: false, read: "sums" as const },
-      ),
+      [
+        ...stageVariants.map((composition) => ({
+          composition,
+          preserveAlpha: false,
+          read: "sums" as const,
+        })),
+        // Each grade.chroma's held-back pixels, then the suggestion's input.
+        ...chromaStages.map((stage) => ({
+          ...straight(stage + 1),
+          gamutView: { layer: layer!.id, effect: effects[stage]!.id },
+        })),
+        straight(sampled),
+      ],
       [{ frame, region }],
       backend,
       { ...options, cacheDirectoryPrefix: "composition-probe-vite-" },
     );
     const sums = readings
-      .slice(0, -1)
+      .slice(0, stageVariants.length)
       .map((r) => r[0] as [number, number, number]);
+    const reductions = new Map(
+      chromaStages.map((stage, i) => [
+        stage,
+        gamutReduction(readings[stageVariants.length + i]![0] as Buffer),
+      ]),
+    );
     const last = readings.at(-1)![0] as Buffer;
     const count = region.width * region.height;
     const stageName = (k: number) =>
@@ -157,6 +186,9 @@ export async function probeCompositionFile(
           lab: coordinates.lab.map(round),
           oklab: coordinates.oklab.map(round),
         },
+        ...(reductions.has(k - 1)
+          ? { gamutReduced: reductions.get(k - 1)! }
+          : {}),
       };
     });
     const pixels = {
@@ -217,6 +249,22 @@ export async function probeCompositionFile(
   } finally {
     owner.dispose();
   }
+}
+
+/**
+ * CGT T3: the white pixels of a gamut view (straight RGBA8), of those the
+ * layer covers. A video drawn at another size blends the mask's edges, which
+ * count from half.
+ */
+function gamutReduction(mask: Buffer) {
+  let covered = 0,
+    pixels = 0;
+  for (let i = 0; i < mask.length; i += 4) {
+    if (!mask[i + 3]) continue;
+    covered++;
+    if (mask[i]! >= 128) pixels++;
+  }
+  return { pixels, fraction: covered ? round(pixels / covered) : 0 };
 }
 
 const mapRound = (value: { min: number; max: number; softness: number }) => ({

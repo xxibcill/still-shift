@@ -27,6 +27,8 @@ export type RegionVariant = {
   preserveAlpha: boolean;
   /** "bytes": the region's RGBA8; "sums": its R, G, B sums only. */
   read: "bytes" | "sums";
+  /** CGT T3: show this `grade.chroma`'s held-back pixels in white. */
+  gamutView?: { layer: string; effect: string };
 };
 export type RegionRequest = { frame: number; region: Region };
 /** Per variant, per request: RGBA8 bytes, or [R, G, B] sums. */
@@ -64,9 +66,11 @@ export async function renderLayerRegions(
               document.createElement("canvas"),
               comp,
               resources,
-              doc.preserveAlpha
-                ? { backend, preserveAlpha: true }
-                : { backend },
+              {
+                backend,
+                ...(doc.preserveAlpha ? { preserveAlpha: true } : {}),
+                ...(doc.gamutView ? { gamutView: doc.gamutView } : {}),
+              },
             );
             const readings: (string | number[])[] = [];
             try {
@@ -115,6 +119,7 @@ export async function renderLayerRegions(
           json: JSON.stringify(v.composition),
           preserveAlpha: v.preserveAlpha,
           read: v.read,
+          gamutView: v.gamutView,
         })),
         preparedMedia: loaded.preparedMedia,
         backend,

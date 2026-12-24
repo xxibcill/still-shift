@@ -1,0 +1,661 @@
+{
+  "schema": "color-grading-milestone-results-1",
+  "milestone": "CGT T3",
+  "title": "Perceptual chroma operator: grade.chroma 1.0.0",
+  "date": "2026-12-24",
+  "status": "Built on codex/cgt-t3, in review as PR #110. Not merged. No look, solver or existing effect uses it.",
+  "branch": "codex/cgt-t3",
+  "base": "main 44826d69",
+  "plan": "docs/color-grading-engine-plan.md#t3--perceptual-chroma-operator",
+  "visualAcceptance": "Not requested and not inferred.",
+  "delivered": [
+    "packages/color-science/src/perceptual-chroma.ts: the float64 reference (evaluateGradeChroma, gradeChromaControls).",
+    "grade.chroma 1.0.0 (gain 0-4, boost -1 to 1): contract, Canvas path and fused WebGL2 kernel, in all four working spaces.",
+    "comp probe: gamutReduced { pixels, fraction } on each grade.chroma stage that runs on the frame, counted by the renderer (preview-only gamutView option). Reports without one are unchanged, so the schema stays still-shift-color-probe-2.",
+    "Reference vectors from an independent NumPy implementation: benchmarks/fixtures/color/cgt/vectors/grade-chroma.json (pnpm color:cgt-t3-vectors [--check]).",
+    "CE6 cell catalogue-chroma-grade with its own baseline file (darwin-arm64).",
+    "pnpm color:cgt-t3-report: every number under measurements."
+  ],
+  "checks": {
+    "referenceVectors": "pass: 28 cases x 23 inputs (4 working spaces x 7 settings) within 1e-9.",
+    "parity": "pass: 288 rows (4 working spaces x 9 cases x 8 stills, 65,536 seeded colors among them). Against the float64 reference, 224 rows: Canvas 0 codes, WebGL2 at most 1 (733 channels at 1). The 32 keyed rows compare the backends with each other: at most 1. The 32 neutral rows compare with an ungraded render: identical. All 288 repeat byte-identically on WebGL2.",
+    "sweeps": "pass: float64 lightness and hue drift at most 1.2e-15 (bound 1e-6); rendered at most 0.0018 and 0.0019 (bounds 0.004 and 0.006).",
+    "layerKindsAndSeeks": "pass: 27 cases, 324 frames, 0 codes between backends.",
+    "highBit": "pass: a video graded by grade.chroma alone stays eligible for the direct path, and 16-bit samples equal the reference with more than 256 levels (unit test; no file was exported).",
+    "lutBake": "deviation from CG5's tolerance (2 codes at 33³, 1 at 65³): met when chroma is lowered (1 code). When it is raised, 3 and 1 on the chart and skin patches, 14 and 9 on the sweeps (measurements.bakeError).",
+    "recovery": "pass: gain 2, grade.chroma 1.5, gain 0.5 returns the input within half an 8-bit code (past the gamut only the margin is added)."
+  },
+  "gamutLimit": {
+    "first": "24 bisection steps along constant lightness and hue. The independent vectors differed by up to 0.206: near blue the line leaves the gamut and re-enters it, so the exit found was not the first.",
+    "second": "The same with a channel tolerance (8e-4 BT.709, 1.45e-3 AP1), sized from an analytic solve over all 16,777,216 8-bit colors. Rejected: the jump moved to the new edge. [0, 40, 191] gave [0, 34, 197] and [0, 41, 191] gave [0, 0, 215]. Tolerances of 0 to 0.02 all have the fold.",
+    "built": "Straight line in linear light, two steps, margin 0.002 below and 0.01 above, measured from the input where it is already outside the gamut.",
+    "outsideInput": {
+      "found": "PR #110 review: with a fixed bound, a channel that arrived below it got all of the added chroma or none.",
+      "measure": "Largest change one code of green makes over saturated blues after grade.primary saturation 1.2-1.5, at gain 1.1 / 1.2 / 1.4: 8-bit codes, and OKLab distance. Throwaway script, float64 reference.",
+      "linear-bt709, fixed bound": ["48, 0.036", "67, 0.064", "54, 0.055"],
+      "linear-bt709, built": ["10, 0.011", "46, 0.034", "54, 0.051"],
+      "legacy-srgb, fixed bound": ["36, 0.030", "46, 0.045", "39, 0.038"],
+      "legacy-srgb, built": ["10, 0.007", "21, 0.021", "39, 0.031"],
+      "steepestPlace": "Between random ACEScg colors with channels down to -0.05, at gain 1.3: a jump of 0.79 before, 1e-9 now."
+    },
+    "stepChoice": {
+      "measure": "Largest OKLab distance one code of green makes on blue sweeps, at gain 1.2 / 1.4+0.3 / 1.6+0.5 (NumPy prototype)",
+      "margin 0.001, 1 step": [0.0142, 0.0373, 0.056],
+      "margin 0.001, 2 steps": [0.0314, 0.0222, 0.0264],
+      "margin 0.001, 4 steps": [0.0411, 0.0328, 0.0371],
+      "margin 0.002, 2 steps (built)": [0.0181, 0.0234, 0.0261]
+    },
+    "knownLimits": [
+      "One code of input can still end 0.02-0.04 apart in OKLab at the gamut edge, in saturated blues and bright yellows, and up to 0.05 when the input is already outside the gamut (outsideInput). It follows from holding lightness and hue: near yellow the largest chroma falls from 0.21 to 0 over 0.03 of lightness.",
+      "A held-back color passes the gamut by up to 6.7 codes in a dark channel at gain 1.2 and 17 at gain 1.6 with boost 0.5, then clips.",
+      "Raising gain from 1 to 3 can lower a held-back color's chroma by up to 0.12 of its input chroma (20,000 sampled colors).",
+      "Smooth blue and yellow gradients show a visible crease at the gamut edge; see gradientCrease."
+    ],
+    "gradientCrease": {
+      "measure": "Largest change of any channel over one pixel, in 8-bit codes, on 300 x 170 synthetic sRGB gradients. Throwaway script, float64 reference, not a retained test. clip = the same chroma change with no gamut limit.",
+      "columns": ["grade.chroma", "clip", "grade.primary"],
+      "blue 1.1": [1.1, 1.1, 1.1],
+      "blue 1.2": [1.5, 1.5, 1.2],
+      "blue 1.4+0.2": [3.9, 2.4, 1.4],
+      "yellow 1.1": [7.1, 7.1, 1.3],
+      "yellow 1.2": [20.6, 10.4, 1.4],
+      "yellow 1.4+0.2": [19.8, 16.0, 1.9],
+      "skin 1.1": [0.8, 0.8, 0.8],
+      "skin 1.2": [0.8, 0.8, 0.8],
+      "skin 1.4+0.2": [1.8, 0.9, 0.9],
+      "seen": "Claude looked at the rendered sheet: the crease shows in yellow and blue at 1.2 and above. No human review."
+    }
+  },
+  "measurements": {
+    "sweepDrift": [
+      {
+        "still": "hue-sweep",
+        "gain": 0.6,
+        "boost": 0,
+        "colors": 720,
+        "gamutReduced": 0,
+        "float": {
+          "lightness": 4.441e-16,
+          "hue": 9.206e-16
+        },
+        "rendered": {
+          "lightness": 0.001528,
+          "hue": 0.001929
+        }
+      },
+      {
+        "still": "hue-sweep",
+        "gain": 1.2,
+        "boost": 0,
+        "colors": 720,
+        "gamutReduced": 360,
+        "float": {
+          "lightness": 4.441e-16,
+          "hue": 6.629e-16
+        },
+        "rendered": {
+          "lightness": 0.001339,
+          "hue": 0.00133
+        }
+      },
+      {
+        "still": "hue-sweep",
+        "gain": 1.5,
+        "boost": 0,
+        "colors": 720,
+        "gamutReduced": 466,
+        "float": {
+          "lightness": 4.441e-16,
+          "hue": 5.335e-16
+        },
+        "rendered": {
+          "lightness": 0.00132,
+          "hue": 0.001094
+        }
+      },
+      {
+        "still": "hue-sweep",
+        "gain": 1,
+        "boost": 0.5,
+        "colors": 720,
+        "gamutReduced": 300,
+        "float": {
+          "lightness": 4.441e-16,
+          "hue": 6.406e-16
+        },
+        "rendered": {
+          "lightness": 0.00147,
+          "hue": 0.0009414
+        }
+      },
+      {
+        "still": "hue-sweep",
+        "gain": 1,
+        "boost": -0.5,
+        "colors": 720,
+        "gamutReduced": 0,
+        "float": {
+          "lightness": 5.551e-16,
+          "hue": 1.07e-15
+        },
+        "rendered": {
+          "lightness": 0.001438,
+          "hue": 0.001929
+        }
+      },
+      {
+        "still": "saturation-sweep",
+        "gain": 0.6,
+        "boost": 0,
+        "colors": 1225,
+        "gamutReduced": 0,
+        "float": {
+          "lightness": 4.441e-16,
+          "hue": 1.127e-15
+        },
+        "rendered": {
+          "lightness": 0.001519,
+          "hue": 0.001762
+        }
+      },
+      {
+        "still": "saturation-sweep",
+        "gain": 1.2,
+        "boost": 0,
+        "colors": 1225,
+        "gamutReduced": 378,
+        "float": {
+          "lightness": 5.551e-16,
+          "hue": 7.085e-16
+        },
+        "rendered": {
+          "lightness": 0.001502,
+          "hue": 0.001185
+        }
+      },
+      {
+        "still": "saturation-sweep",
+        "gain": 1.5,
+        "boost": 0,
+        "colors": 1225,
+        "gamutReduced": 566,
+        "float": {
+          "lightness": 5.551e-16,
+          "hue": 7.892e-16
+        },
+        "rendered": {
+          "lightness": 0.00149,
+          "hue": 0.001116
+        }
+      },
+      {
+        "still": "saturation-sweep",
+        "gain": 1,
+        "boost": 0.5,
+        "colors": 1225,
+        "gamutReduced": 329,
+        "float": {
+          "lightness": 5.551e-16,
+          "hue": 6.799e-16
+        },
+        "rendered": {
+          "lightness": 0.001838,
+          "hue": 0.00116
+        }
+      },
+      {
+        "still": "saturation-sweep",
+        "gain": 1,
+        "boost": -0.5,
+        "colors": 1225,
+        "gamutReduced": 0,
+        "float": {
+          "lightness": 5.551e-16,
+          "hue": 1.169e-15
+        },
+        "rendered": {
+          "lightness": 0.001519,
+          "hue": 0.00185
+        }
+      }
+    ],
+    "primaryComparison": [
+      {
+        "still": "chart-24",
+        "change": {
+          "saturation": 1.3
+        },
+        "patches": 15,
+        "outsideGamut": 3,
+        "chromaRatio": {
+          "min": 1.177,
+          "max": 1.304
+        },
+        "primary": {
+          "hueDegrees": {
+            "mean": 1.166,
+            "max": 3.958
+          },
+          "hue": {
+            "mean": 0.002889,
+            "max": 0.009419
+          },
+          "labHueDegrees": {
+            "mean": 1.357,
+            "max": 3.057
+          },
+          "oklabL": {
+            "mean": 0.01289,
+            "max": 0.04387
+          },
+          "labL": {
+            "mean": 1.312,
+            "max": 4.586
+          }
+        },
+        "chroma": {
+          "hueDegrees": {
+            "mean": 6.821e-14,
+            "max": 2.274e-13
+          },
+          "hue": {
+            "mean": 1.051e-16,
+            "max": 3.484e-16
+          },
+          "labHueDegrees": {
+            "mean": 1.243,
+            "max": 4.13
+          },
+          "oklabL": {
+            "mean": 1.184e-16,
+            "max": 2.22e-16
+          },
+          "labL": {
+            "mean": 0.3279,
+            "max": 0.842
+          }
+        }
+      },
+      {
+        "still": "chart-24",
+        "change": {
+          "saturation": 0.7
+        },
+        "patches": 18,
+        "outsideGamut": 0,
+        "chromaRatio": {
+          "min": 0.6965,
+          "max": 0.8191
+        },
+        "primary": {
+          "hueDegrees": {
+            "mean": 1.313,
+            "max": 2.965
+          },
+          "hue": {
+            "mean": 0.002584,
+            "max": 0.007214
+          },
+          "labHueDegrees": {
+            "mean": 1.91,
+            "max": 5.933
+          },
+          "oklabL": {
+            "mean": 0.01048,
+            "max": 0.03812
+          },
+          "labL": {
+            "mean": 1.06,
+            "max": 3.832
+          }
+        },
+        "chroma": {
+          "hueDegrees": {
+            "mean": 1.705e-13,
+            "max": 6.821e-13
+          },
+          "hue": {
+            "mean": 2.076e-16,
+            "max": 5.043e-16
+          },
+          "labHueDegrees": {
+            "mean": 1.413,
+            "max": 5.277
+          },
+          "oklabL": {
+            "mean": 1.912e-16,
+            "max": 3.331e-16
+          },
+          "labL": {
+            "mean": 0.2909,
+            "max": 0.6799
+          }
+        }
+      },
+      {
+        "still": "chart-24",
+        "change": {
+          "colorBoost": 0.5
+        },
+        "patches": 18,
+        "outsideGamut": 0,
+        "chromaRatio": {
+          "min": 1.027,
+          "max": 1.373
+        },
+        "primary": {
+          "hueDegrees": {
+            "mean": 0.804,
+            "max": 1.656
+          },
+          "hue": {
+            "mean": 0.001835,
+            "max": 0.003771
+          },
+          "labHueDegrees": {
+            "mean": 1.048,
+            "max": 2.375
+          },
+          "oklabL": {
+            "mean": 0.007683,
+            "max": 0.02115
+          },
+          "labL": {
+            "mean": 0.7828,
+            "max": 2.084
+          }
+        },
+        "chroma": {
+          "hueDegrees": {
+            "mean": 8.842e-14,
+            "max": 2.274e-13
+          },
+          "hue": {
+            "mean": 1.547e-16,
+            "max": 5.179e-16
+          },
+          "labHueDegrees": {
+            "mean": 0.8155,
+            "max": 2.545
+          },
+          "oklabL": {
+            "mean": 1.634e-16,
+            "max": 3.331e-16
+          },
+          "labL": {
+            "mean": 0.201,
+            "max": 0.4415
+          }
+        }
+      },
+      {
+        "still": "skin-tones",
+        "change": {
+          "saturation": 1.3
+        },
+        "patches": 12,
+        "outsideGamut": 0,
+        "chromaRatio": {
+          "min": 1.273,
+          "max": 1.305
+        },
+        "primary": {
+          "hueDegrees": {
+            "mean": 0.5739,
+            "max": 1.3
+          },
+          "hue": {
+            "mean": 0.0006733,
+            "max": 0.0015
+          },
+          "labHueDegrees": {
+            "mean": 0.7424,
+            "max": 1.314
+          },
+          "oklabL": {
+            "mean": 0.005438,
+            "max": 0.009147
+          },
+          "labL": {
+            "mean": 0.46,
+            "max": 0.8126
+          }
+        },
+        "chroma": {
+          "hueDegrees": {
+            "mean": 8.527e-14,
+            "max": 4.547e-13
+          },
+          "hue": {
+            "mean": 9.449e-17,
+            "max": 5.208e-16
+          },
+          "labHueDegrees": {
+            "mean": 0.2955,
+            "max": 0.6689
+          },
+          "oklabL": {
+            "mean": 1.573e-16,
+            "max": 3.331e-16
+          },
+          "labL": {
+            "mean": 0.1632,
+            "max": 0.2477
+          }
+        }
+      },
+      {
+        "still": "skin-tones",
+        "change": {
+          "saturation": 0.7
+        },
+        "patches": 12,
+        "outsideGamut": 0,
+        "chromaRatio": {
+          "min": 0.6965,
+          "max": 0.7105
+        },
+        "primary": {
+          "hueDegrees": {
+            "mean": 0.4581,
+            "max": 0.9795
+          },
+          "hue": {
+            "mean": 0.0003983,
+            "max": 0.0008497
+          },
+          "labHueDegrees": {
+            "mean": 0.8441,
+            "max": 1.472
+          },
+          "oklabL": {
+            "mean": 0.004361,
+            "max": 0.007358
+          },
+          "labL": {
+            "mean": 0.3437,
+            "max": 0.6099
+          }
+        },
+        "chroma": {
+          "hueDegrees": {
+            "mean": 3.126e-13,
+            "max": 6.821e-13
+          },
+          "hue": {
+            "mean": 2.577e-16,
+            "max": 7.041e-16
+          },
+          "labHueDegrees": {
+            "mean": 0.4174,
+            "max": 0.8621
+          },
+          "oklabL": {
+            "mean": 1.388e-16,
+            "max": 3.331e-16
+          },
+          "labL": {
+            "mean": 0.1584,
+            "max": 0.243
+          }
+        }
+      },
+      {
+        "still": "skin-tones",
+        "change": {
+          "colorBoost": 0.5
+        },
+        "patches": 12,
+        "outsideGamut": 0,
+        "chromaRatio": {
+          "min": 1.191,
+          "max": 1.408
+        },
+        "primary": {
+          "hueDegrees": {
+            "mean": 0.4953,
+            "max": 0.9248
+          },
+          "hue": {
+            "mean": 0.0005786,
+            "max": 0.0012
+          },
+          "labHueDegrees": {
+            "mean": 0.6868,
+            "max": 1.213
+          },
+          "oklabL": {
+            "mean": 0.004892,
+            "max": 0.00724
+          },
+          "labL": {
+            "mean": 0.408,
+            "max": 0.6397
+          }
+        },
+        "chroma": {
+          "hueDegrees": {
+            "mean": 1.421e-13,
+            "max": 6.821e-13
+          },
+          "hue": {
+            "mean": 1.442e-16,
+            "max": 6.062e-16
+          },
+          "labHueDegrees": {
+            "mean": 0.2872,
+            "max": 0.6289
+          },
+          "oklabL": {
+            "mean": 1.48e-16,
+            "max": 3.331e-16
+          },
+          "labL": {
+            "mean": 0.1528,
+            "max": 0.2242
+          }
+        }
+      }
+    ],
+    "gamutEdgeStep": [
+      {
+        "gain": 1.2,
+        "boost": 0,
+        "source": 0.003627,
+        "graded": 0.01762
+      },
+      {
+        "gain": 1.4,
+        "boost": 0.3,
+        "source": 0.003627,
+        "graded": 0.02324
+      },
+      {
+        "gain": 1.6,
+        "boost": 0.5,
+        "source": 0.003627,
+        "graded": 0.02603
+      }
+    ],
+    "bakeError": [
+      {
+        "gain": 0.7,
+        "boost": 0,
+        "size": 33,
+        "codes": {
+          "chart": 1,
+          "skin": 0,
+          "hueSweep": 1,
+          "saturationSweep": 1
+        }
+      },
+      {
+        "gain": 0.7,
+        "boost": 0,
+        "size": 65,
+        "codes": {
+          "chart": 0,
+          "skin": 0,
+          "hueSweep": 1,
+          "saturationSweep": 1
+        }
+      },
+      {
+        "gain": 1.2,
+        "boost": 0,
+        "size": 33,
+        "codes": {
+          "chart": 3,
+          "skin": 1,
+          "hueSweep": 1,
+          "saturationSweep": 6
+        }
+      },
+      {
+        "gain": 1.2,
+        "boost": 0,
+        "size": 65,
+        "codes": {
+          "chart": 1,
+          "skin": 1,
+          "hueSweep": 1,
+          "saturationSweep": 2
+        }
+      },
+      {
+        "gain": 1.4,
+        "boost": 0.3,
+        "size": 33,
+        "codes": {
+          "chart": 1,
+          "skin": 3,
+          "hueSweep": 11,
+          "saturationSweep": 14
+        }
+      },
+      {
+        "gain": 1.4,
+        "boost": 0.3,
+        "size": 65,
+        "codes": {
+          "chart": 0,
+          "skin": 1,
+          "hueSweep": 9,
+          "saturationSweep": 8
+        }
+      }
+    ]
+  },
+  "verification": {
+    "scope": "PR #110 review fixes with main 70e0c034 merged in.",
+    "static": "schema:check, check:boundaries, format:check:ts, lint:ts, build, check:package-types and cgt-t3-vectors --check pass.",
+    "unit": "499 files, 5,313 tests in two shards: 3 timeouts under load (mechanism-slotted-retention, mechanism-cue-plate-overlays); both files pass when rerun alone.",
+    "integration": "composition-grade-interchange and composition-scopes: 3 timeouts under load in composition-scopes, which passes (14 tests) when rerun alone.",
+    "browser": "color-grading-cgt-t3, CG2, CG4, CG5, CG6, CG7, CG8, CGA2 and composition-effects pass; no baseline changed."
+  },
+  "notRun": [
+    "pnpm check, check:runtime and release:check",
+    "Linux catalogue baselines",
+    "footage, and any human look at the result"
+  ]
+}

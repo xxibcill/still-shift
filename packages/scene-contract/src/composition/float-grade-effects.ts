@@ -109,6 +109,7 @@ export const FLOAT_GRADE_EFFECT_IDS = [
   "grade.lut",
   "grade.key",
   "grade.color-space-transform",
+  "grade.chroma",
 ] as const;
 export type FloatGradeEffectId = (typeof FLOAT_GRADE_EFFECT_IDS)[number];
 export const isFloatGradeEffect = (id: string): id is FloatGradeEffectId =>
@@ -359,5 +360,16 @@ export const FLOAT_GRADE_EFFECT_DEFINITIONS: Readonly<
   "grade.color-space-transform": effect({
     from: scalar(0, 0, COMPOSITION_CONVERSION_SPACES.length - 1, true),
     to: scalar(0, 0, COMPOSITION_CONVERSION_SPACES.length - 1, true),
+  }),
+  /**
+   * CGT T3: OKLCh chroma · gain · (1 + boost · (1 − smoothstep(0, 0.32, C)))
+   * at constant OKLab lightness and hue, computed from the light the
+   * composition's working space encodes. A factor above 1 stops at the
+   * working gamut (0–1 on a display, no negative channel in a scene-referred
+   * space) and never lowers the input's own chroma. Pointwise.
+   */
+  "grade.chroma": effect({
+    gain: scalar(1, 0, 4),
+    boost: scalar(0, -1, 1),
   }),
 };
