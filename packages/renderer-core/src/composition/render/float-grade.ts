@@ -68,6 +68,7 @@ import {
   isSpatialGradeEffect,
   type FloatGradeEffectId,
   type PointwiseGradeEffectId,
+  type SpatialGradeEffectId,
 } from "@still-shift/scene-contract";
 import { readRenderImageData } from "../../managed-memory-context.ts";
 import type {
@@ -645,6 +646,20 @@ export const floatGradeOp = (
   return OPERATORS[id](p, source);
 };
 
+/** CG13: each spatial operator's op from its sampled parameters, as `OPERATORS`. */
+const SPATIAL_OPERATORS: Readonly<
+  Record<SpatialGradeEffectId, (p: Params) => SpatialGradeOp | null>
+> = {
+  "grade.midtone-detail": (p) =>
+    midtoneDetailOp({
+      amount: n(p, "amount"),
+      size: n(p, "size"),
+      edge: n(p, "edge"),
+      shadowEnd: n(p, "shadowEnd"),
+      highlightStart: n(p, "highlightStart"),
+    }),
+};
+
 /** CG13: the op of any run member but a key, spatial ones included. */
 const gradeRunOp = (
   id: Exclude<FloatGradeEffectId, typeof GRADE_KEY>,
@@ -652,13 +667,7 @@ const gradeRunOp = (
   source: OpSource,
 ): GradeRunOp | null =>
   isSpatialGradeEffect(id)
-    ? midtoneDetailOp({
-        amount: n(p, "amount"),
-        size: n(p, "size"),
-        edge: n(p, "edge"),
-        shadowEnd: n(p, "shadowEnd"),
-        highlightStart: n(p, "highlightStart"),
-      })
+    ? SPATIAL_OPERATORS[id](p)
     : floatGradeOp(id, p, source);
 
 /** Straight float → straight byte, half up, clamped (the one quantization). */
