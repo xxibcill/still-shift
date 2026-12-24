@@ -43,13 +43,12 @@ still hold before relying on them.
 
 ## Current state
 
-- **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is built on
-  `codex/cg13-midtone-detail`, not merged. It lifts cloth texture without halos and
-  meets its software bounds. No look, solver or auto-color uses it. The owner's view
-  of the review clips is open. The rest of CG13 stays by need
-  ([results](color-grading-cg13-results.json)). In review as
-  [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings
-  are fixed.
+- **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is merged as
+  [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings are
+  fixed. It lifts cloth texture without halos and meets its software bounds. Owner's
+  verdict on one LST021 shot: "0.5 with skin held looks right". No look, solver or
+  auto-color uses it: that is a separate owner decision. The rest of CG13 stays by need
+  ([results](color-grading-cg13-results.json)).
 
 - **CGT T3 perceptual chroma (2026-12-24):** `grade.chroma` 1.0.0 is merged as
   [PR #110](https://github.com/xxibcill/still-shift/pull/110); its
@@ -346,6 +345,15 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2026-12-24 — CG13a: owner's verdict, PR #111 merged
+
+- **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `6e9a58bd`)
+- **Owner's verdict:** "0.5 with skin held looks right", from four versions of one LST021
+  shot (without, 0.5 and 1 with skin held, 1 everywhere). The clips are not committed.
+- **Done:** the verdict is in the plan and results file; the owner asked for the merge.
+- **Verification:** documentation only since the PR #111 review round; formatting checked.
+- **Open / next:** whether a look or solver should use the effect is undecided.
 
 ### 2026-12-24 — CG13a: PR #111 review, 9 findings fixed
 

@@ -2,7 +2,7 @@
   "schema": "cg13-results-1",
   "milestone": "CG13a: grade.midtone-detail (the midtone detail slice of CG13)",
   "date": "2026-12-24",
-  "status": "built; stated software bounds pass; the owner has not viewed the look",
+  "status": "built; stated software bounds pass; the owner accepted amount 0.5 with skin held on one shot",
   "environment": "darwin-arm64, pinned Chromium 151 with SwiftShader; software measurements are not visual acceptance",
   "bounds": {
     "referenceVectors": {
@@ -89,6 +89,11 @@
     },
     "reading": "It lifts cloth texture without moving average color. It lifts compression and generation artefacts and motion shimmer with it, and roughens skin unless a key holds it. Regions are fixed boxes on a moving subject, so the frame-to-frame figures include motion."
   },
+  "ownerView": {
+    "date": "2026-12-24",
+    "viewed": "one LST021 shot: without, amount 0.5 skin held, amount 1 skin held, amount 1 everywhere",
+    "verdict": "0.5 with skin held looks right"
+  },
   "prototype": {
     "what": "NumPy, three frames of LST040 and LST021, 0.5 step at amount 1",
     "gaussianOvershootCodes": 60.6,
@@ -96,7 +101,6 @@
     "decision": "self-guided filter as the base"
   },
   "notDone": [
-    "owner's view of the look",
     "any use by a look, solver or auto-color",
     "4K timing",
     "Linux catalogue baselines",
