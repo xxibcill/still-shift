@@ -550,8 +550,8 @@ inside the float grade stage like the others.
   `comp-effect-surface`.
 
 `pnpm test:browser:color-grading-cg13` checks parity with the float64
-reference, neutral settings, keys, halos, transparent areas and two working
-spaces. `pnpm color:cg13-vectors --check` regenerates the NumPy vectors.
+reference (alone, under soft keys and in two working spaces), neutral settings,
+halos and transparent areas. `pnpm color:cg13-vectors --check` regenerates the NumPy vectors.
 
 ## Native transitions
 

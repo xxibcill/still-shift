@@ -12,12 +12,18 @@
       "source": "benchmarks/fixtures/color/cg13/vectors/midtone-detail.json (independent NumPy)"
     },
     "parity": {
-      "cells": 24,
+      "cells": 28,
       "stills": ["chart-24", "skin-tones", "noisy-gradient", "alpha-patches"],
       "canvasMaxDifference": 0,
       "webglMaxDifference": 1,
-      "webglChannelsAtOne": 91,
-      "repeatMaxDifference": 0
+      "webglChannelsAtOne": 114,
+      "repeatMaxDifference": 0,
+      "sizes": [1, 32]
+    },
+    "softKeys": {
+      "input": "against the float64 reference: the documented key that holds skin, and a soft luma key between other operators; amount 2, edge 0.2",
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 1
     },
     "halo": {
       "input": "0.25/0.75 step, defaults, amount 1",
@@ -43,12 +49,9 @@
       "webglMaxDifference": 0
     },
     "managedSpaces": {
-      "acescct": {
-        "backendsMaxDifference": 1
-      },
-      "acescg": {
-        "backendsMaxDifference": 1
-      }
+      "input": "ACEScct and ACEScg, alone and with skin held by a key, against the float64 reference",
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 1
     },
     "existingRuns": "every earlier CE6 catalogue cell still matches its own baseline exactly"
   },
