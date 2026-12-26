@@ -346,6 +346,25 @@ still hold before relying on them.
 
 ## Entries
 
+### 2026-12-26 — CG13a: four follow-ups from a second review of PR #111
+
+- **Agent / branch:** Claude Code on `codex/cg13-review-followups` (from `0546b038`)
+- **Scope:** tests and docs only; the review found no wrong pixels, and no package source
+  changed.
+- **Done:** one commit each: parity cells for soft and refined keys, `size` 32 and both
+  working spaces against the float64 reference; the halo's real size; the cost on Canvas;
+  the Hana plan's stale status line.
+- **Results:** Canvas exact, WebGL2 within 1 code in every new cell. Halos peak on steps of
+  about 45 codes: up to 10 codes at `amount` 1, 5 at 0.5. On Canvas, the CLI's default, a
+  1080×1920 frame takes about 2.9 s (0.17 s for `grade.primary`), so use WebGL2.
+- **Verification:** the static `check:fast` steps, run side by side, and
+  `color-grading-cg13` pass. The unit suite, run alone, passed 5,339 of 5,342; three
+  mechanism tests hit their 5 s limit on a busy machine (`mechanism-load-stop`,
+  `-production-qa`, `-surface-markings`) and pass when their files are rerun. Not run: other
+  browser groups, `pnpm check`, `check:runtime`, `release:check`.
+- **Open / next:** optional refactors from the review are not done (the repeated catalogue
+  baseline block, the name `MAX_RUN_KEY_TEXTURES`).
+
 ### 2026-12-24 — CG13a: owner's verdict, PR #111 merged
 
 - **Agent / branch:** Claude Code on `codex/cg13-midtone-detail` (from `6e9a58bd`)
