@@ -45,7 +45,7 @@ still hold before relying on them.
 
 - **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is merged as
   [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings are
-  fixed. It lifts cloth texture without halos and meets its software bounds. Owner's
+  fixed. It lifts cloth texture with small halos and meets its software bounds. Owner's
   verdict on one LST021 shot: "0.5 with skin held looks right". No look, solver or
   auto-color uses it: that is a separate owner decision. The rest of CG13 stays by need
   ([results](color-grading-cg13-results.json)).

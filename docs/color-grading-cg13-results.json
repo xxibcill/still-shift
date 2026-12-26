@@ -29,7 +29,12 @@
       "input": "0.25/0.75 step, defaults, amount 1",
       "boundCodes": 8,
       "renderedCodes": 7,
-      "alsoChecked": "at most a fifth of a plain Gaussian base's overshoot (unit test)"
+      "alsoChecked": "at most a fifth of a plain Gaussian base's overshoot (unit test)",
+      "largestOverAllSteps": {
+        "what": "float64, steps around 0.5 at the default edge, sizes 3 to 12; largest on steps of about 45 codes",
+        "amount1Codes": 9.8,
+        "amount0.5Codes": 4.9
+      }
     },
     "neutral": {
       "maxDifference": 0

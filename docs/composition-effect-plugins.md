@@ -490,7 +490,7 @@ the lightness and hue of the rendered sweeps. The CE6 cell
 ### Midtone detail (CG13a)
 
 `grade.midtone-detail` lifts or softens cloth texture, pleats and other
-mid-scale luma detail without halos at strong edges
+mid-scale luma detail, with small halos in place of a plain blur's wide glow
 ([plan, CG13a](./color-grading-engine-plan.md#cg13a--midtone-detail)). It is
 the first `grade.*` operator that reads neighbouring pixels, and it runs
 inside the float grade stage like the others.
@@ -524,6 +524,9 @@ inside the float grade stage like the others.
   (default 6). `edge` 0.01–0.5 is the local contrast, as a standard deviation
   of luma, above which a change counts as an edge and is left alone (default
   0.06; raise it to include bolder ribbing, at the cost of stronger halos).
+- **Halos** are largest on medium edges, not strong ones: at the default `edge`,
+  up to about 10 codes at `amount` 1 and 5 at 0.5, on steps of about 45 codes. A
+  127-code step gets 7 at `amount` 1, against 61 for a plain blur.
 - The effect fades in from black to `shadowEnd` (0.15) and out from
   `highlightStart` (0.8) to white, by the local base luma.
 - Output = v + `amount` · w(B) · (Y − B) on R, G and B alike, so Cb and Cr do
