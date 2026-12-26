@@ -10,7 +10,7 @@ PR #93 (258c64ae); solver 2 and Look 2 are the CLI defaults.
 CG13a (midtone detail) merged as PR #111 (2026-12-24). Reprioritized 2026-12-07: **the [Hana grading plan](#hana-grading-plan)
 comes first**. It is CGT T1, T2 and T4, two owner reviews, then CGT T3, CG13
 midtone detail and CG10 grade lint. The owner approved CGT on 2026-12-07;
-T1 merged as PR #96 (0201a452); the rest of the Hana plan is not started. Owner reviews of the merged work are still open; see
+T1–T5 and CG13a are merged; CG10 grade lint is the part still to build. Owner reviews of the merged work are still open; see
 [reconciliation](#reconciliation-with-main-2026-12-02). The owner's stated
 minimum need was the [fast track (CGA)](#fast-track-the-minimum-need); CG0–CG15
 are the long-range upgrade, re-scoped in
