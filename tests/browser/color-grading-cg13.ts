@@ -13,8 +13,8 @@
  * - a transparent area counts as nothing, not as black, for its neighbours;
  * - at 4K, where the scratch budget is counted in frames, the operator renders
  *   under a refined key and under a matte key, and twice in a run;
- * - a 1080×1920 frame is timed with and without the operator (recorded, not
- *   a bound).
+ * - a 1080×1920 frame is timed with and without the operator, on WebGL2 and
+ *   on Canvas, the CLI's default (recorded, not a bound).
  *
  *   pnpm test:browser:color-grading-cg13 [--json <file>]
  */
@@ -532,27 +532,43 @@ try {
         110 + ((x * 3 + y * 17) % 30),
         255,
       ]);
-      const timing = Object.fromEntries(
-        Object.entries({
-          primary: [primary({ contrast: moving(1.1, 1.2) })],
-          "size 3": [detail({ amount: moving(1, 1.1), size: 3 })],
-          "size 6": [detail({ amount: moving(1, 1.1) })],
-          "size 12": [detail({ amount: moving(1, 1.1), size: 12 })],
-        }).map(([name, effects]) => {
-          const preview = open(portrait, effects, "webgl2");
-          try {
-            const times = [0, 1, 2, 3].map((frame) => {
-              const start = performance.now();
-              preview.renderFrame(frame);
-              preview.readPixels();
-              return performance.now() - start;
-            });
-            return [name, Math.round(times.slice(1).sort((a, b) => a - b)[1]!)];
-          } finally {
-            preview.dispose();
-          }
-        }),
-      );
+      const plainRun = [primary({ contrast: moving(1.1, 1.2) })],
+        defaultSize = [detail({ amount: moving(1, 1.1) })];
+      const median = (
+        effects: Effect[],
+        backend: Backend,
+        frames: readonly number[],
+      ) => {
+        const preview = open(portrait, effects, backend);
+        try {
+          const times = frames.map((frame) => {
+            const start = performance.now();
+            preview.renderFrame(frame);
+            preview.readPixels();
+            return performance.now() - start;
+          });
+          const warm = times.slice(1).sort((a, b) => a - b);
+          return Math.round(warm[warm.length >> 1]!);
+        } finally {
+          preview.dispose();
+        }
+      };
+      const timing = {
+        ...Object.fromEntries(
+          Object.entries({
+            primary: plainRun,
+            "size 3": [detail({ amount: moving(1, 1.1), size: 3 })],
+            "size 6": defaultSize,
+            "size 12": [detail({ amount: moving(1, 1.1), size: 12 })],
+          }).map(([name, effects]) => [
+            name,
+            median(effects, "webgl2", [0, 1, 2, 3]),
+          ]),
+        ),
+        // Seconds per frame, so one warm frame only.
+        "canvas primary": median(plainRun, "canvas2d", [0, 1]),
+        "canvas size 6": median(defaultSize, "canvas2d", [0, 1]),
+      };
 
       // 4K: past 32 megapixels the scratch budget is a number of frames, and
       // DCI 4K leaves nothing over for a curve table. Only that it renders is

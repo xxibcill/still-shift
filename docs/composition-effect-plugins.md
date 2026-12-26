@@ -544,8 +544,9 @@ inside the float grade stage like the others.
   prediction refuses it. A clip that uses it leaves the CG8 direct high-bit
   path, and in a color-managed composition it ends the CG7 source stage.
 - **Cost:** ten extra GPU passes. At the default `size` a 1080×1920 frame takes
-  about 0.4 s more on the pinned software renderer, and time grows with
-  `size`. Each one adds two planes to the run's budget of 12 key textures.
+  about 0.4 s more on WebGL2 (the pinned software renderer) and about 3 s more
+  on Canvas, the default backend of `comp render`, so render with
+  `--backend webgl2`. Time grows with `size`. Each one adds two planes to the run's budget of 12 key textures.
   A run with this operator may own eight full-size scratch frames (253 MiB at
   3840×2160) instead of four. That holds one operator under a key with a
   window, a matte and matte finesse, or two operators under a key with matte

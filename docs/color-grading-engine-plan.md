@@ -2174,7 +2174,8 @@ _Checks for this slice:_
       path. The op type has no per-color `apply`, so a new consumer does not
       compile until it decides.
 - [x] Time per 1080×1920 frame recorded, with and without it: about 0.44 s at
-      the default `size`, 0.03 s for a lone `grade.primary`.
+      the default `size`, 0.03 s for a lone `grade.primary`. These are WebGL2;
+      on Canvas, 2.9 s against 0.17 s (measured 2026-12-26).
 - [x] Tried on the owner's footage; the owner's view of the look is recorded.
       _Tried 2026-12-24:_ jacket texture +24% at `amount` 1 and +11% at 0.5,
       with the mean color within 0.32 of a code. It also lifts compression
