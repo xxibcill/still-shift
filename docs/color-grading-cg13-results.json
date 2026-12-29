@@ -12,18 +12,29 @@
       "source": "benchmarks/fixtures/color/cg13/vectors/midtone-detail.json (independent NumPy)"
     },
     "parity": {
-      "cells": 24,
+      "cells": 28,
       "stills": ["chart-24", "skin-tones", "noisy-gradient", "alpha-patches"],
       "canvasMaxDifference": 0,
       "webglMaxDifference": 1,
-      "webglChannelsAtOne": 91,
-      "repeatMaxDifference": 0
+      "webglChannelsAtOne": 114,
+      "repeatMaxDifference": 0,
+      "sizes": [1, 32]
+    },
+    "softKeys": {
+      "input": "against the float64 reference: the documented key that holds skin, and a soft luma key between other operators; amount 2, edge 0.2",
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 1
     },
     "halo": {
       "input": "0.25/0.75 step, defaults, amount 1",
       "boundCodes": 8,
       "renderedCodes": 7,
-      "alsoChecked": "at most a fifth of a plain Gaussian base's overshoot (unit test)"
+      "alsoChecked": "at most a fifth of a plain Gaussian base's overshoot (unit test)",
+      "largestOverAllSteps": {
+        "what": "float64, steps around 0.5 at the default edge, sizes 3 to 12; largest on steps of about 45 codes",
+        "amount1Codes": 9.8,
+        "amount0.5Codes": 4.9
+      }
     },
     "neutral": {
       "maxDifference": 0
@@ -43,12 +54,9 @@
       "webglMaxDifference": 0
     },
     "managedSpaces": {
-      "acescct": {
-        "backendsMaxDifference": 1
-      },
-      "acescg": {
-        "backendsMaxDifference": 1
-      }
+      "input": "ACEScct and ACEScg, alone and with skin held by a key, against the float64 reference",
+      "canvasMaxDifference": 0,
+      "webglMaxDifference": 1
     },
     "existingRuns": "every earlier CE6 catalogue cell still matches its own baseline exactly"
   },
@@ -58,6 +66,11 @@
     "detailSize3": 263,
     "detailSize6Default": 437,
     "detailSize12": 850,
+    "canvas": {
+      "what": "the same frame on Canvas, one warm frame, 2026-12-26 on a busy machine (WebGL2 beside it: 29 and 393)",
+      "gradePrimary": 172,
+      "detailSize6Default": 2942
+    },
     "weightsInShaderConstants": "replaced a weight texture: 517 to 391 ms at size 6, same pixels",
     "peakFullSizeSurfaces": 3
   },

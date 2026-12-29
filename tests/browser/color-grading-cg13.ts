@@ -2,9 +2,10 @@
  * CG13a: `grade.midtone-detail`, the first grade operator that reads
  * neighbouring pixels, on both backends.
  *
- * - alone, inside a run, twice in a run, under a key and in a color-managed
- *   composition: Canvas equals the float64 reference on opaque pixels, WebGL2
- *   is within one 8-bit code value, repeats are byte-identical;
+ * - alone, at both ends of its `size` range, inside a run, twice in a run,
+ *   under soft and refined keys and in a color-managed composition: Canvas
+ *   equals the float64 reference on opaque pixels, WebGL2 is within one 8-bit
+ *   code value, repeats are byte-identical;
  * - neutral settings change nothing; alpha keeps its bytes over a transparent
  *   background, alone and under a key;
  * - pixels outside a key stay byte-identical;
@@ -12,8 +13,8 @@
  * - a transparent area counts as nothing, not as black, for its neighbours;
  * - at 4K, where the scratch budget is counted in frames, the operator renders
  *   under a refined key and under a matte key, and twice in a run;
- * - a 1080×1920 frame is timed with and without the operator (recorded, not
- *   a bound).
+ * - a 1080×1920 frame is timed with and without the operator, on WebGL2 and
+ *   on Canvas, the CLI's default (recorded, not a bound).
  *
  *   pnpm test:browser:color-grading-cg13 [--json <file>]
  */
@@ -157,8 +158,16 @@ try {
         }
       };
 
-      /** The run in float64 from the color-science package, over black. */
-      const reference = (still: Still, effects: Effect[]) => {
+      /**
+       * The run in float64 from the color-science package, over black: its
+       * pixels, and the last key's value per pixel. In a working space the run
+       * is entered from encoded sRGB and left again.
+       */
+      const reference = (
+        still: Still,
+        effects: Effect[],
+        space?: "acescct" | "acescg",
+      ) => {
         const { width, height, rgba } = still;
         const n = width * height;
         const alpha = Uint8Array.from(
@@ -183,8 +192,44 @@ try {
               );
           value = next;
         };
-        for (const e of effects) {
+        const convert = (from: string, to: string) => {
+          const op = fg.conversionOp(from, to)!;
+          each((v) => op.apply(v));
+        };
+        if (space) convert("srgb", cs.workingEncoding(space));
+        let key: Float64Array | undefined,
+          before = value;
+        /** Mix what the key scopes over the values that entered it. */
+        const closeKey = () => {
+          if (!key) return;
+          const [k, from] = [key, before];
+          each((v, i) =>
+            cs.mixKeyed(
+              [from[i * 3]!, from[i * 3 + 1]!, from[i * 3 + 2]!],
+              v,
+              k[i]!,
+            ),
+          );
+        };
+        for (const [at, e] of effects.entries()) {
           const p = withDefaults(e);
+          if (e.effect === "grade.key") {
+            closeKey();
+            before = value;
+            key = keys.evaluateKey(
+              keys.keySpec({
+                id: `g${at}`,
+                effect: e.effect,
+                params: p,
+              } as never),
+              width,
+              height,
+              value,
+              alpha,
+              new Map(),
+            );
+            continue;
+          }
           if (e.effect !== DETAIL) {
             const op = fg.floatGradeOp(e.effect as never, p as never);
             if (op) each((v) => op.apply(v));
@@ -209,15 +254,17 @@ try {
             ),
           );
         }
-        const out = new Uint8ClampedArray(n * 4);
+        closeKey();
+        if (space) convert(cs.workingEncoding(space), "srgb");
+        const pixels = new Uint8ClampedArray(n * 4);
         for (let i = 0; i < n; i++) {
           for (let c = 0; c < 3; c++)
-            out[i * 4 + c] = Math.round(
+            pixels[i * 4 + c] = Math.round(
               (fg.quantizeGrade(value[i * 3 + c]!) * alpha[i]!) / 255,
             );
-          out[i * 4 + 3] = 255;
+          pixels[i * 4 + 3] = 255;
         }
-        return out;
+        return { pixels, key };
       };
       const compare = (
         a: ArrayLike<number>,
@@ -248,6 +295,7 @@ try {
         strongest: [detail({ amount: 2, size: 12, edge: 0.2 })],
         smooth: [detail({ amount: -1, size: 3, edge: 0.1 })],
         smallest: [detail({ amount: 1.5, size: 1, edge: 0.01 })],
+        largest: [detail({ amount: 2, size: 32, edge: 0.2 })],
         run: [
           primary({ gainMaster: 1.6, contrast: 1.2 }),
           detail({ amount: 1.2, size: 4 }),
@@ -258,22 +306,81 @@ try {
           detail({ amount: 0.6, size: 9, edge: 0.12 }),
         ],
       };
+      /** Both backends against the reference, on one still. */
+      const parityCell = (
+        still: Still,
+        effects: Effect[],
+        space?: "acescct" | "acescg",
+      ) => {
+        const extra = space
+          ? { colorManagement: { workingSpace: space } }
+          : undefined;
+        const { pixels: want, key } = reference(still, effects, space);
+        const canvas = render(still, effects, "canvas2d", extra),
+          gpu = render(still, effects, "webgl2", extra),
+          again = render(still, effects, "webgl2", extra),
+          plain = render(still, [], "webgl2", extra);
+        const opaque = (i: number) => still.rgba[i * 4 + 3] === 255;
+        return {
+          canvas: compare(canvas, want, opaque),
+          canvasAll: compare(canvas, want).max,
+          webgl: compare(gpu, want),
+          repeat: compare(gpu, again).max,
+          changed: compare(gpu, plain).differing,
+          // Channels changed where the last key selects only partly.
+          partlyKeyed: key
+            ? compare(gpu, plain, (i) => key[i]! > 0 && key[i]! < 1).differing
+            : 0,
+        };
+      };
       const parity: Record<string, object> = {};
       for (const [name, effects] of Object.entries(cases))
-        for (const still of stills) {
-          const want = reference(still, effects);
-          const canvas = render(still, effects, "canvas2d"),
-            gpu = render(still, effects, "webgl2"),
-            again = render(still, effects, "webgl2");
-          const opaque = (i: number) => still.rgba[i * 4 + 3] === 255;
-          parity[`${name}/${still.id}`] = {
-            canvas: compare(canvas, want, opaque),
-            canvasAll: compare(canvas, want).max,
-            webgl: compare(gpu, want),
-            repeat: compare(gpu, again).max,
-            changed: compare(gpu, render(still, [], "webgl2")).differing,
-          };
-        }
+        for (const still of stills)
+          parity[`${name}/${still.id}`] = parityCell(still, effects);
+
+      // Under keys that select partly: the documented key that holds skin, and
+      // a soft luma key after another operator. Both refine their matte, so the
+      // run binds it beside the operator's planes.
+      const skinHeld: Effect = {
+        effect: "grade.key",
+        params: {
+          qualifier: 1,
+          hueCenter: 25,
+          hueWidth: 10,
+          hueSoftness: 12,
+          saturationMin: 0.18,
+          saturationSoftness: 0.08,
+          blur: 3,
+          invert: 1,
+        },
+      };
+      const softLuma: Effect = {
+        effect: "grade.key",
+        params: {
+          qualifier: 3,
+          luminanceMin: 0.4,
+          luminanceSoftness: 0.3,
+          blur: 2,
+        },
+      };
+      const still = (id: string) => stills.find((s) => s.id === id)!;
+      const lumaRun = [
+        primary({ contrast: 1.1 }),
+        softLuma,
+        detail({ amount: 2, edge: 0.2 }),
+        primary({ gainMaster: 0.95 }),
+      ];
+      const softKeys = {
+        "skin held/skin-tones": parityCell(still("skin-tones"), [
+          skinHeld,
+          detail({ amount: 2, edge: 0.2 }),
+        ]),
+        "soft luma/skin-tones": parityCell(still("skin-tones"), lumaRun),
+        "soft luma/noisy-gradient": parityCell(
+          still("noisy-gradient"),
+          lumaRun,
+        ),
+      };
 
       // Neutral settings are the identity, on both backends.
       const neutral = Object.fromEntries(
@@ -320,21 +427,15 @@ try {
 
       // Color-managed: the detail is measured in the working space.
       const managed = Object.fromEntries(
-        (["acescct", "acescg"] as const).map((workingSpace) => {
-          const effects = [detail({ amount: 1 })];
-          const extra = { colorManagement: { workingSpace } };
-          const still = stills[1]!;
-          const canvas = render(still, effects, "canvas2d", extra),
-            gpu = render(still, effects, "webgl2", extra);
-          return [
-            workingSpace,
-            {
-              backends: compare(canvas, gpu).max,
-              changed: compare(gpu, render(still, [], "webgl2", extra))
-                .differing,
-            },
-          ];
-        }),
+        (["acescct", "acescg"] as const).flatMap((space) =>
+          Object.entries({
+            alone: [detail({ amount: 1 })],
+            "skin held": [skinHeld, detail({ amount: 1 })],
+          }).map(([name, effects]) => [
+            `${space}/${name}`,
+            parityCell(stills[1]!, effects, space),
+          ]),
+        ),
       );
 
       // Under a key: pixels it does not select keep their bytes; where it
@@ -412,7 +513,7 @@ try {
           backend,
           compare(
             render(holed, throughHole, backend),
-            reference(holed, throughHole),
+            reference(holed, throughHole).pixels,
           ).max,
         ]),
       );
@@ -431,27 +532,43 @@ try {
         110 + ((x * 3 + y * 17) % 30),
         255,
       ]);
-      const timing = Object.fromEntries(
-        Object.entries({
-          primary: [primary({ contrast: moving(1.1, 1.2) })],
-          "size 3": [detail({ amount: moving(1, 1.1), size: 3 })],
-          "size 6": [detail({ amount: moving(1, 1.1) })],
-          "size 12": [detail({ amount: moving(1, 1.1), size: 12 })],
-        }).map(([name, effects]) => {
-          const preview = open(portrait, effects, "webgl2");
-          try {
-            const times = [0, 1, 2, 3].map((frame) => {
-              const start = performance.now();
-              preview.renderFrame(frame);
-              preview.readPixels();
-              return performance.now() - start;
-            });
-            return [name, Math.round(times.slice(1).sort((a, b) => a - b)[1]!)];
-          } finally {
-            preview.dispose();
-          }
-        }),
-      );
+      const plainRun = [primary({ contrast: moving(1.1, 1.2) })],
+        defaultSize = [detail({ amount: moving(1, 1.1) })];
+      const median = (
+        effects: Effect[],
+        backend: Backend,
+        frames: readonly number[],
+      ) => {
+        const preview = open(portrait, effects, backend);
+        try {
+          const times = frames.map((frame) => {
+            const start = performance.now();
+            preview.renderFrame(frame);
+            preview.readPixels();
+            return performance.now() - start;
+          });
+          const warm = times.slice(1).sort((a, b) => a - b);
+          return Math.round(warm[warm.length >> 1]!);
+        } finally {
+          preview.dispose();
+        }
+      };
+      const timing = {
+        ...Object.fromEntries(
+          Object.entries({
+            primary: plainRun,
+            "size 3": [detail({ amount: moving(1, 1.1), size: 3 })],
+            "size 6": defaultSize,
+            "size 12": [detail({ amount: moving(1, 1.1), size: 12 })],
+          }).map(([name, effects]) => [
+            name,
+            median(effects, "webgl2", [0, 1, 2, 3]),
+          ]),
+        ),
+        // Seconds per frame, so one warm frame only.
+        "canvas primary": median(plainRun, "canvas2d", [0, 1]),
+        "canvas size 6": median(defaultSize, "canvas2d", [0, 1]),
+      };
 
       // 4K: past 32 megapixels the scratch budget is a number of frames, and
       // DCI 4K leaves nothing over for a curve table. Only that it renders is
@@ -513,6 +630,7 @@ try {
       );
       return {
         parity,
+        softKeys,
         neutral,
         coverage,
         partial,
@@ -541,25 +659,26 @@ try {
     webgl: { max: number };
     repeat: number;
     changed: number;
+    partlyKeyed: number;
   };
-  for (const [name, cell] of Object.entries(
-    result.parity as Record<string, Cell>,
-  )) {
+  const softKeys = result.softKeys as Record<string, Cell>,
+    managed = result.managed as Record<string, Cell>;
+  for (const [name, cell] of Object.entries({
+    ...(result.parity as Record<string, Cell>),
+    ...softKeys,
+    ...managed,
+  })) {
     assert.equal(cell.canvas.max, 0, `${name}: Canvas is the reference`);
     assert.ok(cell.canvasAll <= 1, `${name}: Canvas, translucent pixels`);
     assert.ok(cell.webgl.max <= 1, `${name}: WebGL2 within one code`);
     assert.equal(cell.repeat, 0, `${name}: WebGL2 repeats`);
     assert.ok(cell.changed > 0, `${name}: the operator does something`);
   }
+  for (const [name, cell] of Object.entries(softKeys))
+    assert.ok(cell.partlyKeyed > 0, `${name}: changes partly keyed pixels`);
   assert.deepEqual(result.neutral, { canvas2d: 0, webgl2: 0 });
   assert.ok(result.partial > 0, "the still has translucent pixels");
   assert.deepEqual(result.coverage, { canvas2d: [0, 0], webgl2: [0, 0] });
-  for (const [space, cell] of Object.entries(
-    result.managed as Record<string, { backends: number; changed: number }>,
-  )) {
-    assert.ok(cell.backends <= 1, `${space}: backends within one code`);
-    assert.ok(cell.changed > 0, `${space}: the operator does something`);
-  }
   for (const [backend, cell] of Object.entries(
     result.keyed as Record<
       string,
