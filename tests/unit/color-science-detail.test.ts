@@ -108,6 +108,29 @@ describe("midtone detail reference", () => {
     expect(halo).toBeLessThanOrEqual(Math.max(...plain) / 5);
   });
 
+  it("keeps the halo of any step within 10 codes at amount 1, 5 at 0.5", () => {
+    // Largest on medium steps: a strong one is an edge, a faint one is texture.
+    const n = 200;
+    const alpha = new Array<number>(n).fill(255);
+    const halo = (step: number, amount: number, size: number) => {
+      const frame = Array.from({ length: n * 3 }, (_, i) =>
+        i < (n / 2) * 3 ? 0.5 - step / 2 : 0.5 + step / 2,
+      );
+      const settings = { ...DEFAULTS, amount, size };
+      return worst(run(frame, alpha, n, 1, settings), frame) * 255;
+    };
+    const steps = Array.from({ length: 35 }, (_, i) => (i + 1) / 50);
+    for (const size of [3, DEFAULTS.size, 12]) {
+      const halos = steps.map((step) => halo(step, 1, size));
+      const largest = Math.max(...halos);
+      expect(largest).toBeLessThanOrEqual(10);
+      expect(Math.max(...steps.map((s) => halo(s, 0.5, size)))).toBeLessThan(5);
+      const at = steps[halos.indexOf(largest)]!;
+      expect(at).toBeGreaterThan(0.1);
+      expect(at).toBeLessThan(0.25);
+    }
+  });
+
   it("raises texture and keeps Cb and Cr", () => {
     const { rgb, alpha } = vectors.frames.texture!;
     const got = run(rgb, alpha, width, height, { ...DEFAULTS, amount: 1 });
