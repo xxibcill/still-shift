@@ -23,6 +23,7 @@ import {
   shotColorBatchFrames,
   shotSideAccumulator,
   skinMatteComposition,
+  ungradedComposition,
 } from "../../packages/animation-engine/src/composition-shot-color.ts";
 import { SKIN_MATCH_LIMITS } from "../../packages/animation-engine/src/composition-color-skin.ts";
 
@@ -578,6 +579,68 @@ describe("what was not measured", () => {
     const { limitations } = lint({ skin }, all, { comp }).color;
     expect(limitations).toEqual([
       expect.stringContaining('Skin matte "matte" is not placed like "clip"'),
+      expect.stringContaining('"clip" (blur.gaussian)'),
+    ]);
+  });
+});
+
+describe("before the grade", () => {
+  const look = { effects: [{ id: "look", effect: "grade.primary" }] };
+  const off = (layers: readonly Layer[]) =>
+    layers
+      .filter((layer) => layer.effects?.every((e) => e.enabled === false))
+      .map((layer) => layer.id);
+  const group = (id: string, extra: Partial<Layer> = {}) =>
+    ({ id, type: "group", size: [320, 320], ...look, ...extra }) as Layer;
+
+  it("switches off the grade of the layer, its parents and its content", () => {
+    const comp = composition([
+      group("outer"),
+      group("inner", { parent: "outer" }),
+      plate("shot", { parent: "inner", ...look }),
+      plate("other", { parent: "outer", ...look }),
+      { ...plate("reel", look), type: "precomp", comp: "cut" } as Layer,
+    ]);
+    comp.precomps = [
+      { id: "cut", layers: [{ ...plate("nested", look) }] },
+      { id: "elsewhere", layers: [{ ...plate("nested", look) }] },
+    ] as never;
+    expect(off(ungradedComposition(comp, "shot").layers)).toEqual([
+      "outer",
+      "inner",
+      "shot",
+    ]);
+    expect(off(ungradedComposition(comp, "outer").layers)).toEqual([
+      "outer",
+      "inner",
+      "shot",
+      "other",
+    ]);
+    const reel = ungradedComposition(comp, "reel");
+    expect(off(reel.layers)).toEqual(["reel"]);
+    expect(reel.precomps!.map(({ layers }) => off(layers))).toEqual([
+      ["nested"],
+      [],
+    ]);
+  });
+  it("stays valid when an expression drives the grade", () => {
+    const comp = composition();
+    comp.layers[0] = plate("clip", look);
+    comp.expressions = { "clip.effects[look].gainR": { source: "1.1" } };
+    expect(validateComposition(comp).ok).toBe(true);
+    expect(validateComposition(ungradedComposition(comp, "clip")).ok).toBe(
+      true,
+    );
+  });
+  it("names an effect on a parent that is not a colour effect", () => {
+    const comp = composition();
+    comp.layers = [
+      group("group", { effects: [{ id: "soft", effect: "blur.gaussian" }] }),
+      plate("clip", { parent: "group" }),
+    ];
+    const same = measured(neutralSkin);
+    const all = { A: same, B: same, C: same, D: same };
+    expect(lint({}, all, { comp }).color.limitations).toEqual([
       expect.stringContaining('"clip" (blur.gaussian)'),
     ]);
   });

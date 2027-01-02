@@ -136,7 +136,11 @@ const held = (value: number) => ({
   ],
 });
 /** A title card, then the clip from frame 6; the matte is hidden and unused. */
-async function write(name: string, matte = "matte") {
+async function write(
+  name: string,
+  matte = "matte",
+  edit: (layers: Record<string, unknown>[]) => object = () => ({}),
+) {
   const placed = {
     type: "video",
     size: [W, H],
@@ -146,6 +150,24 @@ async function write(name: string, matte = "matte") {
     startFrame: 6,
   };
   const path = join(root, `${name}.json`);
+  const layers: Record<string, unknown>[] = [
+    { id: "card", type: "solid", size: [W, H], color: "#223344" },
+    {
+      ...placed,
+      id: "clip",
+      asset: "clip",
+      effects: [
+        {
+          id: "look",
+          effect: "grade.primary",
+          params: Object.fromEntries(
+            Object.entries(LOOK).map(([key, value]) => [key, held(value)]),
+          ),
+        },
+      ],
+    },
+    { ...placed, id: "matte", asset: matte, enabled: false },
+  ];
   await writeFile(
     path,
     JSON.stringify({
@@ -160,24 +182,8 @@ async function write(name: string, matte = "matte") {
         await video("clip", "clip.mkv"),
         await video("matte", "matte.mkv"),
       ],
-      layers: [
-        { id: "card", type: "solid", size: [W, H], color: "#223344" },
-        {
-          ...placed,
-          id: "clip",
-          asset: "clip",
-          effects: [
-            {
-              id: "look",
-              effect: "grade.primary",
-              params: Object.fromEntries(
-                Object.entries(LOOK).map(([key, value]) => [key, held(value)]),
-              ),
-            },
-          ],
-        },
-        { ...placed, id: "matte", asset: matte, enabled: false },
-      ],
+      layers,
+      ...edit(layers),
     }),
   );
   return path;
@@ -300,6 +306,42 @@ describe("CG10a shot colour lint", () => {
     },
     120_000,
   );
+
+  it("blames the grade when it sits on a parent group", async () => {
+    const input = await write("grouped", "matte", (layers) => {
+      const clip = layers[1]!;
+      layers.splice(1, 0, {
+        id: "group",
+        type: "group",
+        size: [W, H],
+        transform: { anchor: [0, 0], position: [0, 0] },
+        // The look's keys run on the layer's own clock.
+        inPoint: 6,
+        startFrame: 6,
+        effects: clip.effects,
+      });
+      delete clip.effects;
+      clip.parent = "group";
+      // A driven setting: the picture before the grade must stay valid.
+      return {
+        expressions: { "group.effects[look].gainG": { source: "1" } },
+      };
+    });
+    const { code, stderr, report } = await lint(
+      input,
+      {
+        shotColor: { ...shotColor, tolerance: { skinCut: BEFORE.skin + 0.5 } },
+      },
+      ["--pixels", "true"],
+    );
+    expect(code, stderr).toBe(0);
+    const cut = report.shotColor!.skinCuts![0]!;
+    expect(Math.abs(cut.before.distance - BEFORE.skin)).toBeLessThan(0.1);
+    expect(Math.abs(cut.distance - AFTER.skin)).toBeLessThan(0.1);
+    expect(report.diagnostics.flatMap((d) => d.shotColor?.cause ?? [])).toEqual(
+      ["grade"],
+    );
+  }, 120_000);
 
   it("refuses a coloured matte and an unknown layer", async () => {
     const input = await write("coloured", "clip");

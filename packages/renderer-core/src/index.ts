@@ -173,6 +173,7 @@ export {
 } from "./composition/shot-color-policy.ts";
 export {
   analyzeShotColor,
+  shotColorGradeLayers,
   SHOT_COLOR_MINIMUM_SKIN_PIXELS,
   SHOT_COLOR_VERSION,
   type ShotColorDimension,

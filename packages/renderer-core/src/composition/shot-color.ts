@@ -408,6 +408,43 @@ const usableTone = (shot: Shot) =>
 
 type Layer = Composition["layers"][number];
 
+/**
+ * The layers whose effects are the measured grade of root layer `id`: the
+ * layer, its parents and, for a group or precomp, everything inside it.
+ */
+export function shotColorGradeLayers(
+  comp: Composition,
+  id: string,
+): ReadonlySet<Layer> {
+  const byId = new Map(comp.layers.map((layer) => [layer.id, layer]));
+  const parents = (layer: Layer) => {
+    const chain: Layer[] = [];
+    for (
+      let at = byId.get(layer.parent ?? "");
+      at;
+      at = byId.get(at.parent ?? "")
+    )
+      chain.push(at);
+    return chain;
+  };
+  const footage = byId.get(id)!;
+  const graded = new Set<Layer>(parents(footage));
+  const add = (layer: Layer) => {
+    if (graded.has(layer)) return;
+    graded.add(layer);
+    if (layer.type === "precomp")
+      comp.precomps
+        ?.find((precomp) => precomp.id === layer.comp)
+        ?.layers.forEach(add);
+  };
+  add(footage);
+  if (footage.type === "group")
+    comp.layers
+      .filter((layer) => parents(layer).includes(footage))
+      .forEach(add);
+  return graded;
+}
+
 /** What the measurement missed or could not separate, in plain words. */
 function measurementLimitations(
   comp: Composition,
@@ -450,10 +487,12 @@ function measurementLimitations(
       );
   }
   const moving = [...new Set(shots.map((shot) => shot.layer))].flatMap((id) => {
-    const effects = (layers.get(id)!.effects ?? []).filter(
-      (effect) =>
-        effect.enabled !== false && !COLOUR_EFFECT.test(effect.effect),
-    );
+    const effects = [...shotColorGradeLayers(comp, id)]
+      .flatMap((layer) => layer.effects ?? [])
+      .filter(
+        (effect) =>
+          effect.enabled !== false && !COLOUR_EFFECT.test(effect.effect),
+      );
     return effects.length
       ? [`"${id}" (${effects.map((effect) => effect.effect).join(", ")})`]
       : [];

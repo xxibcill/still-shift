@@ -2355,8 +2355,9 @@ the graded picture does. `deltaL` is reported beside skin distances and never ju
 because shots keep their own lighting.
 
 **Method.** Five frames inside each shot are rendered by the export renderer with the
-footage layer alone, at full opacity: once without the layer's effects and once with
-them. A grade on a parent group is part of both. Skin is the matte's core (128 or
+footage layer alone, at full opacity: once before its grade and once after. The grade
+is every effect on the layer, on its parents and, for a group or precomp, inside it.
+Skin is the matte's core (128 or
 lighter, eroded by 10 pixels). Tone uses every pixel the layer covers.
 
 **Waivers** need a `reason` and are listed in the report. Cuts beside a waived shot

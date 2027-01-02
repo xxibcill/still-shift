@@ -4,9 +4,9 @@
  * `shotColor` and lint measures pixels.
  *
  * Each shot is sampled at five frames inside it, as T1 samples a product. On
- * each frame the footage layer is rendered alone twice, without its effects
- * and with them, and the skin matte once, all in composition space by the
- * export renderer. Skin is T4's core (matte ≥ 128, eroded) and mean CIELAB;
+ * each frame the footage layer is rendered alone twice, before its grade (its
+ * effects, and those of its parents and content) and after it, and the skin
+ * matte once, all in composition space by the export renderer. Skin is T4's core (matte ≥ 128, eroded) and mean CIELAB;
  * tone is T4's `shotTone` over every pixel the footage covers.
  *
  * Memory: frames are read in batches and reduced to sums at once, so at most
@@ -16,6 +16,7 @@ import { dirname, resolve } from "node:path";
 import {
   declaresShotColor,
   resolveCompositionQualityPolicy,
+  shotColorGradeLayers,
   PassageError,
   passageDiagnostics,
   type CompositionQualityPolicy,
@@ -93,6 +94,39 @@ export function skinMatteComposition(
         ? ({ ...candidate, enabled: true } as Layer)
         : (candidate as Layer),
     ),
+  };
+}
+
+/**
+ * The footage before its grade. The effects are switched off, not removed:
+ * an expression or driver on a removed effect would make the copy invalid.
+ */
+export function ungradedComposition(
+  comp: Composition,
+  id: string,
+): Composition {
+  const graded = shotColorGradeLayers(comp, id);
+  const off = (layer: Layer): Layer =>
+    graded.has(layer) && layer.effects
+      ? ({
+          ...layer,
+          effects: layer.effects.map((effect) => ({
+            ...effect,
+            enabled: false,
+          })),
+        } as Layer)
+      : layer;
+  return {
+    ...comp,
+    layers: comp.layers.map(off),
+    ...(comp.precomps
+      ? {
+          precomps: comp.precomps.map((precomp) => ({
+            ...precomp,
+            layers: precomp.layers.map(off),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -256,9 +290,7 @@ export async function withShotColorEvidence(
     { ...options, cacheDirectoryPrefix: "composition-shot-color-vite-" },
     async (page) => {
       for (const shot of footageShots) {
-        const layer = comp.layers.find(
-          (candidate) => candidate.id === shotColor.footage[shot.id],
-        )!;
+        const footage = shotColor.footage[shot.id]!;
         const { frames } = shot;
         /** Render one composition's sampled frames, a batch at a time. */
         const read = async (
@@ -295,18 +327,19 @@ export async function withShotColorEvidence(
               );
             },
           );
-        const side = async (effects: NonNullable<Layer["effects"]>) => {
+        const side = async (from: Composition) => {
           const sums = shotSideAccumulator();
+          const { effects } = from.layers.find(({ id }) => id === footage)!;
           await read(
-            keyInputComposition(comp, layer.id, true, effects),
+            keyInputComposition(from, footage, true, effects ?? []),
             true,
             loaded.preparedMedia,
             (rgba, i) => sums.add(rgba, cores[i], frames[i]!),
           );
           return sums.finish();
         };
-        const source = await side([]);
-        const graded = await side(layer.effects ?? []);
+        const source = await side(ungradedComposition(comp, footage));
+        const graded = await side(comp);
         shots[shot.id] = {
           sampledFrames: frames,
           coveredFrames: source.coveredFrames,
