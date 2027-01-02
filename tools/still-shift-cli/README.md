@@ -348,6 +348,11 @@ text bounds. The report distinguishes unmeasured pixels and incomplete text fram
 Use the [composition reference](../../docs/composition-reference.md#motion-linting-ce12)
 for configurable thresholds, reading roles, cuts, shot partitions and severity overrides.
 
+A `shotColor` block in the policy also checks the presenter's skin and each shot's
+overall tone against a target and across cuts. No tolerance is built in: without one,
+the numbers are reported and nothing is flagged. See
+[skin and shot colour](../../docs/composition-reference.md#skin-and-shot-colour-cg10a).
+
 ## Composition text measurement
 
 ```sh

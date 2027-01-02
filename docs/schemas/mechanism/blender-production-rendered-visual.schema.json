@@ -496,7 +496,10 @@
               "semantic-member-reference",
               "text-contrast",
               "x-height-floor",
-              "platform-safe-zone"
+              "platform-safe-zone",
+              "skin-target",
+              "skin-shot-mismatch",
+              "tone-shot-mismatch"
             ]
           },
           "additionalProperties": {
@@ -610,6 +613,115 @@
               }
             }
           },
+          "additionalProperties": false
+        },
+        "shotColor": {
+          "type": "object",
+          "properties": {
+            "footage": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "skin": {
+              "type": "object",
+              "properties": {
+                "matte": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "target": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "number", "minimum": 0, "maximum": 100 },
+                    { "type": "number", "minimum": -200, "maximum": 200 },
+                    { "type": "number", "minimum": -200, "maximum": 200 }
+                  ]
+                }
+              },
+              "required": ["matte"],
+              "additionalProperties": false
+            },
+            "tolerance": {
+              "type": "object",
+              "properties": {
+                "skinTarget": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 400
+                },
+                "skinCut": { "type": "number", "minimum": 0, "maximum": 400 },
+                "tone": {
+                  "type": "object",
+                  "properties": {
+                    "luma": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "neutral": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "saturation": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        { "type": "number", "minimum": 1, "maximum": 1000 }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "waivers": {
+              "maxItems": 1000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shot": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "rules": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "skin-target",
+                        "skin-shot-mismatch",
+                        "tone-shot-mismatch"
+                      ]
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                },
+                "required": ["shot", "rules", "reason"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["footage"],
           "additionalProperties": false
         }
       },
@@ -1034,7 +1146,10 @@
               "semantic-member-reference",
               "text-contrast",
               "x-height-floor",
-              "platform-safe-zone"
+              "platform-safe-zone",
+              "skin-target",
+              "skin-shot-mismatch",
+              "tone-shot-mismatch"
             ]
           },
           "additionalProperties": {
@@ -1148,6 +1263,115 @@
               }
             }
           },
+          "additionalProperties": false
+        },
+        "shotColor": {
+          "type": "object",
+          "properties": {
+            "footage": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "skin": {
+              "type": "object",
+              "properties": {
+                "matte": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "target": {
+                  "type": "array",
+                  "prefixItems": [
+                    { "type": "number", "minimum": 0, "maximum": 100 },
+                    { "type": "number", "minimum": -200, "maximum": 200 },
+                    { "type": "number", "minimum": -200, "maximum": 200 }
+                  ]
+                }
+              },
+              "required": ["matte"],
+              "additionalProperties": false
+            },
+            "tolerance": {
+              "type": "object",
+              "properties": {
+                "skinTarget": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 400
+                },
+                "skinCut": { "type": "number", "minimum": 0, "maximum": 400 },
+                "tone": {
+                  "type": "object",
+                  "properties": {
+                    "luma": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "neutral": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10
+                    },
+                    "saturation": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        { "type": "number", "minimum": 1, "maximum": 1000 }
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "waivers": {
+              "maxItems": 1000,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "shot": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "rules": {
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "skin-target",
+                        "skin-shot-mismatch",
+                        "tone-shot-mismatch"
+                      ]
+                    }
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                },
+                "required": ["shot", "rules", "reason"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["footage"],
           "additionalProperties": false
         }
       },
