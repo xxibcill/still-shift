@@ -3902,8 +3902,9 @@ compared), cuts where under 5 % of a shot is near neutral (`neutral` only), foot
 that draws nothing on sampled frames, a matte placed differently from the footage,
 effects that are not colour effects, and visible adjustment layers above the footage,
 which the measurement does not include. Native 3D compositions, and frames over about
-9.3 million pixels, are not measured. An unknown shot or layer, a coloured matte, or
-a skin tolerance without the matte or target it needs is an error.
+9.3 million pixels, are not measured. An unknown shot or layer, a coloured matte
+(channels more than 8 codes apart, so gray in lossy video passes), or a skin tolerance
+without the matte or target it needs is an error.
 
 Frames are read in batches, with at most 128 MiB of frame data held at once. See the
 [CG10 results](./color-grading-cg10-results.json) for agreement and runtime.

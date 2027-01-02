@@ -110,6 +110,11 @@ beforeAll(async () => {
     ...each(picture(black, white, 34)),
     ...each(picture(black, black, 0)),
   ]);
+  // Gray as lossy 4:2:0 video gives it back: a code or two off.
+  await writeCgaClip(
+    join(root, "lossy.mkv"),
+    each(picture([2, 0, 1], [253, 255, 254], 2)).flatMap((f) => [f, f, f]),
+  );
 });
 afterAll(async () => {
   await rm(root, { recursive: true, force: true });
@@ -181,6 +186,7 @@ async function write(
       assets: [
         await video("clip", "clip.mkv"),
         await video("matte", "matte.mkv"),
+        await video("lossy", "lossy.mkv"),
       ],
       layers,
       ...edit(layers),
@@ -341,6 +347,17 @@ describe("CG10a shot colour lint", () => {
     expect(report.diagnostics.flatMap((d) => d.shotColor?.cause ?? [])).toEqual(
       ["grade"],
     );
+  }, 120_000);
+
+  it("accepts a matte that lossy video left slightly off gray", async () => {
+    const input = await write("lossy", "lossy");
+    const { code, stderr, report } = await lint(
+      input,
+      { shotColor: { ...shotColor, footage: { A: "clip" } } },
+      ["--pixels", "true"],
+    );
+    expect(code, stderr).toBe(0);
+    expect(report.shotColor!.shots[0]!.skinPixels).toBe(5 * 40 * 60);
   }, 120_000);
 
   it("refuses a coloured matte and an unknown layer", async () => {

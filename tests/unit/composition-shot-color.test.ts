@@ -18,6 +18,7 @@ import type {
 import type { CompositionQualityPolicy } from "../../packages/renderer-core/src/composition/quality-policy.ts";
 import {
   coveredPixels,
+  matteGray,
   SHOT_COLOR_FRAME_BYTES,
   SHOT_COLOR_SAMPLES,
   shotColorBatchFrames,
@@ -685,6 +686,17 @@ describe("reducing frames", () => {
     expect(side.tone!.luma).toBeCloseTo(100 / 255, 3);
     expect(side.tone!.saturation).toBe(0);
     expect(Math.hypot(side.skin![1], side.skin![2])).toBeLessThan(0.01);
+  });
+  it("reads a matte's luma, and allows what lossy video does to gray", () => {
+    const gray = (...rgb: number[]) =>
+      matteGray(Uint8Array.from([...rgb, 255]), "matte", 7)[0];
+    for (const value of [0, 127, 128, 255])
+      expect(gray(value, value, value)).toBe(value);
+    expect(gray(129, 127, 131)).toBe(128);
+    expect(gray(128, 120, 124)).toBe(122);
+    expect(() => gray(129, 120, 124)).toThrow(
+      'Skin matte "matte" is not gray on frame 7',
+    );
   });
   it("reports nothing for a side that draws nothing", () => {
     const sums = shotSideAccumulator();

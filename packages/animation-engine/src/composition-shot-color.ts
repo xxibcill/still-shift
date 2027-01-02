@@ -25,7 +25,7 @@ import {
   type ShotColorSide,
 } from "@still-shift/renderer-core";
 import type { Composition } from "@still-shift/scene-contract";
-import { productSampleFrames } from "@still-shift/color-science";
+import { BT709_LUMA, productSampleFrames } from "@still-shift/color-science";
 import { passageError } from "../../renderer-core/src/passage-diagnostics.ts";
 import { compositionMediaFrameDependencies } from "../../renderer-core/src/composition/render/graphs.ts";
 import {
@@ -147,18 +147,28 @@ function preparedFor(
   );
 }
 
-/** The matte's gray value per pixel; a coloured picture is not a matte. */
-function matteGray(rgba: Uint8Array, id: string, frame: number) {
+/**
+ * Largest difference between a matte pixel's channels. Lossy 4:2:0 video
+ * leaves gray 1–2 codes off; a picture that is not a matte is far beyond this.
+ */
+export const SKIN_MATTE_CHANNEL_SPREAD = 8;
+
+/** The matte's luma per pixel, as `grade.key` reads it; refuses a coloured one. */
+export function matteGray(rgba: Uint8Array, id: string, frame: number) {
   const gray = new Uint8Array(rgba.length / 4);
   for (let i = 0; i < gray.length; i++) {
-    const r = rgba[i * 4]!;
-    if (rgba[i * 4 + 1] !== r || rgba[i * 4 + 2] !== r)
+    const r = rgba[i * 4]!,
+      g = rgba[i * 4 + 1]!,
+      b = rgba[i * 4 + 2]!;
+    if (Math.max(r, g, b) - Math.min(r, g, b) > SKIN_MATTE_CHANNEL_SPREAD)
       passageError(
         "comp-lint-shot-color",
         `Skin matte "${id}" is not gray on frame ${frame}`,
         { path: "shotColor.skin.matte" },
       );
-    gray[i] = r;
+    gray[i] = Math.round(
+      BT709_LUMA[0] * r + BT709_LUMA[1] * g + BT709_LUMA[2] * b,
+    );
   }
   return gray;
 }
