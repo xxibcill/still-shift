@@ -148,6 +148,52 @@ function preparedFor(
 }
 
 /**
+ * Whether the matte draws the same source frames as the footage. Sources of
+ * equal length are taken as paired, as `comp auto-color` writes a matte; a
+ * still has no timing.
+ */
+export function matteTiming(
+  comp: Composition,
+  footage: string,
+  matte: Composition,
+  frames: readonly number[],
+): ShotColorShotEvidence["matteTiming"] {
+  // Without the grade: a matte it reads is not part of the picture.
+  const ungraded = ungradedComposition(comp, footage);
+  const picture = keyInputComposition(
+    ungraded,
+    footage,
+    true,
+    ungraded.layers.find(({ id }) => id === footage)!.effects ?? [],
+  );
+  const length = (id: string) => {
+    const asset = comp.assets.find((candidate) => candidate.id === id);
+    return asset && "frameCount" in asset ? asset.frameCount : undefined;
+  };
+  let timing: ShotColorShotEvidence["matteTiming"];
+  for (const frame of frames) {
+    const [drawn, marked] = [picture, matte].map((composition) => [
+      ...compositionMediaFrameDependencies(composition, frame, { cull: false }),
+    ]);
+    if (!drawn!.length || !marked!.length) continue;
+    const [[asset, shown]] = drawn as [[string, Set<number>]],
+      [[matteAsset, read]] = marked as [[string, Set<number>]];
+    if (
+      drawn!.length > 1 ||
+      marked!.length > 1 ||
+      length(asset) !== length(matteAsset)
+    )
+      timing ??= "unknown";
+    else if (
+      shown.size !== read.size ||
+      [...shown].some((ordinal) => !read.has(ordinal))
+    )
+      return "differs";
+  }
+  return timing;
+}
+
+/**
  * Largest difference between a matte pixel's channels. Lossy 4:2:0 video
  * leaves gray 1–2 codes off; a picture that is not a matte is far beyond this.
  */
@@ -350,11 +396,15 @@ export async function withShotColorEvidence(
         };
         const source = await side(ungradedComposition(comp, footage));
         const graded = await side(comp);
+        const timing =
+          matteComposition &&
+          matteTiming(comp, footage, matteComposition, frames);
         shots[shot.id] = {
           sampledFrames: frames,
           coveredFrames: source.coveredFrames,
           skinPixels: source.skinPixels,
           coveredPixels: [source.covered, graded.covered],
+          ...(timing ? { matteTiming: timing } : {}),
           source: source.side,
           graded: graded.side,
         } satisfies ShotColorShotEvidence;

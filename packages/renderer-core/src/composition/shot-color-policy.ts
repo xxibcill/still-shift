@@ -113,6 +113,11 @@ export type ShotColorShotEvidence = {
   skinPixels: number;
   /** Covered pixels over the sampled frames, before and after the grade. */
   coveredPixels: [number, number];
+  /**
+   * The matte against the footage, by the source frame each draws: `differs`
+   * on a sampled frame, or `unknown` when their sources do not pair up.
+   */
+  matteTiming?: "differs" | "unknown";
   source: ShotColorSide;
   graded: ShotColorSide;
 };

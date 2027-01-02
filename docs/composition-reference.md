@@ -3900,7 +3900,8 @@ each other. A tone waiver does not cover skin.
 2,000 skin-core pixels over the samples (the nearest shots with skin are then
 compared), cuts where under 5 % of a shot is near neutral (`neutral` only), footage
 that draws nothing on sampled frames, a matte placed differently from the footage,
-effects that are not colour effects, and visible adjustment layers above the footage,
+a matte that shows other source frames than the footage (compared when both sources have
+as many frames; otherwise its timing is listed as not checked), effects that are not colour effects, and visible adjustment layers above the footage,
 which the measurement does not include. Native 3D compositions, and frames over about
 9.3 million pixels, are not measured. An unknown shot or layer, a coloured matte
 (channels more than 8 codes apart, so gray in lossy video passes), or a skin tolerance

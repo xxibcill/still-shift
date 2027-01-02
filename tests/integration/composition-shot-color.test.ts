@@ -349,6 +349,21 @@ describe("CG10a shot colour lint", () => {
     );
   }, 120_000);
 
+  it("says when the matte does not run with the footage", async () => {
+    const input = await write("late", "matte", (layers) => {
+      layers[2]!.startFrame = 9;
+      return {};
+    });
+    const { report } = await lint(
+      input,
+      { shotColor: { ...shotColor, footage: { B: "clip" } } },
+      ["--pixels", "true"],
+    );
+    expect(report.shotColor!.limitations).toEqual([
+      expect.stringContaining('other source frames than the footage in "B"'),
+    ]);
+  }, 120_000);
+
   it("accepts a matte that lossy video left slightly off gray", async () => {
     const input = await write("lossy", "lossy");
     const { code, stderr, report } = await lint(

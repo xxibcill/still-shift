@@ -485,6 +485,20 @@ function measurementLimitations(
       out.push(
         `Skin matte "${matte.id}" is not placed like ${quoted(displaced)} (transform, size, fit or parent differ), so it may not lie on the same picture.`,
       );
+    const timed = (timing: ShotColorShotEvidence["matteTiming"]) =>
+      shots
+        .filter((shot) => shot.evidence?.matteTiming === timing)
+        .map((shot) => shot.id);
+    const late = timed("differs"),
+      unpaired = timed("unknown");
+    if (late.length)
+      out.push(
+        `Skin matte "${matte.id}" shows other source frames than the footage in ${quoted(late)}, so skin may be measured in the wrong place.`,
+      );
+    if (unpaired.length)
+      out.push(
+        `The timing of skin matte "${matte.id}" was not checked in ${quoted(unpaired)}: its source and the footage's do not pair up frame by frame.`,
+      );
   }
   const moving = [...new Set(shots.map((shot) => shot.layer))].flatMap((id) => {
     const effects = [...shotColorGradeLayers(comp, id)]

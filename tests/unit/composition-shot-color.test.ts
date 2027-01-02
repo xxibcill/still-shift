@@ -19,6 +19,7 @@ import type { CompositionQualityPolicy } from "../../packages/renderer-core/src/
 import {
   coveredPixels,
   matteGray,
+  matteTiming,
   SHOT_COLOR_FRAME_BYTES,
   SHOT_COLOR_SAMPLES,
   shotColorBatchFrames,
@@ -581,6 +582,86 @@ describe("what was not measured", () => {
     expect(limitations).toEqual([
       expect.stringContaining('Skin matte "matte" is not placed like "clip"'),
       expect.stringContaining('"clip" (blur.gaussian)'),
+    ]);
+  });
+});
+
+describe("matte timing", () => {
+  const source = (id: string, frameCount = 60) => ({
+    id,
+    type: "video",
+    path: `${id}.mp4`,
+    sha256: `sha256:${"a".repeat(64)}`,
+    width: 320,
+    height: 320,
+    frameCount,
+    frameRate: { numerator: 24, denominator: 1 },
+    color: {
+      primaries: "bt709",
+      transfer: "bt709",
+      matrix: "bt709",
+      range: "tv",
+    },
+  });
+  const video = (id: string, asset: string, extra: object = {}) =>
+    ({ id, type: "video", asset, size: [320, 320], ...extra }) as Layer;
+  const timing = (matte: object, matteFrames = 60, footage: object = {}) => {
+    const comp = composition();
+    comp.assets = [source("v"), source("m", matteFrames)] as never;
+    comp.layers = [
+      video("clip", "v", footage),
+      video("matte", "m", { enabled: false, ...matte }),
+    ];
+    return matteTiming(
+      comp,
+      "clip",
+      skinMatteComposition(comp, "matte"),
+      [1, 3, 5],
+    );
+  };
+  it("passes a matte that runs with the footage, also when the grade reads it", () => {
+    expect(timing({})).toBeUndefined();
+    expect(
+      timing({}, 60, {
+        effects: [
+          {
+            id: "key",
+            effect: "grade.key",
+            params: { matteMode: 1 },
+            inputs: { matte: "matte" },
+          },
+        ],
+      }),
+    ).toBeUndefined();
+  });
+  it("sees a matte that starts late", () => {
+    expect(timing({ startFrame: 2 })).toBe("differs");
+  });
+  it("does not guess when the sources have different lengths", () => {
+    expect(timing({}, 40)).toBe("unknown");
+  });
+  it("has nothing to compare for a still", () => {
+    const comp = composition();
+    expect(
+      matteTiming(comp, "clip", skinMatteComposition(comp, "matte"), [1]),
+    ).toBeUndefined();
+  });
+  it("is listed per shot, and never judged", () => {
+    const late = measured(neutralSkin, neutralSkin, { matteTiming: "differs" }),
+      unpaired = measured(neutralSkin, neutralSkin, {
+        matteTiming: "unknown",
+      }),
+      same = measured(neutralSkin);
+    const { color, found } = lint(
+      { skin },
+      { A: same, B: late, C: late, D: unpaired },
+    );
+    expect(found).toEqual([]);
+    expect(color.limitations).toEqual([
+      expect.stringContaining(
+        'shows other source frames than the footage in "B", "C"',
+      ),
+      expect.stringContaining('was not checked in "D"'),
     ]);
   });
 });
