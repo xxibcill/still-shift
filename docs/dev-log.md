@@ -48,6 +48,8 @@ still hold before relying on them.
   [results](color-grading-cg10-results.json)). `comp lint` with a `shotColor` policy
   measures skin and tone per shot and across cuts. No bounds ship (decision 19): the
   calibration sheet is still to be made, and judged by the owner.
+  [PR #112](https://github.com/xxibcill/still-shift/pull/112)'s four review findings are
+  fixed (2027-01-02); the merge is the owner's.
 
 - **CG13a midtone detail (2026-12-24):** `grade.midtone-detail` 1.0.0 is merged as
   [PR #111](https://github.com/xxibcill/still-shift/pull/111); its 9 review findings are
@@ -351,6 +353,30 @@ still hold before relying on them.
   [Delivery165](https://github.com/xxibcill/still-shift/blob/3852ba5b/docs/mechanism-shorts-ms3-delivery165-results.json).
 
 ## Entries
+
+### 2027-01-02 — CG10a: PR #112 review, four findings fixed
+
+- **Agent / branch:** Claude Code on `codex/cg10-grade-lint` (from `6ec95b08`)
+- **Scope:** the review of the skin and shot lint, one commit per finding.
+- **Done:**
+  - A grade on a parent group, or inside a group or precomp, was blamed on the clips.
+    It now counts as the grade. An expression on a grade setting also no longer fails
+    the measurement: effects are switched off, not removed.
+  - H.264 mattes a code or two off gray stopped the lint. Channels may differ by 8.
+  - A matte that runs out of step with its footage is now listed.
+  - The 128 MiB figure is described as Node's batch budget, by calculation.
+- **Results:** on synthetic video with the grade on a parent group, the step before the
+  grade is now the ungraded one and the cause is `grade`.
+- **Verification:** the `check:fast` steps, run separately (5,393 unit tests);
+  `composition-shot-color`, `-lint-cli` and `-product-color`; the browser files
+  `composition-quality` and `composition-text-legibility`. One product-color test hit its
+  5 s limit beside other lanes; its file passes alone. Not run: LST121 again, other
+  browser groups, `pnpm check`, `check:runtime`, `release:check`.
+- **Open / next:** the owner's merge decision and the calibration sheet. `comp product-color`
+  still removes the layer's effects, so an expression on a grade setting probably fails
+  there too; not tested.
+- **Records:** [plan](color-grading-engine-plan.md#cg10a--skin-and-shot-lint),
+  [PR #112](https://github.com/xxibcill/still-shift/pull/112)
 
 ### 2026-12-26 — CG13a: four follow-ups from a second review of PR #111
 
