@@ -100,7 +100,7 @@
     },
     "memory": {
       "frameDataBoundMiB": 128,
-      "how": "by batch size: RGBA8 and its base64 copy, plus one byte per pixel of skin core for five samples",
+      "how": "calculated from the batch size, not measured: what Node holds of a batch (RGBA8 and its base64 copy, plus one byte per pixel of skin core for five samples); the browser's copies and the transport message are not counted",
       "nodePeakRssMB": {
         "sixShots": [827, 944],
         "twoShots": 954

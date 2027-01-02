@@ -3907,7 +3907,8 @@ which the measurement does not include. Native 3D compositions, and frames over 
 (channels more than 8 codes apart, so gray in lossy video passes), or a skin tolerance
 without the matte or target it needs is an error.
 
-Frames are read in batches, with at most 128 MiB of frame data held at once. See the
+Frames are read in batches of at most 128 MiB in Node (pixels, their base64 text and the
+skin cores), whatever the shot count. The browser holds its own copies besides. See the
 [CG10 results](./color-grading-cg10-results.json) for agreement and runtime.
 
 ### Editorial title lint profile (ET6b)

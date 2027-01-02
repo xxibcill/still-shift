@@ -9,8 +9,8 @@
  * matte once, all in composition space by the export renderer. Skin is T4's core (matte ≥ 128, eroded) and mean CIELAB;
  * tone is T4's `shotTone` over every pixel the footage covers.
  *
- * Memory: frames are read in batches and reduced to sums at once, so at most
- * `SHOT_COLOR_FRAME_BYTES` of frame data is held, whatever the shot count.
+ * Memory: frames are read in batches and reduced to sums at once, so what is
+ * held does not grow with the shot count (see `SHOT_COLOR_FRAME_BYTES`).
  */
 import { dirname, resolve } from "node:path";
 import {
@@ -45,7 +45,11 @@ import type { LoadedComposition } from "./composition-render.ts";
 
 /** Frames sampled per shot (within 0.08 Δab of the whole shot on LST121). */
 export const SHOT_COLOR_SAMPLES = 5;
-/** Most frame data held at once, transfer copies included. */
+/**
+ * Batch budget for what Node holds: a batch's pixels, their base64 text and
+ * the skin cores. The browser's own copies and the message between the two
+ * processes are not counted, so total memory use is higher.
+ */
 export const SHOT_COLOR_FRAME_BYTES = 128 * 1024 * 1024;
 
 /**

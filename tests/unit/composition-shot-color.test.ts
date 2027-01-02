@@ -729,7 +729,7 @@ describe("before the grade", () => {
 });
 
 describe("reducing frames", () => {
-  it("holds at most 128 MiB of frame data, whatever the frame size", () => {
+  it("sizes a batch to 128 MiB of pixels, base64 text and cores", () => {
     expect(SHOT_COLOR_FRAME_BYTES).toBe(128 * 1024 * 1024);
     for (const [width, height, frames] of [
       [96, 160, SHOT_COLOR_SAMPLES],

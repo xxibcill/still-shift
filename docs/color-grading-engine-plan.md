@@ -2205,16 +2205,23 @@ _Checks for this slice_ ([results](./color-grading-cg10-results.json), 2026-12-2
       LST121 (422 frames), against 99 s without the rules.
 - [ ] The owner's calibration is recorded, apart from the software checks.
 
-_As built (2026-12-24):_ all three bounds are met. Synthetic video recovers known
-offsets within them on both backends. LST121 agrees with the table within 0.17 Δab.
-Frame data stays within 128 MiB by the batch size. Differences from the design:
+_As built (2026-12-24, review fixes 2027-01-02):_ synthetic video recovers known
+offsets within the bounds on both backends. LST121 agrees with the table within
+0.17 Δab. The memory bound holds for what Node keeps of a batch (pixels, their base64
+text and the skin cores), by calculation. The browser's copies and the message between
+the processes come on top and were not measured. Differences from the design:
 
 - The matte is drawn over black, as `grade.key` reads one, so a cropped matte or one
-  with alpha works. Only a coloured matte is an error.
+  with alpha works. Only a coloured matte is an error: channels may differ by 8 codes, as
+  gray in lossy video does.
 - A hidden matte that no effect reads has no prepared frames, so lint prepares it.
 - More cases are listed as not measured or uncertain: footage that draws nothing on
   sampled frames, a matte placed differently from the footage, effects that are not
   colour effects, native 3D, and frames over about 9.3 million pixels.
+- The grade is every effect on the layer, on its parents and, for a group or precomp,
+  inside it. The design counted only the layer's own.
+- A matte that shows other source frames than the footage is listed; when their sources
+  have different lengths, its timing is listed as not checked.
 - A skin tolerance without the matte or target it needs is an error.
 - `comp probe` and `comp product-color` share a faster way of reading frames (2 ms
   against 211 ms to encode a 1080×1920 frame), with the same bytes.
