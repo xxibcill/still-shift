@@ -89,7 +89,8 @@
         "toneMatched": ["S03-S05", "S05-S07"],
         "toneAndSkinMatched": []
       },
-      "canvas2dAgainstWebgl2": "identical reported values (tone-matched)"
+      "canvas2dAgainstWebgl2": "identical reported values (tone-matched)",
+      "recheck": "2027-01-02, after the PR #112 review fixes (5453dcf6): the same skin distances to four decimals, the same flagged cuts, no limitations; tone-matched on both backends, accepted version on Canvas"
     },
     "runtime": {
       "what": "comp lint --pixels true on LST121 (422 frames, 1080x1920, six shots), media cache warm, one run each, development machine",

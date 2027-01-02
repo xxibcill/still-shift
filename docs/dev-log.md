@@ -366,11 +366,13 @@ still hold before relying on them.
   - A matte that runs out of step with its footage is now listed.
   - The 128 MiB figure is described as Node's batch budget, by calculation.
 - **Results:** on synthetic video with the grade on a parent group, the step before the
-  grade is now the ungraded one and the cause is `grade`.
+  grade is now the ungraded one and the cause is `grade`. LST121, linted again on
+  `5453dcf6`, gives the recorded skin distances to all four decimals. Only S03 → S05 and
+  S05 → S07 are flagged on the tone-matched version, and nothing on the accepted one.
 - **Verification:** the `check:fast` steps, run separately (5,393 unit tests);
   `composition-shot-color`, `-lint-cli` and `-product-color`; the browser files
   `composition-quality` and `composition-text-legibility`. One product-color test hit its
-  5 s limit beside other lanes; its file passes alone. Not run: LST121 again, other
+  5 s limit beside other lanes; its file passes alone. Not run: other
   browser groups, `pnpm check`, `check:runtime`, `release:check`.
 - **Open / next:** the owner's merge decision and the calibration sheet. `comp product-color`
   still removes the layer's effects, so an expression on a grade setting probably fails
